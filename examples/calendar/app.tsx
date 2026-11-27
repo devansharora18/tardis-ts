@@ -248,21 +248,36 @@ function CalendarPane(): ReturnType<typeof jsx> {
               setStatus(event.title)
             },
             style: {
-              gap: 1,
-              paddingLeft: 6,
-              borderColor: tagColor(event.tag),
-              borderWidth: 2,
+              flexDirection: 'row',
+              gap: 6,
+              paddingTop: 3,
+              paddingBottom: 3,
+              paddingRight: 6,
+              backgroundColor: office.surface,
+              borderWidth: 1,
+              borderColor: office.borderSoft,
             },
           },
+          jsx('div', {
+            style: {
+              width: 3,
+              borderRadius: 1,
+              backgroundColor: tagColor(event.tag),
+            },
+          }),
           jsx(
-            'span',
-            { style: { fontSize: 10, color: office.ink, whiteSpace: 'nowrap' } },
-            event.title
-          ),
-          jsx(
-            'span',
-            { style: { fontSize: 9, color: office.dim } },
-            `${event.date.slice(5)} · ${event.time}`
+            'div',
+            { style: { gap: 1, flexGrow: 1, minWidth: 0 } },
+            jsx(
+              'span',
+              { style: { fontSize: 10, color: office.ink, whiteSpace: 'nowrap' } },
+              event.title
+            ),
+            jsx(
+              'span',
+              { style: { fontSize: 9, color: office.dim } },
+              `${event.date.slice(5)} · ${event.time}`
+            )
           )
         )
       ),
