@@ -1123,7 +1123,7 @@ function homeRibbon(): SceneNode {
             label: 'Normal',
             accent: ACCENT,
             onClick: () => applyLinePrefix(''),
-            active: activeStyle() === 'normal',
+            active: () => activeStyle() === 'normal',
             width: 66,
           }),
           jsx(SmallCommand, {
@@ -1131,7 +1131,7 @@ function homeRibbon(): SceneNode {
             label: 'Title',
             accent: ACCENT,
             onClick: () => applyLinePrefix('# '),
-            active: activeStyle() === 'h1',
+            active: () => activeStyle() === 'h1',
             width: 58,
           }),
           jsx(SmallCommand, {
@@ -1139,7 +1139,7 @@ function homeRibbon(): SceneNode {
             label: 'Heading 1',
             accent: ACCENT,
             onClick: () => applyLinePrefix('## '),
-            active: activeStyle() === 'h2',
+            active: () => activeStyle() === 'h2',
             width: 76,
           }),
           jsx(SmallCommand, {
@@ -1147,7 +1147,7 @@ function homeRibbon(): SceneNode {
             label: 'Heading 2',
             accent: ACCENT,
             onClick: () => applyLinePrefix('### '),
-            active: activeStyle() === 'h3',
+            active: () => activeStyle() === 'h3',
             width: 76,
           }),
         ],
@@ -1183,7 +1183,7 @@ function homeRibbon(): SceneNode {
             label: sourceOpen() ? 'Close source' : 'Edit source',
             accent: ACCENT,
             onClick: () => setSourceOpen((value) => !value),
-            active: sourceOpen(),
+            active: () => sourceOpen(),
           }),
           jsx(SmallCommand, {
             icon: 'search',
@@ -1255,7 +1255,7 @@ function layoutRibbon(): SceneNode {
       icon: 'page',
       label,
       accent: ACCENT,
-      active: margin() === value,
+      active: () => margin() === value,
       onClick: () => {
         setMargin(value)
         setStatus(`${label} margins`)
@@ -1266,7 +1266,7 @@ function layoutRibbon(): SceneNode {
       icon: 'list',
       label,
       accent: ACCENT,
-      active: spacing() === value,
+      active: () => spacing() === value,
       onClick: () => {
         setSpacing(value)
         setStatus(`${label} line spacing`)
@@ -1298,7 +1298,7 @@ function layoutRibbon(): SceneNode {
             icon: 'table',
             label: 'Ruler',
             accent: ACCENT,
-            active: rulerOn(),
+            active: () => rulerOn(),
             onClick: () => setRulerOn((value) => !value),
           }),
         ],
@@ -1355,21 +1355,21 @@ function viewRibbon(): SceneNode {
             icon: 'list',
             label: 'Navigation',
             accent: ACCENT,
-            active: navOpen(),
+            active: () => navOpen(),
             onClick: () => setNavOpen((value) => !value),
           }),
           jsx(BigCommand, {
             icon: 'page',
             label: 'Source',
             accent: ACCENT,
-            active: sourceOpen(),
+            active: () => sourceOpen(),
             onClick: () => setSourceOpen((value) => !value),
           }),
           jsx(BigCommand, {
             icon: 'table',
             label: 'Ruler',
             accent: ACCENT,
-            active: rulerOn(),
+            active: () => rulerOn(),
             onClick: () => setRulerOn((value) => !value),
           }),
         ],

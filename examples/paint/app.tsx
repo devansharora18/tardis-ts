@@ -205,14 +205,14 @@ function App(): ReturnType<typeof jsx> {
           icon: 'brush',
           label: 'Brush',
           accent: ACCENT,
-          active: tool() === 'brush',
+          active: () => tool() === 'brush',
           onClick: () => setTool('brush'),
         }),
         jsx(ToolbarButton, {
           icon: 'minus',
           label: 'Eraser',
           accent: ACCENT,
-          active: tool() === 'eraser',
+          active: () => tool() === 'eraser',
           onClick: () => setTool('eraser'),
         }),
         jsx('div', {

@@ -1682,28 +1682,28 @@ function homeRibbon(): SceneNode {
                 ariaLabel: 'Bold',
                 onClick: toggleBold,
                 accent: ACCENT,
-                active: activeFormat().bold,
+                active: () => activeFormat().bold === true,
               }),
               jsx(SmallCommand, {
                 icon: 'italic',
                 ariaLabel: 'Italic',
                 onClick: toggleItalic,
                 accent: ACCENT,
-                active: activeFormat().italic,
+                active: () => activeFormat().italic === true,
               }),
               jsx(SmallCommand, {
                 icon: 'underline',
                 ariaLabel: 'Underline',
                 onClick: toggleUnderline,
                 accent: ACCENT,
-                active: activeFormat().underline,
+                active: () => activeFormat().underline === true,
               }),
               jsx(SmallCommand, {
                 icon: 'fill',
                 ariaLabel: 'Fill',
                 onClick: () => applyFormat({ fill: ACCENT.tint }),
                 accent: ACCENT,
-                active: activeFormat().fill === ACCENT.tint,
+                active: () => activeFormat().fill === ACCENT.tint,
               })
             ),
             fillSwatches()
@@ -1724,21 +1724,21 @@ function homeRibbon(): SceneNode {
                 ariaLabel: 'Align left',
                 onClick: () => align('left'),
                 accent: ACCENT,
-                active: activeFormat().align === 'left',
+                active: () => activeFormat().align === 'left',
               }),
               jsx(SmallCommand, {
                 icon: 'alignCenter',
                 ariaLabel: 'Align center',
                 onClick: () => align('center'),
                 accent: ACCENT,
-                active: activeFormat().align === 'center',
+                active: () => activeFormat().align === 'center',
               }),
               jsx(SmallCommand, {
                 icon: 'alignRight',
                 ariaLabel: 'Align right',
                 onClick: () => align('right'),
                 accent: ACCENT,
-                active: activeFormat().align === 'right',
+                active: () => activeFormat().align === 'right',
               })
             ),
             jsx(SmallCommand, {
@@ -1765,21 +1765,21 @@ function homeRibbon(): SceneNode {
                 label: '$',
                 onClick: () => setNumber('currency', 2),
                 accent: ACCENT,
-                active: activeFormat().number === 'currency',
+                active: () => activeFormat().number === 'currency',
               }),
               jsx(SmallCommand, {
                 icon: 'percent',
                 label: '%',
                 onClick: () => setNumber('percent', 1),
                 accent: ACCENT,
-                active: activeFormat().number === 'percent',
+                active: () => activeFormat().number === 'percent',
               }),
               jsx(SmallCommand, {
                 icon: 'decimal',
                 label: ',',
                 onClick: () => setNumber('number', 0),
                 accent: ACCENT,
-                active: activeFormat().number === 'number',
+                active: () => activeFormat().number === 'number',
               })
             ),
             jsx(
@@ -1981,7 +1981,7 @@ function formulasRibbon(): SceneNode {
               setStatus(showFormulas() ? 'Showing results' : 'Showing formulas')
             },
             accent: ACCENT,
-            active: showFormulas(),
+            active: () => showFormulas(),
           }),
           jsx(SmallCommand, {
             icon: 'check',
@@ -2043,7 +2043,7 @@ function viewRibbon(): SceneNode {
               setStatus(showGridlines() ? 'Gridlines hidden' : 'Gridlines shown')
             },
             accent: ACCENT,
-            active: showGridlines(),
+            active: () => showGridlines(),
           }),
           jsx(BigCommand, {
             icon: 'formula',
@@ -2053,7 +2053,7 @@ function viewRibbon(): SceneNode {
               setStatus(showFormulaBar() ? 'Formula bar hidden' : 'Formula bar shown')
             },
             accent: ACCENT,
-            active: showFormulaBar(),
+            active: () => showFormulaBar(),
           }),
           jsx(BigCommand, {
             icon: 'table',
@@ -2063,7 +2063,7 @@ function viewRibbon(): SceneNode {
               setStatus(showHeadings() ? 'Headings hidden' : 'Headings shown')
             },
             accent: ACCENT,
-            active: showHeadings(),
+            active: () => showHeadings(),
           }),
         ],
       }),

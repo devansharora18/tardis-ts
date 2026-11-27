@@ -740,13 +740,18 @@ export function RibbonGroup(props: {
   )
 }
 
+/** Components run once; a getter keeps a toggle button in step with its signal. */
+export function flag(value: boolean | (() => boolean) | undefined): boolean {
+  return typeof value === 'function' ? value() : value === true
+}
+
 export function BigCommand(props: {
   icon: IconName
   label: string
   onClick?: () => void
   accent: Accent
-  active?: boolean
-  disabled?: boolean
+  active?: boolean | (() => boolean)
+  disabled?: boolean | (() => boolean)
 }): SceneNode {
   return jsx(
     'div',
@@ -754,11 +759,11 @@ export function BigCommand(props: {
       role: 'button',
       tabIndex: 0,
       'aria-label': props.label,
-      'aria-disabled': props.disabled ? 'true' : 'false',
+      'aria-disabled': () => (flag(props.disabled) ? 'true' : 'false'),
       onClick: () => {
-        if (!props.disabled) props.onClick?.()
+        if (!flag(props.disabled)) props.onClick?.()
       },
-      style: {
+      style: () => ({
         width: 58,
         height: 56,
         alignItems: 'center',
@@ -766,11 +771,11 @@ export function BigCommand(props: {
         gap: 3,
         padding: 2,
         borderRadius: 3,
-        backgroundColor: props.active ? props.accent.tint : 'transparent',
+        backgroundColor: flag(props.active) ? props.accent.tint : 'transparent',
         borderWidth: 1,
-        borderColor: props.active ? props.accent.main : 'transparent',
-        opacity: props.disabled ? 0.42 : 1,
-      },
+        borderColor: flag(props.active) ? props.accent.main : 'transparent',
+        opacity: flag(props.disabled) ? 0.42 : 1,
+      }),
     },
     jsx(Icon, {
       name: props.icon,
@@ -798,8 +803,8 @@ export function SmallCommand(props: {
   ariaLabel?: string
   onClick?: () => void
   accent: Accent
-  active?: boolean
-  disabled?: boolean
+  active?: boolean | (() => boolean)
+  disabled?: boolean | (() => boolean)
   width?: number
 }): SceneNode {
   return jsx(
@@ -808,11 +813,11 @@ export function SmallCommand(props: {
       role: 'button',
       tabIndex: 0,
       'aria-label': props.ariaLabel ?? props.label ?? props.icon,
-      'aria-disabled': props.disabled ? 'true' : 'false',
+      'aria-disabled': () => (flag(props.disabled) ? 'true' : 'false'),
       onClick: () => {
-        if (!props.disabled) props.onClick?.()
+        if (!flag(props.disabled)) props.onClick?.()
       },
-      style: {
+      style: () => ({
         width: props.width,
         height: 20,
         flexDirection: 'row',
@@ -821,11 +826,11 @@ export function SmallCommand(props: {
         paddingLeft: 3,
         paddingRight: 4,
         borderRadius: 3,
-        backgroundColor: props.active ? props.accent.tint : 'transparent',
+        backgroundColor: flag(props.active) ? props.accent.tint : 'transparent',
         borderWidth: 1,
-        borderColor: props.active ? props.accent.main : 'transparent',
-        opacity: props.disabled ? 0.42 : 1,
-      },
+        borderColor: flag(props.active) ? props.accent.main : 'transparent',
+        opacity: flag(props.disabled) ? 0.42 : 1,
+      }),
     },
     jsx(Icon, {
       name: props.icon,
@@ -867,8 +872,8 @@ export function ToolbarButton(props: {
   label?: string
   onClick?: () => void
   accent: Accent
-  active?: boolean
-  disabled?: boolean
+  active?: boolean | (() => boolean)
+  disabled?: boolean | (() => boolean)
   width?: number
 }): SceneNode {
   return jsx(
@@ -877,11 +882,11 @@ export function ToolbarButton(props: {
       role: 'button',
       tabIndex: 0,
       'aria-label': props.label,
-      'aria-disabled': props.disabled ? 'true' : 'false',
+      'aria-disabled': () => (flag(props.disabled) ? 'true' : 'false'),
       onClick: () => {
-        if (!props.disabled) props.onClick?.()
+        if (!flag(props.disabled)) props.onClick?.()
       },
-      style: {
+      style: () => ({
         width: props.width,
         height: 27,
         flexDirection: 'row',
@@ -890,11 +895,11 @@ export function ToolbarButton(props: {
         paddingLeft: 6,
         paddingRight: 7,
         borderRadius: 3,
-        backgroundColor: props.active ? props.accent.tint : 'transparent',
+        backgroundColor: flag(props.active) ? props.accent.tint : 'transparent',
         borderWidth: 1,
-        borderColor: props.active ? props.accent.main : 'transparent',
-        opacity: props.disabled ? 0.42 : 1,
-      },
+        borderColor: flag(props.active) ? props.accent.main : 'transparent',
+        opacity: flag(props.disabled) ? 0.42 : 1,
+      }),
     },
     jsx(Icon, { name: props.icon, accent: props.accent.main, size: 16 }),
     props.label

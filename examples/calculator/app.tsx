@@ -471,7 +471,7 @@ function App(): ReturnType<typeof jsx> {
           icon: 'list',
           label: 'History',
           accent: ACCENT,
-          active: showHistory(),
+          active: () => showHistory(),
           onClick: () => setShowHistory((value) => !value),
         }),
         jsx(ToolbarButton, {

@@ -688,7 +688,7 @@ function App(): ReturnType<typeof jsx> {
             icon: 'settings',
             label: 'Settings',
             accent: ACCENT,
-            active: settingsOpen(),
+            active: () => settingsOpen(),
             onClick: () => setSettingsOpen((value) => !value),
           }),
           jsx('div', { style: { flexGrow: 1 } }),
