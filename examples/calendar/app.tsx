@@ -14,7 +14,7 @@ import {
   ToolbarButton,
   type Accent,
 } from '../shared/office'
-import { MONTHS, WEEKDAYS, monthGrid, todayKey } from './date'
+import { ALL_DAY, MONTHS, WEEKDAYS, monthGrid, normalizeTime, sortTime, todayKey } from './date'
 
 type TagId = 'Work' | 'Personal' | 'Focus'
 
@@ -116,18 +116,29 @@ function filtered(): EventItem[] {
   return events().filter(visible)
 }
 
+function timeError(): string {
+  return time().trim() !== '' && normalizeTime(time()) === null
+    ? 'Use a 24-hour time, for example 09:30'
+    : ''
+}
+
 function add(): void {
   const value = title().trim()
   if (value === '') {
     setStatus('Add a title first')
     return
   }
+  const when = normalizeTime(time())
+  if (when === null) {
+    setStatus('Use a 24-hour time, for example 09:30')
+    return
+  }
   persist(
     [
       ...events(),
-      { id: `e-${Date.now()}`, date: selected(), title: value, time: time(), tag: tag() },
+      { id: `e-${Date.now()}`, date: selected(), title: value, time: when, tag: tag() },
     ],
-    'Event added'
+    when === ALL_DAY ? 'All-day event added' : 'Event added'
   )
   setTitle('')
 }
@@ -143,7 +154,7 @@ function toggleFilter(id: TagId): void {
 function dayEvents(date: string): EventItem[] {
   return filtered()
     .filter((event) => event.date === date)
-    .sort((a, b) => a.time.localeCompare(b.time))
+    .sort((a, b) => sortTime(a.time).localeCompare(sortTime(b.time)))
 }
 
 function tagColor(id: TagId): string {
@@ -157,7 +168,7 @@ function tagTint(id: TagId): string {
 function upcoming(): EventItem[] {
   return [...filtered()]
     .filter((event) => event.date >= today)
-    .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
+    .sort((a, b) => `${a.date}${sortTime(a.time)}`.localeCompare(`${b.date}${sortTime(b.time)}`))
     .slice(0, 4)
 }
 
@@ -625,7 +636,7 @@ function Inspector(): ReturnType<typeof jsx> {
           selectionColor: ACCENT.tint,
           caretColor: ACCENT.main,
           borderWidth: 1,
-          borderColor: office.border,
+          borderColor: () => (timeError() ? office.danger : office.border),
           borderRadius: 2,
           placeholder: '09:00',
         }),
@@ -665,6 +676,15 @@ function Inspector(): ReturnType<typeof jsx> {
             )
           )
         )
+      ),
+      dynamic(() =>
+        timeError()
+          ? jsx(
+              'span',
+              { style: { fontSize: 9.5, color: office.danger, marginLeft: 2 } },
+              timeError()
+            )
+          : null
       ),
       jsx(
         'div',
