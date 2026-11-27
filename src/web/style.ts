@@ -39,6 +39,7 @@ export const CSS_PROPERTIES: Record<string, string> = {
   borderStyle: 'border-style',
   opacity: 'opacity',
   overflow: 'overflow',
+  zIndex: 'z-index',
   whiteSpace: 'white-space',
   overflowWrap: 'overflow-wrap',
   display: 'display',
@@ -84,6 +85,7 @@ export const UNITLESS_PROPERTIES = new Set([
   'flexShrink',
   'opacity',
   'fontWeight',
+  'zIndex',
 ])
 
 export const BASE_CSS = [

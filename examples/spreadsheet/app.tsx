@@ -1104,6 +1104,20 @@ function Cell(props: { row: number; column: number }): SceneNode {
   const numeric = (): boolean => isNumericText(displayCell(ref, cells()))
   const align = (): 'left' | 'center' | 'right' =>
     format().align ?? (numeric() ? 'right' : 'left')
+  // Like a spreadsheet, a text cell may run over the empty cells to its right
+  // instead of cutting the words off; the next filled cell still stops it.
+  const spills = (): boolean => {
+    const raw = cells()[ref] ?? ''
+    if (raw === '' || raw.startsWith('=') || numeric()) return false
+    if (raw.length < 14) return false
+    const source = cells()
+    const needed = Math.ceil((raw.length * 6.6) / CELL_WIDTH)
+    for (let column = props.column + 1; column <= props.column + needed; column += 1) {
+      if (column >= COLUMNS.length) return true
+      if ((source[cellRef(props.row, column)] ?? '') !== '') return false
+    }
+    return true
+  }
   return jsx(
     'div',
     {
@@ -1128,10 +1142,14 @@ function Cell(props: { row: number; column: number }): SceneNode {
           height: ROW_HEIGHT,
           paddingLeft: 6,
           paddingRight: 6,
-          alignItems: 'center',
-          justifyContent:
+          // The cell is a column, so horizontal alignment is `alignItems` and
+          // the content is vertically centred.
+          alignItems:
             align() === 'right' ? 'flex-end' : align() === 'center' ? 'center' : 'flex-start',
-          overflow: 'hidden',
+          justifyContent: 'center',
+          overflow: spills() ? 'visible' : 'hidden',
+          position: spills() ? 'relative' : undefined,
+          zIndex: spills() ? 1 : undefined,
           borderWidth: active() ? 2 : 1,
           borderColor: active() ? ACCENT.main : showGridlines() ? office.borderSoft : office.surface,
           backgroundColor: selected ? f.fill ?? ACCENT.soft : f.fill ?? office.surface,
