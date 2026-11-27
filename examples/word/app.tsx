@@ -2,6 +2,7 @@ import '@devansharora18/tardis-ts/web'
 import {
   createSignal,
   dynamic,
+  focusNode,
   jsx,
   pasteClipboard,
   render,
@@ -227,19 +228,24 @@ function removeDoc(id: string): void {
   if (activeId() === id) setActiveId(next[0]!.id)
 }
 
+// A formatting command needs the source pane open. Open it, focus the editor
+// and carry on in the same click instead of asking for a second one.
+let sourceField: SceneNode | null = null
+
 function ensureSource(): boolean {
-  if (!sourceOpen()) {
-    setSourceOpen(true)
-    setStatus('Source opened — place the caret, then run the command again')
-    return false
-  }
+  if (sourceOpen()) return true
+  setSourceOpen(true)
+  queueMicrotask(() => {
+    if (sourceField) focusNode(sourceField.id)
+  })
   return true
 }
 
 function insertAtCaret(text: string): void {
   if (!ensureSource()) return
   const doc = active()
-  const at = Math.min(caret(), doc.content.length)
+  // With no caret yet, append at the end so the marker is easy to find.
+  const at = caret() > 0 ? Math.min(caret(), doc.content.length) : doc.content.length
   update(doc.content.slice(0, at) + text + doc.content.slice(at))
   setCaret(at + text.length)
 }
@@ -1038,7 +1044,7 @@ function SourcePane(): SceneNode {
     jsx(
       'div',
       { style: { padding: 8, flexGrow: 1, minHeight: 0 } },
-      jsx(TextField, {
+      (sourceField = jsx(TextField, {
         value: () => active().content,
         onChange: update,
         onCaretChange: setCaret,
@@ -1061,7 +1067,7 @@ function SourcePane(): SceneNode {
         borderRadius: 0,
         tabInserts: true,
         autoIndent: true,
-      })
+      }))
     ),
     jsx(
       'div',
