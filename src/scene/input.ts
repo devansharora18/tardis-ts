@@ -98,6 +98,8 @@ export interface TextFieldProps {
   onSubmit?: () => void
   onBlur?: () => void
   onFocus?: () => void
+  /** Where the caret starts when the field receives focus. */
+  caretOnFocus?: MaybeGetter<'start' | 'end' | 'select'>
   /** Theme overrides. Defaults preserve the original dark field. */
   backgroundColor?: MaybeGetter<string>
   color?: MaybeGetter<string>
@@ -514,6 +516,9 @@ export function TextField(props: TextFieldProps): SceneNode {
       onTab,
       onFocus: () => {
         setFocused(true)
+        const placement = read(props.caretOnFocus, 'start')
+        if (placement === 'select') selectAll()
+        else if (placement === 'end') collapse(value().length)
         props.onFocus?.()
       },
       onBlur: () => {

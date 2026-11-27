@@ -7,6 +7,7 @@ import {
   flushNow,
   Fragment,
   jsx,
+  TextField,
   render,
   type RenderHandle,
 } from '../../src/scene/index'
@@ -229,5 +230,19 @@ describe('web pointer release', () => {
 
     window.dispatchEvent(new window.Event('pointercancel'))
     expect(log).toEqual(['down', 'up'])
+  })
+})
+
+describe('text field caret placement', () => {
+  it('appends after a focused field when caretOnFocus is end', () => {
+    const [text, setText] = createSignal('ab')
+    const app = mount(() =>
+      jsx('div', {}, jsx(TextField, { value: () => text(), onChange: setText, caretOnFocus: 'end', ariaLabel: 'Cell' }))
+    )
+    const field = app.querySelector<HTMLElement>('[role="textbox"]')!
+    field.focus()
+    flushNow()
+    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'X', bubbles: true }))
+    expect(text()).toBe('abX')
   })
 })
