@@ -155,7 +155,11 @@ const [activeId, setActiveId] = createSignal(docs()[0]!.id)
 const [status, setStatus] = createSignal('Saved locally')
 const [query, setQuery] = createSignal('')
 const [sourceOpen, setSourceOpen] = createSignal(false)
-const [navOpen, setNavOpen] = createSignal(true)
+// The navigation pane is a column beside a 620 px page; below ~1000 px it
+// would push the page off screen, so it starts collapsed like Word's.
+const [navOpen, setNavOpen] = createSignal(
+  typeof window === 'undefined' || window.innerWidth >= 1000
+)
 const [rulerOn, setRulerOn] = createSignal(true)
 const [margin, setMargin] = createSignal(64)
 const [spacing, setSpacing] = createSignal(1.15)

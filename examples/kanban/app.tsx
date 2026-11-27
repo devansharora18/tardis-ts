@@ -777,15 +777,28 @@ function App(): ReturnType<typeof jsx> {
             style: {
               flexGrow: 1,
               flexDirection: 'row',
-              gap: 10,
-              padding: 12,
               backgroundColor: '#e6e6e6',
               minHeight: 0,
             },
           },
-          dynamic(() =>
-            filtered().map((column) =>
-              jsx(BoardColumn, { key: column.id, column })
+          jsx(
+            'div',
+            {
+              style: {
+                flexGrow: 1,
+                flexDirection: 'row',
+                gap: 10,
+                padding: 12,
+                // Columns keep their width and the board scrolls, like a real
+                // kanban board, instead of squeezing the inspector off screen.
+                overflow: 'auto',
+                minHeight: 0,
+              },
+            },
+            dynamic(() =>
+              filtered().map((column) =>
+                jsx(BoardColumn, { key: column.id, column })
+              )
             )
           ),
           dynamic(() => jsx(Inspector, {}))

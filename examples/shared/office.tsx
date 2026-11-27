@@ -858,6 +858,9 @@ export function Ribbon(props: { children: SceneNode[]; accent: Accent }): SceneN
         alignItems: 'stretch',
         paddingLeft: 6,
         paddingTop: 1,
+        // Below roughly 1100 px the full command set is wider than the window;
+        // let the ribbon scroll instead of pushing the whole app sideways.
+        overflow: 'auto',
         backgroundColor: office.chromeAlt,
         borderColor: office.borderSoft,
         borderWidth: 1,

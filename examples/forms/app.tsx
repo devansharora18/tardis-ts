@@ -62,6 +62,17 @@ const form = createForm<Values>({
 })
 
 const [status, setStatus] = createSignal('Ready to submit')
+const [viewportW, setViewportW] = createSignal(
+  typeof window !== 'undefined' ? window.innerWidth : 1280
+)
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => setViewportW(window.innerWidth))
+}
+
+function narrow(): boolean {
+  return viewportW() < 960
+}
 
 function errorCount(): number {
   return Object.values(form.errors()).filter(Boolean).length
@@ -781,15 +792,19 @@ function App(): ReturnType<typeof jsx> {
       jsx(
         'div',
         {
-          style: {
+          style: () => ({
             flexGrow: 1,
-            flexDirection: 'row',
-            justifyContent: 'center',
+            // The summary sits beside the form when there is room and below it
+            // when there is not, so neither panel is cut off.
+            flexDirection: narrow() ? 'column' : 'row',
+            alignItems: narrow() ? 'center' : undefined,
+            justifyContent: narrow() ? 'flex-start' : 'center',
             gap: 14,
             padding: 18,
+            overflow: 'auto',
             backgroundColor: '#e6e6e6',
             minHeight: 0,
-          },
+          }),
         },
         dynamic(() => (form.submitted() ? jsx(Success, {}) : jsx(FormCard, {}))),
         dynamic(() => jsx(Summary, {}))

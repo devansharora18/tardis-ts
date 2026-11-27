@@ -1285,6 +1285,9 @@ function Grid(): SceneNode {
           flexGrow: 1,
           minHeight: 0,
           position: 'relative',
+          // Ten fixed columns cannot fit a narrow window; the web host scrolls
+          // them instead of pushing the whole sheet off screen.
+          overflow: 'auto',
           backgroundColor: office.surface,
         },
         onPointerUp: () => setDragging(false),

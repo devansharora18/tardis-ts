@@ -44,7 +44,27 @@ const undoStack: Uint8Array[] = []
 const redoStack: Uint8Array[] = []
 // The stacks are plain arrays; the counter subscribes to this instead.
 const [historyVersion, setHistoryVersion] = createSignal(0)
+const [viewportW, setViewportW] = createSignal(
+  typeof window !== 'undefined' ? window.innerWidth : 1280
+)
+const [viewportH, setViewportH] = createSignal(
+  typeof window !== 'undefined' ? window.innerHeight : 800
+)
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    setViewportW(window.innerWidth)
+    setViewportH(window.innerHeight)
+  })
+}
 let last: Point | null = null
+
+// The surface stays WIDTH x HEIGHT; only its display size follows the window,
+// so the canvas is never pushed under the brush panel or off screen.
+function canvasScale(): number {
+  const availableW = viewportW() - 208 - 36 - 2
+  const availableH = viewportH() - 39 - 34 - 23 - 36
+  return Math.max(0.25, Math.min(1, availableW / WIDTH, availableH / HEIGHT))
+}
 
 function refresh(): void {
   setImage(encodePng(WIDTH, HEIGHT, surface))
@@ -58,9 +78,10 @@ function snapshot(): void {
 }
 
 function point(event: SceneEvent): Point {
+  const scale = canvasScale()
   return {
-    x: Math.min(WIDTH, Math.max(0, event.localX ?? event.x ?? 0)),
-    y: Math.min(HEIGHT, Math.max(0, event.localY ?? event.y ?? 0)),
+    x: Math.min(WIDTH, Math.max(0, (event.localX ?? event.x ?? 0) / scale)),
+    y: Math.min(HEIGHT, Math.max(0, (event.localY ?? event.y ?? 0) / scale)),
   }
 }
 
@@ -318,13 +339,13 @@ function App(): ReturnType<typeof jsx> {
           jsx(
             'div',
             {
-              style: {
-                width: WIDTH,
-                height: HEIGHT,
+              style: () => ({
+                width: Math.round(WIDTH * canvasScale()),
+                height: Math.round(HEIGHT * canvasScale()),
                 backgroundColor: '#ffffff',
                 borderWidth: 1,
                 borderColor: '#8a8886',
-              },
+              }),
             },
             jsx('img', {
               src: () => image(),
@@ -332,7 +353,10 @@ function App(): ReturnType<typeof jsx> {
               onPointerMove: onMove,
               onPointerUp: onUp,
               draggable: false,
-              style: { width: WIDTH, height: HEIGHT },
+              style: () => ({
+                width: Math.round(WIDTH * canvasScale()),
+                height: Math.round(HEIGHT * canvasScale()),
+              }),
               alt: 'Paint canvas',
             })
           )
