@@ -2,6 +2,7 @@ import '@devansharora18/tardis-ts/web'
 import {
   createSignal,
   dynamic,
+  focusNode,
   jsx,
   pasteClipboard,
   render,
@@ -258,6 +259,7 @@ const [activeSheet, setActiveSheet] = createSignal(0)
 const [anchorCell, setAnchorCell] = createSignal<CellPos>({ row: 0, column: 0 })
 const [focusCell, setFocusCell] = createSignal<CellPos>({ row: 0, column: 0 })
 const [draft, setDraft] = createSignal(seedCells().A1 ?? '')
+const [editing, setEditing] = createSignal(false)
 const [status, setStatus] = createSignal('Ready')
 const [scrollTop, setScrollTop] = createSignal(0)
 const [tab, setTab] = createSignal('home')
@@ -399,8 +401,15 @@ function redo(): void {
   setStatus('Redo')
 }
 
+function beginEdit(initial?: string): void {
+  if (initial !== undefined) setDraft(initial)
+  setEditing(true)
+  setStatus(`Editing ${activeRef()} — Enter applies, Escape cancels`)
+}
+
 function selectCell(row: number, column: number, extend = false): void {
   const next = clampCell(row, column)
+  setEditing(false)
   if (!extend) setAnchorCell(next)
   setFocusCell(next)
   const base = extend ? anchorCell() : next
@@ -1059,13 +1068,14 @@ function onGridKey(event: SceneEvent): void {
       event.preventDefault?.()
       clearRange()
       return
+    case 'F2':
+      event.preventDefault?.()
+      beginEdit()
+      return
     default:
       break
   }
-  if (key.length === 1 && !mods.alt && !command) {
-    setDraft(key)
-    setStatus(`Editing ${activeRef()} — press Enter to apply`)
-  }
+  if (key.length === 1 && !mods.alt && !command) beginEdit(key)
 }
 
 function Cell(props: { row: number; column: number }): SceneNode {
@@ -1090,6 +1100,10 @@ function Cell(props: { row: number; column: number }): SceneNode {
     {
       role: 'gridcell',
       onPointerDown: (event: SceneEvent) => {
+        if (editing()) {
+          setEditing(false)
+          commit()
+        }
         setDragging(true)
         selectCell(props.row, props.column, event.mods?.shift ?? false)
       },
@@ -1115,26 +1129,67 @@ function Cell(props: { row: number; column: number }): SceneNode {
         }
       },
     },
-    jsx(
-      'span',
-      {
-        style: () => {
-          const f = format()
-          return {
-            color: f.color ?? office.ink,
-            fontSize: 12,
-            lineHeight: 16,
-            fontWeight: f.bold ? 600 : 400,
-            fontStyle: f.italic ? 'italic' : 'normal',
-            whiteSpace: 'nowrap',
+    dynamic(() => {
+      if (!(editing() && active())) {
+        return jsx(
+          'span',
+          {
+            style: () => {
+              const f = format()
+              return {
+                color: f.color ?? office.ink,
+                fontSize: 12,
+                lineHeight: 16,
+                fontWeight: f.bold ? 600 : 400,
+                fontStyle: f.italic ? 'italic' : 'normal',
+                whiteSpace: 'nowrap',
+              }
+            },
+          },
+          dynamic(() => {
+            const value = formattedText(ref)
+            return format().underline ? underline(value) : value
+          })
+        )
+      }
+      const field = jsx(TextField, {
+        value: () => draft(),
+        onChange: setDraft,
+        onSubmit: () => {
+          setEditing(false)
+          commit('down')
+        },
+        onKeyDown: (event: SceneEvent) => {
+          if (event.key === 'Escape') {
+            event.preventDefault?.()
+            setDraft(cells()[activeRef()] ?? '')
+            setEditing(false)
+            setStatus('Ready')
+          }
+          if (event.key === 'Tab') {
+            event.preventDefault?.()
+            setEditing(false)
+            commit(event.mods?.shift ? 'left' : 'right')
           }
         },
-      },
-      dynamic(() => {
-        const value = formattedText(ref)
-        return format().underline ? underline(value) : value
+        caretOnFocus: 'end',
+        ariaLabel: ref,
+        width: CELL_WIDTH - 16,
+        height: ROW_HEIGHT - 8,
+        padding: 0,
+        lineHeight: 16,
+        fontSize: 12,
+        backgroundColor: office.surface,
+        color: office.ink,
+        placeholderColor: office.dim,
+        selectionColor: ACCENT.soft,
+        caretColor: ACCENT.main,
+        borderWidth: 0,
+        borderRadius: 0,
       })
-    )
+      queueMicrotask(() => focusNode(field.id))
+      return field
+    })
   )
 }
 
@@ -1411,7 +1466,14 @@ function FormulaBar(): SceneNode {
       onKeyDown: (event: SceneEvent) => {
         if (event.key === 'Escape') {
           setDraft(cells()[activeRef()] ?? '')
+          setEditing(false)
           setStatus('Ready')
+        }
+      },
+      onFocus: () => {
+        if (editing()) {
+          setEditing(false)
+          commit()
         }
       },
     }),
