@@ -26,6 +26,8 @@ interface PageInfo {
 }
 
 const ACCENT: Accent = accents.access
+// The brand red doubles as an error colour, so selection uses blue.
+const SELECTION: Accent = accents.outlook
 const [bytes, setBytes] = createSignal<Uint8Array | null>(null)
 const [pages, setPages] = createSignal<PageInfo[]>([])
 const [order, setOrder] = createSignal<number[]>([])
@@ -223,9 +225,9 @@ function PageList(): SceneNode {
               alignItems: 'center',
               padding: 5,
               borderRadius: 2,
-              backgroundColor: position === selected() ? ACCENT.tint : 'transparent',
+              backgroundColor: position === selected() ? SELECTION.tint : 'transparent',
               borderWidth: 1,
-              borderColor: position === selected() ? ACCENT.main : 'transparent',
+              borderColor: position === selected() ? SELECTION.main : 'transparent',
             }),
           },
           jsx('img', {
@@ -248,7 +250,7 @@ function PageList(): SceneNode {
             page.rotation
               ? jsx(
                   'span',
-                  { style: { fontSize: 9, color: ACCENT.main } },
+                  { style: { fontSize: 9, color: office.muted } },
                   `${page.rotation}°`
                 )
               : null
@@ -420,7 +422,7 @@ function EmptyState(): SceneNode {
               paddingRight: 16,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: ACCENT.main,
+              backgroundColor: SELECTION.main,
               borderRadius: 2,
             },
           },
