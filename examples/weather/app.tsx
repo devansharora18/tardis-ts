@@ -570,24 +570,56 @@ function App(): ReturnType<typeof jsx> {
               backgroundColor: '#e6e6e6',
             },
           },
-          error()
-            ? jsx(
-                'div',
-                {
-                  style: {
-                    padding: 8,
-                    backgroundColor: '#fde7e9',
-                    borderWidth: 1,
-                    borderColor: office.danger,
+          // The banner has to be its own scope or it is read once at mount and
+          // a failed request never shows.
+          dynamic(() =>
+            error()
+              ? jsx(
+                  'div',
+                  {
+                    role: 'alert',
+                    style: {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: 8,
+                      backgroundColor: '#fde7e9',
+                      borderWidth: 1,
+                      borderColor: office.danger,
+                    },
                   },
-                },
-                jsx(
-                  'span',
-                  { style: { fontSize: 10.5, color: office.danger } },
-                  error()
+                  jsx(
+                    'span',
+                    { style: { fontSize: 10.5, color: office.danger, flexGrow: 1 } },
+                    error()
+                  ),
+                  jsx(
+                    'div',
+                    {
+                      role: 'button',
+                      tabIndex: 0,
+                      onClick: () => void search(),
+                      style: {
+                        height: 22,
+                        paddingLeft: 10,
+                        paddingRight: 10,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: office.surface,
+                        borderWidth: 1,
+                        borderColor: office.danger,
+                        borderRadius: 2,
+                      },
+                    },
+                    jsx(
+                      'span',
+                      { style: { fontSize: 10.5, color: office.danger, fontWeight: 600 } },
+                      'Retry'
+                    )
+                  )
                 )
-              )
-            : null,
+              : null
+          ),
           dynamic(() => jsx(CurrentCard, {})),
           dynamic(() => jsx(ForecastStrip, {}))
         ),
