@@ -135,6 +135,26 @@ export class WebHost {
     const up = handler('up')
     window.addEventListener('pointerup', up)
     this.listeners.push({ target: window, type: 'pointerup', fn: up })
+    // A press released outside the window, or cancelled by the browser, never
+    // sends a pointerup to this page. End the drag so a stuck press cannot
+    // keep painting or selecting on the next pointermove.
+    const release = (event: Event): void => {
+      const target = event.target as Element | null
+      const element = target?.closest?.('[data-tardis-ts]') ?? null
+      const pointer = event as PointerEvent
+      dispatchEvent({
+        type: 'pointer',
+        phase: 'up',
+        node: element ? Number(element.getAttribute('data-tardis-ts')) : undefined,
+        x: pointer.clientX ?? 0,
+        y: pointer.clientY ?? 0,
+        button: pointer.button ?? 0,
+      })
+    }
+    for (const type of ['pointercancel', 'blur'] as const) {
+      window.addEventListener(type, release)
+      this.listeners.push({ target: window, type, fn: release })
+    }
     const down = handler('down')
     this.container.addEventListener('pointerdown', down)
     this.listeners.push({

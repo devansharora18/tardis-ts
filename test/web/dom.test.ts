@@ -204,3 +204,30 @@ describe('web borders', () => {
     expect(style.borderTopColor).toBe('rgb(179, 176, 173)')
   })
 })
+
+describe('web pointer release', () => {
+  it('ends a pressed drag when the browser cancels the pointer', () => {
+    const log: string[] = []
+    const app = mount(() =>
+      jsx(
+        'div',
+        {},
+        jsx('div', {
+          style: { width: 100, height: 100 },
+          onPointerDown: () => log.push('down'),
+          onPointerMove: () => log.push('move'),
+          onPointerUp: () => log.push('up'),
+        })
+      )
+    )
+    const surface = Array.from(
+      app.querySelectorAll<HTMLElement>('[data-tardis-ts]')
+    ).at(-1)!
+
+    surface.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }))
+    expect(log).toEqual(['down'])
+
+    window.dispatchEvent(new window.Event('pointercancel'))
+    expect(log).toEqual(['down', 'up'])
+  })
+})
