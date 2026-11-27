@@ -121,6 +121,8 @@ function load(): Column[] {
 const [board, setBoard] = createSignal<Column[]>(load())
 const [selectedId, setSelectedId] = createSignal('c1')
 const [query, setQuery] = createSignal('')
+const ME = 'Dana'
+const [onlyMine, setOnlyMine] = createSignal(false)
 const [status, setStatus] = createSignal('Saved locally')
 
 function persist(next: Column[], message = 'Saved locally'): void {
@@ -213,17 +215,24 @@ function save(): void {
 
 function filtered(): Column[] {
   const text = query().trim().toLowerCase()
-  if (text === '') return board()
+  const mine = onlyMine()
+  if (text === '' && !mine) return board()
   return board().map((column) => ({
     ...column,
     cards: column.cards.filter(
       (card) =>
-        card.title.toLowerCase().includes(text) ||
-        card.details.toLowerCase().includes(text) ||
-        card.tag.toLowerCase().includes(text) ||
-        card.owner.toLowerCase().includes(text)
+        (!mine || card.owner === ME) &&
+        (text === '' ||
+          card.title.toLowerCase().includes(text) ||
+          card.details.toLowerCase().includes(text) ||
+          card.tag.toLowerCase().includes(text) ||
+          card.owner.toLowerCase().includes(text))
     ),
   }))
+}
+
+function visibleCards(): number {
+  return filtered().reduce((total, column) => total + column.cards.length, 0)
 }
 
 function priorityColor(priority: CardItem['priority']): string {
@@ -269,7 +278,10 @@ function BoardHeader(): ReturnType<typeof jsx> {
       jsx(
         'span',
         { style: { fontSize: 10.5, color: office.muted } },
-        `${allCards().length} cards · 3 columns · local board`
+        dynamic(
+          () =>
+            `${visibleCards()} of ${allCards().length} cards · ${board().length} columns · local board`
+        )
       )
     ),
     jsx('div', { style: { flexGrow: 1 } }),
@@ -704,20 +716,34 @@ function App(): ReturnType<typeof jsx> {
           icon: 'grid',
           label: 'Board',
           accent: ACCENT,
-          active: true,
+          active: () => !onlyMine(),
+          onClick: () => {
+            setOnlyMine(false)
+            setStatus('Showing every card')
+          },
         }),
         jsx(ToolbarButton, {
           icon: 'list',
           label: 'My cards',
           accent: ACCENT,
-          active: false,
-          onClick: () => setStatus('All cards are visible on the board'),
+          active: () => onlyMine(),
+          onClick: () => {
+            const next = !onlyMine()
+            setOnlyMine(next)
+            setStatus(
+              next ? `Showing cards assigned to ${ME}` : 'Showing every card'
+            )
+          },
         }),
         jsx('div', { style: { flexGrow: 1 } }),
         jsx(
           'span',
           { style: { fontSize: 10.5, color: office.muted } },
-          dynamic(() => `${allCards().length} cards`)
+          dynamic(() => {
+            const visible = visibleCards()
+            const total = allCards().length
+            return visible === total ? `${total} cards` : `${visible} of ${total} cards`
+          })
         ),
       ],
     }),
@@ -729,7 +755,11 @@ function App(): ReturnType<typeof jsx> {
     statusCenter: jsx(
       'span',
       { style: { color: '#ffffff', fontSize: 10.5 } },
-      dynamic(() => `${allCards().length} cards · ${board().length} columns`)
+      dynamic(() => {
+        const visible = visibleCards()
+        const total = allCards().length
+        return `${visible === total ? `${total}` : `${visible} of ${total}`} cards · ${board().length} columns`
+      })
     ),
     statusRight: jsx(
       'span',
