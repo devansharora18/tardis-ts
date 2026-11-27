@@ -38,3 +38,30 @@ base border and text-field behavior.
 
 Native file dialogs are not implemented, so file import/export in Word, Paint,
 Images, and PDF is web-oriented; native persistence uses `localStorage`.
+
+## Interactions worth trying
+
+The examples are interaction demos, not screenshots; each one holds state and
+answers the keyboard.
+
+- **Sheet** — click a cell and type (or press F2) to edit in place; Enter and
+  Tab commit, Escape cancels; the ribbon sorts with live formulas; long notes
+  run over empty cells.
+- **Word** — the page scrolls with a visible scrollbar; B/I/U open the markdown
+  source, focus it and insert in one click; the navigation pane collapses
+  itself below 1000 px.
+- **Slides** — Present takes the keyboard immediately (arrows, Space, Escape).
+- **Board** — “My cards” filters to the current owner and the header counts
+  update; the columns scroll below 1100 px.
+- **Calendar** — times are validated (`9:30` is accepted, `25:00` is not) and
+  an empty time creates an all-day event.
+- **Paint** — the canvas scales with the window and the pointer still lands on
+  the right pixel; the undo counter tracks the stack.
+- **Chat** — the composer keeps focus across sends; the transcript is measured,
+  not estimated.
+- **Forms** — a failed submit puts the caret on the first invalid field.
+- **Weather** — a failed request shows a retry banner and keeps the last
+  forecast on screen.
+
+Every example is checked by `scripts/e2e/audit.mjs` at 1280×800 and 800×600 for
+console errors, horizontal overflow, clipped text and hit targets under 22 px.

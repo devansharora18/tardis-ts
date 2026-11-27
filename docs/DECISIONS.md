@@ -114,3 +114,14 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 108 | TextField's initial value read is untracked | A dynamic region around a field was subscribing to the field's value, rebuilding the field on every keystroke and losing focus; the field's own render still tracks the value |
 | 109 | Images accept `draggable: false` as a host attribute | Prevents the browser's native image drag from cancelling pointer streams in canvas apps; native ignores the hint |
 | 110 | The web shell ships an inline SVG favicon | Keeps app consoles free of the generic `/favicon.ico` 404 without adding a binary asset |
+| 111 | Example web tabs are named from the app shell via `document.title` | The generated shell ships one generic `<title>`; the native host has no document and skips the call |
+| 112 | Spreadsheet text spills into empty neighbours on web only | Matches spreadsheet behaviour where the host can paint over static siblings; native has no `zIndex`, so it keeps clipping |
+| 113 | Sorting shifts relative formula rows and keeps blank rows last | Moving a row without rewriting `=B2*C2` silently corrupts the sheet; `Number('')` made blank rows sort as zero |
+| 114 | An empty calendar time becomes `All day` and sorts first | Avoids a second toggle while keeping timed events in order |
+| 115 | `ToolbarButton`, `SmallCommand` and `BigCommand` accept getters for `active`/`disabled` | Components run once, so a value read at mount froze every toggle highlight |
+| 116 | The slides show focuses its surface on mount and keeps slide reads in inner scopes | Without focus no key reaches the surface; reading `index()` during mount rebuilt it per arrow key |
+| 117 | Chat transcript and Word page heights are measured on hosts with a DOM | Character-count estimates cut long messages and hid the page footer; the estimate remains the native fallback |
+| 118 | Forms stack below 960 px; the Word navigation pane starts collapsed below 1000 px | Both panels are wider than an 800 px window and cannot shrink without clipping |
+| 119 | Paint scales its canvas to the window and divides pointer coordinates by that scale | The 760 px surface cannot fit beside the brush panel at 800 px; the surface itself is unchanged |
+| 120 | A failed submit moves focus to the first invalid field | The summary told the user something was wrong but not where |
+| 121 | Weather errors render in a scoped `role="alert"` banner with Retry | The banner was read once at mount, so failures were invisible apart from the status line |

@@ -4,76 +4,58 @@ Method: every example built for web, loaded in Chrome 155 via
 `scripts/e2e/audit.mjs` at 1280×800 and 800×600, screenshotted, and measured
 for console errors, horizontal overflow, clipped text, hit targets under
 22 px, and text under 10 px. Interactive flows were then driven with
-Playwright. Screenshots: `/tmp/e2e/<app>/{wide,narrow}.png`.
+Playwright and jsdom tests.
 
-Baseline: **zero console and page errors** in all 16 apps on both viewports.
-The mechanical defects are layout and interaction, not runtime.
+Result after the pass: **all 16 apps render with zero console/page errors,
+zero horizontal overflow at 800×600, zero hit targets under 22 px, and no
+clipped text.** `/tmp/e2e/report.json` holds the raw counts.
 
-## Summary
+## Shipped
 
-| Severity | Count | Definition |
+| Was | Now | Guarded by |
 |---|---|---|
-| P1 | 10 | wrong, crashy, or unreachable |
-| P2 | 14 | real, not catastrophic |
-| P3 | 5 | polish and parity |
+| Contacts could be emptied into a stale card and an `undefined` deref | Explicit empty state; detail panes follow the list and the search | `test/examples/contacts-state.test.ts` |
+| Calculator Enter ran the focused key *and* equals (`7+2` → `7+27`) | Enter always evaluates; Space presses the focused key | `test/examples/calculator-keys.test.ts` |
+| Slides present mode ignored arrows (nothing focused) and remounted per key | The show focuses itself; the counter and canvas update in their own scopes | `test/examples/slides-present.test.ts` |
+| Calendar “Upcoming” rows drew a 2 px tag border, reading as errors | Neutral row with a coloured left bar | screenshots |
+| PDF active page used the danger red as a selection outline | Blue selection, blue primary action; red left for brand | screenshots |
+| A drag released outside the window stayed pressed | `pointercancel` and window `blur` end the drag | `test/web/dom.test.ts` |
+| Paint's undo counter never changed (plain arrays) | `historyVersion` signal drives it | `test/examples/paint-history.test.ts` |
+| Spreadsheet cells could not be typed into | In-place editor: type or F2, Enter/Tab commit, Escape cancels | `test/examples/spreadsheet-edit.test.ts` |
+| Spreadsheet sort left formulas pointing at the old row; `Number('')` sorted blanks first | Relative references shift, blanks go last | `test/examples/spreadsheet-sort.test.ts` |
+| Spreadsheet numbers were centred, not right-aligned | `alignItems` drives horizontal alignment | screenshots |
+| Long sheet notes were cut at the cell edge | Text spills over empty neighbours (web); the next filled cell stops it | `scripts/e2e/audit.mjs` clipped = 0 |
+| Kanban “Board” had no handler and “My cards” only set a status line | Real owner filter with live counts | `test/examples/kanban-filter.test.ts` |
+| Toggle buttons kept the style from mount | `active`/`disabled` accept getters | typecheck + screenshots |
+| Word quotes rendered one word per line | Quote is a wrapping row | DOM probe |
+| Word's page had no scrollbar and its height was a guess | Visible scrollbar, measured page height on web | Chrome probe |
+| Word formatting needed two clicks | Opens source, focuses it and inserts in one click | `test/examples/word-format.test.ts` |
+| Chat dropped composer focus on every send | Transcript and Send button are separate scopes; transcript measured | `test/examples/chat-composer.test.ts` |
+| Chat auto-scroll estimated height from character count | Measured transcript height | Chrome probe |
+| Forms never moved the caret after a failed submit | First invalid field takes focus | `test/examples/forms-focus.test.ts` |
+| Calendar accepted any time string | 24-hour validation, inline error, all-day events | `test/examples/calendar-time.test.ts` |
+| Weather errors were invisible (banner read once at mount) | `role="alert"` banner with Retry; last forecast kept | `test/examples/weather-error.test.ts` |
+| Five apps overflowed at 800×600 (+42 to +322 px) | Forms stack, board columns scroll, paint canvas scales, sheet/word ribbons scroll, word nav collapses | `scripts/e2e/audit.mjs` overflow = 0 |
+| Every web tab said “Tardis TS app” | Each app names its tab | Chrome probe |
+| Commands as small as 9×20 px | Every control is at least 22×22 | `scripts/e2e/audit.mjs` small = 0 |
 
-## P1 — must fix
+## Still open
 
-| # | App | Defect | Evidence |
-|---|---|---|---|
-| 1 | Contacts | Delete every contact → stale card, later `undefined` deref | `active()` returns `contacts()[0]!` |
-| 2 | Calculator | Enter in a key button double-evaluates: `7` + `+2` → `7+27` | key activation + root `onKeyDown` both fire |
-| 3 | Slides | Present mode ignores arrow keys; active element is BODY | presentation root has `tabIndex`, never focused |
-| 4 | Calendar | Upcoming rows draw a 2 px tag-coloured border on all sides → read as errors | `CalendarPane`, `borderWidth: 2` |
-| 5 | PDF | Active page outlined in `accents.access` (danger red) | `PageList`; status bar is also danger red |
-| 6 | Paint / Sheet | Release pointer off-canvas leaves the stroke/range active | `onPointerUp` only on the image |
-| 7 | Sheet | Typing into a selected cell does nothing | only the formula bar is editable |
-| 8 | Kanban | “Board” has no handler; “My cards” only sets a status line | dead controls |
-| 9 | Word | Page content below the fold has no scrollbar | `ScrollView showScrollbar: false`, 760 px page in ~580 px |
-| 10 | Forms, Kanban, Paint, Sheet, Word | Fixed widths clip at 800×600: +42, +214, +204, +322, +69 px | `audit.mjs` `overflowX` |
+Native-only limits, logged in [TODO.md](TODO.md): no horizontal scrolling in
+the native host (ribbons, grids and boards clip below ~1000 px there), the
+Word page height and the paint canvas scale rely on `window.innerWidth`, and
+`zIndex` maps on web only.
 
-## P2 — real
+Deliberate non-goals: calendar `+N` overflow popover, PDF rotation preview,
+slide text editing on the canvas, paint shape/fill tools, native file dialogs,
+IME and multiline selection in `TextField`.
 
-11. Sheet long notes clip at the cell edge (`A13` note, 245 px text in 74 px).
-12. Sheet sort moves rows without rewriting relative formula references.
-13. Word formatting buttons open the source pane and may need a second click.
-14. Chat composer loses focus after each send (remounted by `dynamic`).
-15. Chat auto-scroll is estimated from character count.
-16. Forms error summary does not focus the first bad field.
-17. Calendar `Event time` accepts any string.
-18. Calendar month cells clip at two events with a bare “+N”.
-19. Slides text is inspector-only; no thumbnail reorder.
-20. PDF rotation changes the badge only; annotation is page-scoped silently.
-21. Paint has no shapes, fill, selection, or canvas resize.
-22. Image viewer open is web-only; native shows a status only.
-23. Weather has no retry/cancel; panels clip when narrow.
-24. Counter card clips at 800×600 under the status bar.
+## Baseline before the pass
 
-## P3 — polish
+| Severity | Count |
+|---|---|
+| P1 | 10 |
+| P2 | 14 |
+| P3 | 5 |
 
-25. Native and web fonts differ (Liberation vs system stack).
-26. Unicode glyph icons (⌕ ⚙ ▶ ◐ ◉ ◢) render inconsistently across hosts.
-27. Native 1 px layout epsilon — keep it.
-28. 10–12 px headers and status bars; icon-only targets 9–17 px wide
-    (Sheet **Bold** 9×20, Word **bold** 9×20, Editor tab close 17×22,
-    Kanban **+** 16×22, Calendar delete 11×26).
-29. Generic web shell `<title>` — all 16 apps ship `Tardis TS app`.
-
-## Fix order
-
-1. The five crash/obvious P1s: contacts empty state, calculator Enter, slides
-   focus, calendar row border, PDF selection colour.
-2. Pointer release at the root (Paint + Sheet).
-3. Sheet in-cell editing; Kanban dead controls; Word scrollbar.
-4. Responsive pass for the five overflowing apps plus the clipped side panels
-   (Directory, Contacts, Slides, PDF).
-5. Chat focus, Forms error focus, Calendar validation, Sheet note overflow.
-6. Hit targets, fonts, per-app page titles.
-7. Full matrix, docs, handoff.
-
-## Non-goals
-
-- Native file dialogs (Word/Paint/Photos import-export stay web-only).
-- PDF.js parity on native.
-- IME, selection, and multiline text in the framework's `TextField`.
-- Redesigning the shared office shell's visual language.
+The original defect list is in git history (`docs/UX-AUDIT.md` at `ae5dc42`).

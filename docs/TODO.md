@@ -119,3 +119,38 @@ npx tardis-ts screenshot examples/native-counter/app.tsx -o check.png
   [BENCHMARKS.md](BENCHMARKS.md). The 100k virtualized sheet comparison is a tie,
   published in [SHEETS.md](SHEETS.md). The editor beats Zed on startup/memory/
   size and loses on features, published in [EDITORS.md](EDITORS.md).
+
+## Examples UX pass
+
+Shipped and verified: see [UX-AUDIT.md](UX-AUDIT.md). Every example runs with no
+console errors, no horizontal overflow at 800×600, and no hit target under
+22 px on the web host.
+
+### Native-only limits
+
+- The native host has no horizontal scrolling, so below roughly 1000×700 the
+  sheet ribbon, the kanban columns and the paint canvas clip. The web host
+  scrolls the ribbon and the board and scales the paint canvas.
+- Word's page height and Paint's canvas scale read `window.innerWidth`, which
+  the native host does not define; both fall back to a 1280×800 basis there.
+- `zIndex` maps to CSS only, so the spreadsheet note that spills into empty
+  cells is clipped on native.
+
+```sh
+# Check the narrow-window behaviour on a real desktop session
+cargo build --release --manifest-path native/Cargo.toml
+node dist/bin/tardis-ts.js run examples/spreadsheet/app.tsx --width 800 --height 600
+node dist/bin/tardis-ts.js run examples/kanban/app.tsx --width 800 --height 600
+node dist/bin/tardis-ts.js run examples/paint/app.tsx --width 800 --height 600
+# then the same three at --width 1440 --height 900
+```
+
+### Remaining example work
+
+- Calendar month cells: overflow popover for the third event, click-through.
+- PDF: rotate the preview itself; state the page scope of an annotation in the UI.
+- Slides: edit title and body on the canvas; drag-reorder thumbnails.
+- Paint: line, shape and fill tools; canvas resize.
+- Image viewer: native file dialog (open is web-only today).
+- Weather: cancel an in-flight request (Retry is implemented).
+- Native screenshot parity for the eight examples changed in this pass.
