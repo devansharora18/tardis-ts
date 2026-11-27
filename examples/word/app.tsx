@@ -160,6 +160,8 @@ const [rulerOn, setRulerOn] = createSignal(true)
 const [margin, setMargin] = createSignal(64)
 const [spacing, setSpacing] = createSignal(1.15)
 const [bodySize, setBodySize] = createSignal(16)
+// Measured page height on hosts with a DOM; the estimate covers native.
+const [measuredPage, setMeasuredPage] = createSignal(0)
 const [caret, setCaret] = createSignal(0)
 const [tab, setTab] = createSignal('home')
 const [viewportH, setViewportH] = createSignal(
@@ -465,6 +467,40 @@ function PageTable(props: { rows: string[][] }): SceneNode {
   )
 }
 
+// The scroll view needs the page height before layout runs. Estimate it from
+// the block typography; over-estimating leaves slack at the end, while
+// under-estimating would make the last lines unreachable.
+function pageHeight(): number {
+  const blocks = parseMarkdown(active().content)
+  const body = Math.round(bodySize() * 1.5 * spacing())
+  const width = PAGE_WIDTH - margin() * 2 - 2
+  const lines = (text: string, averageChar: number): number =>
+    Math.max(1, Math.ceil(text.length / Math.max(8, Math.floor(width / averageChar))))
+  let height = margin() * 2 + 2 + 44
+  for (const block of blocks) {
+    if (block.type === 'h1') height += lines(block.text, 16) * 38 + 12
+    else if (block.type === 'h2') height += lines(block.text, 11.5) * 29 + 23
+    else if (block.type === 'h3') height += lines(block.text, 9) * 24 + 17
+    else if (block.type === 'li') height += lines(block.text, 8) * body + 6
+    else if (block.type === 'quote') height += lines(block.text, 8) * body + 24
+    else if (block.type === 'code') height += (block.text.split('\n').length) * 18 + 26
+    else if (block.type === 'table') height += (block.rows?.length ?? 0) * 29 + 20
+    else if (block.type === 'rule') height += 29
+    else height += lines(block.text, 8) * body + 8
+  }
+  // Wrapping is approximate; the extra fifth keeps the last lines reachable,
+  // which is what a hidden bottom edge cost the reader before.
+  return Math.max(760, Math.round(height * 1.2))
+}
+
+function measurePage(): void {
+  if (typeof document === 'undefined') return
+  queueMicrotask(() => {
+    const page = document.querySelector('[aria-label="Document page"]')
+    if (page instanceof HTMLElement) setMeasuredPage(page.offsetHeight)
+  })
+}
+
 function PageContent(): SceneNode {
   const doc = active()
   const blocks = parseMarkdown(doc.content)
@@ -474,7 +510,7 @@ function PageContent(): SceneNode {
     lineHeight: Math.round(bodySize() * 1.5 * spacing()),
     color: '#262626',
   }
-  return jsx(
+  const page = jsx(
     'div',
     { style: { flexGrow: 1 } },
     ...blocks.map((block: Block, index) => {
@@ -552,6 +588,9 @@ function PageContent(): SceneNode {
           {
             key: index,
             style: {
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'baseline',
               paddingLeft: 14,
               paddingTop: 3,
               paddingBottom: 3,
@@ -642,6 +681,8 @@ function PageContent(): SceneNode {
       )
     )
   )
+  measurePage()
+  return page
 }
 
 function Ruler(): SceneNode {
@@ -1490,8 +1531,8 @@ function App(): ReturnType<typeof jsx> {
           ),
           jsx(ScrollView, {
             height: canvasHeight(),
-            contentHeight: 860,
-            showScrollbar: false,
+            contentHeight: () => (measuredPage() > 0 ? measuredPage() : pageHeight()) + 40,
+            showScrollbar: true,
             children: [
               jsx(
                 'div',
@@ -1505,6 +1546,8 @@ function App(): ReturnType<typeof jsx> {
                 jsx(
                   'div',
                   {
+                    role: 'document',
+                    'aria-label': 'Document page',
                     style: {
                       width: PAGE_WIDTH,
                       minHeight: 760,
