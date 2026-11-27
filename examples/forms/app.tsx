@@ -3,10 +3,12 @@ import {
   createForm,
   createSignal,
   dynamic,
+  focusNode,
   jsx,
   render,
   TextField,
   type SceneEvent,
+  type SceneNode,
 } from '@devansharora18/tardis-ts/scene'
 import {
   accents,
@@ -86,10 +88,31 @@ function step(): number {
   return 3
 }
 
+// Field nodes by key, so a failed submit can put the caret on the first one.
+const inputs: Record<string, SceneNode> = {}
+
+function tracked(key: string, node: SceneNode): SceneNode {
+  inputs[key] = node
+  return node
+}
+
+const FIELD_ORDER = ['name', 'email', 'company'] as const
+
+function focusFirstError(): void {
+  const first = FIELD_ORDER.find((key) => form.errors()[key])
+  const node = first ? inputs[first] : undefined
+  if (node) focusNode(node.id)
+}
+
 function submitForm(): void {
   setStatus('Checking the form…')
   void form.submit().then(() => {
-    setStatus(form.submitted() ? 'Account created' : `${errorCount()} field(s) need attention`)
+    if (form.submitted()) {
+      setStatus('Account created')
+      return
+    }
+    focusFirstError()
+    setStatus(`${errorCount()} field(s) need attention`)
   })
 }
 
@@ -499,7 +522,7 @@ function FormCard(): ReturnType<typeof jsx> {
         required: true,
         width: 280,
         error: () => (form.touched().name ? form.errors().name : undefined),
-      }, jsx(TextField, {
+      }, tracked('name', jsx(TextField, {
         value: () => name.value(),
         onChange: name.onChange,
         onBlur: name.onBlur,
@@ -521,13 +544,13 @@ function FormCard(): ReturnType<typeof jsx> {
             : office.borderStrong,
         borderRadius: 2,
         placeholder: 'Ada Lovelace',
-      })),
+      }))),
       jsx(Field, {
         label: 'Work email',
         required: true,
         width: 280,
         error: () => (form.touched().email ? form.errors().email : undefined),
-      }, jsx(TextField, {
+      }, tracked('email', jsx(TextField, {
         value: () => email.value(),
         onChange: email.onChange,
         onBlur: email.onBlur,
@@ -549,7 +572,7 @@ function FormCard(): ReturnType<typeof jsx> {
             : office.borderStrong,
         borderRadius: 2,
         placeholder: 'ada@company.com',
-      }))
+      })))
     ),
     jsx(
       'div',
@@ -559,7 +582,7 @@ function FormCard(): ReturnType<typeof jsx> {
         required: true,
         width: 280,
         error: () => (form.touched().company ? form.errors().company : undefined),
-      }, jsx(TextField, {
+      }, tracked('company', jsx(TextField, {
         value: () => company.value(),
         onChange: company.onChange,
         onBlur: company.onBlur,
@@ -581,7 +604,7 @@ function FormCard(): ReturnType<typeof jsx> {
             : office.borderStrong,
         borderRadius: 2,
         placeholder: 'Analytical Engines',
-      })),
+      }))),
       jsx(Field, {
         label: 'Role',
         width: 280,
