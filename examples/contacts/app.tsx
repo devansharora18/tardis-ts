@@ -68,7 +68,7 @@ function load(): Contact[] {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (!stored) return seed
     const parsed = JSON.parse(stored) as Contact[]
-    if (!Array.isArray(parsed) || parsed.length === 0) return seed
+    if (!Array.isArray(parsed)) return seed
     return parsed.filter(
       (contact) =>
         contact &&
@@ -81,12 +81,15 @@ function load(): Contact[] {
 }
 
 const [contacts, setContacts] = createSignal<Contact[]>(load())
-const [activeId, setActiveId] = createSignal(contacts()[0]!.id)
+const [activeId, setActiveId] = createSignal(contacts()[0]?.id ?? '')
 const [query, setQuery] = createSignal('')
 const [status, setStatus] = createSignal('Saved locally')
 
-function active(): Contact {
-  return contacts().find((contact) => contact.id === activeId()) ?? contacts()[0]!
+// The detail panes follow the list, so an empty search shows the same empty
+// state instead of a contact the list is hiding.
+function active(): Contact | undefined {
+  const visible = filtered()
+  return visible.find((contact) => contact.id === activeId()) ?? visible[0]
 }
 
 function persist(next: Contact[], message = 'Saved locally'): void {
@@ -116,6 +119,7 @@ function add(): void {
     phone: '',
     company: '',
   }
+  setQuery('')
   persist([contact, ...contacts()], 'Contact added')
   setActiveId(contact.id)
 }
@@ -123,7 +127,7 @@ function add(): void {
 function remove(id: string): void {
   const next = contacts().filter((contact) => contact.id !== id)
   persist(next, 'Contact deleted')
-  if (activeId() === id && next.length > 0) setActiveId(next[0]!.id)
+  if (activeId() === id) setActiveId(next[0]?.id ?? '')
 }
 
 function filtered(): Contact[] {
@@ -310,6 +314,60 @@ function ContactList(): ReturnType<typeof jsx> {
 
 function ContactCard(): ReturnType<typeof jsx> {
   const contact = active()
+  if (!contact) {
+    const nothing = contacts().length === 0
+    return jsx(
+      'div',
+      {
+        style: {
+          flexGrow: 1,
+          padding: 26,
+          gap: 6,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f7f8fa',
+          minWidth: 0,
+        },
+      },
+      jsx(
+        'span',
+        { style: { fontSize: 15, fontWeight: 600, color: office.ink } },
+        nothing ? 'No contacts yet' : 'No matches'
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 11.5, color: office.muted } },
+        nothing
+          ? 'Add a contact to start this directory.'
+          : 'Try a different name, company, or role.'
+      ),
+      nothing
+        ? jsx(
+            'div',
+            {
+              role: 'button',
+              tabIndex: 0,
+              onClick: add,
+              style: {
+                marginTop: 8,
+                height: 28,
+                paddingLeft: 14,
+                paddingRight: 14,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: ACCENT.main,
+                borderRadius: 2,
+              },
+            },
+            jsx(
+              'span',
+              { style: { fontSize: 11, fontWeight: 600, color: '#ffffff' } },
+              'New contact'
+            )
+          )
+        : null
+    )
+  }
   return jsx(
     'div',
     {
@@ -411,7 +469,7 @@ function ContactCard(): ReturnType<typeof jsx> {
       jsx(
         'span',
         { style: { fontSize: 11, color: office.muted, lineHeight: 16 } },
-        `Last edited in this workbook. ${contact.name.split(' ')[0]} is in the Work directory and receives product updates.`
+        `Last edited in this directory. ${contact.name.split(' ')[0]} is in the Work group and receives product updates.`
       ),
       jsx(
         'div',
@@ -454,6 +512,35 @@ function ContactCard(): ReturnType<typeof jsx> {
 }
 
 function Editor(): ReturnType<typeof jsx> {
+  const contact = active()
+  if (!contact) {
+    return jsx(
+      'div',
+      {
+        style: {
+          width: 250,
+          minWidth: 250,
+          padding: 10,
+          gap: 6,
+          backgroundColor: office.chrome,
+          borderColor: office.borderSoft,
+          borderWidth: 1,
+        },
+      },
+      jsx(
+        'span',
+        { style: { fontSize: 10, fontWeight: 600, color: office.muted } },
+        'EDIT CONTACT'
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 10.5, color: office.dim, lineHeight: 15 } },
+        contacts().length === 0
+          ? 'No contact selected. Add one to edit its details.'
+          : 'No contact matches this filter.'
+      )
+    )
+  }
   return jsx(
     'div',
     {
@@ -486,7 +573,7 @@ function Editor(): ReturnType<typeof jsx> {
         { key, style: { gap: 2 } },
         jsx('span', { style: { fontSize: 9, color: office.muted } }, label),
         jsx(TextField, {
-          value: () => String(active()[key] ?? ''),
+          value: () => String(contact[key] ?? ''),
           onChange: (value) => update({ [key]: value } as Partial<Contact>),
           ariaLabel: label,
           width: 226,
@@ -511,7 +598,7 @@ function Editor(): ReturnType<typeof jsx> {
       {
         role: 'button',
         tabIndex: 0,
-        onClick: () => remove(activeId()),
+        onClick: () => remove(contact.id),
         style: {
           height: 26,
           alignItems: 'center',
