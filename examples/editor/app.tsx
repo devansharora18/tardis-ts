@@ -339,6 +339,8 @@ function IconButton(props: {
 }
 
 function App(): ReturnType<typeof jsx> {
+  // The web shell ships a generic <title>; name the tab after the app.
+  if (typeof document !== 'undefined') document.title = 'Tardis Code'
   const info = (): { line: number; column: number } => caretInfo()
   const filteredCommands = (): Command[] => {
     const text = query().trim().toLowerCase()
@@ -728,8 +730,10 @@ function App(): ReturnType<typeof jsx> {
                     'aria-label': `Close ${file.name}`,
                     onClick: () => closeFile(file.id),
                     style: {
-                      paddingLeft: 6,
-                      paddingRight: 4,
+                      width: 22,
+                      height: 22,
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       color: '#9d9d9d',
                       fontSize: 12,
                     },

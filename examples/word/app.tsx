@@ -925,7 +925,14 @@ function NavigationPane(): SceneNode {
                   tabIndex: 0,
                   'aria-label': `Delete ${doc.title}`,
                   onClick: () => removeDoc(doc.id),
-                  style: { fontSize: 12, color: office.dim, padding: 2 },
+                  style: {
+                    width: 22,
+                    height: 22,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 12,
+                    color: office.dim,
+                  },
                 },
                 '×'
               )

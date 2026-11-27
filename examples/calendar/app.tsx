@@ -738,7 +738,7 @@ function Inspector(): ReturnType<typeof jsx> {
               tabIndex: 0,
               'aria-label': `Delete ${event.title}`,
               onClick: () => remove(event.id),
-              style: { fontSize: 12, color: office.dim, padding: 2 },
+              style: { fontSize: 12, color: office.dim, padding: 2, width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
             },
             '×'
           )

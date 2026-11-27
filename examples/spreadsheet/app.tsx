@@ -1523,7 +1523,7 @@ function SheetTabs(): SceneNode {
         'aria-label': 'Previous sheet',
         onClick: () => switchSheet(activeSheet() - 1),
         style: {
-          width: 20,
+          width: 22,
           height: 22,
           alignItems: 'center',
           justifyContent: 'center',
@@ -1539,7 +1539,7 @@ function SheetTabs(): SceneNode {
         'aria-label': 'Next sheet',
         onClick: () => switchSheet(activeSheet() + 1),
         style: {
-          width: 20,
+          width: 22,
           height: 22,
           alignItems: 'center',
           justifyContent: 'center',
@@ -1617,8 +1617,8 @@ function fillSwatches(): SceneNode {
         'aria-label': `Fill ${color}`,
         onClick: () => applyFormat({ fill: color }),
         style: {
-          width: 14,
-          height: 14,
+          width: 22,
+          height: 22,
           backgroundColor: color,
           borderWidth: 1,
           borderColor: color === '#ffffff' ? office.border : color,
@@ -1634,8 +1634,8 @@ function fillSwatches(): SceneNode {
         'aria-label': 'No fill',
         onClick: () => applyFormat({ fill: undefined }),
         style: {
-          width: 16,
-          height: 14,
+          width: 24,
+          height: 22,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: office.surface,

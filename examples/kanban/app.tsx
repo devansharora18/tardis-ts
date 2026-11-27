@@ -389,7 +389,7 @@ function BoardColumn(props: { column: Column }): ReturnType<typeof jsx> {
           role: 'button',
           tabIndex: 0,
           onClick: () => addCard(props.column.id),
-          style: { fontSize: 14, color: ACCENT.main, paddingLeft: 4, paddingRight: 4 },
+          style: { fontSize: 14, color: ACCENT.main, width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
         },
         '+'
       )

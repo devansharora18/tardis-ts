@@ -745,6 +745,11 @@ export function flag(value: boolean | (() => boolean) | undefined): boolean {
   return typeof value === 'function' ? value() : value === true
 }
 
+/** The web shell ships a generic <title>; name the tab after the app. */
+export function setDocumentTitle(title: string): void {
+  if (typeof document !== 'undefined') document.title = title
+}
+
 export function BigCommand(props: {
   icon: IconName
   label: string
@@ -819,7 +824,9 @@ export function SmallCommand(props: {
       },
       style: () => ({
         width: props.width,
-        height: 20,
+        height: 22,
+        minWidth: 22,
+        flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
@@ -892,6 +899,8 @@ export function ToolbarButton(props: {
       style: () => ({
         width: props.width,
         height: 27,
+        minWidth: 27,
+        flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 5,
@@ -966,6 +975,7 @@ export function DesktopApp(props: {
   zoom?: number | (() => number)
   children: SceneNode | SceneNode[]
 }): SceneNode {
+  setDocumentTitle(props.app)
   return jsx(
     'div',
     {
@@ -1090,6 +1100,7 @@ export function OfficeApp(props: {
   zoom?: number | (() => number)
   children: SceneNode | SceneNode[]
 }): SceneNode {
+  setDocumentTitle(props.app)
   return jsx(
     'div',
     {
