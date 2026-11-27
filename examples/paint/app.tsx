@@ -42,6 +42,8 @@ const [drawing, setDrawing] = createSignal(false)
 const [status, setStatus] = createSignal('Ready')
 const undoStack: Uint8Array[] = []
 const redoStack: Uint8Array[] = []
+// The stacks are plain arrays; the counter subscribes to this instead.
+const [historyVersion, setHistoryVersion] = createSignal(0)
 let last: Point | null = null
 
 function refresh(): void {
@@ -52,6 +54,7 @@ function snapshot(): void {
   undoStack.push(surface.slice())
   if (undoStack.length > 20) undoStack.shift()
   redoStack.length = 0
+  setHistoryVersion((value) => value + 1)
 }
 
 function point(event: SceneEvent): Point {
@@ -102,6 +105,7 @@ function undo(): void {
   }
   redoStack.push(surface.slice())
   surface = previous
+  setHistoryVersion((value) => value + 1)
   refresh()
   setStatus('Undone')
 }
@@ -114,6 +118,7 @@ function redo(): void {
   }
   undoStack.push(surface.slice())
   surface = next
+  setHistoryVersion((value) => value + 1)
   refresh()
   setStatus('Redone')
 }
@@ -380,7 +385,10 @@ function App(): ReturnType<typeof jsx> {
           jsx(
             'span',
             { style: { fontSize: 11, color: office.ink } },
-            dynamic(() => `${undoStack.length} undo · ${redoStack.length} redo`)
+            dynamic(() => {
+              historyVersion()
+              return `${undoStack.length} undo · ${redoStack.length} redo`
+            })
           ),
           jsx('div', { style: { flexGrow: 1 } }),
           jsx(
