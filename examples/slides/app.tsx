@@ -2,6 +2,7 @@ import '@devansharora18/tardis-ts/web'
 import {
   createSignal,
   dynamic,
+  focusNode,
   jsx,
   render,
   TextField,
@@ -648,7 +649,7 @@ function presentBar(): SceneNode {
     jsx(
       'span',
       { style: { fontSize: 11, color: office.ink } },
-      `${index() + 1} / ${slides().length}`
+      dynamic(() => `${index() + 1} / ${slides().length}`)
     ),
     jsx(
       'div',
@@ -671,7 +672,7 @@ function presentBar(): SceneNode {
 }
 
 function Presentation(): SceneNode {
-  return jsx(
+  const shell = jsx(
     'div',
     {
       tabIndex: 0,
@@ -703,15 +704,24 @@ function Presentation(): SceneNode {
           borderColor: '#2c2c2c',
         },
       },
-      jsx(SlideCanvas, {
-        slide: active(),
-        width: 1000,
-        height: 562,
-        big: true,
-      })
+      // Keep the slide read inside its own scope: reading `index()` while the
+      // presentation mounts would subscribe the editor/show switch to it and
+      // rebuild the whole surface on every arrow key, dropping focus.
+      dynamic(() =>
+        jsx(SlideCanvas, {
+          slide: active(),
+          width: 1000,
+          height: 562,
+          big: true,
+        })
+      )
     ),
     presentBar()
   )
+  // The editor's Present button unmounts with its subtree, so the show mounts
+  // with no focus and arrow keys never reach this surface.
+  queueMicrotask(() => focusNode(shell.id))
+  return shell
 }
 
 function homeRibbon(): SceneNode {
