@@ -99,11 +99,13 @@ function updateConfig(patch: Partial<ChatConfig>): void {
 }
 
 function scrollToBottom(): void {
-  const height = messages().reduce(
-    (sum, message) => sum + 42 + Math.ceil(message.content.length / 72) * 18,
-    0
-  )
-  setScrollTop(height)
+  const go = (): void => setScrollTop(contentHeight())
+  // Two frames so the new bubble is laid out and measured before scrolling.
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => requestAnimationFrame(go))
+  } else {
+    go()
+  }
 }
 
 async function send(): Promise<void> {
@@ -148,7 +150,7 @@ function newChat(): void {
   setScrollTop(0)
 }
 
-function contentHeight(): number {
+function estimatedContentHeight(): number {
   return Math.max(
     260,
     messages().reduce(
@@ -157,6 +159,24 @@ function contentHeight(): number {
       40
     )
   )
+}
+
+// The transcript is wrapped text, so only a host can measure it exactly. The
+// character estimate remains the fallback for native.
+const [measuredTranscript, setMeasuredTranscript] = createSignal(0)
+
+function contentHeight(): number {
+  return Math.max(260, measuredTranscript() || estimatedContentHeight())
+}
+
+function measureTranscript(): void {
+  if (typeof document === 'undefined') return
+  queueMicrotask(() => {
+    const transcript = document.querySelector('[aria-label="Transcript"]')
+    if (transcript instanceof HTMLElement) {
+      setMeasuredTranscript(transcript.offsetHeight + 32)
+    }
+  })
 }
 
 function Sidebar(): ReturnType<typeof jsx> {
@@ -426,45 +446,56 @@ function Conversation(): ReturnType<typeof jsx> {
       )
     ),
     jsx(ScrollView, {
-      height: Math.max(260, viewportH() - 260),
-      contentHeight: contentHeight(),
+      height: () => Math.max(260, viewportH() - 260),
+      contentHeight: () => contentHeight(),
       scrollTop: () => scrollTop(),
       onScroll: setScrollTop,
       showScrollbar: true,
       children: [
-        jsx(
-          'div',
-          { style: { padding: 16, gap: 10 } },
-          ...messages().map((message, index) =>
-            jsx(MessageBubble, { key: index, message, index })
-          ),
-          loading()
-            ? jsx(
-                'span',
-                { style: { fontSize: 10, color: office.muted, paddingLeft: 34 } },
-                'Waiting for the model…'
-              )
-            : null,
-          error()
-            ? jsx(
-                'div',
-                {
-                  style: {
-                    padding: 8,
-                    backgroundColor: '#fde7e9',
-                    borderWidth: 1,
-                    borderColor: office.danger,
-                    borderRadius: 2,
-                  },
-                },
-                jsx(
+        // Keep the transcript in its own scope. Reading messages here would
+        // subscribe the pane around it and remount the composer on every send,
+        // which drops focus mid-conversation.
+        dynamic(() => {
+          const transcript = jsx(
+            'div',
+            {
+              role: 'log',
+              'aria-label': 'Transcript',
+              style: { padding: 16, gap: 10 },
+            },
+            ...messages().map((message, index) =>
+              jsx(MessageBubble, { key: index, message, index })
+            ),
+            loading()
+              ? jsx(
                   'span',
-                  { style: { fontSize: 10.5, color: office.danger } },
-                  error()
+                  { style: { fontSize: 10, color: office.muted, paddingLeft: 34 } },
+                  'Waiting for the model…'
                 )
-              )
-            : null
-        ),
+              : null,
+            error()
+              ? jsx(
+                  'div',
+                  {
+                    style: {
+                      padding: 8,
+                      backgroundColor: '#fde7e9',
+                      borderWidth: 1,
+                      borderColor: office.danger,
+                      borderRadius: 2,
+                    },
+                  },
+                  jsx(
+                    'span',
+                    { style: { fontSize: 10.5, color: office.danger } },
+                    error()
+                  )
+                )
+              : null
+          )
+          measureTranscript()
+          return transcript
+        }),
       ],
     }),
     jsx(
@@ -513,19 +544,19 @@ function Conversation(): ReturnType<typeof jsx> {
             role: 'button',
             tabIndex: 0,
             onClick: () => void send(),
-            style: {
+            style: () => ({
               width: 82,
               height: 34,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: loading() ? office.muted : ACCENT.main,
               borderRadius: 3,
-            },
+            }),
           },
           jsx(
             'span',
             { style: { fontSize: 11.5, color: '#ffffff', fontWeight: 600 } },
-            loading() ? 'Sending…' : 'Send'
+            dynamic(() => (loading() ? 'Sending…' : 'Send'))
           )
         )
       ),
