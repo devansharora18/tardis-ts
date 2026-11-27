@@ -28,6 +28,7 @@ import {
   columnName,
   displayCell,
   parseRef,
+  shiftFormula,
   type Cells,
 } from './formula'
 
@@ -713,7 +714,10 @@ function aggregate(
 
 function rowKey(row: number, keyColumn: number, source: Cells): { text: string; number: number | null } {
   const text = displayCell(cellRef(row, keyColumn), source)
-  const number = Number(text)
+  // Number('') is 0, which would sort blank rows ahead of real data.
+  const trimmed = text.trim()
+  if (trimmed === '') return { text: '', number: null }
+  const number = Number(trimmed)
   return { text, number: Number.isFinite(number) ? number : null }
 }
 
@@ -738,7 +742,7 @@ function sortRange(direction: 1 | -1): void {
   }
   snapshot()
   const source = cells()
-  const data: Array<{ key: { text: string; number: number | null }; data: RowData }> = []
+  const data: Array<{ key: { text: string; number: number | null }; data: RowData; from: number }> = []
   for (let row = r.top + header; row <= r.bottom; row += 1) {
     const rowCells: Array<string | undefined> = []
     const rowFormats: Array<CellFormat | undefined> = []
@@ -750,9 +754,14 @@ function sortRange(direction: 1 | -1): void {
     data.push({
       key: rowKey(row, keyColumn, source),
       data: { cells: rowCells, formats: rowFormats },
+      from: row,
     })
   }
+  const blank = (entry: (typeof data)[number]): boolean =>
+    entry.key.number === null && entry.key.text.trim() === ''
   data.sort((a, b) => {
+    // Blank rows stay at the bottom whichever direction is chosen.
+    if (blank(a) !== blank(b)) return blank(a) ? 1 : -1
     if (a.key.number !== null && b.key.number !== null) {
       return (a.key.number - b.key.number) * direction
     }
@@ -774,7 +783,7 @@ function sortRange(direction: 1 | -1): void {
         const ref = cellRef(row, column)
         const value = rowEntry.data.cells[column - r.left]
         const format = rowEntry.data.formats[column - r.left]
-        if (value !== undefined) nextCells[ref] = value
+        if (value !== undefined) nextCells[ref] = shiftFormula(value, row - rowEntry.from)
         if (format) nextFormats[ref] = format
       }
     })

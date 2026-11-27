@@ -224,3 +224,23 @@ export function cellValue(ref: string, cells: Cells): number | null {
     return null
   }
 }
+
+/**
+ * Shift the relative row references in a formula, as a spreadsheet does when a
+ * row moves. `$` pins a reference; column references are untouched because
+ * sorting moves rows within fixed columns.
+ */
+export function shiftFormula(formula: string, delta: number): string {
+  if (delta === 0 || !formula.startsWith('=')) return formula
+  return formula.replace(
+    /(^|[^A-Za-z0-9$])(\$?)([A-Za-z]{1,2})(\$?)(\d+)/g,
+    (match, lead: string, colPin: string, column: string, rowPin: string, row: string) => {
+      if (rowPin === '$') return match
+      // Only this sheet's columns count, so names such as LOG10 stay whole.
+      if (!/^[A-J]{1,2}$/i.test(column)) return match
+      const next = Number(row) + delta
+      if (next < 1) return match
+      return `${lead}${colPin}${column}${rowPin}${next}`
+    }
+  )
+}
