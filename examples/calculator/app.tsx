@@ -75,23 +75,90 @@ function press(key: string): void {
     return
   }
   if (key === '=') {
-    const value = calculate(expression())
+    const source = expression()
+    const value = calculate(source)
     setResult(value)
     if (value !== 'Error') {
       const entry: Entry = {
         id: `calc-${Date.now()}`,
-        expression: expression(),
+        expression: source,
         result: value,
       }
       saveHistory([entry, ...history()].slice(0, 30))
       setExpression(value)
-      setStatus(`${expression()} = ${value}`)
+      setStatus(`${source} = ${value}`)
     } else {
-      setStatus('Invalid expression')
+      setStatus(source === '' ? 'Nothing to evaluate' : 'Invalid expression')
     }
     return
   }
   setExpression((value) => value + key)
+}
+
+function routeKey(key: string): void {
+  if (/^[0-9.+\-*/()%]$/.test(key)) press(key)
+  else if (key === 'Backspace') press('⌫')
+  else if (key === 'Escape') press('C')
+  else if (key === 'x' || key === 'X') press('*')
+}
+
+// Enter always evaluates, whatever control has focus; Space activates the
+// focused control. Without a handler on the control itself the framework
+// activates it on Enter as well, so `7`, `+2`, Enter became `7+27`.
+function controlKey(action?: () => void) {
+  return (event: SceneEvent) => {
+    const key = event.key ?? ''
+    if (key === 'Enter') {
+      event.preventDefault?.()
+      press('=')
+      return
+    }
+    if (key === ' ') {
+      if (!action) return
+      event.preventDefault?.()
+      action()
+      return
+    }
+    routeKey(key)
+  }
+}
+
+function memoryAction(label: string): void {
+  if (label === 'MC') {
+    setMemory(null)
+    setStatus('Memory cleared')
+    return
+  }
+  if (label === 'MR') {
+    recallMemory()
+    return
+  }
+  const value = Number(result())
+  if (!Number.isFinite(value)) {
+    setStatus('Result is not a number')
+    return
+  }
+  if (label === 'MS') {
+    setMemory(value)
+    setStatus('Stored in memory')
+  } else if (label === 'M+') {
+    setMemory((current) => (current ?? 0) + value)
+    setStatus('Added to memory')
+  } else if (label === 'M−') {
+    setMemory((current) => (current ?? 0) - value)
+    setStatus('Subtracted from memory')
+  }
+}
+
+function recall(entry: Entry): void {
+  setExpression(entry.result)
+  setResult(entry.result)
+  setStatus('History recalled')
+}
+
+function clearHistory(): void {
+  saveHistory([])
+  setStatus('History cleared')
 }
 
 function recallMemory(): void {
@@ -165,6 +232,7 @@ function Keypad(): ReturnType<typeof jsx> {
               tabIndex: 0,
               'aria-label': entry.key,
               onClick: () => press(mapped(entry.key)),
+              onKeyDown: controlKey(() => press(mapped(entry.key))),
               style: {
                 flexGrow: 1,
                 height: 44,
@@ -230,34 +298,8 @@ function CalculatorCard(): ReturnType<typeof jsx> {
             key: label,
             role: 'button',
             tabIndex: 0,
-            onClick: () => {
-              if (label === 'MC') {
-                setMemory(null)
-                setStatus('Memory cleared')
-              }
-              if (label === 'MR') recallMemory()
-              if (label === 'MS') {
-                const value = Number(result())
-                if (Number.isFinite(value)) {
-                  setMemory(value)
-                  setStatus('Stored in memory')
-                }
-              }
-              if (label === 'M+') {
-                const value = Number(result())
-                if (Number.isFinite(value)) {
-                  setMemory((current) => (current ?? 0) + value)
-                  setStatus('Added to memory')
-                }
-              }
-              if (label === 'M−') {
-                const value = Number(result())
-                if (Number.isFinite(value)) {
-                  setMemory((current) => (current ?? 0) - value)
-                  setStatus('Subtracted from memory')
-                }
-              }
-            },
+            onClick: () => memoryAction(label),
+            onKeyDown: controlKey(() => memoryAction(label)),
             style: {
               flexGrow: 1,
               height: 22,
@@ -321,7 +363,7 @@ function CalculatorCard(): ReturnType<typeof jsx> {
     jsx(
       'span',
       { style: { fontSize: 9, color: office.dim, textAlign: 'center' } },
-      'Keyboard: digits, operators, Enter, Backspace, Escape'
+      'Keyboard: digits and operators anywhere · Enter evaluates · Space presses the focused key'
     )
   )
 }
@@ -353,10 +395,8 @@ function HistoryPanel(): ReturnType<typeof jsx> {
         {
           role: 'button',
           tabIndex: 0,
-          onClick: () => {
-            saveHistory([])
-            setStatus('History cleared')
-          },
+          onClick: clearHistory,
+          onKeyDown: controlKey(clearHistory),
           style: { fontSize: 9.5, color: ACCENT.main },
         },
         'Clear'
@@ -377,11 +417,8 @@ function HistoryPanel(): ReturnType<typeof jsx> {
                 key: entry.id,
                 role: 'button',
                 tabIndex: 0,
-                onClick: () => {
-                  setExpression(entry.result)
-                  setResult(entry.result)
-                  setStatus('History recalled')
-                },
+                onClick: () => recall(entry),
+                onKeyDown: controlKey(() => recall(entry)),
                 style: {
                   padding: 7,
                   gap: 2,
@@ -480,14 +517,7 @@ function App(): ReturnType<typeof jsx> {
         'div',
         {
           tabIndex: 0,
-          onKeyDown: (event: SceneEvent) => {
-            const key = event.key ?? ''
-            if (/^[0-9.+\-*/()%]$/.test(key)) press(key)
-            else if (key === 'Enter') press('=')
-            else if (key === 'Backspace') press('⌫')
-            else if (key === 'Escape') press('C')
-            else if (key === 'x' || key === 'X') press('*')
-          },
+          onKeyDown: controlKey(),
           style: {
             flexGrow: 1,
             flexDirection: 'row',
