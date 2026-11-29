@@ -12,8 +12,8 @@
   clippy (default and `--features wgpu`), `cargo test --workspace`.
 - All 16 examples: zero console errors, zero horizontal overflow at 800×600,
   zero hit targets under 22 px (`/tmp/e2e/report.json`).
-- Every control clicked from a fresh page: **279 controls, 0 wrong cursors,
-  0 page errors** (`/tmp/e2e/buttons/report.json`).
+- Every control clicked from a fresh page: **284 controls, 0 wrong cursors,
+  0 page errors**, 9 deliberately disabled (`/tmp/e2e/buttons/report.json`).
 
 The examples are now interaction-complete for the flows they present. The list
 below is what is deliberately left.
