@@ -32,3 +32,6 @@ bench/web-frame/react/app.js
 bench/web-frame/dioxus-sheet/*.js
 bench/web-frame/dioxus-sheet/*.wasm
 bench/web-frame/dioxus-sheet/*.ts
+
+site/landing-vite/node_modules/
+site/landing-vite/dist/
