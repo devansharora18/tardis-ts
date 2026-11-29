@@ -21,6 +21,11 @@ const [status, setStatus] = createSignal('Ready')
 const host =
   typeof document === 'undefined' ? 'Native window · QuickJS' : 'Web browser · DOM host'
 
+function reset(): void {
+  setCount(0)
+  setStatus('Reset to zero')
+}
+
 function App(): ReturnType<typeof jsx> {
   return jsx(DesktopApp, {
     app: 'Tardis Counter',
@@ -46,10 +51,7 @@ function App(): ReturnType<typeof jsx> {
           icon: 'undo',
           label: 'Reset',
           accent: ACCENT,
-          onClick: () => {
-            setCount(0)
-            setStatus('Reset to zero')
-          },
+          onClick: reset,
         }),
         jsx('div', { style: { flexGrow: 1 } }),
         jsx(ToolbarButton, {
@@ -173,7 +175,7 @@ function App(): ReturnType<typeof jsx> {
               {
                 role: 'button',
                 tabIndex: 0,
-                onClick: () => setCount(0),
+                onClick: reset,
                 style: {
                   width: 120,
                   height: 40,

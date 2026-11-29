@@ -63,7 +63,12 @@ async function sweep(app) {
   const rows = []
 
   for (let i = 0; i < total; i += 1) {
-    // A click can remove controls; stop before a locator waits on a dead index.
+    // Reload between clicks: one click can switch views, delete controls or
+    // open a panel, which would hide every later control from the sweep.
+    if (i > 0) {
+      await page.reload({ waitUntil: 'load' }).catch(() => {})
+      await page.waitForTimeout(500)
+    }
     if (i >= (await controls.count())) break
     const handle = controls.nth(i)
     let info

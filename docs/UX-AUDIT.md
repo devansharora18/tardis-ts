@@ -41,6 +41,7 @@ clipped text.** `/tmp/e2e/report.json` holds the raw counts.
 | Commands as small as 9×20 px | Every control is at least 22×22 | `scripts/e2e/audit.mjs` small = 0 |
 | Buttons showed the text caret instead of a pointer | Interactive roles get `pointer` (grid cells `cell`, text fields `text`, disabled controls `default`) | `test/web/cursor.test.ts`, `scripts/e2e/buttons.mjs` wrong-cursor = 0 |
 | Word **Find** and Sheet **Find**/**Merge & center** were disabled stubs | Removed; they did nothing and a dead control is worse than a narrower ribbon | `scripts/e2e/buttons.mjs` disabled = 0 |
+| Counter's card **Reset** and Slides **Move up/down** silently did nothing at the ends | Reset reports in the status bar; the move commands disable at the first and last slide | `scripts/e2e/buttons.mjs` no-change = 0 |
 | Send in Chat with no endpoint POSTed to the page and logged a 404 | `complete()` refuses an empty endpoint before fetching | `test/examples/weather-chat.test.ts` |
 
 ## Still open
