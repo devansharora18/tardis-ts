@@ -7,11 +7,13 @@
   do not commit those.
 - `CLAUDE.md` mirrors `AGENTS.md`. `docs/UX-AUDIT.md` records this pass,
   item by item, with the test that guards each fix.
-- Verified on 2026-11-27: **224 JS tests in 44 files**, `tsc --noEmit`,
+- Verified on 2026-11-30: **227 JS tests in 45 files**, `tsc --noEmit`,
   `typecheck:apps`, Rollup build, site build, `cargo fmt --check`,
   clippy (default and `--features wgpu`), `cargo test --workspace`.
 - All 16 examples: zero console errors, zero horizontal overflow at 800×600,
   zero hit targets under 22 px (`/tmp/e2e/report.json`).
+- Every control clicked from a fresh page: **279 controls, 0 wrong cursors,
+  0 page errors** (`/tmp/e2e/buttons/report.json`).
 
 The examples are now interaction-complete for the flows they present. The list
 below is what is deliberately left.
@@ -49,7 +51,13 @@ for dir in examples/*/; do
     --out "/tmp/tardis-web/$name/app.js"
 done
 node scripts/e2e/audit.mjs /tmp/tardis-web /tmp/e2e
+node scripts/e2e/buttons.mjs /tmp/tardis-web /tmp/e2e/buttons
 ```
+
+`buttons.mjs` reloads before each click so one click cannot hide the controls
+after it. Its `?` marker means "some clicks changed nothing", which needs a
+human read: an already-active tab, an OS file chooser and an empty draft are
+all expected no-ops.
 
 Screenshots land in `/tmp/e2e/<app>/{wide,narrow}.png`; counts in
 `/tmp/e2e/report.json`. Pass app names after the two paths to audit a subset.
