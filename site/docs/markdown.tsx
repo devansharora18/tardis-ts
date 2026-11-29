@@ -98,7 +98,7 @@ export function parseDoc(source: string): Block[] {
 
 function inline(text: string): SceneNode[] {
   const parts: SceneNode[] = []
-  const regex = /`([^`]+)`|\*\*([^*]+)\*\*/g
+  const regex = /\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*/g
   let last = 0
   let match: RegExpExecArray | null
   while ((match = regex.exec(text))) {
@@ -106,20 +106,35 @@ function inline(text: string): SceneNode[] {
       parts.push(jsx('span', {}, text.slice(last, match.index)))
     }
     if (match[1]) {
+      const href = docHref(match[2]!)
       parts.push(
         jsx(
-          'span',
-          { className: 'inline-code' },
+          'a',
+          {
+            className: 'doc-link-inline',
+            href,
+            ...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {}),
+          },
           match[1]
         )
       )
+    } else if (match[3]) {
+      parts.push(jsx('span', { className: 'inline-code' }, match[3]))
     } else {
-      parts.push(jsx('strong', {}, match[2]!))
+      parts.push(jsx('strong', {}, match[4]!))
     }
     last = match.index + match[0].length
   }
   if (last < text.length) parts.push(jsx('span', {}, text.slice(last)))
   return parts
+}
+
+// Repository-relative links become GitHub links; the docs site cannot serve
+// arbitrary files, and a dead link is worse than leaving the page.
+function docHref(target: string): string {
+  if (/^https?:/i.test(target) || target.startsWith('#')) return target
+  const clean = target.replace(/^\.\//, '')
+  return `https://github.com/devansharora18/tardis-ts/blob/main/${clean}`
 }
 
 export function Markdown(props: { source: string }): SceneNode {
