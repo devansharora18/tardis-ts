@@ -46,6 +46,8 @@ export function ScrollView(props: ScrollViewProps): SceneNode {
 
   const onWheel = (event: SceneEvent): void => {
     scrollTo(scroll() + (event.dy ?? 0))
+    // Claim the wheel so the host keeps the page itself still.
+    event.defaultPrevented = true
   }
 
   const barHeight = (): number => {

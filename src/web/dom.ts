@@ -4,7 +4,7 @@
 // engine. The patch op set is identical — only this adapter differs.
 
 import { dispatchEvent, focusNode, getFocusedNode } from '../scene/render'
-import type { HostOp, Patch } from '../scene/types'
+import type { HostOp, Patch, SceneEvent } from '../scene/types'
 
 export interface WebHostOptions {
   container?: HTMLElement
@@ -168,13 +168,16 @@ export class WebHost {
       const target = event.target as Element | null
       const element = target?.closest?.('[data-tardis-ts]') as HTMLElement | null
       const node = element ? Number(element.getAttribute('data-tardis-ts')) : undefined
-      dispatchEvent({
+      const sceneEvent: SceneEvent = {
         type: 'wheel',
         node,
         dx: wheelEvent.deltaX,
         dy: wheelEvent.deltaY,
-      })
-      wheelEvent.preventDefault()
+      }
+      dispatchEvent(sceneEvent)
+      // Only a scroll view that consumed the wheel may stop the page from
+      // scrolling; otherwise a long page would be frozen.
+      if (sceneEvent.defaultPrevented) wheelEvent.preventDefault()
     }
     this.container.addEventListener('wheel', wheel, { passive: false })
     this.listeners.push({ target: this.container, type: 'wheel', fn: wheel })

@@ -62,6 +62,7 @@ export function VirtualList<T>(props: VirtualListProps<T>): SceneNode {
 
   const onWheel = (event: SceneEvent): void => {
     scrollTo(scroll() + (event.dy ?? 0))
+    event.defaultPrevented = true
   }
 
   const rows = (): SceneNode[] => {
