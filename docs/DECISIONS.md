@@ -125,3 +125,4 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 119 | Paint scales its canvas to the window and divides pointer coordinates by that scale | The 760 px surface cannot fit beside the brush panel at 800 px; the surface itself is unchanged |
 | 120 | A failed submit moves focus to the first invalid field | The summary told the user something was wrong but not where |
 | 121 | Weather errors render in a scoped `role="alert"` banner with Retry | The banner was read once at mount, so failures were invisible apart from the status line |
+| 122 | Calendar month cells start at zero width and grow equally; below 1000 px they show dots instead of titles | A long event title was squeezing sibling day columns to 15 px, and a 40 px cell cannot render a time and a title legibly |

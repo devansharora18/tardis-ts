@@ -74,6 +74,22 @@ const [selected, setSelected] = createSignal(today)
 const [events, setEvents] = createSignal<EventItem[]>(load())
 const [title, setTitle] = createSignal('')
 const [time, setTime] = createSignal('09:00')
+const [viewportW, setViewportW] = createSignal(
+  typeof window !== 'undefined' ? window.innerWidth : 1280
+)
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => setViewportW(window.innerWidth))
+}
+
+// A 40 px month cell cannot show a time and a title; dots stay legible.
+function compactMonth(): boolean {
+  return viewportW() < 1000
+}
+
+function shownPerDay(): number {
+  return compactMonth() ? 3 : 2
+}
 const [tag, setTag] = createSignal<TagId>('Work')
 const [view, setView] = createSignal<'month' | 'agenda'>('month')
 const [status, setStatus] = createSignal('Saved locally')
@@ -357,6 +373,7 @@ function MonthView(): ReturnType<typeof jsx> {
           {
             key: day,
             style: {
+              width: 0,
               flexGrow: 1,
               alignItems: 'center',
               justifyContent: 'center',
@@ -383,8 +400,12 @@ function MonthView(): ReturnType<typeof jsx> {
                 tabIndex: 0,
                 onClick: () => setSelected(cell.date),
                 style: () => ({
+                  // Every column starts from zero width and grows equally, so
+                  // a long event title cannot squeeze its neighbours.
+                  width: 0,
                   flexGrow: 1,
                   minWidth: 0,
+                  overflow: 'hidden',
                   padding: 4,
                   gap: 2,
                   borderWidth: 1,
@@ -417,15 +438,38 @@ function MonthView(): ReturnType<typeof jsx> {
                   },
                   String(cell.day)
                 ),
-                dayEvents(cell.date).length > 2
+                dayEvents(cell.date).length > shownPerDay()
                   ? jsx(
                       'span',
                       { style: { fontSize: 8, color: office.dim } },
-                      `+${dayEvents(cell.date).length - 2}`
+                      `+${dayEvents(cell.date).length - shownPerDay()}`
                     )
                   : null
               ),
-              ...dayEvents(cell.date)
+              ...(compactMonth()
+                ? [
+                    jsx(
+                      'div',
+                      {
+                        key: 'dots',
+                        style: { flexDirection: 'row', gap: 2, paddingLeft: 2, paddingTop: 1 },
+                      },
+                      ...dayEvents(cell.date)
+                        .slice(0, 3)
+                        .map((event) =>
+                          jsx('div', {
+                            key: event.id,
+                            style: {
+                              width: 5,
+                              height: 5,
+                              borderRadius: 3,
+                              backgroundColor: tagColor(event.tag),
+                            },
+                          })
+                        )
+                    ),
+                  ]
+                : dayEvents(cell.date)
                 .slice(0, 2)
                 .map((event) =>
                   jsx(
@@ -456,6 +500,10 @@ function MonthView(): ReturnType<typeof jsx> {
                           fontSize: 8.5,
                           color: tagColor(event.tag),
                           whiteSpace: 'nowrap',
+                          // A narrow month cell cuts the title rather than
+                          // spilling into the next day.
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
                           flexGrow: 1,
                         },
                       },
@@ -463,6 +511,7 @@ function MonthView(): ReturnType<typeof jsx> {
                     )
                   )
                 )
+              )
             )
           )
       )

@@ -33,6 +33,7 @@ clipped text.** `/tmp/e2e/report.json` holds the raw counts.
 | Chat dropped composer focus on every send | Transcript and Send button are separate scopes; transcript measured | `test/examples/chat-composer.test.ts` |
 | Chat auto-scroll estimated height from character count | Measured transcript height | Chrome probe |
 | Forms never moved the caret after a failed submit | First invalid field takes focus | `test/examples/forms-focus.test.ts` |
+| Calendar month columns collapsed under a long event title (15 px wide at 800×600) | Equal columns, ellipsis on wide cells, coloured dots instead of titles below 1000 px | `scripts/e2e/audit.mjs` small = 0 |
 | Calendar accepted any time string | 24-hour validation, inline error, all-day events | `test/examples/calendar-time.test.ts` |
 | Weather errors were invisible (banner read once at mount) | `role="alert"` banner with Retry; last forecast kept | `test/examples/weather-error.test.ts` |
 | Five apps overflowed at 800×600 (+42 to +322 px) | Forms stack, board columns scroll, paint canvas scales, sheet/word ribbons scroll, word nav collapses | `scripts/e2e/audit.mjs` overflow = 0 |

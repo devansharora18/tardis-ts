@@ -83,7 +83,8 @@ for (const app of await apps) {
           const r = el.getBoundingClientRect()
           if (r.width === 0 || r.height === 0) continue
           const style = getComputedStyle(el)
-          if (style.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 2 && el.textContent?.trim())
+          const deliberate = style.textOverflow === 'ellipsis'
+          if (!deliberate && style.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 2 && el.textContent?.trim())
             clipped.push({ text: el.textContent.trim().slice(0, 40), sw: el.scrollWidth, cw: el.clientWidth })
           const role = el.getAttribute('role') || el.tagName.toLowerCase()
           const name = el.getAttribute('aria-label') || el.textContent?.trim().slice(0, 24) || ''
