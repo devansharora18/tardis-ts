@@ -332,6 +332,7 @@ function isA11yKey(name: string): boolean {
     name === 'tabIndex' ||
     name === 'className' ||
     name === 'href' ||
+    name === 'id' ||
     name === 'target' ||
     name === 'rel' ||
     name.startsWith('aria-') || name === 'draggable'

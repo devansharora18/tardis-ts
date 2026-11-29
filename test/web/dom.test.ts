@@ -279,3 +279,13 @@ describe('page scrolling', () => {
     expect(event.defaultPrevented).toBe(true)
   })
 })
+
+describe('anchor targets', () => {
+  it('forwards an id so in-page links have somewhere to land', () => {
+    const app = mount(() =>
+      jsx('div', {}, jsx('section', { id: 'examples' }, jsx('span', {}, 'examples')))
+    )
+    expect(app.querySelector('#examples')).not.toBeNull()
+    expect(app.querySelector('#examples')!.tagName).toBe('SECTION')
+  })
+})
