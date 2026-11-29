@@ -92,6 +92,12 @@ export const BASE_CSS = [
   ':where([data-tardis-ts]){box-sizing:border-box;border-width:0;border-style:solid;border-color:transparent}',
   '[data-tardis-ts="0"]{width:100%;min-height:100vh}',
   'button[data-tardis-ts]{border:0;font:inherit;cursor:pointer}',
+  // A control rendered as a div otherwise inherits `auto`, which browsers draw
+  // as a text caret over its label. Give every interactive role the pointer.
+  '[data-tardis-ts][role="button"],[data-tardis-ts][role="tab"],[data-tardis-ts][role="link"],[data-tardis-ts][role="option"],[data-tardis-ts][role="menuitem"],[data-tardis-ts][role="checkbox"],[data-tardis-ts][role="radio"],[data-tardis-ts][role="switch"],[data-tardis-ts][role="combobox"]{cursor:pointer}',
+  '[data-tardis-ts][role="gridcell"]{cursor:cell}',
+  '[data-tardis-ts][role="textbox"]{cursor:text}',
+  '[data-tardis-ts][aria-disabled="true"]{cursor:default}',
   'ul[data-tardis-ts]{margin:0;padding:0;list-style:none}',
   'li[data-tardis-ts]{list-style:none}',
 ].join('')
