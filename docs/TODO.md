@@ -135,6 +135,9 @@ console errors, no horizontal overflow at 800×600, and no hit target under
   the native host does not define; both fall back to a 1280×800 basis there.
 - `zIndex` maps to CSS only, so the spreadsheet note that spills into empty
   cells is clipped on native.
+- The native window keeps the OS arrow over every control; the web pointer,
+  cell and text cursors have no native equivalent yet (needs a scene cursor
+  style and a `winit::Window::set_cursor` call).
 
 ```sh
 # Check the narrow-window behaviour on a real desktop session

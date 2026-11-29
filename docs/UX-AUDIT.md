@@ -39,6 +39,9 @@ clipped text.** `/tmp/e2e/report.json` holds the raw counts.
 | Five apps overflowed at 800×600 (+42 to +322 px) | Forms stack, board columns scroll, paint canvas scales, sheet/word ribbons scroll, word nav collapses | `scripts/e2e/audit.mjs` overflow = 0 |
 | Every web tab said “Tardis TS app” | Each app names its tab | Chrome probe |
 | Commands as small as 9×20 px | Every control is at least 22×22 | `scripts/e2e/audit.mjs` small = 0 |
+| Buttons showed the text caret instead of a pointer | Interactive roles get `pointer` (grid cells `cell`, text fields `text`, disabled controls `default`) | `test/web/cursor.test.ts`, `scripts/e2e/buttons.mjs` wrong-cursor = 0 |
+| Word **Find** and Sheet **Find**/**Merge & center** were disabled stubs | Removed; they did nothing and a dead control is worse than a narrower ribbon | `scripts/e2e/buttons.mjs` disabled = 0 |
+| Send in Chat with no endpoint POSTed to the page and logged a 404 | `complete()` refuses an empty endpoint before fetching | `test/examples/weather-chat.test.ts` |
 
 ## Still open
 
