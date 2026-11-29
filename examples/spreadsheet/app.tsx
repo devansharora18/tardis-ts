@@ -1771,13 +1771,6 @@ function homeRibbon(): SceneNode {
                 active: () => activeFormat().align === 'right',
               })
             ),
-            jsx(SmallCommand, {
-              icon: 'grid',
-              label: 'Merge & center',
-              accent: ACCENT,
-              disabled: true,
-              width: 108,
-            })
           ),
         ],
       }),
@@ -1890,12 +1883,7 @@ function homeRibbon(): SceneNode {
               onClick: clearRange,
               accent: ACCENT,
             }),
-            jsx(SmallCommand, {
-              icon: 'search',
-              label: 'Find',
-              accent: ACCENT,
-              disabled: true,
-            })
+
           ),
         ],
       }),

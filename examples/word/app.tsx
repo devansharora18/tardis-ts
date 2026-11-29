@@ -1243,12 +1243,6 @@ function homeRibbon(): SceneNode {
             onClick: () => setSourceOpen((value) => !value),
             active: () => sourceOpen(),
           }),
-          jsx(SmallCommand, {
-            icon: 'search',
-            label: 'Find',
-            accent: ACCENT,
-            disabled: true,
-          }),
         ],
       }),
     ],
