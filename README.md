@@ -287,7 +287,7 @@ from `docs/*.md` by `scripts/build-docs-content.mjs`.
 | `tardis-ts screenshot [entry]` | Native headless PNG; `--dump` writes scene JSON |
 | `tardis-ts preview` | Serve a built web app |
 
-Options: `--target native|web`, `--out`, `--minify`, `--css`, `--width`,
+Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
 `--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.
 `npm run site` builds the landing page + docs site into `site/dist`.
 

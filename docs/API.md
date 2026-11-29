@@ -137,7 +137,7 @@ Hydration is not streaming and does not prefetch data.
 
 - `create [dir]` — interactive scaffolder.
 - `init [dir]` — starter in an existing directory.
-- `build [entry] --target native|web --out --minify --css`
+- `build [entry] --target native|web --out --minify --css --title`
 - `run [entry] --width --height --scale --backend`
 - `dev [entry] --target --port --css`
 - `screenshot [entry] --out --dump --scale`
