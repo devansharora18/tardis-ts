@@ -13,6 +13,10 @@ export async function complete(
   config: ChatConfig,
   messages: ChatMessage[]
 ): Promise<string> {
+  // An empty endpoint would POST to the page itself and log a 404.
+  if (config.endpoint.trim() === '') {
+    throw new Error('No endpoint configured — open Settings and add one')
+  }
   const headers: Record<string, string> = {
     'content-type': 'application/json',
   }

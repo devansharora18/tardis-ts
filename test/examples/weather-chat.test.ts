@@ -61,6 +61,17 @@ describe('weather api', () => {
 })
 
 describe('chat api', () => {
+  it('refuses an empty endpoint instead of posting to the page', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(
+      complete({ endpoint: '   ', model: 'llama3.2', apiKey: '' }, [
+        { role: 'user', content: 'hi' },
+      ])
+    ).rejects.toThrow(/No endpoint configured/)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('posts messages and returns assistant content', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
