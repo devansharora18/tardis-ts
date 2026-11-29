@@ -56,13 +56,22 @@ export async function serveDirectory(
         url.pathname === '/'
           ? 'index.html'
           : decodeURIComponent(url.pathname).replace(/^\/+/, '')
-      const file = path.resolve(root, relative)
+      let file = path.resolve(root, relative)
       if (file !== root && !file.startsWith(root + path.sep)) {
         res.writeHead(403, { 'content-type': 'text/plain' })
         res.end('Forbidden')
         return
       }
-      let body = await fs.readFile(file)
+      let body: Buffer
+      try {
+        body = await fs.readFile(file)
+      } catch (reason) {
+        // `docs` and `docs/` both serve `docs/index.html`.
+        const index = path.join(file, 'index.html')
+        if (!index.startsWith(root + path.sep)) throw reason
+        body = await fs.readFile(index)
+        file = index
+      }
       if (options.reload && file.endsWith('index.html')) {
         body = Buffer.from(
           body
