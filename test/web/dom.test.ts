@@ -7,6 +7,7 @@ import {
   flushNow,
   Fragment,
   jsx,
+  ScrollView,
   TextField,
   render,
   type RenderHandle,
@@ -244,5 +245,37 @@ describe('text field caret placement', () => {
     flushNow()
     window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'X', bubbles: true }))
     expect(text()).toBe('abX')
+  })
+})
+
+describe('anchors', () => {
+  it('renders a real link with its href', () => {
+    const app = mount(() =>
+      jsx('div', {}, jsx('a', { className: 'link', href: './docs/index.html' }, 'Docs'))
+    )
+    const link = app.querySelector<HTMLAnchorElement>('a.link')!
+    expect(link).not.toBeNull()
+    expect(link.getAttribute('href')).toBe('./docs/index.html')
+    expect(link.textContent).toBe('Docs')
+  })
+})
+
+describe('page scrolling', () => {
+  it('leaves the wheel to the page when nothing consumes it', () => {
+    const app = mount(() => jsx('div', {}, jsx('div', { style: { height: 4000 } }, 'tall')))
+    const target = app.querySelector<HTMLElement>('[data-tardis-ts="1"]') ?? app
+    const event = new window.WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true })
+    target.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('stops the page when a scroll view consumes the wheel', () => {
+    const app = mount(() =>
+      jsx('div', {}, jsx(ScrollView, { height: 100, contentHeight: 800 }, [jsx('span', {}, 'rows')]))
+    )
+    const view = Array.from(app.querySelectorAll<HTMLElement>('[data-tardis-ts]')).at(-1)!
+    const event = new window.WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true })
+    view.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
   })
 })

@@ -43,6 +43,7 @@ const TAGS: Record<string, TagSpec> = {
   ul: { kind: 'view', style: { flexDirection: 'column' } },
   li: { kind: 'view', style: { flexDirection: 'row', gap: 8 } },
   span: { kind: 'text', style: { lineHeight: 22 } },
+  a: { kind: 'text', style: {} },
   label: {
     kind: 'text',
     style: { fontSize: 14, lineHeight: 20, color: '#a1a1a1' },
@@ -330,6 +331,9 @@ function isA11yKey(name: string): boolean {
     name === 'role' ||
     name === 'tabIndex' ||
     name === 'className' ||
+    name === 'href' ||
+    name === 'target' ||
+    name === 'rel' ||
     name.startsWith('aria-') || name === 'draggable'
   )
 }

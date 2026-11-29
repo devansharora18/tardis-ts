@@ -10,6 +10,7 @@ export const TAG_ELEMENTS = new Set([
   'ul',
   'li',
   'span',
+  'a',
   'label',
   'strong',
   'em',
