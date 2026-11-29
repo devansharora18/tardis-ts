@@ -275,6 +275,20 @@ npx http-server site/dist   # any static server
 The landing page and docs site are Tardis TS apps; the docs content is generated
 from `docs/*.md` by `scripts/build-docs-content.mjs`.
 
+The landing page is ported pixel-for-pixel from a plain Vite reference in
+`site/landing-vite/`. Both sides share `site/landing/landing.css` and the same
+element structure, and `scripts/e2e/parity.mjs` screenshots both at 1440, 1280
+and 390 and fails on any differing pixel:
+
+```sh
+(cd site/landing-vite && npm install && npx vite build)
+npm run build && node scripts/build-site.mjs
+node scripts/e2e/parity.mjs
+```
+
+Change the design in `site/landing-vite/src/main.ts`, copy it into
+`site/landing/app.tsx`, and let the parity check prove the two agree.
+
 ## Commands
 
 | Command | What it does |
@@ -341,7 +355,7 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
 - [100k spreadsheet comparison](docs/SHEETS.md)
 - [Packaging and signing](docs/PACKAGING.md)
 - [Electron/React comparison](docs/ELECTRON.md)
-- [Docs site source](site/docs/app.tsx) and [landing source](site/landing/app.tsx)
+- [Docs site source](site/docs/app.tsx), [landing source](site/landing/app.tsx) and its [Vite reference](site/landing-vite/src/main.ts)
 - [ADR 0003 — TSX-only v2](docs/adr/0003-tsx-only-v2.md)
 - [ADR 0004 — web DOM adapter](docs/adr/0004-web-dom-adapter.md)
 - [ADR 0005 — engine and performance strategy](docs/adr/0005-runtime-engine-and-performance.md)
