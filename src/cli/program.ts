@@ -89,6 +89,7 @@ export function createProgram(): Command {
 		.option('--out <path>', 'output bundle')
 		.option('--minify', 'minify the bundle')
 		.option('--css <path>', 'stylesheet to link from the web shell')
+		.option('--title <text>', 'document title for the web shell')
 		.action(
 			async (
 				entry: string | undefined,
@@ -97,6 +98,7 @@ export function createProgram(): Command {
 					out?: string
 					minify?: boolean
 					css?: string
+					title?: string
 				}
 			) => {
 				const target = parseTarget(options.target)
@@ -106,6 +108,7 @@ export function createProgram(): Command {
 					minify: options.minify,
 					target,
 					css: options.css,
+					title: options.title,
 				})
 				console.log(
 					`built ${displayPath(process.cwd(), result.outfile)} (${formatBytes(result.bytes)})`

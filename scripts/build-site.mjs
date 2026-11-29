@@ -20,12 +20,14 @@ if (!fs.existsSync(cli)) {
   process.exit(1)
 }
 
-for (const [entry, out, css] of [
-  ['site/landing/app.tsx', 'site/dist/app.js', 'site/dist/landing.css'],
-  ['site/docs/app.tsx', 'site/dist/docs/app.js', 'site/dist/docs/site.css'],
+for (const [entry, out, css, title] of [
+  ['site/landing/app.tsx', 'site/dist/app.js', 'site/dist/landing.css', 'Tardis TS — one TSX codebase, native and web'],
+  ['site/docs/app.tsx', 'site/dist/docs/app.js', 'site/dist/docs/site.css', 'Tardis TS docs'],
 ]) {
-  execFileSync(process.execPath, [cli, 'build', entry, '--target', 'web', '--out', out, '--css', css], {
-    stdio: 'inherit',
-  })
+  execFileSync(
+    process.execPath,
+    [cli, 'build', entry, '--target', 'web', '--out', out, '--css', css, '--title', title],
+    { stdio: 'inherit' },
+  )
 }
 console.log('site: site/dist')

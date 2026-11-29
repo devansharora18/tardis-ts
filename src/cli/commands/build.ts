@@ -10,6 +10,7 @@ export interface BuildOptions {
   minify?: boolean
   target?: BuildTarget
   css?: string
+  title?: string
 }
 
 export interface BuildResult {
@@ -34,6 +35,7 @@ export async function buildApp(
     minify: options.minify,
     target,
     css: options.css,
+    title: options.title,
   })
   return {
     target,
