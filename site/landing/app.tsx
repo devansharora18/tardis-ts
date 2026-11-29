@@ -1,186 +1,22 @@
 import '@devansharora18/tardis-ts/web'
 import { jsx, render, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import {
+  BENCHMARKS,
+  COMMANDS,
+  DOCS,
+  DOCS_LINKS,
+  EXAMPLES,
+  GITHUB,
+  LAYERS,
+  METRICS,
+  QUICKSTART,
+} from './content'
+import { highlight } from './highlight'
 
-// This page is a 1:1 port of site/landing-vite (Vite reference). Both pages
-// share site/landing/landing.css and the same element structure, so the two
-// renders are compared by scripts/e2e/parity.mjs. Keep them in step.
-
-const GITHUB = 'https://github.com/devansharora18/tardis-ts'
-const DOCS = './docs/index.html'
-
-const SOURCE = `import '@devansharora18/tardis-ts/web'
-import { createSignal, render }
-  from '@devansharora18/tardis-ts/scene'
-
-const [count, setCount] = createSignal(0)
-
-function App() {
-  return (
-    <div style={{ padding: 32, gap: 12 }}>
-      <h1>Same TSX. Two hosts.</h1>
-      <p>Count: {count()}</p>
-      <button onClick={() => setCount(n => n + 1)}>
-        Increment
-      </button>
-    </div>
-  )
-}
-
-render(() => <App />)`
-
-const SHORT_SOURCE = `import '@…/tardis-ts/web'
-import { render } from '…/scene'
-
-const [n, setN] = createSignal(0)
-render(() => <App n={n} />)`
-
-const METRICS: Array<[string, string]> = [
-  ['60.2 fps', '100k-row sheet vs Dioxus 60.3'],
-  ['410 ms', 'editor startup vs Zed 624 ms'],
-  ['45 MiB', 'editor RSS vs Zed 363 MiB'],
-  ['16', 'examples, 15 on both hosts'],
-]
-
-const SPEC: Array<[string, string, string]> = [
-  ['Scene', 'Retained tree of scene nodes; components run once and signals bind the updates.', 'no virtual DOM'],
-  ['Native', 'taffy layout, cosmic-text shaping, tiny-skia raster, winit window.', 'softbuffer · wgpu'],
-  ['Web', 'DOM adapter fed by the same patch stream, with semantic elements.', 'CSS flexbox'],
-  ['Input', 'Pointer, keyboard traversal, text selection, IME preview and commit.', 'both hosts'],
-  ['A11y', 'ARIA roles and attributes on the web; an AccessKit tree natively.', 'roles · values · actions'],
-  ['Data', 'createForm, async validation, abortable resources and mutations.', 'no store library'],
-  ['SSR', 'renderToString, renderDocument, structural hydration.', 'adopts server nodes'],
-]
-
-const EXAMPLES: Array<[string, string]> = [
-  ['Tardis Code', 'VS Code-style editor'],
-  ['Tardis Sheet', '100,000 × 10 spreadsheet'],
-  ['Tardis Paint', 'PNG brush canvas'],
-  ['Tardis Word', 'Page canvas + markdown'],
-  ['Tardis Slides', 'Presentation mode'],
-  ['Tardis Board', 'Planner-style kanban'],
-  ['Tardis Calendar', 'Month view + events'],
-  ['Tardis Weather', 'Live Open-Meteo API'],
-  ['Tardis Chat', 'OpenAI-compatible API'],
-  ['Tardis Contacts', 'CRUD + CSV export'],
-  ['Tardis Photos', 'Filmstrip + zoom'],
-  ['Tardis Calculator', 'Expression parser'],
-  ['Tardis PDF', 'PDF.js · web only'],
-  ['Tardis Forms', 'Validation + submits'],
-  ['Tardis 10k', 'Virtualized list'],
-  ['Tardis Counter', 'Minimal starter'],
-]
-
-function Nav(): SceneNode {
-  return jsx(
-    'header',
-    { className: 'nav' },
-    jsx('div', { className: 'wordmark' }, 'tardis-ts'),
-    jsx(
-      'nav',
-      { className: 'nav-links' },
-      jsx('a', { className: 'nav-link', href: DOCS }, 'Docs'),
-      jsx('a', { className: 'nav-link', href: '#examples' }, 'Examples'),
-      jsx('a', { className: 'nav-link', href: GITHUB }, 'GitHub')
-    ),
-    jsx('div', { className: 'nav-tag' }, 'v2.0 alpha')
-  )
-}
-
-function Hero(): SceneNode {
-  return jsx(
-    'section',
-    { className: 'hero' },
-    jsx(
-      'div',
-      { className: 'hero-copy' },
-      jsx('div', { className: 'eyebrow' }, 'TSX-native desktop + web'),
-      jsx(
-        'h1',
-        { className: 'hero-title' },
-        jsx('span', { className: 'hero-line' }, 'One TSX file.'),
-        jsx('span', { className: 'hero-line' }, 'Two hosts.')
-      ),
-      jsx(
-        'p',
-        { className: 'hero-body' },
-        'Signals, a Rust renderer, and a DOM host. No virtual DOM.'
-      ),
-      jsx(
-        'div',
-        { className: 'actions' },
-        jsx(
-          'a',
-          { className: 'plate plate-primary', href: DOCS },
-          jsx('span', {}, 'Read the docs'),
-          jsx('span', { className: 'arrow' }, '→')
-        ),
-        jsx('a', { className: 'plate', href: GITHUB }, 'Star on GitHub')
-      ),
-      jsx(
-        'div',
-        { className: 'install' },
-        jsx('span', { className: 'prompt' }, '$'),
-        jsx('span', { className: 'cmd' }, 'npx @devansharora18/tardis-ts create')
-      )
-    ),
-    jsx(
-      'div',
-      { className: 'drawing' },
-      jsx(
-        'div',
-        { className: 'frame' },
-        jsx(
-          'div',
-          { className: 'frame-in' },
-          jsx(
-            'div',
-            { className: 'frame-head' },
-            jsx('span', {}, 'examples/native-counter/app.tsx'),
-            jsx('span', { className: 'rev' }, 'rev 02')
-          ),
-          jsx('div', { className: 'code code-long' }, SOURCE),
-          jsx('div', { className: 'code code-short' }, SHORT_SOURCE),
-          jsx(
-            'div',
-            { className: 'split' },
-            jsx(
-              'div',
-              { className: 'host' },
-              jsx('div', { className: 'host-label' }, 'Native'),
-              jsx('div', { className: 'host-line' }, 'taffy · cosmic-text · tiny-skia')
-            ),
-            jsx(
-              'div',
-              { className: 'host' },
-              jsx('div', { className: 'host-label' }, 'Web'),
-              jsx('div', { className: 'host-line' }, 'DOM · semantic · CSS')
-            )
-          )
-        )
-      ),
-      jsx(
-        'div',
-        { className: 'dim hero-dim' },
-        jsx('span', { className: 'dim-label' }, 'one op stream / two hosts')
-      )
-    )
-  )
-}
-
-function Metrics(): SceneNode {
-  return jsx(
-    'section',
-    { className: 'metrics' },
-    ...METRICS.map(([value, label]) =>
-      jsx(
-        'div',
-        { className: 'metric' },
-        jsx('div', { className: 'metric-value' }, value),
-        jsx('div', { className: 'metric-label' }, label)
-      )
-    )
-  )
-}
+// A 1:1 port of site/landing-next (the Next.js reference). Both pages share
+// site/landing/content.ts, site/landing/highlight.ts and the stylesheet that
+// build-site.mjs copies out of the Next app. scripts/e2e/parity.mjs compares
+// the two renders pixel by pixel; keep them in step.
 
 function SectionHead(props: { index: string; title: string; note: string }): SceneNode {
   return jsx(
@@ -192,67 +28,239 @@ function SectionHead(props: { index: string; title: string; note: string }): Sce
   )
 }
 
-function Spec(): SceneNode {
-  return jsx(
-    'section',
-    { className: 'section' },
-    jsx(SectionHead, { index: '01', title: 'What ships', note: 'v2.0.0-alpha.0' }),
-    ...SPEC.map(([area, what, note]) =>
-      jsx(
-        'div',
-        { className: 'spec-row' },
-        jsx('span', { className: 'spec-area' }, area),
-        jsx('span', { className: 'spec-what' }, what),
-        jsx('span', { className: 'spec-note' }, note)
-      )
-    )
-  )
-}
-
-function ExampleColumn(props: { rows: Array<[string, string]>; offset: number }): SceneNode {
+function Code(): SceneNode {
   return jsx(
     'div',
-    { className: 'example-col' },
-    ...props.rows.map(([name, what], index) =>
+    { className: 'code', 'aria-label': 'Example source' },
+    ...highlight(QUICKSTART).map((tokens, index) =>
       jsx(
         'div',
-        { className: 'example' },
-        jsx(
-          'span',
-          { className: 'example-n' },
-          String(props.offset + index + 1).padStart(2, '0')
-        ),
-        jsx('span', { className: 'example-name' }, name),
-        jsx('span', { className: 'example-what' }, what)
+        { className: 'cl', key: index },
+        jsx('span', { className: 'cl-num' }, String(index + 1).padStart(2, ' ')),
+        ...tokens.map((token, tokenIndex) =>
+          jsx(
+            'span',
+            { className: `tok-${token.kind}`, key: tokenIndex },
+            token.text
+          )
+        )
       )
     )
   )
 }
 
-function Examples(): SceneNode {
+function Page(): SceneNode {
   return jsx(
-    'section',
-    { className: 'section', id: 'examples' },
-    jsx(SectionHead, { index: '02', title: 'Sixteen examples', note: '15 on native and web' }),
+    'main',
+    { className: 'pg' },
     jsx(
       'div',
-      { className: 'examples' },
-      jsx(ExampleColumn, { rows: EXAMPLES.slice(0, 8), offset: 0 }),
-      jsx(ExampleColumn, { rows: EXAMPLES.slice(8), offset: 8 })
-    )
-  )
-}
-
-function Close(): SceneNode {
-  return jsx(
-    'section',
-    { className: 'close' },
-    jsx(
-      'div',
-      { className: 'close-frame' },
+      { className: 'wrap' },
       jsx(
-        'div',
-        { className: 'close-inner' },
+        'header',
+        { className: 'mast' },
+        jsx(
+          'a',
+          { className: 'brand', href: DOCS },
+          jsx('span', { className: 'brand-mark' }),
+          jsx('span', {}, 'tardis-ts')
+        ),
+        jsx(
+          'nav',
+          { className: 'nav' },
+          jsx('a', { className: 'nav-link', href: DOCS }, 'Docs'),
+          jsx('a', { className: 'nav-link', href: '#quickstart' }, 'Quickstart'),
+          jsx('a', { className: 'nav-link', href: '#examples' }, 'Examples'),
+          jsx('a', { className: 'nav-link', href: '#benchmarks' }, 'Benchmarks'),
+          jsx('a', { className: 'nav-link', href: GITHUB }, 'GitHub')
+        ),
+        jsx(
+          'span',
+          { className: 'pill' },
+          jsx('span', { className: 'pill-dot' }),
+          'v2.0 alpha'
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'lede' },
+        jsx(
+          'div',
+          {},
+          jsx('div', { className: 'eyebrow' }, 'TSX-native desktop + web'),
+          jsx(
+            'h1',
+            { className: 'h1' },
+            jsx('span', { className: 'l' }, 'One TSX file.'),
+            jsx('span', { className: 'l' }, 'Two ', jsx('em', {}, 'hosts'), '.')
+          ),
+          jsx(
+            'p',
+            { className: 'sub' },
+            'Signals bind your components once to a retained scene tree. A Rust renderer draws it natively; a DOM host applies the same ops in the browser. No virtual DOM, no second codebase.'
+          ),
+          jsx(
+            'div',
+            { className: 'actions' },
+            jsx('a', { className: 'btn btn-primary', href: DOCS }, 'Read the docs'),
+            jsx('a', { className: 'btn', href: GITHUB }, 'Source on GitHub')
+          )
+        ),
+        jsx(
+          'div',
+          { className: 'install-card' },
+          jsx('div', { className: 'install-label' }, 'Start a project'),
+          jsx(
+            'div',
+            { className: 'install-cmd' },
+            jsx('span', { className: 'prompt' }, '$'),
+            jsx('span', {}, 'npx @devansharora18/tardis-ts create')
+          ),
+          jsx(
+            'div',
+            { className: 'install-steps' },
+            ...COMMANDS.map(([command, note]) =>
+              jsx(
+                'div',
+                { className: 'install-step', key: command },
+                jsx('span', { className: 'code-inline' }, command),
+                jsx('span', {}, note)
+              )
+            )
+          )
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'facts' },
+        ...METRICS.map(([value, label]) =>
+          jsx(
+            'div',
+            { className: 'fact', key: value },
+            jsx('div', { className: 'fact-n' }, value),
+            jsx('div', { className: 'fact-l' }, label)
+          )
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'section', id: 'quickstart' },
+        jsx(SectionHead, { index: '01', title: 'Quickstart', note: 'one file, two commands' }),
+        jsx(
+          'div',
+          { className: 'quick' },
+          jsx(Code, {}),
+          jsx(
+            'div',
+            { className: 'quick-copy' },
+            jsx(
+              'p',
+              {},
+              jsx('span', { className: 'code-inline' }, 'App'),
+              ' is an ordinary component. It runs once; the signal reads inside it bind to scene nodes, so updating ',
+              jsx('span', { className: 'code-inline' }, 'count'),
+              ' patches text without re-running the tree.'
+            ),
+            jsx(
+              'p',
+              {},
+              'The same file is the entry for both targets. Build it with ',
+              jsx('span', { className: 'code-inline' }, '--target web'),
+              ' for a static bundle, or run it directly for a native window.'
+            ),
+            jsx('a', { className: 'btn', href: `${DOCS}#readme` }, 'Install guide')
+          )
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'section', id: 'architecture' },
+        jsx(SectionHead, { index: '02', title: 'One tree, two backends', note: 'same ops' }),
+        jsx(
+          'div',
+          { className: 'layer-row' },
+          jsx('span', { className: 'layer-k' }, 'Layer'),
+          jsx('span', { className: 'layer-n' }, 'Native'),
+          jsx('span', { className: 'layer-w' }, 'Web')
+        ),
+        ...LAYERS.map(([layer, native, web]) =>
+          jsx(
+            'div',
+            { className: 'layer-row', key: layer },
+            jsx('span', { className: 'layer-k' }, layer),
+            jsx('span', { className: 'layer-n' }, native),
+            jsx('span', { className: 'layer-w' }, web)
+          )
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'section', id: 'benchmarks' },
+        jsx(SectionHead, { index: '03', title: 'Measured, and published', note: 'Linux, CI hardware' }),
+        jsx(
+          'div',
+          { className: 'bench-row bench-head' },
+          jsx('span', { className: 'bench-name' }, 'Workload'),
+          jsx('span', { className: 'bench-val' }, 'Tardis'),
+          jsx('span', { className: 'bench-base' }, 'Baseline'),
+          jsx('span', { className: 'bench-base' }, 'Verdict')
+        ),
+        ...BENCHMARKS.map(([name, value, base, result]) =>
+          jsx(
+            'div',
+            { className: 'bench-row', key: name },
+            jsx('span', { className: 'bench-name' }, name),
+            jsx('span', { className: 'bench-val' }, value),
+            jsx('span', { className: 'bench-base' }, base),
+            jsx('span', { className: `badge badge-${result}` }, result)
+          )
+        ),
+        jsx(
+          'p',
+          { className: 'bench-note' },
+          'The 10k mounted-row stress case is slower than Dioxus and stays on the page. Workloads and hardware are recorded in ',
+          jsx('a', { href: `${DOCS}#benchmarks` }, 'the benchmarks document')
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'section', id: 'examples' },
+        jsx(SectionHead, { index: '04', title: 'Sixteen examples', note: 'source on GitHub' }),
+        jsx(
+          'div',
+          { className: 'examples' },
+          ...EXAMPLES.map(([name, what, slug], index) =>
+            jsx(
+              'a',
+              { className: 'ex', key: slug, href: `${GITHUB}/tree/main/examples/${slug}` },
+              jsx('span', { className: 'ex-n' }, String(index + 1).padStart(2, '0')),
+              jsx('span', { className: 'ex-name' }, name),
+              jsx('span', { className: 'ex-what' }, what),
+              jsx('span', { className: 'ex-arrow' }, '→')
+            )
+          )
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'section', id: 'docs' },
+        jsx(SectionHead, { index: '05', title: 'Documentation', note: 'rendered from the repository' }),
+        jsx(
+          'div',
+          { className: 'docs-list' },
+          ...DOCS_LINKS.map(([label, slug]) =>
+            jsx(
+              'a',
+              { className: 'doc-link', key: slug, href: `${DOCS}#${slug}` },
+              jsx('span', { className: 'doc-name' }, label),
+              jsx('span', {}, 'read')
+            )
+          )
+        )
+      ),
+      jsx(
+        'section',
+        { className: 'close' },
         jsx(
           'div',
           { className: 'close-copy' },
@@ -260,56 +268,31 @@ function Close(): SceneNode {
           jsx(
             'div',
             { className: 'close-cmd' },
-            jsx('span', {}, '$ '),
+            jsx('span', { className: 'prompt' }, '$ '),
             'npx @devansharora18/tardis-ts create'
           )
         ),
         jsx(
           'div',
           { className: 'close-actions' },
-          jsx(
-            'a',
-            { className: 'plate plate-primary', href: DOCS },
-            jsx('span', {}, 'Read the docs'),
-            jsx('span', { className: 'arrow' }, '→')
-          ),
-          jsx('a', { className: 'plate', href: GITHUB }, 'Star on GitHub')
+          jsx('a', { className: 'btn btn-primary', href: DOCS }, 'Read the docs'),
+          jsx('a', { className: 'btn', href: GITHUB }, 'Star on GitHub')
+        )
+      ),
+      jsx(
+        'footer',
+        { className: 'foot' },
+        jsx('span', {}, 'MIT · v2.0.0-alpha.0 · pre-alpha, no mobile target'),
+        jsx(
+          'div',
+          { className: 'foot-links' },
+          jsx('a', { href: DOCS }, 'Docs'),
+          jsx('a', { href: `${DOCS}#benchmarks` }, 'Benchmarks'),
+          jsx('a', { href: GITHUB }, 'GitHub')
         )
       )
-    ),
-    jsx(
-      'div',
-      { className: 'dim close-dim' },
-      jsx('span', { className: 'dim-label' }, 'install / dev / ship')
     )
   )
 }
 
-function Foot(): SceneNode {
-  return jsx(
-    'footer',
-    { className: 'foot' },
-    jsx('span', {}, 'MIT · v2.0.0-alpha.0'),
-    jsx('span', {}, 'github.com/devansharora18/tardis-ts')
-  )
-}
-
-function App(): SceneNode {
-  return jsx(
-    'div',
-    { className: 'bp' },
-    jsx(
-      'div',
-      { className: 'sheet' },
-      jsx(Nav, {}),
-      jsx(Hero, {}),
-      jsx(Metrics, {}),
-      jsx(Spec, {}),
-      jsx(Examples, {}),
-      jsx(Close, {}),
-      jsx(Foot, {})
-    )
-  )
-}
-
-render(() => jsx(App))
+render(() => jsx(Page))

@@ -3,7 +3,7 @@
 // Both pages share site/landing/landing.css and the same element structure, so
 // any differing pixel is a porting mistake. Build both first:
 //
-//   (cd site/landing-vite && npx vite build)
+//   (cd site/landing-next && npx next build)
 //   node scripts/build-site.mjs
 //   node scripts/e2e/parity.mjs
 import { createServer } from 'node:http'
@@ -11,7 +11,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { execFileSync, execSync } from 'node:child_process'
 import path from 'node:path'
 
-const refDir = path.resolve(process.argv[2] ?? 'site/landing-vite/dist')
+const refDir = path.resolve(process.argv[2] ?? 'site/landing-next/out')
 const tsDir = path.resolve(process.argv[3] ?? 'site/dist')
 const out = path.resolve('/tmp/parity')
 

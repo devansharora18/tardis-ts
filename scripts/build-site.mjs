@@ -11,7 +11,7 @@ fs.mkdirSync(path.join(dist, 'docs'), { recursive: true })
 
 execFileSync(process.execPath, ['scripts/build-docs-content.mjs'], { stdio: 'inherit' })
 
-fs.copyFileSync(path.join(root, 'site/landing/landing.css'), path.join(dist, 'landing.css'))
+fs.copyFileSync(path.join(root, 'site/landing-next/app/globals.css'), path.join(dist, 'landing.css'))
 fs.copyFileSync(path.join(root, 'site/docs/site.css'), path.join(dist, 'docs/site.css'))
 
 const cli = path.join(root, 'dist/bin/tardis-ts.js')

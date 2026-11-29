@@ -33,5 +33,9 @@ bench/web-frame/dioxus-sheet/*.js
 bench/web-frame/dioxus-sheet/*.wasm
 bench/web-frame/dioxus-sheet/*.ts
 
-site/landing-vite/node_modules/
-site/landing-vite/dist/
+
+site/landing-next/node_modules/
+site/landing-next/.next/
+site/landing-next/out/
+site/landing-next/next-env.d.ts
+site/landing-next/tsconfig.tsbuildinfo
