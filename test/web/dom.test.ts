@@ -289,3 +289,15 @@ describe('anchor targets', () => {
     expect(app.querySelector('#examples')!.tagName).toBe('SECTION')
   })
 })
+
+describe('text field placeholder', () => {
+  it('uses the themed placeholder colour, not the default grey', () => {
+    const app = mount(() =>
+      jsx(TextField, { value: () => '', placeholder: 'Search docs', placeholderColor: '#a89cc7' })
+    )
+    const placeholder = Array.from(app.querySelectorAll<HTMLElement>('span')).find(
+      (element) => element.textContent === 'Search docs'
+    )!
+    expect(window.getComputedStyle(placeholder).color).toBe('rgb(168, 156, 199)')
+  })
+})

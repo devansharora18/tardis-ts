@@ -541,7 +541,11 @@ export function TextField(props: TextFieldProps): SceneNode {
           nodes.push(...preeditView())
         }
         nodes.push(
-          jsx('span', { style: { color: '#666666' } }, read(props.placeholder, ''))
+          jsx(
+            'span',
+            { style: { color: read(props.placeholderColor, '#666666') } },
+            read(props.placeholder, '')
+          )
         )
         return jsx(
           'div',
