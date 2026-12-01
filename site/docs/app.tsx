@@ -144,7 +144,10 @@ function App(): ReturnType<typeof jsx> {
           )
         })
       ),
-      jsx(
+      // The article used to be built once, so selecting another section only
+      // changed the hash. It is rebuilt whenever the selection changes.
+      dynamic(() =>
+        jsx(
         'main',
         { className: 'docs-main' },
         jsx(
@@ -185,8 +188,9 @@ function App(): ReturnType<typeof jsx> {
             className: 'doc-link',
           })
         )
-      ),
-      jsx(
+      )),
+      dynamic(() =>
+        jsx(
         'div',
         { className: 'docs-toc' },
         jsx('span', { className: 'side-title' }, 'On this page'),
@@ -209,7 +213,7 @@ function App(): ReturnType<typeof jsx> {
             item.text
           )
         )
-      )
+      ))
     )
   )
 }
