@@ -541,7 +541,7 @@ code,
   font-size: 11px !important;
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
-  color: rgba(16, 13, 27, 0.62) !important;
+  color: #332a55 !important;
 }
 .close-cmd {
   display: block !important;
@@ -551,7 +551,7 @@ code,
   color: var(--night) !important;
   white-space: nowrap !important;
 }
-.close-cmd .prompt { color: rgba(16, 13, 27, 0.62) !important; }
+.close-cmd .prompt { color: #332a55 !important; }
 
 .close-actions { display: flex !important; flex-direction: row !important; gap: 10px !important; flex-wrap: wrap !important; }
 .close .btn { border-color: rgba(16, 13, 27, 0.36) !important; color: var(--night) !important; }
