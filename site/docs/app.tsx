@@ -104,6 +104,10 @@ function App(): ReturnType<typeof jsx> {
           ariaLabel: 'Search documentation',
           width: 260,
           placeholder: 'Search documentation',
+          placeholderColor: '#a89cc7',
+          color: '#f3effc',
+          caretColor: '#a78bfa',
+          selectionColor: 'rgba(167, 139, 250, 0.3)',
         })
       )
     ),

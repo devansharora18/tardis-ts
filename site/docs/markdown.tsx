@@ -1,9 +1,10 @@
 import { jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import { highlightCode } from '../landing/highlight'
 
 type Block =
   | { type: 'h'; level: number; text: string; id: string }
   | { type: 'p'; text: string }
-  | { type: 'code'; text: string }
+  | { type: 'code'; text: string; lang: string }
   | { type: 'li'; text: string }
   | { type: 'quote'; text: string }
   | { type: 'rule' }
@@ -13,15 +14,18 @@ export function parseDoc(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, '\n').split('\n')
   const blocks: Block[] = []
   let code: string[] | null = null
+  let lang = ''
   let index = 0
   while (index < lines.length) {
     const line = lines[index]!
     if (line.trim().startsWith('```')) {
       if (code) {
-        blocks.push({ type: 'code', text: code.join('\n') })
+        blocks.push({ type: 'code', text: code.join('\n'), lang })
         code = null
+        lang = ''
       } else {
         code = []
+        lang = line.trim().slice(3).trim()
       }
       index += 1
       continue
@@ -158,7 +162,23 @@ export function Markdown(props: { source: string }): SceneNode {
         return jsx('h4', { key: index }, block.text)
       }
       if (block.type === 'code') {
-        return jsx('div', { key: index, className: 'code-block' }, block.text)
+        return jsx(
+          'div',
+          { key: index, className: 'code-block' },
+          ...highlightCode(block.text, block.lang).map((tokens, lineIndex) =>
+            jsx(
+              'div',
+              { key: lineIndex, className: 'cl' },
+              ...tokens.map((token, tokenIndex) =>
+                jsx(
+                  'span',
+                  { key: tokenIndex, className: `tok-${token.kind}` },
+                  token.text
+                )
+              )
+            )
+          )
+        )
       }
       if (block.type === 'li') {
         return jsx(

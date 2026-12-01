@@ -109,6 +109,7 @@ span[role="link"], span[role="button"] { cursor: pointer; }
 .doc-body h4 { font-size: 16px; margin: 20px 0 6px; }
 .doc-p { display: block; font-size: 16.5px; line-height: 1.65; margin: 0 0 14px; color: var(--ink); max-width: 68ch; }
 .doc-p span { display: inline; }
+.doc-p a, .doc-li a, .doc-quote a, .doc-p strong { display: inline !important; }
 .doc-p strong { font-weight: 600; }
 .doc-li {
   display: flex; gap: 9px; font-size: 16px; line-height: 1.55;
@@ -128,9 +129,10 @@ span[role="link"], span[role="button"] { cursor: pointer; }
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
 }
 .inline-code {
-  display: inline; font-family: 'IBM Plex Mono', monospace; font-size: 0.86em;
-  background: rgba(243, 239, 252, 0.08); border: 1px solid var(--line); padding: 1px 4px;
-  color: #243049;
+  display: inline; font-family: 'IBM Plex Mono', monospace; font-size: 0.88em;
+  background: rgba(167, 139, 250, 0.16); border: 1px solid rgba(167, 139, 250, 0.34);
+  border-radius: 4px; padding: 1px 5px;
+  color: #e5dcff;
 }
 .table-wrap { overflow-x: auto; margin: 18px 0 24px; }
 .doc-table { display: flex; flex-direction: column; min-width: 520px; border-top: 1px solid var(--line); }
@@ -216,9 +218,22 @@ body {
 .docs-title, .doc-body h2, .doc-body h3, .doc-body h4 { color: var(--ink) !important; }
 .doc-p, .doc-p span:not(.inline-code), .doc-li, .doc-li span, .doc-quote,
 .doc-row span, .doc-table, .pager-title { color: var(--ink) !important; }
-.doc-p .inline-code { color: #243049 !important; }
+.doc-p .inline-code { color: #e5dcff !important; }
 .side-link { color: var(--ink) !important; }
 .side-link-active { color: var(--accent) !important; }
 .toc-link { color: var(--muted) !important; }
 .doc-bullet { color: var(--accent) !important; }
 .doc-p strong { color: var(--ink) !important; }
+
+/* highlighted code blocks share the landing token palette */
+.code-block { overflow-x: auto; }
+.cl { display: block !important; white-space: pre !important; }
+.cl > * { display: inline !important; white-space: pre !important; }
+.tok-key { color: #c4b5fd; }
+.tok-str { color: #efeaff; }
+.tok-com { color: var(--muted); font-style: italic; }
+.tok-tag { color: #ffffff; font-weight: 500; }
+.tok-num { color: #bfa8ff; }
+.tok-fn { color: #ffffff; font-weight: 500; }
+.tok-attr { color: #a78bfa; }
+.tok-punct { color: #b9aed6; }
