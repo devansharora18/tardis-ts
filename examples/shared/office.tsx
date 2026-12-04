@@ -2,9 +2,9 @@
 // Layout follows the familiar ribbon/title/status model; all artwork is drawn
 // from primitives here, not copied from any vendor.
 
-import { dynamic, jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import { createSignal, dynamic, jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
 
-export const office = {
+export const officeLight = {
   chrome: '#f3f2f1',
   chromeAlt: '#faf9f8',
   surface: '#ffffff',
@@ -20,7 +20,69 @@ export const office = {
   danger: '#a4262c',
 }
 
-export const accents = {
+export const officeDark = {
+  chrome: '#1f1d1a',
+  chromeAlt: '#262420',
+  surface: '#151412',
+  ink: '#f3f2f1',
+  muted: '#c8c6c4',
+  dim: '#9a9895',
+  border: '#3d3a36',
+  borderStrong: '#5a564f',
+  borderSoft: '#2c2a26',
+  hover: '#2c2a26',
+  tint: '#262420',
+  selection: '#1f4d3c',
+  danger: '#f1707b',
+}
+
+export type OfficeMode = 'light' | 'dark'
+const MODE_KEY = 'tardis-ts.office.mode'
+const web = typeof document !== 'undefined'
+
+function loadOfficeMode(): OfficeMode {
+  if (typeof localStorage === 'undefined') return 'light'
+  try {
+    return localStorage.getItem(MODE_KEY) === 'dark' ? 'dark' : 'light'
+  } catch {
+    return 'light'
+  }
+}
+
+// Web styles use CSS variables, so a theme change repaints without rebuilding a
+// single scene node. Native keeps the light palette: it has no CSS cascade.
+const [officeMode, setOfficeMode] = createSignal<OfficeMode>(loadOfficeMode())
+
+export function applyOfficeMode(mode: OfficeMode): void {
+  if (!web) return
+  setOfficeMode(mode)
+  const palette = mode === 'dark' ? officeDark : officeLight
+  for (const [key, value] of Object.entries(palette)) {
+    document.documentElement.style.setProperty(`--office-${key}`, value)
+  }
+  document.documentElement.dataset.officeTheme = mode
+  try {
+    localStorage?.setItem(MODE_KEY, mode)
+  } catch {
+    // memory only
+  }
+}
+
+export function toggleOfficeMode(): void {
+  applyOfficeMode(officeMode() === 'dark' ? 'light' : 'dark')
+}
+
+export const officeModeSignal = officeMode
+if (web) applyOfficeMode(officeMode())
+
+export const office: typeof officeLight = web
+  ? (new Proxy(officeLight, {
+      get: (_target, key: string) =>
+        `var(--office-${key}, ${officeLight[key as keyof typeof officeLight]})`,
+    }) as typeof officeLight)
+  : officeLight
+
+export const accentLight = {
   excel: { main: '#107c41', dark: '#0b5e31', tint: '#e2f0d9', soft: '#dff0e7' },
   word: { main: '#185abd', dark: '#12458c', tint: '#deecf9', soft: '#dce9f7' },
   powerpoint: { main: '#c43e1c', dark: '#96300f', tint: '#fbe4dc', soft: '#f8ded5' },
@@ -30,6 +92,22 @@ export const accents = {
   code: { main: '#0078d4', dark: '#005a9e', tint: '#deecf9', soft: '#dce9f7' },
   neutral: { main: '#5c5c5c', dark: '#3d3d3d', tint: '#e8e8e8', soft: '#e3e3e3' },
 }
+// Tints are mixed against the current surface so they read in both modes.
+export const accents: typeof accentLight = web
+  ? (new Proxy(accentLight, {
+      get: (target, key: string) => {
+        const accent = target[key as keyof typeof target]
+        if (!accent) return accent
+        return {
+          main: accent.main,
+          dark: accent.dark,
+          tint: `color-mix(in oklab, ${accent.main} 14%, var(--office-surface))`,
+          soft: `color-mix(in oklab, ${accent.main} 22%, var(--office-surface))`,
+        }
+      },
+    }) as typeof accentLight)
+  : accentLight
+
 
 export type Accent = (typeof accents)[keyof typeof accents]
 export type IconName =
@@ -596,6 +674,26 @@ export function TitleBar(props: {
         },
       },
       dynamic(() => (typeof props.file === 'function' ? props.file() : props.file))
+    ),
+    jsx('div', { style: { flexGrow: 1 } }),
+    jsx(
+      'div',
+      {
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': 'Toggle dark mode',
+        onClick: toggleOfficeMode,
+        style: {
+          width: 22,
+          height: 22,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 3,
+          borderWidth: 1,
+          borderColor: office.borderSoft,
+        },
+      },
+      jsx('span', { style: { fontSize: 12, color: office.muted } }, '◐')
     ),
     props.subtitle
       ? jsx(
