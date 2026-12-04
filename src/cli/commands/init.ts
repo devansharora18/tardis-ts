@@ -94,14 +94,14 @@ export function increment(): void {
 
 function counterView(tailwind: boolean): string {
   const className = tailwind ? ' className="counter"' : ''
-  return `import { dynamic } from '@devansharora18/tardis-ts/scene'
+  return `import { dynamic, jsx } from '@devansharora18/tardis-ts/scene'
 import { count, increment } from './state'
 
 // One component per file, named after the component.
 export function Counter() {
   return (
     <div${className} style={{ gap: 12 }}>
-      <p>Count: {dynamic(() => count())}</p>
+      {jsx('p', {}, 'Count: ', dynamic(() => count()))}
       <button style={{ width: 180 }} onClick={increment}>
         Increment
       </button>
