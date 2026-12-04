@@ -167,10 +167,25 @@ Shipped: `tardis-ts build --pages <dir>` builds every `<dir>/<route>/main.tsx` t
 
 ### Not done
 
-- **Examples are still single-file apps** (200–2,100 lines). Split each into
-  `main.tsx`, `panels/`, `state.ts`, `styles.ts`; keep pure logic in its own
-  module with a test, the way `calculator/calc.ts` and `spreadsheet/formula.ts`
-  already are.
+- **Examples are still single-file apps** (200–2,100 lines), except
+  `examples/starter/` which is the reference structure. Migrate in this order,
+  one example per commit, each verified with `npm run typecheck:apps`, the
+  example's tests and its `/route` in the site:
+  1. `calculator` (509) — split out `state.ts` (signals, press, memoryAction),
+     `parts.tsx` (Keypad, CalculatorCard, HistoryPanel), thin `app.tsx`.
+  2. `contacts` (587) — `state.ts`, `parts.tsx` (List, Card, Editor).
+  3. `chat` (730) — `api.ts` exists; add `state.ts`, `parts.tsx` (Sidebar,
+     Transcript, Composer, Settings).
+  4. `kanban` (768) — `state.ts`, `parts.tsx` (Header, Column, Card, Inspector).
+  5. `forms` (801) — `state.ts` (form instance), `parts.tsx` (Field, Summary).
+  6. `calendar` (827) — `date.ts` exists; add `state.ts`, `parts.tsx`.
+  7. `editor` (938) — `syntax.ts` exists; add `state.ts`, `parts.tsx`.
+  8. `slides` (1165) — `state.ts`, `parts.tsx` (Canvas, Thumbnails, Inspector).
+  9. `word` (1530) — `markdown.ts` exists; add `state.ts`, `parts.tsx`.
+  10. `spreadsheet` (2106) — `formula.ts` exists; add `state.ts`, `parts.tsx`
+      (Ribbon, Grid, FormulaBar, SheetTabs, Inspector).
+  Keep `app.tsx` as the render entry: `test/examples/apps-web.test.ts` and the
+  site routes import it, and the screen lives beside it.
 - **No per-example dark mode.** `examples/shared/office.tsx` holds the palette as
   inline colour constants, so a toggle needs those to become a theme signal and
   every `office.*` read to go through it. The landing and docs already have a
