@@ -54,22 +54,22 @@ export const BENCHMARKS: Array<[string, string, string, string]> = [
 ]
 
 export const EXAMPLES: Array<[string, string, string]> = [
-  ['Tardis Code', 'VS Code-style editor', 'editor'],
-  ['Tardis Sheet', '100,000 × 10 spreadsheet', 'spreadsheet'],
+  ['Tardis Code', 'VS Code-style editor', 'code'],
+  ['Tardis Sheet', '100,000 × 10 spreadsheet', 'sheet'],
   ['Tardis Paint', 'PNG brush canvas', 'paint'],
   ['Tardis Word', 'Page canvas + markdown', 'word'],
   ['Tardis Slides', 'Presentation mode', 'slides'],
-  ['Tardis Board', 'Planner-style kanban', 'kanban'],
+  ['Tardis Board', 'Planner-style kanban', 'board'],
   ['Tardis Calendar', 'Month view + events', 'calendar'],
   ['Tardis Weather', 'Live Open-Meteo API', 'weather'],
   ['Tardis Chat', 'OpenAI-compatible API', 'chat'],
   ['Tardis Contacts', 'CRUD + CSV export', 'contacts'],
-  ['Tardis Photos', 'Filmstrip + zoom', 'image-viewer'],
+  ['Tardis Photos', 'Filmstrip + zoom', 'photos'],
   ['Tardis Calculator', 'Expression parser', 'calculator'],
-  ['Tardis PDF', 'PDF.js, web only', 'pdf-editor'],
+  ['Tardis PDF', 'PDF.js, web only', 'pdf'],
   ['Tardis Forms', 'Validation + submits', 'forms'],
-  ['Tardis 10k', 'Virtualized list', 'virtual-10k'],
-  ['Tardis Counter', 'Minimal starter', 'native-counter'],
+  ['Tardis 10k', 'Virtualized list', 'list'],
+  ['Tardis Counter', 'Minimal starter', 'counter'],
 ]
 
 export const DOCS_LINKS: Array<[string, string]> = [

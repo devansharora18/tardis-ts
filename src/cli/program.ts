@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { Command } from 'commander'
-import { buildApp, type BuildTarget } from './commands/build'
+import { buildApp, buildPages, type BuildTarget } from './commands/build'
 import { devApp } from './commands/dev'
 import {
 	createProject,
@@ -90,6 +90,7 @@ export function createProgram(): Command {
 		.option('--minify', 'minify the bundle')
 		.option('--css <path>', 'stylesheet to link from the web shell')
 		.option('--title <text>', 'document title for the web shell')
+		.option('--pages <dir>', 'build every <dir>/<route>/main.tsx as a route')
 		.action(
 			async (
 				entry: string | undefined,
@@ -99,8 +100,22 @@ export function createProgram(): Command {
 					minify?: boolean
 					css?: string
 					title?: string
+					pages?: string
 				}
 			) => {
+				if (options.pages) {
+					const pages = await buildPages(process.cwd(), {
+						pages: options.pages,
+						out: options.out,
+						css: options.css,
+						title: options.title,
+						minify: options.minify,
+					})
+					for (const page of pages) {
+						console.log(`built ${displayPath(process.cwd(), page.outfile)} (${formatBytes(page.bytes)})`)
+					}
+					return
+				}
 				const target = parseTarget(options.target)
 				const result = await buildApp(process.cwd(), {
 					entry,

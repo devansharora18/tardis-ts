@@ -30,4 +30,11 @@ for (const [entry, out, css, title] of [
     { stdio: 'inherit' },
   )
 }
+
+// Every page under site/pages/<route>/main.tsx becomes /<route>/.
+execFileSync(
+  process.execPath,
+  [cli, 'build', '--pages', 'site/pages', '--out', 'site/dist', '--title', 'Tardis TS'],
+  { stdio: 'inherit' },
+)
 console.log('site: site/dist')

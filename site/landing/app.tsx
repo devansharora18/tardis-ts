@@ -225,14 +225,14 @@ function Page(): SceneNode {
       jsx(
         'section',
         { className: 'section', id: 'examples' },
-        jsx(SectionHead, { index: '04', title: 'Sixteen examples', note: 'source on GitHub' }),
+        jsx(SectionHead, { index: '04', title: 'Sixteen examples', note: '16 live routes' }),
         jsx(
           'div',
           { className: 'examples' },
           ...EXAMPLES.map(([name, what, slug], index) =>
             jsx(
               'a',
-              { className: 'ex', key: slug, href: `${GITHUB}/tree/main/examples/${slug}` },
+              { className: 'ex', key: slug, href: `./${slug}/` },
               jsx('span', { className: 'ex-n' }, String(index + 1).padStart(2, '0')),
               jsx('span', { className: 'ex-name' }, name),
               jsx('span', { className: 'ex-what' }, what),

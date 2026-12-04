@@ -174,13 +174,13 @@ export default function Page() {
         </section>
 
         <section className="section" id="examples">
-          <SectionHead index="04" title="Sixteen examples" note="source on GitHub" />
+          <SectionHead index="04" title="Sixteen examples" note="16 live routes" />
           <div className="examples">
             {EXAMPLES.map(([name, what, slug], index) => (
               <a
                 className="ex"
                 key={slug}
-                href={`${GITHUB}/tree/main/examples/${slug}`}
+                href={`./${slug}/`}
               >
                 <span className="ex-n">{String(index + 1).padStart(2, '0')}</span>
                 <span className="ex-name">{name}</span>

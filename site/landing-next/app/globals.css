@@ -162,7 +162,6 @@ a:hover { color: var(--violet-soft) !important; }
   font-weight: 600 !important;
   line-height: 1.04 !important;
   letter-spacing: -0.02em !important;
-  text-transform: lowercase !important;
 }
 
 /* Inline runs: the port renders each text fragment as its own element, so a
@@ -335,7 +334,6 @@ code,
   font-size: 28px !important;
   font-weight: 600 !important;
   letter-spacing: -0.02em !important;
-  text-transform: lowercase !important;
   flex: 1 !important;
 }
 
