@@ -143,3 +143,5 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 137 | `tardis-ts build --pages <dir>` maps `<dir>/<route>/main.tsx` to `<out>/<route>/` | Next-style file routing without inventing a config file; the route name is the folder name and `index` is `/` |
 | 138 | The example routes ship as separate documents under the landing | One bundle per app stays small and identical to the native entry, and every example keeps working exactly as the desktop build does |
 | 139 | Display headings are sentence case, not the theme's lowercase | Lowercase read as a typography bug on a documentation-adjacent page; the material keeps its face and spacing without it |
+| 140 | The office palette resolves to CSS variables on web, so a theme switch repaints without rebuilding the scene | Components run once and capture colours at construction; a CSS variable is the only value that can change under them. Native keeps the light palette because it has no cascade |
+| 141 | Accent tints are mixed against the current surface with `color-mix` on web | Vendored light tints glare on a dark shell; one mix keeps every app legible in both modes |
