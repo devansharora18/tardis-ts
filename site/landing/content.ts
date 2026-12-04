@@ -70,6 +70,7 @@ export const EXAMPLES: Array<[string, string, string]> = [
   ['Tardis Forms', 'Validation + submits', 'forms'],
   ['Tardis 10k', 'Virtualized list', 'list'],
   ['Tardis Counter', 'Minimal starter', 'counter'],
+  ['Tardis Starter', 'Multi-file structure', 'starter'],
 ]
 
 export const DOCS_LINKS: Array<[string, string]> = [
