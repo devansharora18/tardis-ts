@@ -2,7 +2,8 @@
 import '@devansharora18/tardis-ts/web'
 import { dynamic, jsx, render, type SceneNode } from '@devansharora18/tardis-ts/scene'
 import { accents, DesktopApp, office } from '../shared/office'
-import { CounterCard, HistoryList } from './parts'
+import { CounterCard } from './counter-card'
+import { HistoryList } from './history-list'
 import { status } from './state'
 
 const ACCENT = accents.outlook

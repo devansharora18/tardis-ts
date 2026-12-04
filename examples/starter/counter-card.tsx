@@ -1,7 +1,7 @@
-// Presentation only: parts read the signals directly and receive callbacks.
+// The counter: the value, the step picker and the three actions.
 import { dynamic, jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
 import { office } from '../shared/office'
-import { chooseStep, count, decrement, history, increment, reset, step, type Step } from './state'
+import { chooseStep, count, decrement, increment, reset, step, type Step } from './state'
 
 const STEPS: Step[] = [1, 2, 3, 4, 5]
 
@@ -81,25 +81,3 @@ function Button(props: { label: string; onClick: () => void; strong?: boolean })
   )
 }
 
-export function HistoryList(): SceneNode {
-  return jsx(
-    'div',
-    { style: { width: 220, padding: 14, gap: 6, backgroundColor: office.chrome } },
-    jsx('span', { style: { fontSize: 10, fontWeight: 600, color: office.muted } }, 'HISTORY'),
-    dynamic(() =>
-      history().length === 0
-        ? jsx('span', { style: { fontSize: 10.5, color: office.dim } }, 'No values yet')
-        : jsx(
-            'div',
-            { style: { gap: 4 } },
-            ...history().map((value, index) =>
-              jsx(
-                'span',
-                { key: index, style: { fontSize: 11, color: office.ink } },
-                String(value)
-              )
-            )
-          )
-    )
-  )
-}

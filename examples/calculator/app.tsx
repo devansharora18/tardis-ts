@@ -3,7 +3,8 @@
 import '@devansharora18/tardis-ts/web'
 import { dynamic, jsx, render } from '@devansharora18/tardis-ts/scene'
 import { DesktopApp, office, Toolbar, ToolbarButton } from '../shared/office'
-import { CalculatorCard, HistoryPanel } from './parts'
+import { CalculatorCard } from './card'
+import { HistoryPanel } from './history'
 import {
   ACCENT,
   clearHistory,

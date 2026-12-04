@@ -171,16 +171,16 @@ Shipped: `tardis-ts build --pages <dir>` builds every `<dir>/<route>/main.tsx` t
   `examples/starter/` which is the reference structure. Migrate in this order,
   one example per commit, each verified with `npm run typecheck:apps`, the
   example's tests and its `/route` in the site:
-  1. `calculator` (509) — split out `state.ts` (signals, press, memoryAction),
-     `parts.tsx` (Keypad, CalculatorCard, HistoryPanel), thin `app.tsx`.
+  1. `calculator` (509) — done: `state.ts`, and one component per file
+     (`keypad.tsx`, `card.tsx`, `history.tsx`), thin `app.tsx`.
   2. `contacts` (587) — `state.ts`, `parts.tsx` (List, Card, Editor).
-  3. `chat` (730) — `api.ts` exists; add `state.ts`, `parts.tsx` (Sidebar,
-     Transcript, Composer, Settings).
-  4. `kanban` (768) — `state.ts`, `parts.tsx` (Header, Column, Card, Inspector).
-  5. `forms` (801) — `state.ts` (form instance), `parts.tsx` (Field, Summary).
+  3. `chat` (730) — `api.ts` exists; add `state.ts`, `sidebar.tsx`,
+     `transcript.tsx`, `composer.tsx`, `settings.tsx`.
+  4. `kanban` (768) — `state.ts`, `board-header.tsx`, `column.tsx`, `card.tsx`, `inspector.tsx`.
+  5. `forms` (801) — `state.ts` (form instance), `field.tsx`, `summary.tsx`.
   6. `calendar` (827) — `date.ts` exists; add `state.ts`, `parts.tsx`.
   7. `editor` (938) — `syntax.ts` exists; add `state.ts`, `parts.tsx`.
-  8. `slides` (1165) — `state.ts`, `parts.tsx` (Canvas, Thumbnails, Inspector).
+  8. `slides` (1165) — `state.ts`, `canvas.tsx`, `thumbnails.tsx`, `inspector.tsx`.
   9. `word` (1530) — `markdown.ts` exists; add `state.ts`, `parts.tsx`.
   10. `spreadsheet` (2106) — `formula.ts` exists; add `state.ts`, `parts.tsx`
       (Ribbon, Grid, FormulaBar, SheetTabs, Inspector).
