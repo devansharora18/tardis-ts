@@ -80,21 +80,49 @@ body {
 }
 `
 
+function counterState(): string {
+  return `import { createSignal } from '@devansharora18/tardis-ts/scene'
+
+// State lives on its own: signals and actions, no JSX, so it can be tested.
+export const [count, setCount] = createSignal(0)
+
+export function increment(): void {
+  setCount((n) => n + 1)
+}
+`
+}
+
+function counterView(tailwind: boolean): string {
+  const className = tailwind ? ' className="counter"' : ''
+  return `import { dynamic } from '@devansharora18/tardis-ts/scene'
+import { count, increment } from './state'
+
+// One component per file, named after the component.
+export function Counter() {
+  return (
+    <div${className} style={{ gap: 12 }}>
+      <p>Count: {dynamic(() => count())}</p>
+      <button style={{ width: 180 }} onClick={increment}>
+        Increment
+      </button>
+    </div>
+  )
+}
+`
+}
+
 function counterApp(tailwind: boolean): string {
   const className = tailwind ? ' className="min-h-screen p-8 text-white"' : ''
   return `import '@devansharora18/tardis-ts/web'
-import { createSignal, render } from '@devansharora18/tardis-ts/scene'
+import { render } from '@devansharora18/tardis-ts/scene'
+import { Counter } from './counter'
 
-const [count, setCount] = createSignal(0)
-
+// Entry: the screen and the render call. State is in state.ts, UI in counter.tsx.
 function App() {
   return (
     <div${className} style={{ padding: 32, gap: 12 }}>
       <h1>Hello, Tardis</h1>
-      <p>Count: {count()}</p>
-      <button style={{ width: 180 }} onClick={() => setCount((n) => n + 1)}>
-        Increment
-      </button>
+      <Counter />
     </div>
   )
 }
@@ -453,6 +481,10 @@ async function writeProject(
 
   const tailwind = options.styling === 'tailwind'
   await write('app.tsx', appFor(options.template, tailwind))
+  if (options.template === 'counter') {
+    await write('state.ts', counterState())
+    await write('counter.tsx', counterView(tailwind))
+  }
   await write('package.json', packageJson(options.name, options))
   await write('tsconfig.json', TSCONFIG)
   await write('.gitignore', 'node_modules\ndist\n*.png\n')
