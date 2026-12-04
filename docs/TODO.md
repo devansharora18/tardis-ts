@@ -157,3 +157,26 @@ node dist/bin/tardis-ts.js run examples/paint/app.tsx --width 800 --height 600
 - Image viewer: native file dialog (open is web-only today).
 - Weather: cancel an in-flight request (Retry is implemented).
 - Native screenshot parity for the eight examples changed in this pass.
+
+## Routing and example structure
+
+Shipped: `tardis-ts build --pages <dir>` builds every `<dir>/<route>/main.tsx` to
+`<out>/<route>/`, the site uses it for sixteen live routes (`/code`, `/sheet`,
+`/paint`, …), and `src/scene/router.ts` already provides `path()`, `navigate()`,
+`back()`, `:param` and `*` matching plus guards.
+
+### Not done
+
+- **Examples are still single-file apps** (200–2,100 lines). Split each into
+  `main.tsx`, `panels/`, `state.ts`, `styles.ts`; keep pure logic in its own
+  module with a test, the way `calculator/calc.ts` and `spreadsheet/formula.ts`
+  already are.
+- **No per-example dark mode.** `examples/shared/office.tsx` holds the palette as
+  inline colour constants, so a toggle needs those to become a theme signal and
+  every `office.*` read to go through it. The landing and docs already have a
+  night palette to match.
+- **Routes are separate documents**, so navigation is a full load; soft
+  transitions, layouts per segment and prefetch are not implemented.
+- **Filesystem dynamic routes** (`pages/[slug]/main.tsx`) are not mapped by the
+  builder even though the router matches params.
+- **Per-route metadata, a 404 page and per-route error boundaries** are absent.
