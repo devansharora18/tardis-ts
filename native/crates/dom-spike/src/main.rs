@@ -130,14 +130,9 @@ fn box_style(rule: Rule) -> Style {
 
 /// A text run: width is unknown to Taffy, so estimate wrapped lines from the
 /// character count. This is the one honest fake in the spike.
-fn text_style(rule: Rule, text: &str) -> Style {
-    let chars = text.chars().count().max(1) as f32;
-    // No measure callback yet: assume 0.6 × the line height per glyph.
-    let glyph = rule.line.max(12.0) * 0.6;
-    let width = (chars * glyph).clamp(40.0, 700.0);
-    let lines = (chars * glyph / width).ceil().max(1.0);
+fn text_style(rule: Rule) -> Style {
     Style {
-        size: Size { width: length(width), height: length(lines * rule.line) },
+        size: Size { width: auto(), height: auto() },
         margin: Rect {
             top: length(0.0),
             bottom: length(rule.line * 0.5),
@@ -162,13 +157,13 @@ fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
     }
     let text = node.text.trim();
     if node.children.is_empty() && !text.is_empty() {
-        let style = text_style(rule_for(&node.tag), text);
-        return Some(tree.new_leaf_with_context(style, text.to_string()).unwrap());
+        let style = text_style(rule_for(&node.tag));
+        return Some(tree.new_leaf_with_context(style, format!("text:{}:{text}", rule_for(&node.tag).line.max(14.0) * 0.6)).unwrap());
     }
     let children: Vec<NodeId> = node.children.iter().filter_map(|c| build(c, tree)).collect();
     let style = box_style(rule_for(&node.tag));
     Some(if children.is_empty() {
-        tree.new_leaf_with_context(style, node.tag.clone()).unwrap()
+        tree.new_leaf_with_context(style, format!("tag:{}", node.tag)).unwrap()
     } else {
         tree.new_with_children(style, &children).unwrap()
     })
@@ -191,7 +186,14 @@ fn boxes(
         y,
         layout.size.width,
         layout.size.height,
-        tree.get_node_context(node).cloned().unwrap_or_default(),
+        {
+            let context = tree.get_node_context(node).cloned().unwrap_or_default();
+            if let Some(rest) = context.strip_prefix("text:") {
+                rest.split_once(':').map(|(_, text)| text.to_string()).unwrap_or(rest.to_string())
+            } else {
+                context.strip_prefix("tag:").map(str::to_string).unwrap_or(context)
+            }
+        },
     ));
     for child in tree.children(node).unwrap() {
         boxes(tree, child, x, y, out);
@@ -231,7 +233,9 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
         let is_heading = matches!(label.as_str(), "Tardis" | "One tree, two hosts");
         let size = if is_heading { 22.0 } else { 14.0 };
         let mut buffer = Buffer::new(&mut font_system, Metrics::new(size, size * 1.4));
-        buffer.set_size(&mut font_system, Some(w), None);
+        // Taffy rounds measured widths to whole pixels; two pixels of slack
+        // stop the last glyph wrapping onto a hidden second line.
+        buffer.set_size(&mut font_system, Some(w + 2.0), None);
         buffer.set_text(&mut font_system, label, Attrs::new(), Shaping::Advanced);
         for run in buffer.layout_runs() {
             for glyph in run.glyphs {
@@ -279,7 +283,32 @@ fn main() {
     let page = parse(PAGE);
     let mut tree: TaffyTree<String> = TaffyTree::new();
     let root = build(&page, &mut tree).expect("page produced no boxes");
-    tree.compute_layout(root, Size { width: length(800.0), height: length(600.0) })
-        .expect("layout failed");
+    let mut font_system = FontSystem::new();
+    tree.compute_layout_with_measure(
+        root,
+        Size { width: length(800.0), height: length(600.0) },
+        |known, available, _node, context, _style| {
+            let Some(rest) = context.as_ref().and_then(|c| c.strip_prefix("text:")) else {
+                return Size { width: known.width.unwrap_or(0.0), height: known.height.unwrap_or(0.0) };
+            };
+            let (size, text) = rest.split_once(':').unwrap_or(("14", rest));
+            let size: f32 = size.parse().unwrap_or(14.0);
+            let line = size * 1.4;
+            // Shape unbounded: taffy asks for min-content first, and a zero
+            // width there would stack every word on its own line.
+            let _ = available;
+            let mut buffer = Buffer::new(&mut font_system, Metrics::new(size, line));
+            buffer.set_size(&mut font_system, None, None);
+            buffer.set_text(&mut font_system, text, Attrs::new(), Shaping::Advanced);
+            let mut width: f32 = 0.0;
+            let mut height: f32 = line;
+            for run in buffer.layout_runs() {
+                width = width.max(run.line_w);
+                height = height.max(run.line_top + run.line_height);
+            }
+            Size { width, height }
+        },
+    )
+    .expect("layout failed");
     render(&tree, root, "/tmp/spike.png");
 }
