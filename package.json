@@ -12,9 +12,14 @@
     "spike:all": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- all",
     "build:node": "node scripts/build-node.mjs",
     "test:render": "cargo test --manifest-path native/Cargo.toml --workspace",
-    "test:node": "node --test node/test/addon.test.mjs",
+    "test:node": "node --test node/test/addon.test.mjs node/test/react.test.mjs",
     "test": "npm run test:render && npm run build:node && npm run test:node",
     "fixtures:chrome": "node scripts/e2e/css-fixtures.mjs",
-    "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs"
+    "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs",
+    "test:react": "node --test node/test/react.test.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-reconciler": "^0.34.0"
   }
 }

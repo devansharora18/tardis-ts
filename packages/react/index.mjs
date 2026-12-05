@@ -1,0 +1,196 @@
+// @tardis/react — a React 19 reconciler over the napi NativeDocument.
+//
+// This is the first host: elements are created through the native Blitz DOM and
+// rendered to a PNG. Event props are accepted but not dispatched yet; input/IME
+// and the window loop are the next M1 slice.
+import React from 'react'
+import Reconciler from 'react-reconciler'
+import constants from 'react-reconciler/constants.js'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const NativeDocument = require('../../node/tardis.node').NativeDocument
+
+const UNITLESS = new Set([
+  'opacity',
+  'zIndex',
+  'flex',
+  'flexGrow',
+  'flexShrink',
+  'order',
+  'lineHeight',
+  'fontWeight',
+  'zoom',
+])
+
+function kebab(name) {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+}
+
+function styleToCss(style) {
+  return Object.entries(style)
+    .filter(([, value]) => value != null && value !== false)
+    .map(([name, value]) => {
+      const cssValue = typeof value === 'number' && !UNITLESS.has(name) ? `${value}px` : String(value)
+      return `${kebab(name)}:${cssValue}`
+    })
+    .join(';')
+}
+
+function applyProps(doc, handle, oldProps, newProps) {
+  for (const key of Object.keys(oldProps)) {
+    if (key === 'children' || key === 'key' || key === 'ref' || key.startsWith('on')) continue
+    if (!(key in newProps)) {
+      doc.removeAttribute(handle, key === 'className' ? 'class' : key)
+    }
+  }
+  for (const [key, value] of Object.entries(newProps)) {
+    if (key === 'children' || key === 'key' || key === 'ref' || key.startsWith('on')) continue
+    if (value == null || value === false) continue
+    if (key === 'style') {
+      doc.setAttribute(handle, 'style', styleToCss(value))
+    } else if (key === 'className') {
+      doc.setAttribute(handle, 'class', String(value))
+    } else {
+      doc.setAttribute(handle, key, String(value))
+    }
+  }
+}
+
+function makeInstance(doc, type, props) {
+  const handle = doc.createElement(type)
+  applyProps(doc, handle, {}, props)
+  return { doc, handle }
+}
+
+const hostConfig = {
+  rendererVersion: '0.0.0',
+  rendererPackageName: '@tardis/react',
+  supportsMutation: true,
+  supportsPersistence: false,
+  supportsHydration: false,
+  isPrimaryRenderer: false,
+  noTimeout: -1,
+  scheduleTimeout: setTimeout,
+  cancelTimeout: clearTimeout,
+  supportsMicrotasks: true,
+  scheduleMicrotask: queueMicrotask,
+  getRootHostContext: () => ({}),
+  getChildHostContext: () => ({}),
+  getPublicInstance: (instance) => instance,
+  prepareForCommit: () => null,
+  resetAfterCommit: () => {},
+  createInstance(type, props, rootContainer) {
+    return makeInstance(rootContainer, type, props)
+  },
+  createTextInstance(text, rootContainer) {
+    return { doc: rootContainer, handle: rootContainer.createText(String(text)) }
+  },
+  appendInitialChild(parent, child) {
+    parent.doc.appendChild(parent.handle, child.handle)
+  },
+  finalizeInitialChildren: () => false,
+  shouldSetTextContent: () => false,
+  prepareUpdate: () => true,
+  commitUpdate(instance, _type, oldProps, newProps) {
+    applyProps(instance.doc, instance.handle, oldProps, newProps)
+  },
+  commitTextUpdate(textInstance, _oldText, newText) {
+    textInstance.doc.updateText(textInstance.handle, String(newText))
+  },
+  appendChild(parent, child) {
+    parent.doc.appendChild(parent.handle, child.handle)
+  },
+  appendChildToContainer(container, child) {
+    container.appendChild(container.body(), child.handle)
+  },
+  insertBefore(parent, child, before) {
+    parent.doc.insertBefore(parent.handle, child.handle, before.handle)
+  },
+  insertInContainerBefore(container, child, before) {
+    container.insertBefore(container.body(), child.handle, before.handle)
+  },
+  removeChild(parent, child) {
+    parent.doc.removeChild(parent.handle, child.handle)
+  },
+  removeChildFromContainer(container, child) {
+    container.removeChild(container.body(), child.handle)
+  },
+  resetTextContent() {},
+  hideInstance(instance) {
+    instance.doc.setAttribute(instance.handle, 'style', 'display:none')
+  },
+  unhideInstance(instance) {
+    instance.doc.removeAttribute(instance.handle, 'style')
+  },
+  hideTextInstance() {},
+  unhideTextInstance() {},
+  clearContainer(container) {
+    container.clear()
+  },
+  getCurrentUpdatePriority: () => constants.DefaultEventPriority,
+  setCurrentUpdatePriority: () => {},
+  resolveUpdatePriority: () => constants.DefaultEventPriority,
+  getInstanceFromNode: () => null,
+  preparePortalMount: () => {},
+  beforeActiveInstanceBlur: () => {},
+  afterActiveInstanceBlur: () => {},
+  detachDeletedInstance: () => {},
+  maySuspendCommit: () => false,
+  preloadInstance: () => true,
+  startSuspendingCommit: () => {},
+  suspendInstance: () => {},
+  waitForCommitToBeReady: () => null,
+  getSuspendedCommitReason: () => null,
+  NotPendingTransition: null,
+  HostTransitionContext: React.createContext(null),
+  resolveEventType: () => null,
+  resolveEventTimeStamp: () => -1.1,
+  shouldAttemptEagerTransition: () => false,
+  trackSchedulerEvent: () => {},
+  resetFormInstance: () => {},
+}
+
+const reconciler = Reconciler(hostConfig)
+
+export function createRoot(document) {
+  const doc = document ?? new NativeDocument('', 1280, 800)
+  const container = reconciler.createContainer(
+    doc,
+    constants.LegacyRoot,
+    null,
+    false,
+    null,
+    'tardis',
+    console.error,
+    console.error,
+    console.error,
+    null,
+  )
+  return {
+    document: doc,
+    render(element) {
+      reconciler.flushSyncFromReconciler(() => {
+        reconciler.updateContainerSync(element, container, null, null)
+        reconciler.flushSyncWork()
+      })
+    },
+    unmount() {
+      reconciler.updateContainer(null, container, null, null)
+    },
+    renderPng() {
+      return doc.renderPng()
+    },
+  }
+}
+
+export function renderToBuffer(element, options = {}) {
+  const width = options.width ?? 1280
+  const height = options.height ?? 800
+  const doc = new NativeDocument('<style>body{margin:0;background:#fff}</style>', width, height)
+  const root = createRoot(doc)
+  root.render(element)
+  return doc.renderPng()
+}
+
+export { NativeDocument }

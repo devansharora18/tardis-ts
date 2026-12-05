@@ -26,4 +26,4 @@ jobs:
       - name: Node addon
         run: |
           node scripts/build-node.mjs
-          node --test node/test/addon.test.mjs
+          node --test node/test/addon.test.mjs node/test/react.test.mjs

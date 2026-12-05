@@ -221,10 +221,30 @@ impl NativeDocument {
     }
 
     #[napi]
+    pub fn create_text(&mut self, text: String) -> u32 {
+        self.doc.mutate().create_text_node(&text).as_u64() as u32
+    }
+
+    #[napi]
     pub fn append_child(&mut self, parent: u32, child: u32) {
         let parent = NodeId::from_u64(parent as u64);
         let child = NodeId::from_u64(child as u64);
         self.doc.mutate().append_children(parent, &[child]);
+    }
+
+    #[napi]
+    pub fn insert_before(&mut self, parent: u32, child: u32, before: u32) {
+        let _parent = NodeId::from_u64(parent as u64);
+        let child = NodeId::from_u64(child as u64);
+        let before = NodeId::from_u64(before as u64);
+        self.doc.mutate().insert_nodes_before(before, &[child]);
+    }
+
+    #[napi]
+    pub fn remove_child(&mut self, parent: u32, child: u32) {
+        let _parent = NodeId::from_u64(parent as u64);
+        let child = NodeId::from_u64(child as u64);
+        self.doc.mutate().remove_node(child);
     }
 
     #[napi]
@@ -240,6 +260,24 @@ impl NativeDocument {
         let mut mutator = self.doc.mutate();
         let text_node = mutator.create_text_node(&text);
         mutator.append_children(node, &[text_node]);
+    }
+
+    #[napi]
+    pub fn update_text(&mut self, node: u32, text: String) {
+        let node = NodeId::from_u64(node as u64);
+        self.doc.mutate().set_node_text(node, &text);
+    }
+
+    #[napi]
+    pub fn remove_attribute(&mut self, node: u32, name: String) {
+        let node = NodeId::from_u64(node as u64);
+        let name = QualName::new(None, ns!(), LocalName::from(name.as_str()));
+        self.doc.mutate().clear_attribute(node, name);
+    }
+
+    #[napi]
+    pub fn clear(&mut self) {
+        self.doc.mutate().remove_and_drop_all_children(self.body);
     }
 
     #[napi]

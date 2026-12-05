@@ -1,0 +1,11 @@
+{
+  "name": "@tardis/react",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-reconciler": "^0.34.0"
+  }
+}
