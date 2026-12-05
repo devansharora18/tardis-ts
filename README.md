@@ -76,7 +76,7 @@ archive/                   frozen TSX framework — graveyard, not built
 4. Then M1: React reconciler → DOM nodes, input/IME, scroll, images.
 
 Networking is required for Stylo and Vello. The exact host commands and the
-remaining blocked work are in [`docs/TODO.md`](docs/TODO.md). The stop rule is
+remaining work are in [`docs/TODO.md`](docs/TODO.md). The stop rule is
 still honest: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the v1 pitch.
 

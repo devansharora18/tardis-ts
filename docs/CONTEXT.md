@@ -37,10 +37,10 @@ parity and presents them in a real winit window. The TSX framework is frozen in
 | Stage | In use today | Swap plan |
 |---|---|---|
 | Parse | **html5ever 0.39** via a small `TreeSink` in `src/html.rs` | unchanged |
-| Cascade | Tag/class rule table in `main.rs` | Stylo (needs network) |
+| Cascade | Tag/class rule table in `main.rs` | Stylo (needs `cargo fetch`) |
 | Layout | Taffy 0.5.2 — flex + grid | unchanged |
 | Text | cosmic-text 0.12.1 | Parley |
-| Paint | tiny-skia 0.11.4 | Vello (needs network) |
+| Paint | tiny-skia 0.11.4 | Vello (needs `cargo fetch`) |
 | Window | winit 0.29 + softbuffer | unchanged |
 | Fonts | Bundled `native/crates/dom-spike/assets/LiberationSans-*.ttf` | same |
 
@@ -144,8 +144,8 @@ The acceptance script runs each page and compares against the Chrome facts.
 ## 6. MILESTONES
 
 **M0 — static page spike.** Status: **all eight fixtures pass**, html5ever parse
-and a real winit window are done; Stylo, Parley and Vello remain. Stylo and Vello
-need network. Window host is done.
+and a real winit window are done; Stylo, Parley and Vello remain. Window host is
+done.
 **M1 — interactive DOM.** Reconciler → nodes, `<input>` + IME, scroll, images; a
 React todo list at 60 fps; 1k-row list. Not started.
 **M2 — app shell.** napi host, `create-tardis-desktop`, Vite dev loop,
@@ -167,9 +167,9 @@ HTML/CSS claim for v1.
 - All eight fixtures (ac3945c, 2cb8ba7): grid, fixed, sticky, nested transforms,
   rotate hit testing; 11 tests and the Chrome comparator.
 
-### blocked on network
-- **Stylo**: not in the local registry cache. Replace `rule_for`/`class_rule`
-  with the real cascade; keep the same box tree and fixtures.
+### not done — renderer swaps
+- **Stylo**: not cached yet. Fetch it, then replace `rule_for`/`class_rule` with
+  the real cascade; keep the same box tree and fixtures.
 - **Parley**: swap `cosmic-text`; the measure callback is the seam.
 - **Vello**: swap tiny-skia; `paint()` is the seam. Vello's CPU path works
   without a GPU adapter; the GPU path needs one.
@@ -188,11 +188,13 @@ Cached (`~/.cargo/registry/cache/index.crates.io-*`):
 Not cached: **Stylo**, **Parley**, **Vello** (and Servo crates).
 `markup5ever_rcdom` is not cached; `src/html.rs` replaces it with an arena sink.
 
-Network: `cargo fetch` times out here. On a networked host:
+Network: crates.io is reachable in this session (a test `cargo fetch` downloaded
+`pretty_assertions` successfully). Stylo, Parley and Vello are simply not cached
+yet. Fetch them in `native/` and vendor if you want offline builds:
 
 ```sh
 cd native && cargo fetch
-# optionally vendor for later offline builds:
+# optional, for later offline builds:
 cd native && cargo vendor vendor
 ```
 
@@ -240,8 +242,7 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
 
 1. Run `cd native && cargo test -q --offline --workspace` and
    `node scripts/e2e/spike-fixtures.mjs`; both must pass 11 tests / 8 fixtures.
-2. Read docs/HANDOFF.md. The next M0 work is Stylo → Parley → Vello; Stylo and
-   Vello need network. Do not touch `archive/`.
-3. If network is available: `cd native && cargo fetch`, then replace the rule
-   table with Stylo while keeping `spike-fixtures.mjs` green. If not, verify the
-   window on Xvfb and stop at the blocked boundary.
+2. Read docs/HANDOFF.md. The next M0 work is Stylo → Parley → Vello; fetch the
+   crates first. Do not touch `archive/`.
+3. Replace the rule table with Stylo while keeping `spike-fixtures.mjs` green;
+   then swap Parley behind `measure_text` and Vello behind `paint`.

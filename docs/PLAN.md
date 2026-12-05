@@ -10,12 +10,12 @@
 ## Next (ordered)
 
 1. **Stylo cascade** — replace `rule_for`/`class_rule` with `stylo`; keep the
-   `Node`/`TaffyTree` shape and the eight fixture facts as the net. Blocked:
-   crate not cached, `cargo fetch` needed.
+   `Node`/`TaffyTree` shape and the eight fixture facts as the net. Needs
+   `cargo fetch`.
 2. **Parley text** — swap cosmic-text behind `measure_text` and `paint`; the
-   fixture text rects are the regression check. Blocked: crate not cached.
-3. **Vello paint** — swap tiny-skia behind `paint`; keep a CPU fallback. Blocked:
-   crate not cached.
+   fixture text rects are the regression check. Needs `cargo fetch`.
+3. **Vello paint** — swap tiny-skia behind `paint`; keep a CPU fallback. Needs
+   `cargo fetch`.
 4. **M1 host** — Node + napi-rs, React reconciler → DOM ops, `<input>`/IME,
    scroll, images. Acceptance: 1k rows at 60 fps and RSS < 60 MB.
 5. **M2 shell** — `create-tardis-desktop`, Vite dev loop, packaging;

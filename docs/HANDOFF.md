@@ -20,11 +20,11 @@ fixture facts and blockers.
 - Release fixture page: **0.01 s / 16.7 MB** with bundled fonts.
 - html5ever 0.39 parses the pages; CSS is still a tag/class rule table.
 
-## Blocked here, not blocked for you
+## Not done yet
 
-`cargo fetch` times out in this environment. Stylo, Parley and Vello are not in
-the registry cache. The exact host commands are under **Pivot M0 — remaining,
-RUN ON HOST** in `docs/TODO.md`.
+Stylo, Parley and Vello are not cached, but crates.io is reachable: a test
+`cargo fetch` succeeded. Run `cd native && cargo fetch`, then do the swaps in
+`docs/TODO.md`.
 
 ## Session log
 

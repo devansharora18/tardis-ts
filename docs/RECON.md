@@ -24,8 +24,8 @@ node scripts/e2e/spike-fixtures.mjs                # 8/8
 - CSS is a hand-written tag/class table; any new fixture property is a code
   change until Stylo lands.
 - html5ever names are leaked per parsed page; parsing is one page per process.
-- Stylo, Parley and Vello are not cached; network is required for the next
-  renderer swaps.
+- Stylo, Parley and Vello are not cached yet; crates.io is reachable, so fetch
+  them before the next renderer swaps.
 - Window verification on this host is Wayland; Xvfb + forced X11 is the capture
   path.
 - `archive/` must remain untouched and out of CI.
