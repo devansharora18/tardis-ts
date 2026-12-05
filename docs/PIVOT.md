@@ -118,6 +118,25 @@ option C for v1 and keep the HTML/CSS claim out of the pitch.
 - **Positioning.** "React without a webview" is a small, real market (internal
   tools, dashboards, kiosks). Do not market it as a general web framework.
 
+## M0 measurements (spike, Linux, release build)
+
+Fixture page: 14 boxes, one heading, one paragraph, a nav row and two cards —
+parse → Taffy layout → cosmic-text measure → tiny-skia paint → PNG.
+
+| | `FontSystem::new()` (system fonts) | Bundled fonts only |
+|---|---|---|
+| Wall clock, whole run | 0.06 s | **0.01 s** |
+| Peak RSS | 55.6 MB | **11.0 MB** |
+
+The first number is the lesson: scanning the system font database costs ~45 MB
+and ~50 ms before a single box is laid out. Ship with bundled fonts and a
+configurable fallback, not a system scan. For context, the target in this
+document was 15–30 MB for an empty shell; the spike hits 11 MB while doing real
+layout and paint.
+
+Still missing from M0: html5ever (real parsing), Stylo (the cascade) and Vello
+(GPU paint) — all blocked on the registry in this environment.
+
 ## Closing the CSS gaps (grid, transforms, sticky)
 
 Triage every unsupported property into one of four buckets. Anything outside

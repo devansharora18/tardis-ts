@@ -212,6 +212,6 @@ With network, the next steps are:
 cargo fetch
 # 1. replace the fixture tokenizer with html5ever + markup5ever_rcdom
 # 2. add stylo + selectors for the real cascade, keeping a tag → Rule fallback
-# 3. measure cold start and RSS on the fixture page, record them in PIVOT.md
+# 3. (done) cold start and RSS are recorded in PIVOT.md: 0.01 s, 11.0 MB
 cargo run -p dom-spike --release
 ```

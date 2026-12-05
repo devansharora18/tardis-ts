@@ -8,6 +8,17 @@ use cosmic_text::{Attrs, Buffer, FontSystem, Metrics, Shaping, SwashCache, Swash
 use taffy::prelude::*;
 use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
+// Bundled fonts only: scanning system fonts costs ~35 MB of RSS at startup.
+const REGULAR: &[u8] = include_bytes!("../../core/assets/LiberationSans-Regular.ttf");
+const BOLD: &[u8] = include_bytes!("../../core/assets/LiberationSans-Bold.ttf");
+
+fn font_system() -> FontSystem {
+    let mut db = cosmic_text::fontdb::Database::new();
+    db.load_font_data(REGULAR.to_vec());
+    db.load_font_data(BOLD.to_vec());
+    FontSystem::new_with_locale_and_db("en-US".to_string(), db)
+}
+
 const PAGE: &str = r#"<!doctype html>
 <html><body>
   <header><h1>Tardis</h1><nav><a>Docs</a><a>GitHub</a></nav></header>
@@ -212,7 +223,7 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
     paint.set_color_rgba8(210, 208, 205, 255);
     let stroke = Stroke { width: 1.0, ..Stroke::default() };
 
-    let mut font_system = FontSystem::new();
+    let mut font_system = font_system();
     let mut cache = SwashCache::new();
 
     for (x, y, w, h, label) in &nodes {
@@ -283,7 +294,7 @@ fn main() {
     let page = parse(PAGE);
     let mut tree: TaffyTree<String> = TaffyTree::new();
     let root = build(&page, &mut tree).expect("page produced no boxes");
-    let mut font_system = FontSystem::new();
+    let mut font_system = font_system();
     tree.compute_layout_with_measure(
         root,
         Size { width: length(800.0), height: length(600.0) },
