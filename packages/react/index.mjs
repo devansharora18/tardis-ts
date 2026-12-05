@@ -57,10 +57,16 @@ function applyProps(doc, handle, oldProps, newProps) {
   }
 }
 
+const instanceProps = new WeakMap()
+let pendingCommit = null
+
 function makeInstance(doc, type, props) {
   const handle = doc.createElement(type)
   applyProps(doc, handle, {}, props)
-  return { doc, handle }
+  const instance = { doc, handle, props }
+  if (!instanceProps.has(doc)) instanceProps.set(doc, new Map())
+  instanceProps.get(doc).set(handle, instance)
+  return instance
 }
 
 const hostConfig = {
@@ -79,7 +85,13 @@ const hostConfig = {
   getChildHostContext: () => ({}),
   getPublicInstance: (instance) => instance,
   prepareForCommit: () => null,
-  resetAfterCommit: () => {},
+  resetAfterCommit: () => {
+    if (pendingCommit) {
+      const resolve = pendingCommit
+      pendingCommit = null
+      resolve()
+    }
+  },
   createInstance(type, props, rootContainer) {
     return makeInstance(rootContainer, type, props)
   },
@@ -94,6 +106,7 @@ const hostConfig = {
   prepareUpdate: () => true,
   commitUpdate(instance, _type, oldProps, newProps) {
     applyProps(instance.doc, instance.handle, oldProps, newProps)
+    instance.props = newProps
   },
   commitTextUpdate(textInstance, _oldText, newText) {
     textInstance.doc.updateText(textInstance.handle, String(newText))
@@ -180,6 +193,42 @@ export function createRoot(document) {
     },
     renderPng() {
       return doc.renderPng()
+    },
+    async dispatchClick(x, y) {
+      const target = doc.elementFromPoint(x, y)
+      if (target == null) return false
+      let stopped = false
+      const event = {
+        type: 'click',
+        target,
+        currentTarget: null,
+        preventDefault() {},
+        stopPropagation() {
+          stopped = true
+        },
+      }
+      let node = target
+      let invoked = false
+      reconciler.flushSyncFromReconciler(() => {
+        while (node != null && !stopped) {
+          const instance = instanceProps.get(doc)?.get(node)
+          const handler = instance?.props?.onClick
+          if (typeof handler === 'function') {
+            invoked = true
+            event.currentTarget = node
+            handler(event)
+          }
+          node = doc.parent(node)
+        }
+      })
+      reconciler.flushSyncWork()
+      if (invoked) {
+        await new Promise((resolve) => {
+          pendingCommit = resolve
+          setTimeout(resolve, 50)
+        })
+      }
+      return true
     },
   }
 }

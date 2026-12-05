@@ -34,3 +34,21 @@ test('React updates commit new text and props', () => {
   assert.ok(second.subarray(0, 8).equals(PNG_SIGNATURE))
   assert.ok(!first.equals(second), 'the update should repaint the text')
 })
+
+test('React state updates from a click repaint', async () => {
+  const doc = new NativeDocument('<style>body{margin:0;background:#fff}</style>', 240, 120)
+  const root = createRoot(doc)
+  const App = () => {
+    const [count, setCount] = React.useState(0)
+    return h(
+      'div',
+      { onClick: () => setCount((value) => value + 1), style: { width: 120, height: 60, fontSize: 20, background: '#eee' } },
+      `count ${count}`,
+    )
+  }
+  root.render(h(App))
+  const first = doc.renderPng()
+  assert.equal(await root.dispatchClick(30, 20), true)
+  const second = doc.renderPng()
+  assert.ok(!first.equals(second), 'the click should update the button text')
+})

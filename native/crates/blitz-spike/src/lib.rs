@@ -281,6 +281,24 @@ impl NativeDocument {
     }
 
     #[napi]
+    pub fn parent(&self, node: u32) -> Option<u32> {
+        let node = NodeId::from_u64(node as u64);
+        self.doc.get_node(node).and_then(|node| node.parent).map(|id| id.as_u64() as u32)
+    }
+
+    #[napi]
+    pub fn element_from_point(&mut self, x: f64, y: f64) -> Option<u32> {
+        self.doc.resolve(0.0);
+        self.doc.element_from_point(x as f32, y as f32).map(|id| id.as_u64() as u32)
+    }
+
+    #[napi]
+    pub fn text_content(&self, node: u32) -> String {
+        let node = NodeId::from_u64(node as u64);
+        self.doc.get_node(node).map(|node| node.text_content()).unwrap_or_default()
+    }
+
+    #[napi]
     pub fn render_png(&mut self) -> napi::Result<Buffer> {
         self.doc.resolve(0.0);
         apply_sticky(&mut self.doc);
