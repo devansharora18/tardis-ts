@@ -333,3 +333,25 @@ known costs. No "better than Dioxus" claim without a fair head-to-head.
   serif font bundling, `draggable` attribute, favicon shell.
 - 204 JS tests; web/native screenshot matrices at 1280×800; Playwright office
   interactions pass for 14 apps.
+
+## Pivot M0 fixture completion (2026-12-06)
+
+The hand-written CSS subset stays until Stylo is fetchable. Each step is one
+commit, verified by `cargo test -p dom-spike`, the workspace gates and a PNG.
+
+1. Move the spike to the Chrome viewport (1280x800), give classed elements real
+   view boxes with text children, record class/background on each box, and add
+   page constants for the eight fixtures.
+2. Grid: map `display: grid`, `grid-template-columns`, `grid-auto-rows`, `gap`
+   and `grid-column: span 2` onto Taffy; assert the 1280px facts for
+   `grid-basic` and `grid-span`.
+3. Sticky: add a headless scroll offset and scroll-container pass; clamp sticky
+   boxes to the scrollport. Assert `barTop = 0` for `sticky-top` (window 200) and
+   `sticky-in-transform` (scroller 120).
+4. Transforms: replace `dx/dy` paint offsets with a 2D affine stack (translate,
+   rotate, scale, transform-origin). Assert nested scale facts and expose
+   `hit_test` so the rotated centre returns `.tile`.
+5. Screenshots for every fixture plus CONTEXT/HANDOFF updates.
+
+Blocked here: html5ever `TreeSink` plus Stylo (network) and Vello (network).
+`docs/TODO.md` keeps the exact host commands.

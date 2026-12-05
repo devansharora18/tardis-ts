@@ -135,3 +135,18 @@ Current state:
 This pass starts at the top of the production list: semantics, ARIA, focus/blur,
 a controlled single-line TextField, and clipboard. IME, selection, multiline,
 and native accesskit are explicitly out of this slice.
+
+## Pivot M0 fixture recon (2026-12-06)
+
+- `taffy 0.5.2` resolves `grid 0.14.0` with its default features, so grid is
+  available offline; the earlier `grid 0.15.0` note was wrong for this lockfile.
+- `html5ever 0.39.0`, `markup5ever 0.39.0`, `tendril 0.5.1`, `cssparser 0.37.0`
+  and `selectors 0.38.0` are cached. `markup5ever_rcdom` is not, so a real parser
+  swap needs a small `TreeSink`; Stylo and Vello are still absent.
+- Chrome facts for all eight fixtures are recorded in `/tmp/fixtures/report.json`.
+  Grid facts assume the 1280x800 viewport; the spike still hardcodes 800x600.
+- The spike collapses an element with text and no element children into a text
+  leaf. That loses class padding and width, so grid cells and sticky bars need a
+  view node with a text child.
+- Transforms currently carry only `dx/dy`. Nested scale needs an affine stack;
+  rotate hit testing needs the inverse of that stack.
