@@ -57,3 +57,21 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 
 - One identical app on Electron, Tauri and Tardis.
 - Publish RSS, cold start, installer size and losses included.
+
+## M5 — examples and sites
+
+After the benchmark, build a library of real apps on the runtime, not toy
+fixtures:
+
+- A **VS Code-like editor** using the existing web/React editor UI, replacing
+  only the Electron shell with Tardis. Preserve the renderer/editor code and
+  measure startup, RSS, installer size and typing latency against Electron.
+- A broader examples set (file manager, terminal, dashboard, chat, media
+  browser) to exercise forms, focus, scroll and images.
+- A **landing page** and a **docs website** built with Tardis itself, not as
+  static HTML, so the public surface dogfoods the runtime.
+
+## M6 — hardening
+
+- Cross-platform packaging, signing, Gatekeeper/SmartScreen checks.
+- Real-GPU measurements and a final compatibility table.

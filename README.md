@@ -104,6 +104,8 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 1. **Real pointer/keyboard event loop** over the window and React host.
 2. **M1**: IME, focused input, selection, scroll, images; 1k-row list at 60 fps.
 3. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
+4. **M5**: many examples, including a VS Code-like editor replacing Electron,
+   plus a landing page and docs site built with Tardis.
 
 Networking is required for new crates. The exact work and host commands are in
 [`docs/TODO.md`](docs/TODO.md). The stop rule is still honest: 60 fps on a

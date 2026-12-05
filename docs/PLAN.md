@@ -28,6 +28,10 @@
    table.
 5. **M4 benchmark** — one app on Electron, Tauri and Tardis; publish RSS, cold
    start, installer size, losses included.
+6. **M5 examples** — many apps, including a VS Code-like editor that replaces
+   Electron while keeping the web/React code; plus a landing page and docs site
+   built with Tardis itself.
+7. **M6 hardening** — cross-platform packaging, signing and a real-GPU pass.
 
 ## Gate values
 
