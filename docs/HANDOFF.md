@@ -32,7 +32,7 @@ be fetched. Commands are in TODO.md under **Pivot M0 — RUN ON HOST**.
 ## Session log
 
 - STEP 1 transform-translate — done — c49d007 (moved box at 100,150, matches Chrome)
-- STEP 1 fixed — not done — attempt reverted; next: track fixed nodes per NodeId in build (a HashSet<NodeId> threaded through build and read by the paint pass) so container nodes, not only text leaves, can be pinned. Chrome fact to match: right 16, bottom 16.
+- STEP 1 fixed — done — d3a505e (overlay insets 16/16; text and view nodes pinned; 2 tests)
 
 ## Next three steps
 

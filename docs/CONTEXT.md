@@ -7,8 +7,7 @@ the repo is pivoting to a **desktop runtime**: a Rust window + Node host that
 renders **HTML/CSS** natively (no webview), with React on top. Target stack:
 html5ever → Stylo → Taffy → Parley → Vello. Current milestone: **M0** — the
 pipeline `native/crates/dom-spike` renders a fixture page to PNG + JSON rects.
-Single next item: **STEP 1 `fixed` fixture** (pin `position: fixed` boxes to the
-viewport; Chrome ground truth = right 16, bottom 16).
+STEP 1 `fixed` is done (`d3a505e`); see docs/HANDOFF.md for the next step.
 
 ## 2. ARCHITECTURE
 
@@ -133,7 +132,7 @@ every rect within **0.5 px** of Chrome.
 | Fixture | File | Chrome ground truth (1280×800, scrolled as noted) | Spike | Test |
 |---|---|---|---|---|
 | transform-translate | fixtures/css/transform-translate.html | `.box` (40,40,120×80); `.moved` (100,150,120×80) | **PASS** | none yet — verified by `cargo run … -- transform` output |
-| fixed-overlay | fixtures/css/fixed-overlay.html | `.overlay` right 16, bottom 16 after scrollY 200 | NOT STARTED | — |
+| fixed-overlay | fixtures/css/fixed-overlay.html | `.overlay` right 16, bottom 16 after scrollY 200 | **PASS** — pinned box insets 16/16 via `-- overlay`; 2 unit tests | `cargo test -p dom-spike` |
 | sticky-top | fixtures/css/sticky-top.html | `.bar` top = 0 at scrollY 200 | NOT STARTED | — |
 | sticky-in-transform | fixtures/css/sticky-in-transform.html | `.bar` top = 0 at `.scroller.scrollTop = 120` | NOT STARTED | — |
 | grid-basic | fixtures/css/grid-basic.html | cells at (16,16) (436,16) (856,16) / (16,72) (436,72) (856,72) | NOT STARTED | — |
@@ -165,28 +164,14 @@ HTML/CSS claim for v1.
 
 ## 7. IN-FLIGHT WORK
 
-### fixed (`position: fixed`) — attempted, reverted
-- Tried in `native/crates/dom-spike/src/main.rs`: added a `fixed: bool` to
-  `Rule`, an `.overlay` rule, a `|fixed` suffix in node context, and a paint
-  branch pinning `x = 800 - w - 16`, `y = 600 - h - 16`. Reverted (see
-  `f14623d`); the partial patch is not in history as code.
-- **Why it failed:** the flag was only applied to *text leaves*. The overlay is a
-  `<div>` with a text child, so it is a **view** node; `render()` reads labels and
-  offsets from the node context, and view nodes were built with
-  `new_with_children`, which carries no context. Output showed the overlay's
-  text at (40,69), not pinned.
-- **Exact next approach:** in `build()` (main.rs, ~line 197) thread
-  `fixed: &mut HashSet<NodeId>` through every recursive call; after creating any
-  node (leaf *and* view) insert its `NodeId` when `rule.fixed`. In `boxes()`
-  (main.rs) take the set and, for a member, set
-  `x = 800.0 - size.width - 16.0`, `y = 600.0 - size.height - 16.0` (viewport
-  800×600), skipping parent offset accumulation for that node but still
-  accumulating for its children relative to the pinned rect. Add `-- overlay`
-  page support (the constant `OVERLAY_PAGE` was written then reverted; recreate
-  it with `<div class="content">content</div><div class="overlay">fixed</div>`).
-  Chrome expects right 16 / bottom 16; the JSON then yields the same insets.
-  Test: a Rust unit test asserting the pinned rect equals
-  `(800 - w - 16, 600 - h - 16, w, h)`.
+### fixed (`position: fixed`) — done (`d3a505e`)
+`build()` threads `&mut HashSet<NodeId>` through every recursive call and records
+both text leaves and view nodes; `boxes()` pins a member at
+`(800 - w - 16, 600 - h - 16)` and accumulates its children from the pinned
+rect. `OVERLAY_PAGE` + `-- overlay` were added. Two unit tests assert the
+right/bottom 16 insets: one for the fixture's text leaf, one for a view node
+with an element child. The first attempt (`f14623d`) failed because the flag was
+only applied to text leaves, which view nodes never carry.
 
 ### sticky — not started
 No window needed: add a headless scroll input (CLI flag, e.g. `-- scroll 120`,
@@ -270,10 +255,9 @@ path (CPU path exists). Any GUI window work is host-only.
 ## 11. FIRST 3 ACTIONS FOR THE NEXT AGENT
 
 1. Run `cd native && cargo test -q --offline --workspace` and confirm `ok`; then
-   `cargo run -q --offline -p dom-spike -- transform` and confirm the second box
-   prints `x:100, y:150` (the one fixture at parity).
-2. Open `native/crates/dom-spike/src/main.rs`: `build()` (~line 197), `boxes()`,
-   `render()`, and the node-context construction inside `build()`.
-3. Implement `fixed` per §7, add the `OVERLAY_PAGE` constant and the Rust test
-   asserting the pinned rect `(800 - w - 16, 600 - h - 16)`; commit `feat: pin
-   position fixed boxes to the viewport`.
+   `cargo run -q --offline -p dom-spike -- overlay` and confirm the pinned text
+   box ends 16 px from the right and bottom (`x + w = 784`, `y + h = 584`).
+2. Read docs/HANDOFF.md for the next pipeline step (html5ever → Stylo → Vello);
+   those swaps need network.
+3. While offline, the next unstarted fixture is `sticky` — implement the headless
+   scroll input described in §7, then compare with the Chrome capture.
