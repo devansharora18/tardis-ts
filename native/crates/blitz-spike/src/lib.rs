@@ -293,6 +293,13 @@ impl NativeDocument {
     }
 
     #[napi]
+    pub fn set_viewport_scroll(&mut self, y: f64) {
+        self.doc.set_viewport_scroll(Point { x: 0.0, y });
+        self.doc.resolve(0.0);
+        apply_sticky(&mut self.doc);
+    }
+
+    #[napi]
     pub fn text_content(&self, node: u32) -> String {
         let node = NodeId::from_u64(node as u64);
         self.doc.get_node(node).map(|node| node.text_content()).unwrap_or_default()

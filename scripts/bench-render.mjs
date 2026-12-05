@@ -58,6 +58,10 @@ const full = measure(() => {
   return doc.renderPng()
 }, 3)
 const paint = measure(() => doc.renderPng())
+const scroll = measure(() => {
+  doc.setViewportScroll(400)
+  return doc.renderPng()
+})
 const update = measure(() => {
   root.render(app(1))
   return doc.renderPng()
@@ -69,11 +73,13 @@ console.log(
       rows,
       full_render_ms: full.median_ms,
       paint_only_ms: paint.median_ms,
+      scroll_ms: scroll.median_ms,
       react_update_plus_paint_ms: update.median_ms,
       full_fps_equivalent: Number((1000 / full.median_ms).toFixed(1)),
       paint_fps_equivalent: Number((1000 / paint.median_ms).toFixed(1)),
+      scroll_fps_equivalent: Number((1000 / scroll.median_ms).toFixed(1)),
       rss_mb: Number((process.memoryUsage().rss / 1024 / 1024).toFixed(1)),
-      samples: { full: full.samples_ms, paint: paint.samples_ms, update: update.samples_ms },
+      samples: { full: full.samples_ms, paint: paint.samples_ms, scroll: scroll.samples_ms, update: update.samples_ms },
     },
     null,
     2,

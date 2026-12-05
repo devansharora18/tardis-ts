@@ -194,6 +194,10 @@ export function createRoot(document) {
     renderPng() {
       return doc.renderPng()
     },
+    scroll(y) {
+      doc.setViewportScroll(y)
+      return doc.renderPng()
+    },
     async dispatchClick(x, y) {
       const target = doc.elementFromPoint(x, y)
       if (target == null) return false

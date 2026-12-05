@@ -52,3 +52,14 @@ test('React state updates from a click repaint', async () => {
   const second = doc.renderPng()
   assert.ok(!first.equals(second), 'the click should update the button text')
 })
+
+test('root scroll repaints a tall document', () => {
+  const doc = new NativeDocument('<style>body{margin:0;background:#fff;font-size:20px}</style>', 240, 120)
+  const root = createRoot(doc)
+  root.render(h('div', null, Array.from({ length: 20 }, (_, index) => h('div', { key: index, style: { height: 40 } }, `row ${index}`))))
+  const first = doc.renderPng()
+  const second = root.scroll(200)
+  assert.ok(first.subarray(0, 8).equals(PNG_SIGNATURE))
+  assert.ok(second.subarray(0, 8).equals(PNG_SIGNATURE))
+  assert.ok(!first.equals(second), 'scrolling should move the content')
+})
