@@ -5,8 +5,8 @@ The active product is the desktop runtime. The frozen framework's backlog is in
 
 ## Next — renderer swaps
 
-Stylo and Vello are not in the local registry cache, but crates.io is reachable
-(a test fetch succeeded). Fetch, then swap one stage at a time.
+Stylo and Vello are not yet dependencies, but crates.io is reachable (a test
+fetch succeeded). Fetch, then swap one stage at a time.
 
 ```sh
 cd native && cargo fetch

@@ -22,7 +22,7 @@ fixture facts and blockers.
 
 ## Not done yet
 
-Stylo and Vello are not cached, but crates.io is reachable: a test
+Stylo and Vello are not yet dependencies, but crates.io is reachable: a test
 `cargo fetch` succeeded. Run `cd native && cargo fetch`, then do the swaps in
 `docs/TODO.md`.
 

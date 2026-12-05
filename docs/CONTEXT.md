@@ -185,12 +185,13 @@ Cached (`~/.cargo/registry/cache/index.crates.io-*`):
 `html5ever-0.39.0`, `markup5ever-0.39.0`, `tendril-0.5.1`, `taffy-0.5.2`,
 `grid-0.14.0`, `parley-0.14.0`, `fontique-0.14.0`, `swash-0.1.19`,
 `tiny-skia-0.11.4`, `winit-0.29.15`, `softbuffer-0.4.8`.
-Not cached: **Stylo**, **Vello** (and Servo crates).
+Not yet dependencies: **Stylo**, **Vello**; `cargo fetch` pulls them.
 `markup5ever_rcdom` is not cached; `src/html.rs` replaces it with an arena sink.
 
 Network: crates.io is reachable in this session (a test `cargo fetch` downloaded
-`pretty_assertions` successfully). Stylo and Vello are simply not cached
-yet. Fetch them in `native/` and vendor if you want offline builds:
+`pretty_assertions` successfully). Stylo and Vello are simply not in the
+project's dependency set yet. Fetch them in `native/` and vendor if you want
+offline builds:
 
 ```sh
 cd native && cargo fetch

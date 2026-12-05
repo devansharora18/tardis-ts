@@ -157,7 +157,7 @@ node scripts/e2e/css-fixtures.mjs
 
 Status in the spike (2026-12-06): **grid, fixed, sticky and 2D transforms pass
 all eight fixtures** at 1280x800; html5ever, Parley and the winit window are
-done. Stylo and Vello remain and are not cached yet. The frozen TSX framework
+done. Stylo and Vello remain and are not dependencies yet. The frozen TSX framework
 lives in `archive/` as a graveyard and is not built.
 
 Eight fixtures in `fixtures/css/` render in Chrome; the script records a PNG and
