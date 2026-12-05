@@ -16,8 +16,9 @@
 
 1. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
-2. **M1 host** — Node + napi-rs, React reconciler → DOM ops, `<input>`/IME,
-   scroll, images. Acceptance: 1k rows at 60 fps and RSS < 60 MB.
+2. **M1 host** — the napi `renderHtml` bridge is done; add the React
+   reconciler → DOM ops, then `<input>`/IME, scroll, images. Acceptance: 1k rows
+   at 60 fps and RSS < 60 MB.
 3. **M2 shell** — `create-tardis-desktop`, Vite dev loop, packaging;
    `npx create-tardis-desktop` to a dev window in < 60 s.
 4. **M3 compatibility** — forms, focus, AccessKit over the DOM, published CSS

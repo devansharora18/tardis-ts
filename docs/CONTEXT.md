@@ -5,9 +5,8 @@
 `tardis` is a **desktop runtime**: a Rust window that renders HTML/CSS natively,
 with React planned on top and **no webview**. Target stack: html5ever → Stylo →
 Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milestone
-**M0 is complete on the Vello CPU path**: the eight real CSS fixtures render at
-Chrome parity and present in a winit window. The TSX framework is frozen in
-`archive/` and is not part of the product.
+**M0 is complete on the Vello CPU path**, the GPU headless path works, and the
+napi-rs host exposes `renderHtml`. The TSX framework is frozen in `archive/`.
 
 ## 2. ARCHITECTURE
 
@@ -36,7 +35,7 @@ Chrome parity and present in a winit window. The TSX framework is frozen in
 
 | Crate | Role |
 |---|---|
-| **`native/crates/blitz-spike`** | **Primary M0.** Blitz DOM owns html5ever + Stylo + Taffy + Parley; `blitz-paint` emits anyrender commands; `anyrender_vello_cpu` paints; winit presents. It renders the real `fixtures/css/*.html` files, including their `<style>` blocks. |
+| **`native/crates/blitz-spike`** | **Primary M0 + napi host.** Blitz DOM owns html5ever + Stylo + Taffy + Parley; `blitz-paint` emits anyrender commands; `anyrender_vello_cpu` paints; winit presents. `src/lib.rs` also exposes `renderHtml` / `renderHtmlGpu` through napi-rs. It renders the real `fixtures/css/*.html` files, including their `<style>` blocks. |
 | `native/crates/dom-spike` | Hand-built reference: its own html5ever TreeSink, tag/class rule table, Taffy 0.5, cosmic-free Parley text, tiny-skia paint, affine transforms and the original 8/8 Chrome comparator. Kept as a minimal second implementation. |
 
 ### Data flow through `blitz-spike`
@@ -51,6 +50,10 @@ fixtures/css/<name>.html
   → vello_cpu::Pixmap / wgpu texture readback → tiny-skia Pixmap (PNG)
   → softbuffer (CPU window) or VelloWindowRenderer (GPU window; needs DRI3)
   → JSON client rects for the element classes
+
+Node path:
+  require('./node/tardis.node').renderHtml(html, w, h) → PNG Buffer
+  (the same lib renderer; the React reconciler is not wired yet)
 ```
 
 `get_client_bounding_rect` gives absolutely positioned layout boxes (fixed
@@ -74,7 +77,10 @@ rect API; pixel tests cover those.
 ## 3. REPO MAP
 
 ```
-native/crates/blitz-spike/   primary M0: Blitz DOM + Vello CPU + winit
+native/crates/blitz-spike/   primary M0 + napi host
+  src/lib.rs                 shared renderer + renderHtml/renderHtmlGpu
+  src/main.rs                fixture CLI, windows, tests
+node/                        generated tardis.node + addon tests
 native/crates/dom-spike/     hand-built reference + original comparator
 native/assets/               bundled Liberation Sans regular/bold
 fixtures/css/                8 real acceptance fixtures
@@ -108,6 +114,7 @@ node scripts/e2e/spike-fixtures.mjs
 # gates
 cd native && cargo test -q --workspace        # 10 blitz + 11 reference
 cd native && cargo clippy -q --workspace --all-targets -- -D warnings
+npm run build:node && npm run test:node       # napi addon + 2 Node tests
 ```
 
 Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
@@ -154,8 +161,8 @@ GPU headless render, winit window; eight fixtures. Remaining M0 polish: a Vello
 GPU **window surface** — Xvfb has no DRI3 for presentation.
 **M1 — interactive DOM.** Reconciler → nodes, `<input>` + IME, scroll, images; a
 React todo list at 60 fps; 1k-row list. Not started.
-**M2 — app shell.** napi host, `create-tardis-desktop`, Vite dev loop,
-packaging. Not started.
+**M2 — app shell.** `create-tardis-desktop`, Vite dev loop,
+packaging. Not started. The napi host itself is already in place.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
@@ -176,8 +183,8 @@ HTML/CSS claim for v1.
 ### next
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
-- **M1 host**: Node + napi-rs, React reconciler → DOM ops, `<input>`/IME,
-  scroll, images. Acceptance: 1k rows at 60 fps and RSS < 60 MB.
+- **M1 host**: the napi `renderHtml` bridge is done; next is a React reconciler
+  that emits DOM ops, then `<input>`/IME, scroll and images.
 - **M2**: `create-tardis-desktop`, Vite loop, packaging.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
 - **M4**: Electron/Tauri benchmark with honest numbers.
@@ -252,5 +259,5 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
    look like Chrome.
 2. Read docs/HANDOFF.md. The next M0 polish is the **Vello GPU** window path;
    the CPU path is the fallback.
-3. If GPU is unavailable, start M1: Node/napi host and the React reconciler.
-   Do not touch `archive/`.
+3. If GPU is unavailable, start M1: build the React reconciler on top of the
+   `renderHtml` napi host. Do not touch `archive/`.

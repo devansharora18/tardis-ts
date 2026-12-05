@@ -177,3 +177,7 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 171 | GPU RSS (136 MB with llvmpipe) is reported, not hidden | It is above the 60 MB gate; software Vulkan is not evidence for real hardware, and the next benchmark must measure both |
 | 172 | The window resizes by updating the Blitz viewport and re-resolving, then reapplying sticky | `set_viewport` + `resolve` is the style/layout seam; the sticky patch must run again after every resolve |
 | 173 | Wheel input scrolls the viewport; node-level scroll containers stay programmatic for now | It makes the sticky fixtures interactive in the window without inventing hit-test-to-scroll-container logic before M1 |
+| 174 | The renderer lives in `blitz-spike`'s lib and the bin is a thin CLI | The napi addon and the window/PNG CLI must share one renderer; duplicating the Blitz setup would drift |
+| 175 | The napi feature is optional and builds a cdylib copied to `node/tardis.node` | Android/CI and the normal Rust build should not link Node-API; the addon is a generated artifact, ignored by git |
+| 176 | The napi surface is `renderHtml`/`renderHtmlGpu` returning PNG Buffers | It is the smallest useful Node seam and verifies HTML/CSS end to end before the React reconciler exists |
+| 177 | The Node tests use `node:test` and assert the PNG IHDR size | No test runner dependency at the root; the viewport assertion catches dimension plumbing regressions |

@@ -4,9 +4,10 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 full-stack renderer.** The actual `fixtures/css/*.html` files parse,
-cascade, lay out, paint and present in a real window. The React/Node host and
-packaging have not started. The old TSX framework is frozen in
+Status: **M0 renderer complete; M1 host started.** The actual
+`fixtures/css/*.html` files parse, cascade, lay out, paint and present in a real
+window, and a napi-rs addon exposes `renderHtml` to Node. The React reconciler
+and packaging have not started. The old TSX framework is frozen in
 [`archive/`](archive/README.md).
 
 ## What works now
@@ -19,6 +20,7 @@ packaging have not started. The old TSX framework is frozen in
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, resizable 1280×800 |
+| Host | **napi-rs 3** — `renderHtml(html, width, height)` returns a PNG Buffer |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
@@ -51,6 +53,11 @@ cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-b
 # Run all renderer tests
 npm run test:render
 
+# Build and test the Node addon
+npm run build:node
+npm run test:node
+node -e "const t=require('./node/tardis.node'); require('fs').writeFileSync('/tmp/n.png', t.renderHtml('<h1>hi</h1>'))"
+
 # Chrome oracle for the hand-built reference
 node scripts/e2e/css-fixtures.mjs
 node scripts/e2e/spike-fixtures.mjs
@@ -71,7 +78,9 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## Repository map
 
 ```
-native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vello CPU
+native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vello
+  src/lib.rs                shared renderer + napi addon entry points
+node/                       generated tardis.node + Node addon tests
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
 fixtures/css/               eight Chrome acceptance pages
@@ -86,10 +95,9 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 
 ## What is next
 
-1. **Vello GPU window surface**; headless GPU render works, but Xvfb has no DRI3
-   for presentation. The CPU path stays as fallback.
-2. **M1**: Node/napi host, React reconciler → DOM, input/IME, scroll, images.
-3. M2 shell, M3 compatibility, M4 Electron/Tauri benchmark.
+1. **React reconciler** → DOM operations over the napi host.
+2. **M1**: input/IME, scroll, images; 1k-row list at 60 fps.
+3. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
 
 Networking is required for new crates. The exact work and host commands are in
 [`docs/TODO.md`](docs/TODO.md). The stop rule is still honest: 60 fps on a

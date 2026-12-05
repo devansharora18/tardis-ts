@@ -16,6 +16,8 @@ fixture facts and next work.
 ## Verified now
 
 - `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
+- `npm run build:node && npm run test:node`: **2 passed**; `renderHtml` returns
+  a PNG Buffer and honors the viewport size.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
@@ -45,12 +47,14 @@ fixture facts and next work.
   winit; sticky patched; 10 tests, resize + wheel.
 - Vello GPU headless — done — `--gpu-image` renders all fixtures through
   `anyrender_vello`; window presentation waits on DRI3.
+- napi host — done — `renderHtml`/`renderHtmlGpu` in `blitz-spike` lib; Node
+  addon tests.
 
 ## Next three steps
 
-1. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
-2. Start M1: Node/napi host and the React reconciler.
-3. `create-tardis-desktop` and packaging after M1.
+1. React reconciler over the napi host.
+2. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
+3. Input/IME and `create-tardis-desktop` after the reconciler.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.

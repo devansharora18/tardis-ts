@@ -36,9 +36,10 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 
 ## M1 — interactive DOM
 
-- Node + napi-rs host; React reconciler → DOM ops.
+- **napi host done:** `renderHtml`/`renderHtmlGpu` return PNG Buffers.
+  `npm run build:node && npm run test:node`.
+- Next: React reconciler → DOM ops over the napi host.
 - `<input>` + IME, focus, selection, scroll, images.
-- Resize/relayout in the winit window.
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   If either misses, drop the HTML/CSS claim from the v1 pitch.
 
