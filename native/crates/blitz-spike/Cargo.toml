@@ -4,6 +4,14 @@ version = "0.0.0"
 edition = "2021"
 publish = false
 
+[lib]
+name = "blitz_spike"
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = []
+node = ["dep:napi", "dep:napi-derive"]
+
 [dependencies]
 blitz-dom = "0.3.0-beta.6"
 blitz-html = "0.3.0-beta.6"
@@ -19,3 +27,8 @@ taffy = { version = "=0.16.0", default-features = false, features = ["std"] }
 winit = "0.29"
 softbuffer = "0.4"
 raw-window-handle = "0.6"
+napi = { version = "3", optional = true, default-features = false, features = ["napi8"] }
+napi-derive = { version = "3", optional = true }
+
+[build-dependencies]
+napi-build = "2"

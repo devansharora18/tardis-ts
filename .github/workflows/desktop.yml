@@ -23,3 +23,7 @@ jobs:
         run: cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D warnings
       - name: Release build
         run: cargo build --release --manifest-path native/Cargo.toml
+      - name: Node addon
+        run: |
+          node scripts/build-node.mjs
+          node --test node/test/addon.test.mjs

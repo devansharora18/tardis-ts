@@ -10,7 +10,10 @@
     "render:window": "cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window",
     "spike": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike --",
     "spike:all": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- all",
+    "build:node": "node scripts/build-node.mjs",
     "test:render": "cargo test --manifest-path native/Cargo.toml --workspace",
+    "test:node": "node --test node/test/addon.test.mjs",
+    "test": "npm run test:render && npm run build:node && npm run test:node",
     "fixtures:chrome": "node scripts/e2e/css-fixtures.mjs",
     "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs"
   }

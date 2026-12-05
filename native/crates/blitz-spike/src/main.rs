@@ -8,13 +8,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyrender::{ImageRenderer, WindowRenderer};
-use anyrender_vello_cpu::VelloCpuScenePainter;
-use blitz_dom::{BaseDocument, DocumentConfig, NodeId, Point};
-use taffy::style::{CoreStyle, Position};
-use blitz_html::HtmlDocument;
+use blitz_dom::{BaseDocument, Point};
+use blitz_spike::{apply_scroll, apply_sticky, document, paint_cpu, Scroll};
 use blitz_traits::shell::{ColorScheme, Viewport};
-use parley::fontique::{Blob, Collection, CollectionOptions, GenericFamily, SourceCache};
-use parley::FontContext;
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
 use winit::dpi::LogicalSize;
 use winit::event::{Event, MouseScrollDelta, WindowEvent};
@@ -23,8 +19,6 @@ use winit::window::WindowBuilder;
 
 const WIDTH: u16 = 1280;
 const HEIGHT: u16 = 800;
-const REGULAR: &[u8] = include_bytes!("../../../assets/LiberationSans-Regular.ttf");
-const BOLD: &[u8] = include_bytes!("../../../assets/LiberationSans-Bold.ttf");
 
 #[derive(Clone, Copy)]
 struct Fixture {
@@ -44,94 +38,14 @@ const FIXTURES: [Fixture; 8] = [
     Fixture { name: "transform-rotate-hit", window_scroll: 0.0, scroller_scroll: 0.0 },
 ];
 
-fn font_context() -> FontContext {
-    let mut collection = Collection::new(CollectionOptions { system_fonts: false, ..Default::default() });
-    let families = collection.register_fonts(Blob::from(REGULAR.to_vec()), None);
-    collection.register_fonts(Blob::from(BOLD.to_vec()), None);
-    if let Some((family, _)) = families.first() {
-        collection.set_generic_families(GenericFamily::SansSerif, std::iter::once(*family));
-    }
-    FontContext { collection, source_cache: SourceCache::default() }
+fn scroll_for(fixture: Fixture) -> Scroll {
+    Scroll { window: fixture.window_scroll, scroller: fixture.scroller_scroll }
 }
 
 fn fixture_path(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../../fixtures/css")
         .join(format!("{name}.html"))
-}
-
-fn document(source: &str) -> BaseDocument {
-    let mut doc = HtmlDocument::from_html(
-        source,
-        DocumentConfig {
-            viewport: Some(Viewport::new(WIDTH as u32, HEIGHT as u32, 1.0, ColorScheme::Light)),
-            font_ctx: Some(font_context()),
-            ..Default::default()
-        },
-    )
-    .into_inner();
-    doc.resolve(0.0);
-    doc
-}
-
-fn find_class(doc: &BaseDocument, class: &str) -> Option<NodeId> {
-    doc.tree()
-        .iter()
-        .find(|(_, node)| {
-            node.element_data()
-                .is_some_and(|el| {
-                    el.classes.iter().any(|token| {
-                        let token: &str = token.as_ref();
-                        token == class
-                    })
-                })
-        })
-        .map(|(id, _)| id)
-}
-
-fn apply_scroll(doc: &mut BaseDocument, fixture: Fixture) {
-    if fixture.window_scroll > 0.0 {
-        doc.set_viewport_scroll(Point { x: 0.0, y: fixture.window_scroll });
-    }
-    if fixture.scroller_scroll > 0.0 {
-        if let Some(id) = find_class(doc, "scroller") {
-            if let Some(node) = doc.get_node_mut(id) {
-                node.scroll_offset_mut().y = fixture.scroller_scroll;
-            }
-        }
-    }
-    doc.resolve(0.0);
-    apply_sticky(doc);
-}
-
-/// Blitz paints sticky boxes in flow; it has no sticky scroll pass yet. Clamp
-/// each sticky box to its top inset (the fixture scrollports both start at 0)
-/// by shifting both layout copies before paint.
-fn apply_sticky(doc: &mut BaseDocument) {
-    let ids: Vec<NodeId> = doc
-        .tree()
-        .iter()
-        .filter(|(_, node)| {
-            node.element_data().is_some()
-                && node.try_stylo_element_data().and_then(|data| data.computed_styles()).is_some()
-                && node.layout_style().position() == Position::Sticky
-        })
-        .map(|(id, _)| id)
-        .collect();
-    for id in ids {
-        let inset = doc.get_node(id).unwrap().layout_style().inset().top.resolve_to_option(0.0, |_, _| 0.0).unwrap_or(0.0) as f64;
-        let Some(rect) = doc.get_client_bounding_rect(id) else {
-            continue;
-        };
-        let delta = inset - rect.y;
-        if delta <= 0.01 {
-            continue;
-        }
-        if let Some(node) = doc.get_node_mut(id) {
-            node.unrounded_layout_mut().location.y += delta as f32;
-            node.final_layout_mut().location.y += delta as f32;
-        }
-    }
 }
 
 fn serialize_boxes(doc: &BaseDocument) -> String {
@@ -161,13 +75,11 @@ fn serialize_boxes(doc: &BaseDocument) -> String {
 }
 
 fn paint_doc_size(doc: &mut BaseDocument, width: u16, height: u16) -> vello_cpu::Pixmap {
-    let mut painter = VelloCpuScenePainter::new(width, height);
-    blitz_paint::paint_scene(&mut painter, doc, 1.0, width as u32, height as u32, 0, 0);
-    painter.finish()
+    paint_cpu(doc, width, height)
 }
 
 fn paint_doc(doc: &mut BaseDocument) -> vello_cpu::Pixmap {
-    paint_doc_size(doc, WIDTH, HEIGHT)
+    paint_cpu(doc, WIDTH, HEIGHT)
 }
 
 fn render_doc(doc: &mut BaseDocument, path: &str) {
@@ -181,8 +93,8 @@ fn render_doc(doc: &mut BaseDocument, path: &str) {
 
 fn render_fixture(fixture: Fixture, path: &str) {
     let source = std::fs::read_to_string(fixture_path(fixture.name)).expect("read fixture");
-    let mut doc = document(&source);
-    apply_scroll(&mut doc, fixture);
+    let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
+    apply_scroll(&mut doc, scroll_for(fixture));
     render_doc(&mut doc, path);
 }
 
@@ -217,8 +129,8 @@ where
 
 fn open_window(fixture: Fixture) -> Result<(), String> {
     let source = std::fs::read_to_string(fixture_path(fixture.name)).map_err(|err| format!("fixture: {err}"))?;
-    let mut doc = document(&source);
-    apply_scroll(&mut doc, fixture);
+    let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
+    apply_scroll(&mut doc, scroll_for(fixture));
     let event_loop = winit::event_loop::EventLoop::new().map_err(|err| format!("event loop: {err}"))?;
     let window = Arc::new(
         WindowBuilder::new()
@@ -279,8 +191,8 @@ fn open_window(fixture: Fixture) -> Result<(), String> {
 
 fn render_gpu_image(fixture: Fixture, path: &str) -> Result<(), String> {
     let source = std::fs::read_to_string(fixture_path(fixture.name)).map_err(|err| format!("fixture: {err}"))?;
-    let mut doc = document(&source);
-    apply_scroll(&mut doc, fixture);
+    let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
+    apply_scroll(&mut doc, scroll_for(fixture));
     let mut renderer = anyrender_vello::VelloImageRenderer::new(WIDTH as u32, HEIGHT as u32);
     let mut buffer = Vec::new();
     renderer.render_to_vec(
@@ -298,8 +210,8 @@ fn render_gpu_image(fixture: Fixture, path: &str) -> Result<(), String> {
 
 fn open_gpu_window(fixture: Fixture) -> Result<(), String> {
     let source = std::fs::read_to_string(fixture_path(fixture.name)).map_err(|err| format!("fixture: {err}"))?;
-    let mut doc = document(&source);
-    apply_scroll(&mut doc, fixture);
+    let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
+    apply_scroll(&mut doc, scroll_for(fixture));
     let event_loop = winit::event_loop::EventLoop::new().map_err(|err| format!("event loop: {err}"))?;
     let window = Arc::new(
         WindowBuilder::new()
@@ -389,8 +301,8 @@ mod tests {
 
     fn rects(fixture: Fixture) -> (BaseDocument, Vec<BoxRect>) {
         let source = std::fs::read_to_string(fixture_path(fixture.name)).expect("fixture");
-        let mut doc = document(&source);
-        apply_scroll(&mut doc, fixture);
+        let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
+        apply_scroll(&mut doc, scroll_for(fixture));
         let mut out = Vec::new();
         for (id, node) in doc.tree().iter() {
             let Some(element) = node.element_data() else {
@@ -413,8 +325,8 @@ mod tests {
 
     fn painted(fixture: Fixture) -> vello_cpu::Pixmap {
         let source = std::fs::read_to_string(fixture_path(fixture.name)).expect("fixture");
-        let mut doc = document(&source);
-        apply_scroll(&mut doc, fixture);
+        let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
+        apply_scroll(&mut doc, scroll_for(fixture));
         paint_doc(&mut doc)
     }
 
@@ -505,7 +417,7 @@ mod tests {
     #[test]
     fn viewport_resize_relayouts_grid() {
         let source = std::fs::read_to_string(fixture_path("grid-basic")).expect("fixture");
-        let mut doc = document(&source);
+        let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
         doc.set_viewport(Viewport::new(800, 600, 1.0, ColorScheme::Light));
         doc.resolve(0.0);
         let mut cells = Vec::new();
