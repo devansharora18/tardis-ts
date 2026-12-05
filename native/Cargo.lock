@@ -930,7 +930,9 @@ dependencies = [
 name = "dom-spike"
 version = "0.0.0"
 dependencies = [
+ "cosmic-text",
  "taffy",
+ "tiny-skia",
 ]
 
 [[package]]
