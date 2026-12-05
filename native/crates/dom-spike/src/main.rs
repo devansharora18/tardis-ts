@@ -259,6 +259,18 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
         }
     }
     pixmap.save_png(path).expect("write png");
+    // Machine-readable rects: M0 acceptance compares these numbers with the
+    // facts recorded from Chrome in /tmp/fixtures/report.json.
+    let json: Vec<String> = nodes
+        .iter()
+        .map(|(x, y, w, h, label)| {
+            format!(
+                "{{\"label\":\"{}\",\"x\":{x:.0},\"y\":{y:.0},\"w\":{w:.0},\"h\":{h:.0}}}",
+                label.replace('"', "")
+            )
+        })
+        .collect();
+    println!("{{\"boxes\":[{}]}}", json.join(","));
     println!("wrote {path} ({} boxes)", nodes.len());
 }
 
