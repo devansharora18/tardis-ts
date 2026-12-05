@@ -106,7 +106,7 @@ cd native && cargo run -q -p dom-spike -- all
 node scripts/e2e/spike-fixtures.mjs
 
 # gates
-cd native && cargo test -q --workspace        # 9 blitz + 11 reference
+cd native && cargo test -q --workspace        # 10 blitz + 11 reference
 cd native && cargo clippy -q --workspace --all-targets -- -D warnings
 ```
 
@@ -129,7 +129,7 @@ Chrome is ground truth. `node scripts/e2e/css-fixtures.mjs` writes
 `/tmp/fixtures/<name>.png` and `report.json` at 1280×800. Parity = every rect
 within **0.5 px**; the reference comparator prints 8/8.
 
-`blitz-spike` renders the actual files and has nine tests:
+`blitz-spike` renders the actual files and has ten tests:
 
 | Fixture | Assertion |
 |---|---|
@@ -141,6 +141,7 @@ within **0.5 px**; the reference comparator prints 8/8.
 | transform-translate | moved box painted at (100,150) |
 | transform-nested | scaled inner box painted at (70,40) |
 | transform-rotate-hit | rotated tile centre painted purple |
+| resize | 800×600 viewport relayouts grid cells to x = 16/276/536 |
 
 The `dom-spike` tests additionally cover the rotated hit test and the original
 strict rect comparator.
@@ -234,7 +235,9 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
   so the GPU path must be measured on real hardware before it replaces CPU.
 - Xvfb has no DRI3; `VelloWindowRenderer` can initialize but presents black.
   `--gpu-image` verifies the GPU renderer without a surface.
-- The window is fixed 1280×800; resize handling belongs to M1.
+- The window is resizable and handles wheel scrolling; `set_viewport` + resolve
+  on resize, then reapply sticky. GPU window resizing does the same and calls
+  `renderer.set_size`.
 - `cargo clippy` from the repo root fails with `could not find Cargo.toml` —
   always `cd native` or pass `--manifest-path`.
 - Chrome oracle: keep `.bar`, `.scroller`, `.overlay`, `.cell`, `.moved`, `.tile`

@@ -15,10 +15,11 @@ fixture facts and next work.
 
 ## Verified now
 
-- `cargo test --offline --workspace`: **20 passed** (9 full-stack + 11 reference).
+- `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
-- `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11).
+- `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
+  resize relayouts and the wheel scrolls the viewport.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - Reference fixture: **0.01 s / 19.5 MB**.
@@ -41,7 +42,7 @@ fixture facts and next work.
 - Parley text — done — 62b8697 (bundled-only font collection, Swash glyphs, 8/8).
 - Framework archived — done — `archive/` graveyard, desktop-only CI.
 - Full-stack Blitz renderer — done — real fixture files, Stylo cascade, Vello CPU,
-  winit; sticky patched; 9 tests.
+  winit; sticky patched; 10 tests, resize + wheel.
 - Vello GPU headless — done — `--gpu-image` renders all fixtures through
   `anyrender_vello`; window presentation waits on DRI3.
 

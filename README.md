@@ -18,12 +18,13 @@ packaging have not started. The old TSX framework is frozen in
 | Layout | **Taffy 0.16** — flexbox + grid |
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
-| Window | winit 0.29 + softbuffer, 1280×800 |
+| Window | winit 0.29 + softbuffer, resizable 1280×800 |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
-Nine tests cover grid positions, span, fixed insets, both sticky cases, and
-pixel checks for translate, nested scale, rotation and the fixed overlay.
+Ten tests cover grid positions, span, fixed insets, both sticky cases, viewport
+resize relayout, and pixel checks for translate, nested scale, rotation and the
+fixed overlay. The window handles resize and wheel scroll.
 `dom-spike` is a smaller hand-built reference with its own tag/class rules,
 Taffy 0.5 and tiny-skia paint; it keeps the original 8/8 comparator green.
 

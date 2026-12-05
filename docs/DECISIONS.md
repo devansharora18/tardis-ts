@@ -175,3 +175,5 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 169 | Vello GPU is wired for headless images first (`VelloImageRenderer`) | Presentation needs a surface; headless rendering proves the GPU pipeline and lets the CPU window remain the fallback |
 | 170 | GPU window presentation waits for DRI3; Xvfb cannot show it | The renderer initializes but presents black without DRI3, so a real desktop host is required for that smoke test |
 | 171 | GPU RSS (136 MB with llvmpipe) is reported, not hidden | It is above the 60 MB gate; software Vulkan is not evidence for real hardware, and the next benchmark must measure both |
+| 172 | The window resizes by updating the Blitz viewport and re-resolving, then reapplying sticky | `set_viewport` + `resolve` is the style/layout seam; the sticky patch must run again after every resolve |
+| 173 | Wheel input scrolls the viewport; node-level scroll containers stay programmatic for now | It makes the sticky fixtures interactive in the window without inventing hit-test-to-scroll-container logic before M1 |

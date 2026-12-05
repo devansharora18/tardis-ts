@@ -22,7 +22,8 @@ Keep `anyrender_vello_cpu` as the headless/fallback path.
 
 ## RUN ON HOST — window smoke
 
-The M0 window is fixed 1280×800 and does not handle resize yet.
+The M0 window resizes and handles wheel scrolling. The GPU window surface needs
+DRI3; the CPU window works on Xvfb.
 
 ```sh
 cd native && cargo run -p blitz-spike -- --window grid-basic
