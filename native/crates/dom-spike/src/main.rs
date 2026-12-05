@@ -166,7 +166,7 @@ fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
 }
 
 fn boxes(tree: &TaffyTree<String>, node: NodeId, out: &mut Vec<(taffy::prelude::Layout, String)>) {
-    out.push((tree.layout(node).unwrap().clone(), tree.get_node_context(node).cloned().unwrap_or_default()));
+    out.push((*tree.layout(node).unwrap(), tree.get_node_context(node).cloned().unwrap_or_default()));
     for child in tree.children(node).unwrap() {
         boxes(tree, child, out);
     }
@@ -215,12 +215,10 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
         for run in buffer.layout_runs() {
             for glyph in run.glyphs {
                 let physical = glyph.physical((pen_x, pen_y), 1.0);
-                if physical.cache_key.font_id != cosmic_text::fontdb::ID::default() || true {
-                    if let Some(image) = cache.get_image(&mut font_system, physical.cache_key) {
-                        let (gx, gy) = (physical.x, physical.y);
-                        let color = Color::from_rgba8(32, 31, 30, 255);
-                        blit(&mut pixmap, &image, gx, gy, color);
-                    }
+                if let Some(image) = cache.get_image(&mut font_system, physical.cache_key) {
+                    let (gx, gy) = (physical.x, physical.y);
+                    let color = Color::from_rgba8(32, 31, 30, 255);
+                    blit(&mut pixmap, image, gx, gy, color);
                 }
             }
             pen_y += run.line_height;
