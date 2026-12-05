@@ -4,7 +4,9 @@
 
 use std::collections::HashMap;
 
+use cosmic_text::{Attrs, Buffer, FontSystem, Metrics, Shaping, SwashCache, SwashContent};
 use taffy::prelude::*;
+use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
 const PAGE: &str = r#"<!doctype html>
 <html><body>
@@ -163,20 +165,96 @@ fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
     })
 }
 
-fn walk(tree: &TaffyTree<String>, node: NodeId, depth: usize, out: &mut Vec<String>) {
-    let layout = tree.layout(node).unwrap();
-    let label = tree.get_node_context(node).cloned().unwrap_or_else(|| "document".into());
-    out.push(format!(
-        "{:indent$}- {label}  {:.0}x{:.0} @ {:.0},{:.0}",
-        "",
-        layout.size.width,
-        layout.size.height,
-        layout.location.x,
-        layout.location.y,
-        indent = depth * 2
-    ));
+fn boxes(tree: &TaffyTree<String>, node: NodeId, out: &mut Vec<(taffy::prelude::Layout, String)>) {
+    out.push((tree.layout(node).unwrap().clone(), tree.get_node_context(node).cloned().unwrap_or_default()));
     for child in tree.children(node).unwrap() {
-        walk(tree, child, depth + 1, out);
+        boxes(tree, child, out);
+    }
+}
+
+/// M0 step 2: paint the box tree. This is the shape of `tardis-paint` before
+/// Vello: one pixmap, a rect per box, one shaped run per text leaf.
+fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
+    let mut pixmap = Pixmap::new(800, 600).expect("pixmap");
+    pixmap.fill(Color::from_rgba8(250, 249, 248, 255));
+    let mut nodes = Vec::new();
+    boxes(tree, root, &mut nodes);
+
+    let mut paint = Paint::default();
+    paint.set_color_rgba8(210, 208, 205, 255);
+    let stroke = Stroke { width: 1.0, ..Stroke::default() };
+
+    let mut font_system = FontSystem::new();
+    let mut cache = SwashCache::new();
+
+    for (layout, label) in &nodes {
+        let x = layout.location.x;
+        let y = layout.location.y;
+        let w = layout.size.width;
+        let h = layout.size.height;
+        if w < 1.0 || h < 1.0 {
+            continue;
+        }
+        if let Some(rect) = tiny_skia::Rect::from_xywh(x, y, w, h) {
+            let mut builder = PathBuilder::new();
+            builder.push_rect(rect);
+            if let Some(path) = builder.finish() {
+                pixmap.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+            }
+        }
+        if label.is_empty() || matches!(label.as_str(), "document" | "html" | "body" | "div" | "main" | "header" | "nav") {
+            continue;
+        }
+        let is_heading = matches!(label.as_str(), "Tardis" | "One tree, two hosts");
+        let size = if is_heading { 22.0 } else { 14.0 };
+        let mut buffer = Buffer::new(&mut font_system, Metrics::new(size, size * 1.4));
+        buffer.set_size(&mut font_system, Some(w), None);
+        buffer.set_text(&mut font_system, label, Attrs::new(), Shaping::Advanced);
+        let pen_x = x + 2.0;
+        let mut pen_y = y + 2.0 + size;
+        for run in buffer.layout_runs() {
+            for glyph in run.glyphs {
+                let physical = glyph.physical((pen_x, pen_y), 1.0);
+                if physical.cache_key.font_id != cosmic_text::fontdb::ID::default() || true {
+                    if let Some(image) = cache.get_image(&mut font_system, physical.cache_key) {
+                        let (gx, gy) = (physical.x, physical.y);
+                        let color = Color::from_rgba8(32, 31, 30, 255);
+                        blit(&mut pixmap, &image, gx, gy, color);
+                    }
+                }
+            }
+            pen_y += run.line_height;
+        }
+    }
+    pixmap.save_png(path).expect("write png");
+    println!("wrote {path} ({} boxes)", nodes.len());
+}
+
+fn blit(pixmap: &mut Pixmap, image: &cosmic_text::SwashImage, x: i32, y: i32, color: Color) {
+    let width = pixmap.width() as i32;
+    let height = pixmap.height() as i32;
+    let data = pixmap.data_mut();
+    let channels = if matches!(image.content, SwashContent::Mask) { 1 } else { 4 };
+    for (row, line) in image.data.chunks(image.placement.width as usize * channels).enumerate() {
+        for (col, px) in line.chunks(channels).enumerate() {
+            let alpha = if channels == 1 { px[0] as f32 / 255.0 } else { px[3] as f32 / 255.0 };
+            if alpha <= 0.0 {
+                continue;
+            }
+            let gx = x + image.placement.left + col as i32;
+            let gy = y - image.placement.top + row as i32;
+            if gx < 0 || gy < 0 || gx >= width || gy >= height {
+                continue;
+            }
+            let at = (gy as usize * width as usize + gx as usize) * 4;
+            let blend = |dst: u8, src: u8| -> u8 {
+                ((src as f32 * alpha) + (dst as f32 * (1.0 - alpha))) as u8
+            };
+            data[at] = blend(data[at], (color.red() * 255.0) as u8);
+            data[at + 1] = blend(data[at + 1], (color.green() * 255.0) as u8);
+            data[at + 2] = blend(data[at + 2], (color.blue() * 255.0) as u8);
+            data[at + 3] = 255;
+        }
     }
 }
 
@@ -186,7 +264,5 @@ fn main() {
     let root = build(&page, &mut tree).expect("page produced no boxes");
     tree.compute_layout(root, Size { width: length(800.0), height: length(600.0) })
         .expect("layout failed");
-    let mut lines = Vec::new();
-    walk(&tree, root, 0, &mut lines);
-    println!("{}", lines.join("\n"));
+    render(&tree, root, "/tmp/spike.png");
 }
