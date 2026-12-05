@@ -17,7 +17,7 @@ use parley::fontique::{Blob, Collection, CollectionOptions, GenericFamily, Sourc
 use parley::FontContext;
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
 use winit::dpi::LogicalSize;
-use winit::event::{Event, WindowEvent};
+use winit::event::{Event, MouseScrollDelta, WindowEvent};
 use winit::event_loop::ControlFlow;
 use winit::window::WindowBuilder;
 
@@ -160,10 +160,14 @@ fn serialize_boxes(doc: &BaseDocument) -> String {
     format!("{{\"boxes\":[{}]}}", boxes.join(","))
 }
 
-fn paint_doc(doc: &mut BaseDocument) -> vello_cpu::Pixmap {
-    let mut painter = VelloCpuScenePainter::new(WIDTH, HEIGHT);
-    blitz_paint::paint_scene(&mut painter, doc, 1.0, WIDTH as u32, HEIGHT as u32, 0, 0);
+fn paint_doc_size(doc: &mut BaseDocument, width: u16, height: u16) -> vello_cpu::Pixmap {
+    let mut painter = VelloCpuScenePainter::new(width, height);
+    blitz_paint::paint_scene(&mut painter, doc, 1.0, width as u32, height as u32, 0, 0);
     painter.finish()
+}
+
+fn paint_doc(doc: &mut BaseDocument) -> vello_cpu::Pixmap {
+    paint_doc_size(doc, WIDTH, HEIGHT)
 }
 
 fn render_doc(doc: &mut BaseDocument, path: &str) {
@@ -227,12 +231,8 @@ fn open_window(fixture: Fixture) -> Result<(), String> {
         .map_err(|err| format!("softbuffer context: {err}"))?;
     let mut surface = softbuffer::Surface::new(&context, SharedWindow(window.clone()))
         .map_err(|err| format!("softbuffer surface: {err}"))?;
-    let paint = |doc: &mut BaseDocument| {
-        let mut painter = VelloCpuScenePainter::new(WIDTH, HEIGHT);
-        blitz_paint::paint_scene(&mut painter, doc, 1.0, WIDTH as u32, HEIGHT as u32, 0, 0);
-        painter.finish()
-    };
-    present(&mut surface, &paint(&mut doc))?;
+    let mut viewport = (WIDTH, HEIGHT);
+    present(&mut surface, &paint_doc_size(&mut doc, viewport.0, viewport.1))?;
     window.request_redraw();
     event_loop
         .run(move |event, elwt| {
@@ -240,8 +240,32 @@ fn open_window(fixture: Fixture) -> Result<(), String> {
             if let Event::WindowEvent { event, .. } = event {
                 match event {
                     WindowEvent::CloseRequested => elwt.exit(),
+                    WindowEvent::Resized(size) => {
+                        viewport = (size.width.max(1).min(u16::MAX as u32) as u16, size.height.max(1).min(u16::MAX as u32) as u16);
+                        doc.set_viewport(Viewport::new(viewport.0 as u32, viewport.1 as u32, 1.0, ColorScheme::Light));
+                        doc.resolve(0.0);
+                        apply_sticky(&mut doc);
+                        if let Err(err) = present(&mut surface, &paint_doc_size(&mut doc, viewport.0, viewport.1)) {
+                            eprintln!("blitz-spike: {err}");
+                            elwt.exit();
+                        }
+                    }
+                    WindowEvent::MouseWheel { delta, .. } => {
+                        let dy = match delta {
+                            MouseScrollDelta::LineDelta(_, y) => y as f64 * 40.0,
+                            MouseScrollDelta::PixelDelta(position) => position.y,
+                        };
+                        let y = (doc.viewport_scroll().y - dy).max(0.0);
+                        doc.set_viewport_scroll(Point { x: 0.0, y });
+                        doc.resolve(0.0);
+                        apply_sticky(&mut doc);
+                        if let Err(err) = present(&mut surface, &paint_doc_size(&mut doc, viewport.0, viewport.1)) {
+                            eprintln!("blitz-spike: {err}");
+                            elwt.exit();
+                        }
+                    }
                     WindowEvent::RedrawRequested => {
-                        if let Err(err) = present(&mut surface, &paint(&mut doc)) {
+                        if let Err(err) = present(&mut surface, &paint_doc_size(&mut doc, viewport.0, viewport.1)) {
                             eprintln!("blitz-spike: {err}");
                             elwt.exit();
                         }
@@ -291,6 +315,7 @@ fn open_gpu_window(fixture: Fixture) -> Result<(), String> {
     if !renderer.complete_resume() {
         return Err("Vello GPU init did not complete".into());
     }
+    let mut viewport = (WIDTH, HEIGHT);
     window.request_redraw();
     event_loop
         .run(move |event, elwt| {
@@ -299,12 +324,27 @@ fn open_gpu_window(fixture: Fixture) -> Result<(), String> {
                 match event {
                     WindowEvent::CloseRequested => elwt.exit(),
                     WindowEvent::Resized(size) => {
-                        renderer.set_size(size.width.max(1), size.height.max(1));
+                        viewport = (size.width.max(1).min(u16::MAX as u32) as u16, size.height.max(1).min(u16::MAX as u32) as u16);
+                        doc.set_viewport(Viewport::new(viewport.0 as u32, viewport.1 as u32, 1.0, ColorScheme::Light));
+                        doc.resolve(0.0);
+                        apply_sticky(&mut doc);
+                        renderer.set_size(viewport.0 as u32, viewport.1 as u32);
+                        window.request_redraw();
+                    }
+                    WindowEvent::MouseWheel { delta, .. } => {
+                        let dy = match delta {
+                            MouseScrollDelta::LineDelta(_, y) => y as f64 * 40.0,
+                            MouseScrollDelta::PixelDelta(position) => position.y,
+                        };
+                        let y = (doc.viewport_scroll().y - dy).max(0.0);
+                        doc.set_viewport_scroll(Point { x: 0.0, y });
+                        doc.resolve(0.0);
+                        apply_sticky(&mut doc);
                         window.request_redraw();
                     }
                     WindowEvent::RedrawRequested if renderer.is_active() => {
                         renderer.render(|painter| {
-                            blitz_paint::paint_scene(painter, &mut doc, 1.0, WIDTH as u32, HEIGHT as u32, 0, 0);
+                            blitz_paint::paint_scene(painter, &mut doc, 1.0, viewport.0 as u32, viewport.1 as u32, 0, 0);
                         });
                     }
                     _ => {}
@@ -460,5 +500,33 @@ mod tests {
     fn fixed_overlay_paints_at_the_bottom_right() {
         let pixmap = painted(FIXTURES[1]);
         assert!(is_dark(pixel(&pixmap, 1215, 750)));
+    }
+
+    #[test]
+    fn viewport_resize_relayouts_grid() {
+        let source = std::fs::read_to_string(fixture_path("grid-basic")).expect("fixture");
+        let mut doc = document(&source);
+        doc.set_viewport(Viewport::new(800, 600, 1.0, ColorScheme::Light));
+        doc.resolve(0.0);
+        let mut cells = Vec::new();
+        for (id, node) in doc.tree().iter() {
+            let Some(element) = node.element_data() else {
+                continue;
+            };
+            if !element.classes.iter().any(|token| {
+                let token: &str = token.as_ref();
+                token == "cell"
+            }) {
+                continue;
+            }
+            if let Some(rect) = doc.get_client_bounding_rect(id) {
+                cells.push((rect.x, rect.y));
+            }
+        }
+        assert_eq!(cells.len(), 6);
+        let expected = [(16.0, 16.0), (276.0, 16.0), (536.0, 16.0), (16.0, 72.0), (276.0, 72.0), (536.0, 72.0)];
+        for (cell, (x, y)) in cells.iter().zip(expected) {
+            assert!(close(cell.0, x) && close(cell.1, y), "cell {:?}", cell);
+        }
     }
 }
