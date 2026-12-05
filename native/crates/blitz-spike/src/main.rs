@@ -7,6 +7,7 @@ use std::num::NonZeroU32;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use anyrender::{ImageRenderer, WindowRenderer};
 use anyrender_vello_cpu::VelloCpuScenePainter;
 use blitz_dom::{BaseDocument, DocumentConfig, NodeId, Point};
 use taffy::style::{CoreStyle, Position};
@@ -252,6 +253,67 @@ fn open_window(fixture: Fixture) -> Result<(), String> {
         .map_err(|err| format!("event loop: {err}"))
 }
 
+fn render_gpu_image(fixture: Fixture, path: &str) -> Result<(), String> {
+    let source = std::fs::read_to_string(fixture_path(fixture.name)).map_err(|err| format!("fixture: {err}"))?;
+    let mut doc = document(&source);
+    apply_scroll(&mut doc, fixture);
+    let mut renderer = anyrender_vello::VelloImageRenderer::new(WIDTH as u32, HEIGHT as u32);
+    let mut buffer = Vec::new();
+    renderer.render_to_vec(
+        |painter| {
+            blitz_paint::paint_scene(painter, &mut doc, 1.0, WIDTH as u32, HEIGHT as u32, 0, 0);
+        },
+        &mut buffer,
+    );
+    let mut output = tiny_skia::Pixmap::new(WIDTH as u32, HEIGHT as u32).ok_or("pixmap")?;
+    output.data_mut().copy_from_slice(&buffer);
+    output.save_png(path).map_err(|err| format!("write png: {err}"))?;
+    println!("wrote {path}");
+    Ok(())
+}
+
+fn open_gpu_window(fixture: Fixture) -> Result<(), String> {
+    let source = std::fs::read_to_string(fixture_path(fixture.name)).map_err(|err| format!("fixture: {err}"))?;
+    let mut doc = document(&source);
+    apply_scroll(&mut doc, fixture);
+    let event_loop = winit::event_loop::EventLoop::new().map_err(|err| format!("event loop: {err}"))?;
+    let window = Arc::new(
+        WindowBuilder::new()
+            .with_title(format!("Tardis M0 GPU - {}", fixture.name))
+            .with_inner_size(LogicalSize::new(WIDTH, HEIGHT))
+            .build(&event_loop)
+            .map_err(|err| format!("window: {err}"))?,
+    );
+    let size = window.inner_size();
+    let mut renderer = anyrender_vello::VelloWindowRenderer::new();
+    let handle: Arc<dyn anyrender::WindowHandle> = Arc::new(SharedWindow(window.clone()));
+    renderer.resume(handle, size.width.max(1), size.height.max(1), || {});
+    if !renderer.complete_resume() {
+        return Err("Vello GPU init did not complete".into());
+    }
+    window.request_redraw();
+    event_loop
+        .run(move |event, elwt| {
+            elwt.set_control_flow(ControlFlow::Wait);
+            if let Event::WindowEvent { event, .. } = event {
+                match event {
+                    WindowEvent::CloseRequested => elwt.exit(),
+                    WindowEvent::Resized(size) => {
+                        renderer.set_size(size.width.max(1), size.height.max(1));
+                        window.request_redraw();
+                    }
+                    WindowEvent::RedrawRequested if renderer.is_active() => {
+                        renderer.render(|painter| {
+                            blitz_paint::paint_scene(painter, &mut doc, 1.0, WIDTH as u32, HEIGHT as u32, 0, 0);
+                        });
+                    }
+                    _ => {}
+                }
+            }
+        })
+        .map_err(|err| format!("event loop: {err}"))
+}
+
 fn main() {
     let mut args = std::env::args().skip(1);
     let arg = args.next().unwrap_or_default();
@@ -261,10 +323,15 @@ fn main() {
         }
         return;
     }
-    if arg == "--window" {
+    if arg == "--window" || arg == "--gpu" || arg == "--gpu-image" {
         let name = args.next().unwrap_or_default();
         let fixture = FIXTURES.iter().find(|fixture| fixture.name == name).copied().unwrap_or(FIXTURES[0]);
-        if let Err(err) = open_window(fixture) {
+        let result = match arg.as_str() {
+            "--gpu" => open_gpu_window(fixture),
+            "--gpu-image" => render_gpu_image(fixture, &format!("/tmp/blitz-gpu-{}.png", fixture.name)),
+            _ => open_window(fixture),
+        };
+        if let Err(err) = result {
             eprintln!("blitz-spike: {err}");
             std::process::exit(1);
         }
