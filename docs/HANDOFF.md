@@ -1,5 +1,7 @@
 # Handoff — pivot to a desktop HTML/CSS runtime
 
+**Entry point: [docs/CONTEXT.md](CONTEXT.md)** — self-contained state, commands, fixture ground truth and in-flight work.
+
 ## State
 
 - Repo `devansharora18/tardis-ts`, branch `main`, tree clean except the
