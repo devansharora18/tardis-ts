@@ -42,8 +42,9 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   selection, scroll, images.
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   Current baseline: scroll 8.21 ms (pass), full React update 47.03 ms and
-  131.9 MB RSS (fail). If these cannot be fixed, drop the HTML/CSS claim from
-  the v1 pitch.
+  131.9 MB RSS (fail). **Node alone is 51 MB**, so the 60 MB gate cannot be met
+  with the Node host; decide whether to raise the gate or change the host. If
+  neither, drop the HTML/CSS claim from the v1 pitch.
 
 ## M2 — app shell
 

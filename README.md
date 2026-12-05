@@ -101,7 +101,8 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
 full React update**, and **131.9 MB RSS**; see
 [`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). Scroll meets the gate; full
-updates and RSS do not yet.
+updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
+with the Node host as designed.
 
 ## What is next
 

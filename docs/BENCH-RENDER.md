@@ -39,6 +39,23 @@ These numbers are **not** the Electron/Tauri comparison. They are the internal
 baseline for M1/M4 and must be re-run on the benchmark app with a release
 installer.
 
+## Memory baseline
+
+The host baseline is already the dominant number:
+
+| State | RSS |
+|---|---|
+| Empty Node process | 51.0 MB |
+| After loading `tardis.node` | 57.1 MB |
+| After an empty `NativeDocument` | 65.7 MB |
+| 1k-row React document | 131.9 MB |
+
+**The 60 MB stop rule cannot be met with a Node host**: Node alone is 51 MB
+before the renderer exists. This is a product decision, not a renderer bug. The
+current honest claim is “under 150 MB”, not “under 60 MB”; either revise the
+gate or replace the Node host with a lighter runtime (which loses the npm
+ecosystem argument).
+
 ## Cautions
 
 - PNG encoding is included in all phases; a window presentation path does not

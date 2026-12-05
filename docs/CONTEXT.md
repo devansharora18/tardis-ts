@@ -139,7 +139,8 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
 React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Scroll meets the
-60 fps gate; full updates and RSS do not yet.
+60 fps gate; full updates and RSS do not yet. **Node alone is 51 MB**, so the
+60 MB gate is impossible with the Node host; this needs a product decision.
 
 Headless window proof (Wayland session needs Xvfb + forced X11):
 

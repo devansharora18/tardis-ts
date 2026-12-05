@@ -26,7 +26,8 @@ fixture facts and next work.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
   **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Scroll passes 60 fps; full update
-  and RSS fail the stop rule and need work.
+  and RSS fail the stop rule. Node alone is 51 MB, so the 60 MB gate cannot be
+  met with the Node host; this is an open product decision.
 - GPU headless render (`--gpu-image grid-basic`): **0.59 s / 136 MB** with
   llvmpipe; GPU window presentation needs DRI3 and is still host-only.
 
