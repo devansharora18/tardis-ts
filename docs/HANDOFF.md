@@ -16,18 +16,17 @@ fixture facts and next work.
 ## Verified now
 
 - `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
-- `npm run build:node && npm run test:node`: **6 passed** (3 addon + 3 React);
-  `renderHtml`, `NativeDocument`, React render/update and a click-driven state
-  update all work.
+- `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React);
+  `renderHtml`, `NativeDocument`, React render/update/click/scroll all work.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
   resize relayouts and the wheel scrolls the viewport.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
-- React 1k-row benchmark: **6.91 ms paint (145 fps)**, 41.91 ms full update,
-  **132.2 MB RSS** (`docs/BENCH-RENDER.md`). Paint passes 60 fps; full update and
-  RSS fail the stop rule and need work.
+- React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
+  **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Scroll passes 60 fps; full update
+  and RSS fail the stop rule and need work.
 - GPU headless render (`--gpu-image grid-basic`): **0.59 s / 136 MB** with
   llvmpipe; GPU window presentation needs DRI3 and is still host-only.
 

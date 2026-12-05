@@ -41,8 +41,8 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 - Next: real pointer/keyboard events from the winit loop, `<input>` + IME, focus,
   selection, scroll, images.
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
-  Current baseline: paint 6.91 ms (pass), full React update 41.91 ms and
-  132.2 MB RSS (fail). If these cannot be fixed, drop the HTML/CSS claim from
+  Current baseline: scroll 8.21 ms (pass), full React update 47.03 ms and
+  131.9 MB RSS (fail). If these cannot be fixed, drop the HTML/CSS claim from
   the v1 pitch.
 
 ## M2 — app shell

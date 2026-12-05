@@ -11,8 +11,8 @@
 6. Full-stack `blitz-spike`: real fixture HTML + CSS through Blitz DOM
    (Stylo/Taffy/Parley), Vello CPU paint, winit; 10 tests, sticky patched.
 7. Vello GPU headless render via `anyrender_vello` (`--gpu-image`).
-8. napi host + `@tardis/react` reconciler: React renders, updates, and
-   dispatches programmatic clicks through the native DOM; 6 Node tests.
+8. napi host + `@tardis/react` reconciler: React renders, updates, dispatches
+   programmatic clicks and scrolls through the native DOM; 7 Node tests.
 
 ## Next (ordered)
 
@@ -37,8 +37,8 @@
 
 - Fixture parity: every rect within **0.5 px** of Chrome at 1280×800.
 - Full-stack fixture: **0.01 s / 31.2 MB**; reference: 19.5 MB (bundled fonts).
-- React 1k-row: **6.91 ms paint (145 fps)**, 41.91 ms full update, 132.2 MB RSS.
-  Paint passes 60 fps; full update and RSS do not yet.
+- React 1k-row: **8.21 ms scroll (122 fps)**, 47.03 ms full update, 131.9 MB
+  RSS. Scroll passes 60 fps; full update and RSS do not yet.
 - M1 stop rule: **60 fps** on a 1k-row list and **RSS < 60 MB**, or the HTML/CSS
   claim leaves the v1 pitch.
 - One commit per logical change; `cargo test`, clippy, and
