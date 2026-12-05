@@ -125,8 +125,7 @@ fn rule_for_class(class: &str) -> Option<Rule> {
     // Later tokens win, so `class="box moved"` takes the moved rule.
     let matched = class
         .split_whitespace()
-        .filter(|token| matches!(*token, "moved" | "box"))
-        .next_back()
+        .rfind(|token| matches!(*token, "moved" | "box"))
         .unwrap_or("");
     match matched {
         "moved" => Some(Rule { line: 0.0, dx: 60.0, dy: 30.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0), height: Some(80.0) }),
