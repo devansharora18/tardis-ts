@@ -132,8 +132,11 @@ Bundled fonts keep both well under the 60 MB gate. The reference spike scans no
 system fonts; the full stack builds a Fontique collection with
 `system_fonts: false` and registers the same two Liberation files.
 
-Still missing from M0: the **Vello GPU** surface. The cascade (Stylo), layout
-(Taffy), text (Parley), CPU paint (Vello) and window host are done.
+The headless GPU path (`--gpu-image`) works through `anyrender_vello`: **0.59 s /
+136 MB** with llvmpipe. That is above the 60 MB gate, so it must be re-measured
+on real hardware before replacing the CPU window. The GPU **window** needs DRI3;
+Xvfb cannot present it. Stylo cascade, Taffy layout, Parley text, CPU paint and
+window host are done.
 
 ## Closing the CSS gaps (grid, transforms, sticky)
 
@@ -155,9 +158,9 @@ node scripts/e2e/css-fixtures.mjs
 
 Status in the spike (2026-12-06): **grid, fixed, sticky and 2D transforms pass
 all eight real fixture files** at 1280x800 through Blitz DOM (Stylo/Taffy/Parley)
-and Vello CPU. The Vello GPU surface, M1 React host, M2 shell, M3 compatibility
-and M4 benchmark remain. The frozen TSX framework lives in `archive/` as a
-graveyard and is not built.
+and Vello CPU. The headless GPU path works; the GPU window needs DRI3. M1 React
+host, M2 shell, M3 compatibility and M4 benchmark remain. The frozen TSX
+framework lives in `archive/` as a graveyard and is not built.
 
 Eight fixtures in `fixtures/css/` render in Chrome; the script records a PNG and
 the facts the Rust renderer must reproduce (`/tmp/fixtures/report.json`, values

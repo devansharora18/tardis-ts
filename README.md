@@ -17,7 +17,7 @@ packaging have not started. The old TSX framework is frozen in
 | Cascade | **Stylo 0.24** through `blitz-dom` 0.3 |
 | Layout | **Taffy 0.16** — flexbox + grid |
 | Text | **Parley 0.13** |
-| Paint | **Vello CPU** (`anyrender_vello_cpu`) |
+| Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, 1280×800 |
 | A11y | not wired yet |
 
@@ -39,6 +39,10 @@ cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- grid-basic
 
 # Render every fixture to /tmp/blitz-<name>.png
 cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- all
+
+# Render one fixture through the GPU path (needs a Vulkan device)
+cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --gpu-image grid-basic
+# → /tmp/blitz-gpu-grid-basic.png
 
 # Open a real window (X11/Wayland); close it to exit
 cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-basic
@@ -75,12 +79,14 @@ docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO
 archive/                    frozen TSX framework — graveyard, not built
 ```
 
-Measured in release on this host: **0.01 s / 31.2 MB** for the full-stack
-fixture render (`blitz-spike grid-basic`).
+Measured in release on this host: **0.01 s / 31.2 MB** for the full-stack CPU
+fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
+(llvmpipe), above the 60 MB gate — measure it on a real GPU before claiming it.
 
 ## What is next
 
-1. **Vello GPU** path; the CPU path is working and stays as the fallback.
+1. **Vello GPU window surface**; headless GPU render works, but Xvfb has no DRI3
+   for presentation. The CPU path stays as fallback.
 2. **M1**: Node/napi host, React reconciler → DOM, input/IME, scroll, images.
 3. M2 shell, M3 compatibility, M4 Electron/Tauri benchmark.
 

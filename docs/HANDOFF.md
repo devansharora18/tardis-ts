@@ -22,11 +22,13 @@ fixture facts and next work.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - Reference fixture: **0.01 s / 19.5 MB**.
+- GPU headless render (`--gpu-image grid-basic`): **0.59 s / 136 MB** with
+  llvmpipe; GPU window presentation needs DRI3 and is still host-only.
 
 ## Not done yet
 
-- Vello GPU surface (`anyrender_vello`) — the CPU backend is working and stays
-  as the fallback.
+- Vello GPU **window surface** — headless GPU render works; Xvfb presentation
+  needs DRI3.
 - M1: Node/napi host, React reconciler, input/IME, scroll, images.
 - M2 shell, M3 compatibility, M4 benchmark.
 
@@ -40,10 +42,12 @@ fixture facts and next work.
 - Framework archived — done — `archive/` graveyard, desktop-only CI.
 - Full-stack Blitz renderer — done — real fixture files, Stylo cascade, Vello CPU,
   winit; sticky patched; 9 tests.
+- Vello GPU headless — done — `--gpu-image` renders all fixtures through
+  `anyrender_vello`; window presentation waits on DRI3.
 
 ## Next three steps
 
-1. Wire **Vello GPU** behind the window path; keep the CPU backend.
+1. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
 2. Start M1: Node/napi host and the React reconciler.
 3. `create-tardis-desktop` and packaging after M1.
 

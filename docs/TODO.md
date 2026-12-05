@@ -3,19 +3,22 @@
 The active product is the desktop runtime. The frozen framework's backlog is in
 `archive/docs/TODO-framework.md` and is not actionable here.
 
-## Next — Vello GPU
+## GPU render
 
-The CPU path is complete. Add `anyrender_vello` (wgpu) for the window and keep
-`anyrender_vello_cpu` as the headless/fallback path. Acceptance: the same eight
-fixtures paint in the window, and the CPU path still runs on hosts without a GPU.
+Headless GPU works: `cargo run -p blitz-spike -- --gpu-image grid-basic` renders
+`/tmp/blitz-gpu-grid-basic.png` through `anyrender_vello` on the available Vulkan
+device. It is **0.59 s / 136 MB** with software Vulkan (`llvmpipe`), above the
+60 MB gate; re-measure on real hardware.
+
+The GPU **window** uses `VelloWindowRenderer`, but Xvfb has no DRI3, so the
+surface presents black here. On a host with DRI3:
 
 ```sh
-cd native && cargo fetch
-# after the swap:
-cd native && cargo test --offline --workspace
-cd native && cargo clippy --offline --workspace --all-targets -- -D warnings
-node scripts/e2e/spike-fixtures.mjs   # reference pipeline must stay 8/8
+cd native && cargo run -p blitz-spike -- --gpu grid-basic
+# verify: window maps, paints the fixture, closes on the window manager.
 ```
+
+Keep `anyrender_vello_cpu` as the headless/fallback path.
 
 ## RUN ON HOST — window smoke
 

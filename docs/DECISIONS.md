@@ -172,3 +172,6 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 166 | Blitz sticky gets a local `apply_sticky` pass | Blitz maps `position: sticky` but paints in flow; shifting both layout copies by the top-inset delta makes both sticky fixtures and their pixels correct |
 | 167 | The hand-built `dom-spike` stays as a reference and comparator | It is the minimal implementation that produced the original 8/8 facts and the rotate hit test; keeping it green guards the higher-level engine against regressions |
 | 168 | Bundled fonts live in `native/assets/` shared by both crates | The full stack needs the same deterministic Fontique collection; a relative include across crates was fragile |
+| 169 | Vello GPU is wired for headless images first (`VelloImageRenderer`) | Presentation needs a surface; headless rendering proves the GPU pipeline and lets the CPU window remain the fallback |
+| 170 | GPU window presentation waits for DRI3; Xvfb cannot show it | The renderer initializes but presents black without DRI3, so a real desktop host is required for that smoke test |
+| 171 | GPU RSS (136 MB with llvmpipe) is reported, not hidden | It is above the 60 MB gate; software Vulkan is not evidence for real hardware, and the next benchmark must measure both |

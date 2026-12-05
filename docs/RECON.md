@@ -32,7 +32,8 @@ cargo run -q -p blitz-spike -- all                 # 8 real fixture PNGs
   `stylo_taffy 0.3-beta` with `float`/`clear`.
 - Parley is pinned to 0.13 across both crates to avoid `icu_segmenter` 2.3/2.4
   conflicts.
-- Vello GPU is not wired; `anyrender_vello_cpu` is the current paint path.
+- Vello GPU is wired for headless images; the window surface needs DRI3.
+  `anyrender_vello_cpu` stays the fallback.
 - Window verification on this host is Wayland; Xvfb + forced X11 is the capture
   path.
 - `archive/` must remain untouched and out of CI.

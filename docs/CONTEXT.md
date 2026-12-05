@@ -46,8 +46,10 @@ fixtures/css/<name>.html
   → HtmlDocument::from_html (html5ever + Stylo; bundled font context)
   → resolve() (style + Taffy layout + Parley inline layout)
   → apply_scroll / apply_sticky (the missing Blitz sticky pass)
-  → blitz_paint::paint_scene → anyrender_vello_cpu::VelloCpuScenePainter
-  → vello_cpu::Pixmap → tiny-skia Pixmap (PNG) or softbuffer (window)
+  → blitz_paint::paint_scene → anyrender_vello_cpu::VelloCpuScenePainter (CPU)
+                            or anyrender_vello::VelloImageRenderer (GPU, headless)
+  → vello_cpu::Pixmap / wgpu texture readback → tiny-skia Pixmap (PNG)
+  → softbuffer (CPU window) or VelloWindowRenderer (GPU window; needs DRI3)
   → JSON client rects for the element classes
 ```
 
@@ -108,9 +110,10 @@ cd native && cargo test -q --workspace        # 9 blitz + 11 reference
 cd native && cargo clippy -q --workspace --all-targets -- -D warnings
 ```
 
-Measured in release, full-stack fixture render (`blitz-spike grid-basic`):
+Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 **0.01 s wall, 31.2 MB peak RSS**, 17 MB binary. The reference spike is
-0.01 s / 19.5 MB.
+0.01 s / 19.5 MB. The GPU image path is **0.59 s / 136 MB** with software Vulkan
+(llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 
 Headless window proof (Wayland session needs Xvfb + forced X11):
 
@@ -144,9 +147,10 @@ strict rect comparator.
 
 ## 6. MILESTONES
 
-**M0 — static page spike.** **Done on the CPU path.** Real HTML/CSS through
-html5ever + Stylo + Taffy + Parley, Vello CPU paint, winit window; eight
-fixtures. Remaining M0 polish: Vello GPU surface instead of the CPU backend.
+**M0 — static page spike.** **Done on the CPU path and headless GPU path.** Real
+HTML/CSS through html5ever + Stylo + Taffy + Parley, Vello CPU paint and Vello
+GPU headless render, winit window; eight fixtures. Remaining M0 polish: a Vello
+GPU **window surface** — Xvfb has no DRI3 for presentation.
 **M1 — interactive DOM.** Reconciler → nodes, `<input>` + IME, scroll, images; a
 React todo list at 60 fps; 1k-row list. Not started.
 **M2 — app shell.** napi host, `create-tardis-desktop`, Vite dev loop,
@@ -169,8 +173,8 @@ HTML/CSS claim for v1.
 - Framework archived; CI is desktop-only.
 
 ### next
-- **Vello GPU**: wire `anyrender_vello` (wgpu) for the window path; keep the CPU
-  backend for headless and fallback.
+- **Vello GPU window surface**: the headless `--gpu-image` path works; winit
+  presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 host**: Node + napi-rs, React reconciler → DOM ops, `<input>`/IME,
   scroll, images. Acceptance: 1k rows at 60 fps and RSS < 60 MB.
 - **M2**: `create-tardis-desktop`, Vite loop, packaging.
@@ -225,8 +229,11 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
   (the tests do) for translate/scale/rotate positions.
 - Fixed boxes are already positioned correctly by Blitz; sticky is the only
   position mode with a manual pass.
-- The full-stack binary is 17 MB and 31.2 MB RSS; the reference is 19.5 MB.
-  Both are under the 60 MB gate.
+- The full-stack binary is 17 MB and 31.2 MB RSS on CPU; the reference is
+  19.5 MB. Both are under the 60 MB gate. GPU headless is 136 MB with llvmpipe,
+  so the GPU path must be measured on real hardware before it replaces CPU.
+- Xvfb has no DRI3; `VelloWindowRenderer` can initialize but presents black.
+  `--gpu-image` verifies the GPU renderer without a surface.
 - The window is fixed 1280×800; resize handling belongs to M1.
 - `cargo clippy` from the repo root fails with `could not find Cargo.toml` —
   always `cd native` or pass `--manifest-path`.

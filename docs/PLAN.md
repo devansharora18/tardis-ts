@@ -10,11 +10,12 @@
 5. Framework moved to `archive/`; CI is desktop-only.
 6. Full-stack `blitz-spike`: real fixture HTML + CSS through Blitz DOM
    (Stylo/Taffy/Parley), Vello CPU paint, winit; 9 tests, sticky patched.
+7. Vello GPU headless render via `anyrender_vello` (`--gpu-image`).
 
 ## Next (ordered)
 
-1. **Vello GPU** — add `anyrender_vello` behind the window; keep the CPU
-   backend as headless/fallback. Needs `cargo fetch`.
+1. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
+   Keep the CPU window as fallback.
 2. **M1 host** — Node + napi-rs, React reconciler → DOM ops, `<input>`/IME,
    scroll, images. Acceptance: 1k rows at 60 fps and RSS < 60 MB.
 3. **M2 shell** — `create-tardis-desktop`, Vite dev loop, packaging;
