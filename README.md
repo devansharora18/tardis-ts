@@ -20,7 +20,7 @@ and packaging have not started. The old TSX framework is frozen in
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, resizable 1280×800 |
-| Host | **napi-rs 3** — `renderHtml(html, width, height)` returns a PNG Buffer |
+| Host | **napi-rs 3** — `renderHtml`, `NativeDocument` DOM ops, GPU render |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
@@ -57,6 +57,7 @@ npm run test:render
 npm run build:node
 npm run test:node
 node -e "const t=require('./node/tardis.node'); require('fs').writeFileSync('/tmp/n.png', t.renderHtml('<h1>hi</h1>'))"
+node -e "const t=require('./node/tardis.node'); const d=new t.NativeDocument('',400,200); const v=d.createElement('div'); d.setAttribute(v,'style','width:100px;height:50px;background:red'); d.setText(v,'hi'); d.appendChild(d.body(),v); require('fs').writeFileSync('/tmp/dom.png', d.renderPng())"
 
 # Chrome oracle for the hand-built reference
 node scripts/e2e/css-fixtures.mjs

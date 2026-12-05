@@ -16,8 +16,8 @@ fixture facts and next work.
 ## Verified now
 
 - `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
-- `npm run build:node && npm run test:node`: **2 passed**; `renderHtml` returns
-  a PNG Buffer and honors the viewport size.
+- `npm run build:node && npm run test:node`: **3 passed**; `renderHtml` returns
+  a PNG Buffer, honors the viewport, and `NativeDocument` builds a DOM.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
@@ -47,12 +47,12 @@ fixture facts and next work.
   winit; sticky patched; 10 tests, resize + wheel.
 - Vello GPU headless — done — `--gpu-image` renders all fixtures through
   `anyrender_vello`; window presentation waits on DRI3.
-- napi host — done — `renderHtml`/`renderHtmlGpu` in `blitz-spike` lib; Node
-  addon tests.
+- napi host — done — `renderHtml`/`renderHtmlGpu`, `NativeDocument` DOM ops;
+  Node addon tests.
 
 ## Next three steps
 
-1. React reconciler over the napi host.
+1. React reconciler over `NativeDocument`.
 2. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
 3. Input/IME and `create-tardis-desktop` after the reconciler.
 

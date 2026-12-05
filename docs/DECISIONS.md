@@ -181,3 +181,5 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 175 | The napi feature is optional and builds a cdylib copied to `node/tardis.node` | Android/CI and the normal Rust build should not link Node-API; the addon is a generated artifact, ignored by git |
 | 176 | The napi surface is `renderHtml`/`renderHtmlGpu` returning PNG Buffers | It is the smallest useful Node seam and verifies HTML/CSS end to end before the React reconciler exists |
 | 177 | The Node tests use `node:test` and assert the PNG IHDR size | No test runner dependency at the root; the viewport assertion catches dimension plumbing regressions |
+| 178 | `NativeDocument` exposes numeric node handles and create/append/attribute/text/render methods | These are exactly the host-config seams a React reconciler needs; exposing them early makes the napi bridge testable before React exists |
+| 179 | The DOM smoke test builds a div, sets its style/text and renders a PNG | It exercises the mutation path end to end without a PNG decoder; the PNG signature and dimensions are the observable contract |

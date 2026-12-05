@@ -38,6 +38,10 @@ napi-rs host exposes `renderHtml`. The TSX framework is frozen in `archive/`.
 | **`native/crates/blitz-spike`** | **Primary M0 + napi host.** Blitz DOM owns html5ever + Stylo + Taffy + Parley; `blitz-paint` emits anyrender commands; `anyrender_vello_cpu` paints; winit presents. `src/lib.rs` also exposes `renderHtml` / `renderHtmlGpu` through napi-rs. It renders the real `fixtures/css/*.html` files, including their `<style>` blocks. |
 | `native/crates/dom-spike` | Hand-built reference: its own html5ever TreeSink, tag/class rule table, Taffy 0.5, cosmic-free Parley text, tiny-skia paint, affine transforms and the original 8/8 Chrome comparator. Kept as a minimal second implementation. |
 
+The host is a napi-rs addon (`node/tardis.node`): `renderHtml` returns a PNG,
+and `NativeDocument` exposes `createElement`, `setAttribute`, `setText`,
+`appendChild` and `renderPng` for the future React reconciler.
+
 ### Data flow through `blitz-spike`
 
 ```
@@ -53,7 +57,8 @@ fixtures/css/<name>.html
 
 Node path:
   require('./node/tardis.node').renderHtml(html, w, h) → PNG Buffer
-  (the same lib renderer; the React reconciler is not wired yet)
+  NativeDocument: createElement/setAttribute/setText/appendChild/renderPng
+  (the React reconciler is not wired yet; these are its DOM seams)
 ```
 
 `get_client_bounding_rect` gives absolutely positioned layout boxes (fixed
