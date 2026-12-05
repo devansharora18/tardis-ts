@@ -93,6 +93,9 @@ fn rules() -> HashMap<&'static str, Rule> {
 }
 
 fn rule_for(tag: &str) -> Rule {
+    if tag == "html" || tag == "body" {
+        return Rule { line: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(800.0) };
+    }
     rules().get(tag).copied().unwrap_or(Rule {
         line: 22.0,
         pad: 0.0,
@@ -108,6 +111,7 @@ fn box_style(rule: Rule) -> Style {
     Style {
         display: Display::Flex,
         flex_direction: if rule.row { FlexDirection::Row } else { FlexDirection::Column },
+        align_items: Some(AlignItems::Stretch),
         gap: Size { width: length(rule.gap), height: length(rule.gap) },
         padding: Rect::length(rule.pad),
         margin: Rect {
@@ -128,8 +132,10 @@ fn box_style(rule: Rule) -> Style {
 /// character count. This is the one honest fake in the spike.
 fn text_style(rule: Rule, text: &str) -> Style {
     let chars = text.chars().count().max(1) as f32;
-    let width = (chars * 8.0).clamp(40.0, 640.0);
-    let lines = (chars * 8.0 / width).ceil().max(1.0);
+    // No measure callback yet: assume 0.6 × the line height per glyph.
+    let glyph = rule.line.max(12.0) * 0.6;
+    let width = (chars * glyph).clamp(40.0, 700.0);
+    let lines = (chars * glyph / width).ceil().max(1.0);
     Style {
         size: Size { width: length(width), height: length(lines * rule.line) },
         margin: Rect {
@@ -146,6 +152,9 @@ fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
     if node.tag == "document" {
         let children: Vec<NodeId> = node.children.iter().filter_map(|c| build(c, tree)).collect();
         let root = Style {
+            display: Display::Flex,
+            flex_direction: FlexDirection::Column,
+            align_items: Some(AlignItems::Stretch),
             size: Size { width: length(800.0), height: auto() },
             ..Default::default()
         };
@@ -165,10 +174,27 @@ fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
     })
 }
 
-fn boxes(tree: &TaffyTree<String>, node: NodeId, out: &mut Vec<(taffy::prelude::Layout, String)>) {
-    out.push((*tree.layout(node).unwrap(), tree.get_node_context(node).cloned().unwrap_or_default()));
+/// Absolute rects: `location` is relative to the parent, so offsets accumulate
+/// down the tree the way a paint pass needs them.
+fn boxes(
+    tree: &TaffyTree<String>,
+    node: NodeId,
+    ox: f32,
+    oy: f32,
+    out: &mut Vec<(f32, f32, f32, f32, String)>,
+) {
+    let layout = tree.layout(node).unwrap();
+    let x = ox + layout.location.x;
+    let y = oy + layout.location.y;
+    out.push((
+        x,
+        y,
+        layout.size.width,
+        layout.size.height,
+        tree.get_node_context(node).cloned().unwrap_or_default(),
+    ));
     for child in tree.children(node).unwrap() {
-        boxes(tree, child, out);
+        boxes(tree, child, x, y, out);
     }
 }
 
@@ -178,7 +204,7 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
     let mut pixmap = Pixmap::new(800, 600).expect("pixmap");
     pixmap.fill(Color::from_rgba8(250, 249, 248, 255));
     let mut nodes = Vec::new();
-    boxes(tree, root, &mut nodes);
+    boxes(tree, root, 0.0, 0.0, &mut nodes);
 
     let mut paint = Paint::default();
     paint.set_color_rgba8(210, 208, 205, 255);
@@ -187,11 +213,8 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
     let mut font_system = FontSystem::new();
     let mut cache = SwashCache::new();
 
-    for (layout, label) in &nodes {
-        let x = layout.location.x;
-        let y = layout.location.y;
-        let w = layout.size.width;
-        let h = layout.size.height;
+    for (x, y, w, h, label) in &nodes {
+        let (x, y, w, h) = (*x, *y, *w, *h);
         if w < 1.0 || h < 1.0 {
             continue;
         }
@@ -210,18 +233,14 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
         let mut buffer = Buffer::new(&mut font_system, Metrics::new(size, size * 1.4));
         buffer.set_size(&mut font_system, Some(w), None);
         buffer.set_text(&mut font_system, label, Attrs::new(), Shaping::Advanced);
-        let pen_x = x + 2.0;
-        let mut pen_y = y + 2.0 + size;
         for run in buffer.layout_runs() {
             for glyph in run.glyphs {
-                let physical = glyph.physical((pen_x, pen_y), 1.0);
+                let physical = glyph.physical((x + 2.0, y + run.line_y), 1.0);
                 if let Some(image) = cache.get_image(&mut font_system, physical.cache_key) {
-                    let (gx, gy) = (physical.x, physical.y);
                     let color = Color::from_rgba8(32, 31, 30, 255);
-                    blit(&mut pixmap, image, gx, gy, color);
+                    blit(&mut pixmap, image, physical.x, physical.y, color);
                 }
             }
-            pen_y += run.line_height;
         }
     }
     pixmap.save_png(path).expect("write png");
