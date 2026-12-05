@@ -129,13 +129,17 @@ node scripts/e2e/spike-fixtures.mjs
 # gates
 cd native && cargo test -q --workspace        # 10 blitz + 11 reference
 cd native && cargo clippy -q --workspace --all-targets -- -D warnings
-npm run build:node && npm run test:node       # 3 addon + 2 React tests
+npm run build:node && npm run test:node       # 3 addon + 3 React tests
+npm run bench:render -- 1000                  # 1k-row paint/update/RSS baseline
 ```
 
 Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 **0.01 s wall, 31.2 MB peak RSS**, 17 MB binary. The reference spike is
 0.01 s / 19.5 MB. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
+The React 1k-row benchmark is **6.91 ms paint-only (145 fps)**, **41.91 ms for a
+full React update**, and **132.2 MB RSS** (`docs/BENCH-RENDER.md`). Paint meets
+the 60 fps gate; full updates and RSS do not yet.
 
 Headless window proof (Wayland session needs Xvfb + forced X11):
 
@@ -177,7 +181,8 @@ GPU **window surface** — Xvfb has no DRI3 for presentation.
 **M1 — interactive DOM.** The React reconciler renders and updates through the
 native DOM; event props are not dispatched yet. Remaining: `<input>` + IME,
 focus, selection, scroll inside the window, images; a React todo list at 60 fps;
-1k-row list.
+1k-row list. **Risk:** the 1k-row paint is 6.91 ms (pass), but a full React update
+is 41.91 ms and RSS is 132.2 MB (fail the 60 MB gate).
 **M2 — app shell.** `create-tardis-desktop`, Vite dev loop,
 packaging. Not started. The napi host itself is already in place.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.

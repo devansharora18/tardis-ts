@@ -25,7 +25,9 @@ fixture facts and next work.
   resize relayouts and the wheel scrolls the viewport.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
-- Reference fixture: **0.01 s / 19.5 MB**.
+- React 1k-row benchmark: **6.91 ms paint (145 fps)**, 41.91 ms full update,
+  **132.2 MB RSS** (`docs/BENCH-RENDER.md`). Paint passes 60 fps; full update and
+  RSS fail the stop rule and need work.
 - GPU headless render (`--gpu-image grid-basic`): **0.59 s / 136 MB** with
   llvmpipe; GPU window presentation needs DRI3 and is still host-only.
 

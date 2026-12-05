@@ -91,20 +91,26 @@ native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
 fixtures/css/               eight Chrome acceptance pages
 scripts/e2e/                Chrome oracle + reference comparator
-docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO
+docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO, BENCH-RENDER
 archive/                    frozen TSX framework — graveyard, not built
 ```
 
 Measured in release on this host: **0.01 s / 31.2 MB** for the full-stack CPU
 fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 (llvmpipe), above the 60 MB gate — measure it on a real GPU before claiming it.
+The React 1k-row benchmark is **6.91 ms paint-only (145 fps)**, **41.91 ms for a
+full React update**, and **132.2 MB RSS**; see
+[`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). Paint meets the gate; full
+updates and RSS do not yet.
 
 ## What is next
 
-1. **Real pointer/keyboard event loop** over the window and React host.
-2. **M1**: IME, focused input, selection, scroll, images; 1k-row list at 60 fps.
-3. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
-4. **M5**: many examples, including a VS Code-like editor replacing Electron,
+1. **Fix the 1k-row update and RSS** before the external benchmark: paint is
+   fast, but a full React update is 41.91 ms and RSS is 132.2 MB.
+2. **Real pointer/keyboard event loop** over the window and React host.
+3. **M1**: IME, focused input, selection, scroll, images; 1k-row list at 60 fps.
+4. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
+5. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.
 
 Networking is required for new crates. The exact work and host commands are in
