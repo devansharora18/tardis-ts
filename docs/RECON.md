@@ -34,9 +34,9 @@ cargo run -q -p blitz-spike -- all                 # 8 real fixture PNGs
   conflicts.
 - Vello GPU is wired for headless images; the window surface needs DRI3.
   `anyrender_vello_cpu` stays the fallback.
-- napi-rs host: `renderHtml`/`renderHtmlGpu` return PNG buffers; `@tardis/react`
-  renders and commits updates through `NativeDocument`. Event dispatch is not
-  wired yet.
+- napi-rs host: `renderHtml`/`renderHtmlGpu`; `@tardis/react` renders, updates,
+  and dispatches programmatic clicks through `NativeDocument`. A real pointer/
+  keyboard loop is not wired yet.
 - `scripts/build-node.mjs` builds the `node` feature and copies
   `libblitz_spike.*` to `node/tardis.node`; the addon is ignored by git.
 - Window verification on this host is Wayland; Xvfb + forced X11 is the capture

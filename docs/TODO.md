@@ -36,10 +36,10 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 
 ## M1 — interactive DOM
 
-- **Host + reconciler done:** `renderHtml`/`renderHtmlGpu` return PNG Buffers,
-  `NativeDocument` provides DOM ops, and `@tardis/react` renders and commits
-  updates. `npm run test:node`.
-- Next: event dispatch, `<input>` + IME, focus, selection, scroll, images.
+- **Host + reconciler done:** `renderHtml`/`renderHtmlGpu`, `NativeDocument` DOM
+  ops, React render/update, and `root.dispatchClick` with bubbling. `npm run test:node`.
+- Next: real pointer/keyboard events from the winit loop, `<input>` + IME, focus,
+  selection, scroll, images.
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   If either misses, drop the HTML/CSS claim from the v1 pitch.
 

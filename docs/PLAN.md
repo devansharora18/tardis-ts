@@ -11,12 +11,13 @@
 6. Full-stack `blitz-spike`: real fixture HTML + CSS through Blitz DOM
    (Stylo/Taffy/Parley), Vello CPU paint, winit; 10 tests, sticky patched.
 7. Vello GPU headless render via `anyrender_vello` (`--gpu-image`).
-8. napi host + `@tardis/react` reconciler: React renders and commits updates
-   through the native DOM; 5 Node tests.
+8. napi host + `@tardis/react` reconciler: React renders, updates, and
+   dispatches programmatic clicks through the native DOM; 6 Node tests.
 
 ## Next (ordered)
 
-1. **Events + IME** over the reconciler/native DOM.
+1. **Pointer/keyboard loop** from winit into `dispatchClick`/React and a native
+   focus/key path.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at

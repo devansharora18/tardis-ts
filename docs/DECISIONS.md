@@ -188,3 +188,6 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 182 | Updates use `updateContainerSync` + `flushSyncWork` inside `flushSyncFromReconciler` | `updateContainer` alone scheduled work after `renderPng`, producing blank first frames; the sync path commits before the snapshot |
 | 183 | Text updates use a text node plus `updateText` (not `setText`) | React reuses a text instance across renders; appending a new text node would duplicate content |
 | 184 | Event props are accepted but not dispatched yet | The host config must not crash on `onClick`; dispatch needs Blitz hit testing and a pointer/keyboard loop, which is the next M1 slice |
+| 185 | Click dispatch is `root.dispatchClick(x, y)` using Blitz hit testing and DOM parent bubbling | It exercises React `onClick`/state before the winit input loop exists; the window loop will call the same seam |
+| 186 | `dispatchClick` resolves on `resetAfterCommit` (50 ms fallback) | React 19 commits state outside the event in a later task; snapshotting immediately produced stale frames |
+| 187 | The click test uses a div, not a button | Blitz's button text layout did not reflect the text-node update; div text is the general path and is what the reconciler tests should guard |

@@ -6,9 +6,10 @@ CSS.
 
 Status: **M0 renderer complete; M1 host and React reconciler started.** The
 actual `fixtures/css/*.html` files parse, cascade, lay out, paint and present in
-a real window, a napi-rs addon exposes `renderHtml`, and `@tardis/react` renders
-and updates components through the native DOM. Events/IME and packaging are
-still ahead. The old TSX framework is frozen in [`archive/`](archive/README.md).
+a real window, a napi-rs addon exposes `renderHtml`, and `@tardis/react` renders,
+updates, and dispatches programmatic clicks through the native DOM. Real
+pointer/keyboard events, IME and packaging are still ahead. The old TSX
+framework is frozen in [`archive/`](archive/README.md).
 
 ## What works now
 
@@ -20,7 +21,7 @@ still ahead. The old TSX framework is frozen in [`archive/`](archive/README.md).
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, resizable 1280×800 |
-| Host | **napi-rs 3** + `@tardis/react` reconciler |
+| Host | **napi-rs 3** + `@tardis/react` reconciler (click dispatch) |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
@@ -100,8 +101,8 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 
 ## What is next
 
-1. **Events/IME** over the reconciler and native DOM.
-2. **M1**: focused input, selection, scroll, images; 1k-row list at 60 fps.
+1. **Real pointer/keyboard event loop** over the window and React host.
+2. **M1**: IME, focused input, selection, scroll, images; 1k-row list at 60 fps.
 3. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
 
 Networking is required for new crates. The exact work and host commands are in

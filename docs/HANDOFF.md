@@ -16,9 +16,9 @@ fixture facts and next work.
 ## Verified now
 
 - `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
-- `npm run build:node && npm run test:node`: **5 passed** (3 addon + 2 React);
-  `renderHtml` returns a PNG, `NativeDocument` builds a DOM, and a React
-  component renders and commits an update.
+- `npm run build:node && npm run test:node`: **6 passed** (3 addon + 3 React);
+  `renderHtml`, `NativeDocument`, React render/update and a click-driven state
+  update all work.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
@@ -49,8 +49,8 @@ fixture facts and next work.
 - Vello GPU headless — done — `--gpu-image` renders all fixtures through
   `anyrender_vello`; window presentation waits on DRI3.
 - napi host — done — `renderHtml`/`renderHtmlGpu`, `NativeDocument` DOM ops.
-- React reconciler — done — `@tardis/react` renders and commits updates through
-  the native DOM; 2 Node tests.
+- React reconciler — done — `@tardis/react` renders, commits updates and
+  dispatches programmatic clicks through the native DOM; 3 Node tests.
 
 ## Next three steps
 

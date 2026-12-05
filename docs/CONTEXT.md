@@ -42,8 +42,9 @@ is frozen in `archive/`.
 The host is a napi-rs addon (`node/tardis.node`): `renderHtml` returns a PNG,
 and `NativeDocument` exposes `createElement`, `setAttribute`, `setText`,
 `appendChild` and `renderPng`. `packages/react` is **@tardis/react**, a React 19
-reconciler over those DOM ops; it renders and commits updates. Event props are
-accepted but not dispatched yet.
+reconciler over those DOM ops; it renders, commits updates, and dispatches
+programmatic clicks through `root.dispatchClick(x, y)`. Real pointer/keyboard
+events and IME are not wired yet.
 
 ### Data flow through `blitz-spike`
 
@@ -62,6 +63,7 @@ Node path:
   require('./node/tardis.node').renderHtml(html, w, h) → PNG Buffer
   NativeDocument: createElement/setAttribute/setText/appendChild/renderPng
   @tardis/react: React 19 reconciler → these DOM ops (render + updates)
+  root.dispatchClick(x, y): Blitz hit test → React onClick (bubbles)
 ```
 
 React updates are flushed synchronously inside `createRoot.render`
