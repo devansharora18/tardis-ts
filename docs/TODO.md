@@ -5,8 +5,8 @@ The active product is the desktop runtime. The frozen framework's backlog is in
 
 ## Next — renderer swaps
 
-Stylo, Parley and Vello are not in the local registry cache, but crates.io is
-reachable (a test fetch succeeded). Fetch, then swap one stage at a time.
+Stylo and Vello are not in the local registry cache, but crates.io is reachable
+(a test fetch succeeded). Fetch, then swap one stage at a time.
 
 ```sh
 cd native && cargo fetch
@@ -21,9 +21,7 @@ node scripts/e2e/spike-fixtures.mjs   # must stay 8/8
 
 1. **Stylo** — replace `rule_for`/`class_rule` with the real cascade. Parse the
    fixture `<style>` blocks; keep the same `Node` → `TaffyTree` shape.
-2. **Parley** — replace cosmic-text behind `measure_text`; the fixture rects are
-   the regression check.
-3. **Vello** — replace tiny-skia behind `paint`; keep the CPU path as fallback.
+2. **Vello** — replace tiny-skia behind `paint`; keep the CPU path as fallback.
    A GPU adapter is optional for the CPU path.
 
 ## RUN ON HOST — window smoke

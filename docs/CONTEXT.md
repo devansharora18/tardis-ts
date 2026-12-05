@@ -18,7 +18,7 @@ parity and presents them in a real winit window. The TSX framework is frozen in
 | Parse | `html5ever` | The HTML5 parser browsers use; no hand-written tokenizer |
 | Cascade | `Stylo` (Servo) | Real CSS parsing, selectors, specificity, inheritance |
 | Layout | `Taffy` 0.5 | Flex + grid; already carrying the fixtures |
-| Text | `Parley` | Successor to cosmic-text with better shaping/line breaking |
+| Text | `Parley` | Rich shaping/line breaking; now in use |
 | Paint | `Vello` | GPU 2D via wgpu; replaces tiny-skia's CPU raster |
 | Window | `winit` + `softbuffer` | Native window, no webview |
 | Host | Node + napi-rs | npm ecosystem; QuickJS stays a sandboxed mode later |
@@ -39,7 +39,7 @@ parity and presents them in a real winit window. The TSX framework is frozen in
 | Parse | **html5ever 0.39** via a small `TreeSink` in `src/html.rs` | unchanged |
 | Cascade | Tag/class rule table in `main.rs` | Stylo (needs `cargo fetch`) |
 | Layout | Taffy 0.5.2 — flex + grid | unchanged |
-| Text | cosmic-text 0.12.1 | Parley |
+| Text | **Parley** 0.14 + Swash glyph raster | unchanged |
 | Paint | tiny-skia 0.11.4 | Vello (needs `cargo fetch`) |
 | Window | winit 0.29 + softbuffer | unchanged |
 | Fonts | Bundled `native/crates/dom-spike/assets/LiberationSans-*.ttf` | same |
@@ -50,7 +50,7 @@ parity and presents them in a real winit window. The TSX framework is frozen in
 PAGE constants (real HTML) in main.rs
   → html::parse() with html5ever TreeSink -> Node{tag, class, text, children}
   → build(&node, &mut TaffyTree<String>) -> Option<NodeId>   (rules from class/tag)
-  → tree.compute_layout_with_measure(...)                    (cosmic-text measure)
+  → tree.compute_layout_with_measure(...)                    (Parley measure)
   → boxes(...)                                               (affine world matrices)
   → paint(...) -> Pixmap + BoxInfo                           (tiny-skia)
   → render() writes PNG + JSON, or open_window() presents the same Pixmap
@@ -118,7 +118,7 @@ node scripts/e2e/spike-fixtures.mjs     # 8/8 against /tmp/fixtures/report.json
 ```
 
 Measured in release, 1280×800 fixture page, bundled fonts: **0.01 s wall,
-16.7 MB peak RSS**. A system font scan costs 0.06 s / 55.6 MB; don't do it.
+19.5 MB peak RSS**. A system font scan costs 0.06 s / 55.6 MB; don't do it.
 
 ## 5. FIXTURES AND THE ORACLE
 
@@ -143,9 +143,8 @@ The acceptance script runs each page and compares against the Chrome facts.
 
 ## 6. MILESTONES
 
-**M0 — static page spike.** Status: **all eight fixtures pass**, html5ever parse
-and a real winit window are done; Stylo, Parley and Vello remain. Window host is
-done.
+**M0 — static page spike.** Status: **all eight fixtures pass**, html5ever parse,
+Parley text and a real winit window are done; Stylo and Vello remain.
 **M1 — interactive DOM.** Reconciler → nodes, `<input>` + IME, scroll, images; a
 React todo list at 60 fps; 1k-row list. Not started.
 **M2 — app shell.** napi host, `create-tardis-desktop`, Vite dev loop,
@@ -166,11 +165,12 @@ HTML/CSS claim for v1.
 - winit window (55a1800): the same pixmap as `-- all` goes through softbuffer.
 - All eight fixtures (ac3945c, 2cb8ba7): grid, fixed, sticky, nested transforms,
   rotate hit testing; 11 tests and the Chrome comparator.
+- Parley text (62b8697): `TextEngine` registers only the bundled Liberation fonts,
+  uses 1.4 line-height, and Swash rasterizes the glyphs. Fixtures stay 8/8.
 
 ### not done — renderer swaps
 - **Stylo**: not cached yet. Fetch it, then replace `rule_for`/`class_rule` with
   the real cascade; keep the same box tree and fixtures.
-- **Parley**: swap `cosmic-text`; the measure callback is the seam.
 - **Vello**: swap tiny-skia; `paint()` is the seam. Vello's CPU path works
   without a GPU adapter; the GPU path needs one.
 
@@ -183,13 +183,13 @@ HTML/CSS claim for v1.
 
 Cached (`~/.cargo/registry/cache/index.crates.io-*`):
 `html5ever-0.39.0`, `markup5ever-0.39.0`, `tendril-0.5.1`, `taffy-0.5.2`,
-`grid-0.14.0`, `cosmic-text-0.12.1`, `tiny-skia-0.11.4`, `winit-0.29.15`,
-`softbuffer-0.4.8`.
-Not cached: **Stylo**, **Parley**, **Vello** (and Servo crates).
+`grid-0.14.0`, `parley-0.14.0`, `fontique-0.14.0`, `swash-0.1.19`,
+`tiny-skia-0.11.4`, `winit-0.29.15`, `softbuffer-0.4.8`.
+Not cached: **Stylo**, **Vello** (and Servo crates).
 `markup5ever_rcdom` is not cached; `src/html.rs` replaces it with an arena sink.
 
 Network: crates.io is reachable in this session (a test `cargo fetch` downloaded
-`pretty_assertions` successfully). Stylo, Parley and Vello are simply not cached
+`pretty_assertions` successfully). Stylo and Vello are simply not cached
 yet. Fetch them in `native/` and vendor if you want offline builds:
 
 ```sh
@@ -222,6 +222,10 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
   without replacing that leak.
 - The parser drops `head/style/meta/script`; CSS is still the tag/class table.
   A real `<style>` block will not affect layout until Stylo lands.
+- Parley's `FontContext` scans system fonts by default. The spike builds a
+  `Collection` with `system_fonts: false`, registers the two Liberation files and
+  maps `sans-serif` to that family; missing this mapping falls back to no glyphs.
+- Swash `Image.placement.top` is a baseline offset; blit at `y - top`, not `y`.
 - Taffy flex items shrink by default. Scroller children need `flex_shrink: 0.0`
   or fixed heights compress.
 - The spike viewport is 1280×800; fixed insets are `1280 - (x + w)` and
@@ -242,7 +246,7 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
 
 1. Run `cd native && cargo test -q --offline --workspace` and
    `node scripts/e2e/spike-fixtures.mjs`; both must pass 11 tests / 8 fixtures.
-2. Read docs/HANDOFF.md. The next M0 work is Stylo → Parley → Vello; fetch the
-   crates first. Do not touch `archive/`.
+2. Read docs/HANDOFF.md. The next M0 work is Stylo → Vello; fetch the crates
+   first. Do not touch `archive/`.
 3. Replace the rule table with Stylo while keeping `spike-fixtures.mjs` green;
-   then swap Parley behind `measure_text` and Vello behind `paint`.
+   then swap Vello behind `paint`.

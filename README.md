@@ -14,7 +14,7 @@ framework is frozen in [`archive/`](archive/README.md).
 |---|---|
 | Parse | **html5ever** 0.39 (real HTML5 tree building) |
 | Layout | **Taffy** 0.5.2 — flexbox + grid |
-| Text | cosmic-text 0.12 (Parley is the target) |
+| Text | **Parley** 0.14 + Swash glyph raster |
 | Paint | tiny-skia 0.11 CPU raster (Vello is the target) |
 | Window | winit 0.29 + softbuffer, 1280×800 |
 | A11y | not wired yet |
@@ -71,9 +71,8 @@ archive/                   frozen TSX framework — graveyard, not built
 ## What is next
 
 1. **Stylo** for the real cascade; replace the tag/class table.
-2. **Parley** for text shaping/line breaking.
-3. **Vello** for GPU paint, keeping the CPU path as fallback.
-4. Then M1: React reconciler → DOM nodes, input/IME, scroll, images.
+2. **Vello** for GPU paint, keeping the CPU path as fallback.
+3. Then M1: React reconciler → DOM nodes, input/IME, scroll, images.
 
 Networking is required for Stylo and Vello. The exact host commands and the
 remaining work are in [`docs/TODO.md`](docs/TODO.md). The stop rule is

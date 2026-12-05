@@ -17,12 +17,12 @@ fixture facts and blockers.
 - `node scripts/e2e/spike-fixtures.mjs`: **8/8** fixtures match Chrome at 0.5 px.
 - `cargo run -p dom-spike -- all` writes nine PNGs; `--window grid` opens a real
   winit window (verified on Xvfb, forced X11).
-- Release fixture page: **0.01 s / 16.7 MB** with bundled fonts.
+- Release fixture page: **0.01 s / 19.5 MB** with bundled fonts.
 - html5ever 0.39 parses the pages; CSS is still a tag/class rule table.
 
 ## Not done yet
 
-Stylo, Parley and Vello are not cached, but crates.io is reachable: a test
+Stylo and Vello are not cached, but crates.io is reachable: a test
 `cargo fetch` succeeded. Run `cd native && cargo fetch`, then do the swaps in
 `docs/TODO.md`.
 
@@ -32,13 +32,14 @@ Stylo, Parley and Vello are not cached, but crates.io is reachable: a test
   rotate hit; 11 tests and the Chrome comparator).
 - html5ever parse — done — 2884e62 (arena `TreeSink`; drops head/style).
 - winit window — done — 55a1800 (softbuffer presents the same pixmap; Xvfb proof).
+- Parley text — done — 62b8697 (bundled-only font collection, Swash glyphs, 8/8).
 - Framework archived — done — `archive/` graveyard, desktop-only CI.
 
 ## Next three steps
 
 1. Replace the tag/class table with **Stylo**; keep the eight fixture facts green.
-2. Swap cosmic-text for **Parley** behind the measure/paint seam.
-3. Swap tiny-skia for **Vello**, keeping a CPU fallback.
+2. Swap tiny-skia for **Vello**, keeping a CPU fallback.
+3. Start M1: Node/napi host and the React reconciler.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.

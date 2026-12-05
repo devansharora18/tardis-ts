@@ -162,3 +162,6 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 156 | Element `QualName`s are leaked for the parser's lifetime | `ElemName<'a>` borrows the name and the arena sits behind a `RefCell`; one page is parsed per process, so the leak is bounded by a run |
 | 157 | The M0 window is fixed 1280×800 through winit + softbuffer, no resize handling | The window proves presentation; responsive relayout belongs to M1, not the static spike |
 | 158 | The root `package.json` has no dependencies and only spike/fixture commands | The framework's npm graph moved with the archive; the two Node scripts use built-ins and global Playwright |
+| 159 | Text is Parley 0.14, rasterized with Swash 0.1 | Parley is the target text stack; Swash is the small outline rasterizer Parley leaves to the host, and it reuses the same bundled fonts |
+| 160 | The Parley collection disables system fonts and maps `sans-serif` to bundled Liberation Sans | `FontContext::new()` scans system fonts (~45 MB / ~50 ms); the spike must stay deterministic and under the RSS budget |
+| 161 | Parley line height is `FontSizeRelative(1.4)` and the fixture viewport stays 1280×800 | Chrome's fixture CSS is `14px/1.4`; this keeps grid row heights and all eight facts at 0.5 px |
