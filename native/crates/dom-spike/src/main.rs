@@ -24,8 +24,8 @@ mod html;
 use html::{parse, Node};
 
 // Bundled fonts only: scanning system fonts costs ~35 MB of RSS at startup.
-const REGULAR: &[u8] = include_bytes!("../assets/LiberationSans-Regular.ttf");
-const BOLD: &[u8] = include_bytes!("../assets/LiberationSans-Bold.ttf");
+const REGULAR: &[u8] = include_bytes!("../../../assets/LiberationSans-Regular.ttf");
+const BOLD: &[u8] = include_bytes!("../../../assets/LiberationSans-Bold.ttf");
 
 // Chrome fixture facts were captured at 1280x800; keep the spike on the same
 // viewport so grid column positions compare without rescaling.

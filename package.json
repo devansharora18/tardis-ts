@@ -5,8 +5,12 @@
   "type": "module",
   "description": "A desktop runtime that renders HTML/CSS natively with React on top and no webview",
   "scripts": {
+    "render": "cargo run -q --manifest-path native/Cargo.toml -p blitz-spike --",
+    "render:all": "cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- all",
+    "render:window": "cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window",
     "spike": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike --",
     "spike:all": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- all",
+    "test:render": "cargo test --manifest-path native/Cargo.toml --workspace",
     "fixtures:chrome": "node scripts/e2e/css-fixtures.mjs",
     "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs"
   }
