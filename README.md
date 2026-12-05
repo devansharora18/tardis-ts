@@ -359,6 +359,7 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
 - [Electron/React comparison](docs/ELECTRON.md)
 - [Docs site source](site/docs/app.tsx), [landing source](site/landing/app.tsx) and its [Next.js reference](site/landing-next/app/page.tsx)
 - [Routing](docs/ROUTING.md): filesystem pages and the in-app router
+- [Pivot proposal](docs/PIVOT.md): a desktop runtime with HTML/CSS, no webview
 - [ADR 0003 — TSX-only v2](docs/adr/0003-tsx-only-v2.md)
 - [ADR 0004 — web DOM adapter](docs/adr/0004-web-dom-adapter.md)
 - [ADR 0005 — engine and performance strategy](docs/adr/0005-runtime-engine-and-performance.md)
