@@ -27,6 +27,11 @@
 crates.io times out from this environment, so html5ever, Stylo and Vello cannot
 be fetched. Commands are in TODO.md under **Pivot M0 — RUN ON HOST**.
 
+## Session log
+
+- STEP 1 transform-translate — done — c49d007 (moved box at 100,150, matches Chrome)
+- STEP 1 fixed — not done — attempt reverted; next: track fixed nodes per NodeId in build (a HashSet<NodeId> threaded through build and read by the paint pass) so container nodes, not only text leaves, can be pinned. Chrome fact to match: right 16, bottom 16.
+
 ## Next three steps
 
 1. Replace the spike's fixture tokenizer with `html5ever` (parsing).
