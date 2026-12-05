@@ -660,8 +660,7 @@ fn render(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scrol
     let mut nodes = Vec::new();
     boxes(tree, root, Matrix::translate(0.0, -scroll.window), fixed, scroll, Some(0.0), None, &mut nodes);
 
-    let border = Paint { anti_alias: true, ..Paint::default() };
-    let mut border = border;
+    let mut border = Paint { anti_alias: true, ..Paint::default() };
     border.set_color_rgba8(210, 208, 205, 255);
     let stroke = Stroke { width: 1.0, ..Stroke::default() };
 
