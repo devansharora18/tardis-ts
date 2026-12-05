@@ -2,6 +2,12 @@
 
 [![ci](https://github.com/devansharora18/tardis-ts/actions/workflows/ci.yml/badge.svg)](https://github.com/devansharora18/tardis-ts/actions/workflows/ci.yml)
 
+> **Pivot in progress.** The TSX framework below is frozen. The active product is
+> a desktop runtime that renders HTML/CSS natively with React on top and no
+> webview. See [docs/PIVOT.md](docs/PIVOT.md) and
+> [docs/CONTEXT.md](docs/CONTEXT.md); the commands in this README still describe
+> the frozen framework.
+
 **TSX-native UI framework for Linux, macOS, Windows, and the web.**
 
 Pre-alpha. One TSX entry runs in a native window (Rust renderer, embedded

@@ -1,7 +1,7 @@
 # Pivot: a desktop runtime with HTML/CSS, not a framework
 
-Status: proposal. Supersedes the "framework" framing in README/CLAUDE.md once
-accepted.
+Status: accepted. Supersedes the "framework" framing in README/CLAUDE.md; the
+framework is frozen and the pivot is the active plan.
 
 ## The product in one line
 
@@ -120,22 +120,23 @@ option C for v1 and keep the HTML/CSS claim out of the pitch.
 
 ## M0 measurements (spike, Linux, release build)
 
-Fixture page: 14 boxes, one heading, one paragraph, a nav row and two cards —
-parse → Taffy layout → cosmic-text measure → tiny-skia paint → PNG.
+Fixture page at 1280x800: parse → Taffy layout → cosmic-text measure → tiny-skia
+paint → PNG. The eight CSS fixtures also pass at Chrome parity.
 
 | | `FontSystem::new()` (system fonts) | Bundled fonts only |
 |---|---|---|
 | Wall clock, whole run | 0.06 s | **0.01 s** |
-| Peak RSS | 55.6 MB | **11.0 MB** |
+| Peak RSS | 55.6 MB | **14.8 MB** |
 
 The first number is the lesson: scanning the system font database costs ~45 MB
 and ~50 ms before a single box is laid out. Ship with bundled fonts and a
 configurable fallback, not a system scan. For context, the target in this
-document was 15–30 MB for an empty shell; the spike hits 11 MB while doing real
-layout and paint.
+document was 15–30 MB for an empty shell; the spike hits 14.8 MB while doing
+real layout and paint at 1280x800.
 
-Still missing from M0: html5ever (real parsing), Stylo (the cascade) and Vello
-(GPU paint) — all blocked on the registry in this environment.
+Still missing from M0: html5ever (real parsing), Stylo (the cascade), Vello (GPU
+paint) and the winit window host. The eight fixtures pass through the
+hand-written tag/class subset in the meantime.
 
 ## Closing the CSS gaps (grid, transforms, sticky)
 
@@ -154,6 +155,11 @@ Reference output is captured, not imagined:
 ```sh
 node scripts/e2e/css-fixtures.mjs
 ```
+
+Status in the spike (2026-12-06): **grid, fixed, sticky and 2D transforms pass
+all eight fixtures** at 1280x800 through the hand-written subset; html5ever,
+Stylo, Vello and the window host remain. `node scripts/e2e/spike-fixtures.mjs`
+checks the spike against the captured facts.
 
 Eight fixtures in `fixtures/css/` render in Chrome; the script records a PNG and
 the facts the Rust renderer must reproduce (`/tmp/fixtures/report.json`, values

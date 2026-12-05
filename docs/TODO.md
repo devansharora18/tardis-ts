@@ -196,22 +196,30 @@ Shipped: `tardis-ts build --pages <dir>` builds every `<dir>/<route>/main.tsx` t
   builder even though the router matches params.
 - **Per-route metadata, a 404 page and per-route error boundaries** are absent.
 
-## Pivot M0 — RUN ON HOST
+## Pivot M0 — remaining, RUN ON HOST
 
-The M0 spike (`native/crates/dom-spike`) lays out a fixed HTML fixture through
-Taffy and prints the box tree. It is deliberately dependency-free because this
-environment cannot reach crates.io:
+The spike (`native/crates/dom-spike`) now passes all eight CSS fixtures at
+Chrome parity, offline: grid, fixed, sticky and 2D transforms are in the subset.
+`node scripts/e2e/spike-fixtures.mjs` is the acceptance check. The earlier
+`grid v0.15.0` download error is obsolete: taffy 0.5.2 resolves the cached
+`grid 0.14.0`.
 
-```
-error: failed to download `grid v0.15.0` … HTTP request, but --offline
-```
-
-With network, the next steps are:
+What is left for M0, and where it must run:
 
 ```sh
-cargo fetch
-# 1. replace the fixture tokenizer with html5ever + markup5ever_rcdom
-# 2. add stylo + selectors for the real cascade, keeping a tag → Rule fallback
-# 3. (done) cold start and RSS are recorded in PIVOT.md: 0.01 s, 11.0 MB
-cargo run -p dom-spike --release
+# 1. html5ever: html5ever 0.39.0 is cached, markup5ever_rcdom is not.
+#    Either vendor on a networked host:
+cd native && cargo fetch
+cargo vendor vendor
+#    or write a minimal TreeSink over the spike's Node arena and keep it offline.
+
+# 2. Stylo and Vello are not cached at all; fetch on a networked host:
+cd native && cargo fetch
+# then swap the tag/class table for stylo, keeping the fixture facts as the net:
+cd native && cargo test --offline --workspace
+node scripts/e2e/spike-fixtures.mjs
+
+# 3. winit window host needs a real desktop session:
+cd native && cargo run -p dom-spike --release
+# verify: window opens, resize relayouts, and the eight pages paint.
 ```

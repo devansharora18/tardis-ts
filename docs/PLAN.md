@@ -355,3 +355,9 @@ commit, verified by `cargo test -p dom-spike`, the workspace gates and a PNG.
 
 Blocked here: html5ever `TreeSink` plus Stylo (network) and Vello (network).
 `docs/TODO.md` keeps the exact host commands.
+
+Status (2026-12-06): steps 1–5 are done — `ac3945c` (spike), `2cb8ba7`
+(Chrome-report comparator). All eight fixtures pass at 0.5 px and `-- all`
+writes a PNG per fixture. The remaining M0 work is the parser/cascade/paint swap
+and the window host, tracked under **Pivot M0 — remaining, RUN ON HOST** in
+TODO.md.
