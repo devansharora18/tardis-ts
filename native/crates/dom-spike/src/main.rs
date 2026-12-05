@@ -2,7 +2,7 @@
 //! the box tree. Stylo (the real cascade) comes next; a tag → rule table stands
 //! in today so the pipeline is real from the first commit.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use cosmic_text::{Attrs, Buffer, FontSystem, Metrics, Shaping, SwashCache, SwashContent};
 use taffy::prelude::*;
@@ -23,6 +23,12 @@ const TRANSFORM_PAGE: &str = r#"<!doctype html>
 <html><body>
   <div class="box"></div>
   <div class="box moved"></div>
+</body></html>"#;
+
+const OVERLAY_PAGE: &str = r#"<!doctype html>
+<html><body>
+  <div class="content">content</div>
+  <div class="overlay">fixed</div>
 </body></html>"#;
 
 const PAGE: &str = r#"<!doctype html>
@@ -103,10 +109,11 @@ struct Rule {
     row: bool,
     width: Option<f32>,
     height: Option<f32>,
+    fixed: bool,
 }
 
 fn rules() -> HashMap<&'static str, Rule> {
-    let block = Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: None, height: None };
+    let block = Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: None, height: None, fixed: false };
     HashMap::from([
         ("h1", Rule { line: 38.0, ..block }),
         ("h2", Rule { line: 30.0, ..block }),
@@ -125,11 +132,12 @@ fn rule_for_class(class: &str) -> Option<Rule> {
     // Later tokens win, so `class="box moved"` takes the moved rule.
     let matched = class
         .split_whitespace()
-        .rfind(|token| matches!(*token, "moved" | "box"))
+        .rfind(|token| matches!(*token, "moved" | "box" | "overlay"))
         .unwrap_or("");
     match matched {
-        "moved" => Some(Rule { line: 0.0, dx: 60.0, dy: 30.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0), height: Some(80.0) }),
-        "box" => Some(Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0), height: Some(80.0) }),
+        "moved" => Some(Rule { line: 0.0, dx: 60.0, dy: 30.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0), height: Some(80.0), fixed: false }),
+        "box" => Some(Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0), height: Some(80.0), fixed: false }),
+        "overlay" => Some(Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 10.0, gap: 0.0, margin: 0.0, row: false, width: None, height: None, fixed: true }),
         _ => None,
     }
 }
@@ -140,7 +148,7 @@ fn rule_for(tag: &str, class: &str) -> Rule {
     }
     if tag == "html" || tag == "body" {
         let pad = if tag == "body" { 40.0 } else { 0.0 };
-        return Rule { line: 0.0, dx: 0.0, dy: 0.0, pad, gap: 0.0, margin: 0.0, row: false, width: Some(800.0), height: None };
+        return Rule { line: 0.0, dx: 0.0, dy: 0.0, pad, gap: 0.0, margin: 0.0, row: false, width: Some(800.0), height: None, fixed: false };
     }
     rules().get(tag).copied().unwrap_or(Rule {
         line: 22.0,
@@ -152,6 +160,7 @@ fn rule_for(tag: &str, class: &str) -> Rule {
         margin: 0.0,
         row: false,
         width: None,
+        fixed: false,
     })
 }
 
@@ -192,9 +201,9 @@ fn text_style(rule: Rule) -> Style {
     }
 }
 
-fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
+fn build(node: &Node, tree: &mut TaffyTree<String>, fixed: &mut HashSet<NodeId>) -> Option<NodeId> {
     if node.tag == "document" {
-        let children: Vec<NodeId> = node.children.iter().filter_map(|c| build(c, tree)).collect();
+        let children: Vec<NodeId> = node.children.iter().filter_map(|c| build(c, tree, fixed)).collect();
         let root = Style {
             display: Display::Flex,
             flex_direction: FlexDirection::Column,
@@ -204,29 +213,42 @@ fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
         };
         return Some(tree.new_with_children(root, &children).unwrap());
     }
+    let rule = rule_for(&node.tag, &node.class);
     let text = node.text.trim();
     if node.children.is_empty() && !text.is_empty() {
-        let style = text_style(rule_for(&node.tag, &node.class));
-        return Some(tree.new_leaf_with_context(style, format!("text:{}:{text}", rule_for(&node.tag, &node.class).line.max(14.0) * 0.6)).unwrap());
+        let style = text_style(rule);
+        let id = tree.new_leaf_with_context(style, format!("text:{}:{text}", rule.line.max(14.0) * 0.6)).unwrap();
+        // A fixed flag on a text leaf has to be carried by node id: view nodes
+        // have no context string, so a `|fixed` suffix would never reach them.
+        if rule.fixed {
+            fixed.insert(id);
+        }
+        return Some(id);
     }
-    let children: Vec<NodeId> = node.children.iter().filter_map(|c| build(c, tree)).collect();
-    let style = box_style(rule_for(&node.tag, &node.class));
-    Some(if children.is_empty() {
-        let rule = rule_for(&node.tag, &node.class);
+    let children: Vec<NodeId> = node.children.iter().filter_map(|c| build(c, tree, fixed)).collect();
+    let style = box_style(rule);
+    let id = if children.is_empty() {
         tree.new_leaf_with_context(style, format!("tag:{}|{},{}", node.tag, rule.dx, rule.dy)).unwrap()
     } else {
         tree.new_with_children(style, &children).unwrap()
-    })
+    };
+    if rule.fixed {
+        fixed.insert(id);
+    }
+    Some(id)
 }
 
 /// Absolute rects: `location` is relative to the parent, so offsets accumulate
-/// down the tree the way a paint pass needs them.
+/// down the tree the way a paint pass needs them. A fixed node ignores the
+/// parent origin and is pinned to the viewport's bottom-right inset; its
+/// children still accumulate relative to the pinned rect.
 fn boxes(
     tree: &TaffyTree<String>,
     node: NodeId,
     ox: f32,
     oy: f32,
-    out: &mut Vec<(f32, f32, f32, f32, String)>,
+    fixed: &HashSet<NodeId>,
+    out: &mut Vec<(NodeId, f32, f32, f32, f32, String)>,
 ) {
     let layout = tree.layout(node).unwrap();
     let raw = tree.get_node_context(node).cloned().unwrap_or_default();
@@ -235,9 +257,13 @@ fn boxes(
         .map(|(_, offset)| offset.split_once(',').unwrap_or(("0", "0")))
         .map(|(dx, dy)| (dx.parse().unwrap_or(0.0), dy.parse().unwrap_or(0.0)))
         .unwrap_or((0.0, 0.0));
-    let x = ox + layout.location.x + dx;
-    let y = oy + layout.location.y + dy;
+    let (x, y) = if fixed.contains(&node) {
+        (800.0 - layout.size.width - 16.0 + dx, 600.0 - layout.size.height - 16.0 + dy)
+    } else {
+        (ox + layout.location.x + dx, oy + layout.location.y + dy)
+    };
     out.push((
+        node,
         x,
         y,
         layout.size.width,
@@ -253,17 +279,17 @@ fn boxes(
         },
     ));
     for child in tree.children(node).unwrap() {
-        boxes(tree, child, x, y, out);
+        boxes(tree, child, x, y, fixed, out);
     }
 }
 
 /// M0 step 2: paint the box tree. This is the shape of `tardis-paint` before
 /// Vello: one pixmap, a rect per box, one shaped run per text leaf.
-fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
+fn render(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, path: &str) {
     let mut pixmap = Pixmap::new(800, 600).expect("pixmap");
     pixmap.fill(Color::from_rgba8(250, 249, 248, 255));
     let mut nodes = Vec::new();
-    boxes(tree, root, 0.0, 0.0, &mut nodes);
+    boxes(tree, root, 0.0, 0.0, fixed, &mut nodes);
 
     let mut paint = Paint::default();
     paint.set_color_rgba8(210, 208, 205, 255);
@@ -272,7 +298,7 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
     let mut font_system = font_system();
     let mut cache = SwashCache::new();
 
-    for (x, y, w, h, label) in &nodes {
+    for (_, x, y, w, h, label) in &nodes {
         let (x, y, w, h) = (*x, *y, *w, *h);
         if w < 1.0 || h < 1.0 {
             continue;
@@ -309,7 +335,7 @@ fn render(tree: &TaffyTree<String>, root: NodeId, path: &str) {
     // facts recorded from Chrome in /tmp/fixtures/report.json.
     let json: Vec<String> = nodes
         .iter()
-        .map(|(x, y, w, h, label)| {
+        .map(|(_, x, y, w, h, label)| {
             format!(
                 "{{\"label\":\"{}\",\"x\":{x:.0},\"y\":{y:.0},\"w\":{w:.0},\"h\":{h:.0}}}",
                 label.replace('"', "")
@@ -348,40 +374,95 @@ fn blit(pixmap: &mut Pixmap, image: &cosmic_text::SwashImage, x: i32, y: i32, co
     }
 }
 
+/// Shape text unbounded: taffy asks for min-content first, and a zero width
+/// there would stack every word on its own line.
+fn measure_text(font_system: &mut FontSystem, known: Size<Option<f32>>, context: Option<&mut String>) -> Size<f32> {
+    let Some(rest) = context.as_deref().and_then(|c| c.strip_prefix("text:")) else {
+        return Size { width: known.width.unwrap_or(0.0), height: known.height.unwrap_or(0.0) };
+    };
+    let (size, text) = rest.split_once(':').unwrap_or(("14", rest));
+    let size: f32 = size.parse().unwrap_or(14.0);
+    let line = size * 1.4;
+    let mut buffer = Buffer::new(font_system, Metrics::new(size, line));
+    buffer.set_size(font_system, None, None);
+    buffer.set_text(font_system, text, Attrs::new(), Shaping::Advanced);
+    let mut width: f32 = 0.0;
+    let mut height: f32 = line;
+    for run in buffer.layout_runs() {
+        width = width.max(run.line_w);
+        height = height.max(run.line_top + run.line_height);
+    }
+    Size { width, height }
+}
+
 fn main() {
     let source = match std::env::args().nth(1).as_deref() {
         Some("transform") => TRANSFORM_PAGE,
+        Some("overlay") => OVERLAY_PAGE,
         _ => PAGE,
     };
     let page = parse(source);
     let mut tree: TaffyTree<String> = TaffyTree::new();
-    let root = build(&page, &mut tree).expect("page produced no boxes");
+    let mut fixed = HashSet::new();
+    let root = build(&page, &mut tree, &mut fixed).expect("page produced no boxes");
     let mut font_system = font_system();
     tree.compute_layout_with_measure(
         root,
         Size { width: length(800.0), height: length(600.0) },
-        |known, available, _node, context, _style| {
-            let Some(rest) = context.as_ref().and_then(|c| c.strip_prefix("text:")) else {
-                return Size { width: known.width.unwrap_or(0.0), height: known.height.unwrap_or(0.0) };
-            };
-            let (size, text) = rest.split_once(':').unwrap_or(("14", rest));
-            let size: f32 = size.parse().unwrap_or(14.0);
-            let line = size * 1.4;
-            // Shape unbounded: taffy asks for min-content first, and a zero
-            // width there would stack every word on its own line.
-            let _ = available;
-            let mut buffer = Buffer::new(&mut font_system, Metrics::new(size, line));
-            buffer.set_size(&mut font_system, None, None);
-            buffer.set_text(&mut font_system, text, Attrs::new(), Shaping::Advanced);
-            let mut width: f32 = 0.0;
-            let mut height: f32 = line;
-            for run in buffer.layout_runs() {
-                width = width.max(run.line_w);
-                height = height.max(run.line_top + run.line_height);
-            }
-            Size { width, height }
-        },
+        |known, _available, _node, context, _style| measure_text(&mut font_system, known, context),
     )
     .expect("layout failed");
-    render(&tree, root, "/tmp/spike.png");
+    render(&tree, root, &fixed, "/tmp/spike.png");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn layout(source: &str) -> (TaffyTree<String>, NodeId, HashSet<NodeId>) {
+        let page = parse(source);
+        let mut tree = TaffyTree::new();
+        let mut fixed = HashSet::new();
+        let root = build(&page, &mut tree, &mut fixed).expect("page produced no boxes");
+        let mut font_system = font_system();
+        tree.compute_layout_with_measure(
+            root,
+            Size { width: length(800.0), height: length(600.0) },
+            |known, _available, _node, context, _style| measure_text(&mut font_system, known, context),
+        )
+        .expect("layout failed");
+        (tree, root, fixed)
+    }
+
+    #[test]
+    fn fixed_overlay_pins_to_the_viewport() {
+        let (tree, root, fixed) = layout(OVERLAY_PAGE);
+        assert_eq!(fixed.len(), 1);
+        let overlay = *fixed.iter().next().expect("overlay is fixed");
+        let mut rects = Vec::new();
+        boxes(&tree, root, 0.0, 0.0, &fixed, &mut rects);
+        let rect = rects.iter().find(|entry| entry.0 == overlay).expect("overlay box");
+        let (x, y, w, h) = (rect.1, rect.2, rect.3, rect.4);
+        assert!(w > 0.0 && h > 0.0, "overlay has a size");
+        assert!((800.0 - (x + w) - 16.0).abs() < 0.01, "right inset");
+        assert!((600.0 - (y + h) - 16.0).abs() < 0.01, "bottom inset");
+    }
+
+    #[test]
+    fn fixed_view_node_pins_its_children_with_it() {
+        // The previous attempt only pinned text leaves; an overlay with an
+        // element child is a view node and needs the node-id path.
+        let (tree, root, fixed) = layout(r#"<html><body><div class="overlay"><span>fixed</span></div></body></html>"#);
+        assert_eq!(fixed.len(), 1);
+        let overlay = *fixed.iter().next().expect("overlay is fixed");
+        let child = tree.children(overlay).expect("overlay has a child")[0];
+        let mut rects = Vec::new();
+        boxes(&tree, root, 0.0, 0.0, &fixed, &mut rects);
+        let rect = rects.iter().find(|entry| entry.0 == overlay).expect("overlay box");
+        let child = rects.iter().find(|entry| entry.0 == child).expect("child box");
+        let (x, y, w, h) = (rect.1, rect.2, rect.3, rect.4);
+        assert!((800.0 - (x + w) - 16.0).abs() < 0.01, "right inset");
+        assert!((600.0 - (y + h) - 16.0).abs() < 0.01, "bottom inset");
+        assert!(child.1 >= x && child.2 >= y, "child follows the pinned box");
+    }
 }
