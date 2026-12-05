@@ -2,12 +2,17 @@
 //! the box tree. Stylo (the real cascade) comes next; a tag → rule table stands
 //! in today so the pipeline is real from the first commit.
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::num::NonZeroU32;
 use std::sync::Arc;
 
-use cosmic_text::{Attrs, Buffer, FontSystem, Metrics, Shaping, SwashCache, SwashContent};
+use parley::fontique::{Blob, Collection, CollectionOptions, GenericFamily, SourceCache};
+use parley::{FontContext, FontFamily, Layout, LayoutContext, LineHeight, PositionedLayoutItem, StyleProperty};
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
+use swash::scale::image::{Content, Image};
+use swash::scale::{Render, ScaleContext, Source};
+use swash::FontRef;
 use taffy::prelude::*;
 use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Stroke, Transform};
 use winit::dpi::LogicalSize;
@@ -28,11 +33,39 @@ const VIEWPORT_W: f32 = 1280.0;
 const VIEWPORT_H: f32 = 800.0;
 const PIN_INSET: f32 = 16.0;
 
-fn font_system() -> FontSystem {
-    let mut db = cosmic_text::fontdb::Database::new();
-    db.load_font_data(REGULAR.to_vec());
-    db.load_font_data(BOLD.to_vec());
-    FontSystem::new_with_locale_and_db("en-US".to_string(), db)
+struct TextEngine {
+    fonts: FontContext,
+    layouts: LayoutContext<[u8; 4]>,
+}
+
+impl TextEngine {
+    fn new() -> TextEngine {
+        let mut collection = Collection::new(CollectionOptions { system_fonts: false, ..Default::default() });
+        let families = collection.register_fonts(Blob::from(REGULAR.to_vec()), None);
+        collection.register_fonts(Blob::from(BOLD.to_vec()), None);
+        if let Some((family, _)) = families.first() {
+            collection.set_generic_families(GenericFamily::SansSerif, std::iter::once(*family));
+        }
+        TextEngine {
+            fonts: FontContext { collection, source_cache: SourceCache::default() },
+            layouts: LayoutContext::new(),
+        }
+    }
+
+    fn layout(&mut self, text: &str, size: f32, width: Option<f32>) -> Layout<[u8; 4]> {
+        let mut builder = self.layouts.ranged_builder(&mut self.fonts, text, 1.0, true);
+        builder.push_default(StyleProperty::FontSize(size));
+        builder.push_default(StyleProperty::FontFamily(FontFamily::Source(Cow::Borrowed("Liberation Sans"))));
+        builder.push_default(StyleProperty::LineHeight(LineHeight::FontSizeRelative(1.4)));
+        let mut layout = builder.build(text);
+        layout.break_all_lines(width);
+        layout
+    }
+
+    fn measure(&mut self, text: &str, size: f32) -> Size<f32> {
+        let layout = self.layout(text, size, None);
+        Size { width: layout.width(), height: layout.height() }
+    }
 }
 
 const TRANSFORM_PAGE: &str = r#"<!doctype html>
@@ -619,8 +652,9 @@ fn paint(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scroll
     border.set_color_rgba8(210, 208, 205, 255);
     let stroke = Stroke { width: 1.0, ..Stroke::default() };
 
-    let mut font_system = font_system();
-    let mut cache = SwashCache::new();
+    let mut text_engine = TextEngine::new();
+    let mut scale_context = ScaleContext::new();
+    let glyph_render = Render::new(&[Source::Outline]);
 
     for info in &nodes {
         if info.w < 1.0 || info.h < 1.0 {
@@ -653,26 +687,34 @@ fn paint(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scroll
         };
         let scale = info.matrix.scale_factor().max(0.01);
         let size = info.font.max(1.0) * scale;
-        let mut buffer = Buffer::new(&mut font_system, Metrics::new(size, size * 1.4));
         // Taffy rounds measured widths to whole pixels; two pixels of slack
         // stop the last glyph wrapping onto a hidden second line.
-        buffer.set_size(&mut font_system, Some(info.local_w * scale + 2.0), None);
-        buffer.set_text(&mut font_system, text, Attrs::new(), Shaping::Advanced);
+        let layout = text_engine.layout(text, size, Some(info.local_w * scale + 2.0));
         let clip = info.clip.unwrap_or([info.x, info.y, info.w, info.h]);
-        for run in buffer.layout_runs() {
-            for glyph in run.glyphs {
-                let (x, y) = info.matrix.apply(2.0, run.line_y);
-                let physical = glyph.physical((x, y), 1.0);
-                if physical.x < clip[0] as i32
-                    || physical.y < clip[1] as i32
-                    || physical.x > (clip[0] + clip[2]) as i32
-                    || physical.y > (clip[1] + clip[3]) as i32
-                {
+        for line in layout.lines() {
+            for item in line.items() {
+                let PositionedLayoutItem::GlyphRun(run) = item else {
                     continue;
-                }
-                if let Some(image) = cache.get_image(&mut font_system, physical.cache_key) {
-                    let color = Color::from_rgba8(info.fg[0], info.fg[1], info.fg[2], 255);
-                    blit(&mut pixmap, image, physical.x, physical.y, color);
+                };
+                let font = run.run().font();
+                let Some(font_ref) = FontRef::from_index(font.data.as_ref(), font.index as usize) else {
+                    continue;
+                };
+                let mut scaler = scale_context.builder(font_ref).size(run.run().font_size()).build();
+                for glyph in run.positioned_glyphs() {
+                    let (x, y) = info.matrix.apply(glyph.x + 2.0, glyph.y);
+                    let (x, y) = (x as i32, y as i32);
+                    if x < clip[0] as i32
+                        || y < clip[1] as i32
+                        || x > (clip[0] + clip[2]) as i32
+                        || y > (clip[1] + clip[3]) as i32
+                    {
+                        continue;
+                    }
+                    if let Some(image) = glyph_render.render(&mut scaler, glyph.id as u16) {
+                        let color = Color::from_rgba8(info.fg[0], info.fg[1], info.fg[2], 255);
+                        blit(&mut pixmap, &image, x, y, color);
+                    }
                 }
             }
         }
@@ -703,11 +745,11 @@ fn render(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scrol
     println!("wrote {path} ({} boxes)", nodes.len());
 }
 
-fn blit(pixmap: &mut Pixmap, image: &cosmic_text::SwashImage, x: i32, y: i32, color: Color) {
+fn blit(pixmap: &mut Pixmap, image: &Image, x: i32, y: i32, color: Color) {
     let width = pixmap.width() as i32;
     let height = pixmap.height() as i32;
     let data = pixmap.data_mut();
-    let channels = if matches!(image.content, SwashContent::Mask) { 1 } else { 4 };
+    let channels = if matches!(image.content, Content::Mask) { 1 } else { 4 };
     for (row, line) in image.data.chunks(image.placement.width as usize * channels).enumerate() {
         for (col, px) in line.chunks(channels).enumerate() {
             let alpha = if channels == 1 { px[0] as f32 / 255.0 } else { px[3] as f32 / 255.0 };
@@ -733,7 +775,7 @@ fn blit(pixmap: &mut Pixmap, image: &cosmic_text::SwashImage, x: i32, y: i32, co
 
 /// Shape text unbounded: taffy asks for min-content first, and a zero width
 /// there would stack every word on its own line.
-fn measure_text(font_system: &mut FontSystem, known: Size<Option<f32>>, context: Option<&mut String>) -> Size<f32> {
+fn measure_text(text_engine: &mut TextEngine, known: Size<Option<f32>>, context: Option<&mut String>) -> Size<f32> {
     let Some(rest) = context.as_deref().and_then(|c| c.strip_prefix("text:")) else {
         return Size { width: known.width.unwrap_or(0.0), height: known.height.unwrap_or(0.0) };
     };
@@ -741,17 +783,7 @@ fn measure_text(font_system: &mut FontSystem, known: Size<Option<f32>>, context:
     let size: f32 = parts.next().unwrap_or("14").parse().unwrap_or(14.0);
     let rest = parts.next().unwrap_or("");
     let text = rest.split_once(':').map(|(_, text)| text).unwrap_or(rest);
-    let line = size * 1.4;
-    let mut buffer = Buffer::new(font_system, Metrics::new(size, line));
-    buffer.set_size(font_system, None, None);
-    buffer.set_text(font_system, text, Attrs::new(), Shaping::Advanced);
-    let mut width: f32 = 0.0;
-    let mut height: f32 = line;
-    for run in buffer.layout_runs() {
-        width = width.max(run.line_w);
-        height = height.max(run.line_top + run.line_height);
-    }
-    Size { width, height }
+    text_engine.measure(text, size)
 }
 
 fn layout(source: &str) -> (TaffyTree<String>, NodeId, HashSet<NodeId>) {
@@ -759,11 +791,11 @@ fn layout(source: &str) -> (TaffyTree<String>, NodeId, HashSet<NodeId>) {
     let mut tree = TaffyTree::new();
     let mut fixed = HashSet::new();
     let root = build(&page, &mut tree, &mut fixed).expect("page produced no boxes");
-    let mut font_system = font_system();
+    let mut text_engine = TextEngine::new();
     tree.compute_layout_with_measure(
         root,
         Size { width: length(VIEWPORT_W), height: length(VIEWPORT_H) },
-        |known, _available, _node, context, _style| measure_text(&mut font_system, known, context),
+        |known, _available, _node, context, _style| measure_text(&mut text_engine, known, context),
     )
     .expect("layout failed");
     (tree, root, fixed)
