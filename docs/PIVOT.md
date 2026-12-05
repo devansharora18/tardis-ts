@@ -118,24 +118,22 @@ option C for v1 and keep the HTML/CSS claim out of the pitch.
 - **Positioning.** "React without a webview" is a small, real market (internal
   tools, dashboards, kiosks). Do not market it as a general web framework.
 
-## M0 measurements (spike, Linux, release build)
+## M0 measurements (full stack, Linux, release build)
 
-Fixture page at 1280x800: parse → Taffy layout → Parley text → tiny-skia paint →
-PNG. The eight CSS fixtures also pass at Chrome parity.
+Fixture at 1280x800: html5ever + Stylo + Taffy + Parley, Vello CPU paint, PNG.
+The eight real CSS fixtures render at Chrome parity.
 
-| | `FontSystem::new()` (system fonts) | Bundled fonts only |
+| | Reference spike (tiny-skia) | Full stack (Vello CPU) |
 |---|---|---|
-| Wall clock, whole run | 0.06 s | **0.01 s** |
-| Peak RSS | 55.6 MB | **19.5 MB** |
+| Wall clock, whole run | 0.01 s | **0.01 s** |
+| Peak RSS | 19.5 MB | **31.2 MB** |
 
-The first number is the lesson: scanning the system font database costs ~45 MB
-and ~50 ms before a single box is laid out. Ship with bundled fonts and a
-configurable fallback, not a system scan. For context, the target in this
-document was 15–30 MB for an empty shell; the spike hits 19.5 MB while doing
-real layout, Parley text and a winit window dependency.
+Bundled fonts keep both well under the 60 MB gate. The reference spike scans no
+system fonts; the full stack builds a Fontique collection with
+`system_fonts: false` and registers the same two Liberation files.
 
-Still missing from M0: Stylo (the cascade) and Vello (GPU paint).
-html5ever parsing, Parley text and the winit window host are done.
+Still missing from M0: the **Vello GPU** surface. The cascade (Stylo), layout
+(Taffy), text (Parley), CPU paint (Vello) and window host are done.
 
 ## Closing the CSS gaps (grid, transforms, sticky)
 
@@ -156,9 +154,10 @@ node scripts/e2e/css-fixtures.mjs
 ```
 
 Status in the spike (2026-12-06): **grid, fixed, sticky and 2D transforms pass
-all eight fixtures** at 1280x800; html5ever, Parley and the winit window are
-done. Stylo and Vello remain and are not dependencies yet. The frozen TSX framework
-lives in `archive/` as a graveyard and is not built.
+all eight real fixture files** at 1280x800 through Blitz DOM (Stylo/Taffy/Parley)
+and Vello CPU. The Vello GPU surface, M1 React host, M2 shell, M3 compatibility
+and M4 benchmark remain. The frozen TSX framework lives in `archive/` as a
+graveyard and is not built.
 
 Eight fixtures in `fixtures/css/` render in Chrome; the script records a PNG and
 the facts the Rust renderer must reproduce (`/tmp/fixtures/report.json`, values

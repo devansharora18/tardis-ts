@@ -4,80 +4,90 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer spike.** The headless pipeline and a real window work; the
-React/Node host, packaging and compatibility work have not started. The old TSX
-framework is frozen in [`archive/`](archive/README.md).
+Status: **M0 full-stack renderer.** The actual `fixtures/css/*.html` files parse,
+cascade, lay out, paint and present in a real window. The React/Node host and
+packaging have not started. The old TSX framework is frozen in
+[`archive/`](archive/README.md).
 
 ## What works now
 
 | Stage | Implementation |
 |---|---|
-| Parse | **html5ever** 0.39 (real HTML5 tree building) |
-| Layout | **Taffy** 0.5.2 — flexbox + grid |
-| Text | **Parley** 0.14 + Swash glyph raster |
-| Paint | tiny-skia 0.11 CPU raster (Vello is the target) |
+| Parse | **html5ever 0.39** |
+| Cascade | **Stylo 0.24** through `blitz-dom` 0.3 |
+| Layout | **Taffy 0.16** — flexbox + grid |
+| Text | **Parley 0.13** |
+| Paint | **Vello CPU** (`anyrender_vello_cpu`) |
 | Window | winit 0.29 + softbuffer, 1280×800 |
 | A11y | not wired yet |
 
-Eight CSS acceptance fixtures match Chrome at 1280×800 within 0.5 px: translate,
-nested scale, rotated hit testing, fixed overlay, sticky in a window and in a
-scroller, and two grid pages. The spike also parses the fixture markup with
-html5ever; the CSS cascade is still a tag/class rule table until Stylo is
-fetchable.
+`blitz-spike` renders the real fixture files, including their `<style>` blocks.
+Nine tests cover grid positions, span, fixed insets, both sticky cases, and
+pixel checks for translate, nested scale, rotation and the fixed overlay.
+`dom-spike` is a smaller hand-built reference with its own tag/class rules,
+Taffy 0.5 and tiny-skia paint; it keeps the original 8/8 comparator green.
 
 ## Run it
 
 Requires Rust 1.96+.
 
 ```sh
-# Print the box tree for one page (transform, overlay, grid, grid-span,
-# sticky, sticky-transform, nested, rotate)
-cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- grid
+# Render one real fixture to /tmp/blitz.png (transform-translate,
+# fixed-overlay, grid-basic, grid-span, sticky-top, sticky-in-transform,
+# transform-nested, transform-rotate-hit)
+cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- grid-basic
 
-# Render every page to /tmp/spike-<name>.png
-cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- all
+# Render every fixture to /tmp/blitz-<name>.png
+cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- all
 
 # Open a real window (X11/Wayland); close it to exit
-cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- --window grid
+cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-basic
 
-# Compare the spike against the Chrome facts in /tmp/fixtures/report.json
-node scripts/e2e/spike-fixtures.mjs
+# Run all renderer tests
+npm run test:render
 
-# Regenerate the Chrome oracle (needs Chrome + global Playwright)
+# Chrome oracle for the hand-built reference
 node scripts/e2e/css-fixtures.mjs
+node scripts/e2e/spike-fixtures.mjs
 ```
 
-`npm run spike -- grid`, `npm run spike:all`, `npm run fixtures:spike` and
-`npm run fixtures:chrome` are aliases for the same commands.
+`npm run render -- grid-basic`, `npm run render:all` and
+`npm run render:window -- grid-basic` are aliases for the same commands.
+The hand-built reference is still available as `npm run spike -- grid`.
 
 On a headless Linux host, run the window on Xvfb and force X11:
 
 ```sh
 Xvfb :65 -screen 0 1400x900x24 &
 DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
-  cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- --window grid
+  cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-basic
 ```
 
 ## Repository map
 
 ```
-native/crates/dom-spike/   M0 renderer: parse → layout → text → paint → window
-fixtures/css/              eight Chrome acceptance pages
-scripts/e2e/               Chrome oracle + spike comparator
-docs/                      PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO
-archive/                   frozen TSX framework — graveyard, not built
+native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vello CPU
+native/crates/dom-spike/    hand-built reference renderer and comparator
+native/assets/              bundled Liberation Sans regular/bold
+fixtures/css/               eight Chrome acceptance pages
+scripts/e2e/                Chrome oracle + reference comparator
+docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO
+archive/                    frozen TSX framework — graveyard, not built
 ```
+
+Measured in release on this host: **0.01 s / 31.2 MB** for the full-stack
+fixture render (`blitz-spike grid-basic`).
 
 ## What is next
 
-1. **Stylo** for the real cascade; replace the tag/class table.
-2. **Vello** for GPU paint, keeping the CPU path as fallback.
-3. Then M1: React reconciler → DOM nodes, input/IME, scroll, images.
+1. **Vello GPU** path; the CPU path is working and stays as the fallback.
+2. **M1**: Node/napi host, React reconciler → DOM, input/IME, scroll, images.
+3. M2 shell, M3 compatibility, M4 Electron/Tauri benchmark.
 
-Networking is required for Stylo and Vello. The exact host commands and the
-remaining work are in [`docs/TODO.md`](docs/TODO.md). The stop rule is
-still honest: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
-comes out of the v1 pitch.
+Networking is required for new crates. The exact work and host commands are in
+[`docs/TODO.md`](docs/TODO.md). The stop rule is still honest: 60 fps on a
+1k-row list and under 60 MB RSS, or the HTML/CSS claim comes out of the v1
+pitch.
 
 ## License
 

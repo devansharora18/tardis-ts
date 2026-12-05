@@ -3,38 +3,31 @@
 The active product is the desktop runtime. The frozen framework's backlog is in
 `archive/docs/TODO-framework.md` and is not actionable here.
 
-## Next — renderer swaps
+## Next — Vello GPU
 
-Stylo and Vello are not yet dependencies, but crates.io is reachable (a test
-fetch succeeded). Fetch, then swap one stage at a time.
+The CPU path is complete. Add `anyrender_vello` (wgpu) for the window and keep
+`anyrender_vello_cpu` as the headless/fallback path. Acceptance: the same eight
+fixtures paint in the window, and the CPU path still runs on hosts without a GPU.
 
 ```sh
 cd native && cargo fetch
-# optional, for later offline builds:
-cd native && cargo vendor vendor
-
-# after each swap:
+# after the swap:
 cd native && cargo test --offline --workspace
 cd native && cargo clippy --offline --workspace --all-targets -- -D warnings
-node scripts/e2e/spike-fixtures.mjs   # must stay 8/8
+node scripts/e2e/spike-fixtures.mjs   # reference pipeline must stay 8/8
 ```
-
-1. **Stylo** — replace `rule_for`/`class_rule` with the real cascade. Parse the
-   fixture `<style>` blocks; keep the same `Node` → `TaffyTree` shape.
-2. **Vello** — replace tiny-skia behind `paint`; keep the CPU path as fallback.
-   A GPU adapter is optional for the CPU path.
 
 ## RUN ON HOST — window smoke
 
 The M0 window is fixed 1280×800 and does not handle resize yet.
 
 ```sh
-cd native && cargo run -p dom-spike -- --window grid
-# verify: window maps, paints the grid, closes on the window manager.
+cd native && cargo run -p blitz-spike -- --window grid-basic
+# verify: window maps, paints the real fixture, closes on the window manager.
 # On this Wayland session, X11 capture needs:
 Xvfb :65 -screen 0 1400x900x24 &
 DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
-  cargo run -q --offline -p dom-spike -- --window grid
+  cargo run -q -p blitz-spike -- --window grid-basic
 ```
 
 ## M1 — interactive DOM
