@@ -33,12 +33,13 @@ const PAGE: &str = r#"<!doctype html>
 /// once the registry is reachable; see docs/TODO.md, RUN ON HOST.
 struct Node {
     tag: String,
+    class: String,
     text: String,
     children: Vec<Node>,
 }
 
 fn parse(source: &str) -> Node {
-    let mut stack = vec![Node { tag: "document".into(), text: String::new(), children: Vec::new() }];
+    let mut stack = vec![Node { tag: "document".into(), class: String::new(), text: String::new(), children: Vec::new() }];
     let bytes = source.as_bytes();
     let mut index = 0;
     while index < bytes.len() {
@@ -57,10 +58,15 @@ fn parse(source: &str) -> Node {
                 continue;
             }
             let tag = inner.split_whitespace().next().unwrap_or("div").to_string();
+            let class = inner
+                .split_once("class=")
+                .map(|(_, rest)| rest.trim_start_matches(['"', '\'']))
+                .map(|rest| rest.split(['"', '\'', ' ']).next().unwrap_or("").to_string())
+                .unwrap_or_default();
             if inner.ends_with('/') {
-                stack.last_mut().unwrap().children.push(Node { tag, text: String::new(), children: Vec::new() });
+                stack.last_mut().unwrap().children.push(Node { tag, class, text: String::new(), children: Vec::new() });
             } else {
-                stack.push(Node { tag, text: String::new(), children: Vec::new() });
+                stack.push(Node { tag, class, text: String::new(), children: Vec::new() });
             }
         } else {
             let next = source[index..].find('<').map(|at| index + at).unwrap_or(bytes.len());
@@ -83,6 +89,8 @@ fn parse(source: &str) -> Node {
 #[derive(Clone, Copy)]
 struct Rule {
     line: f32,
+    dx: f32,
+    dy: f32,
     pad: f32,
     gap: f32,
     margin: f32,
@@ -91,7 +99,7 @@ struct Rule {
 }
 
 fn rules() -> HashMap<&'static str, Rule> {
-    let block = Rule { line: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: None };
+    let block = Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: None };
     HashMap::from([
         ("h1", Rule { line: 38.0, ..block }),
         ("h2", Rule { line: 30.0, ..block }),
@@ -100,15 +108,31 @@ fn rules() -> HashMap<&'static str, Rule> {
         ("header", Rule { pad: 16.0, gap: 12.0, row: true, ..block }),
         ("nav", Rule { gap: 10.0, row: true, ..block }),
         ("main", Rule { pad: 28.0, gap: 18.0, ..block }),
+        ("body", Rule { pad: 40.0, ..block }),
     ])
 }
 
-fn rule_for(tag: &str) -> Rule {
+fn rule_for_class(class: &str) -> Option<Rule> {
+    // Transforms do not affect layout; they carry a paint offset.
+    match class {
+        "moved" => Some(Rule { line: 0.0, dx: 60.0, dy: 30.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0) }),
+        "box" => Some(Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0) }),
+        _ => None,
+    }
+}
+
+fn rule_for(tag: &str, class: &str) -> Rule {
+    if let Some(rule) = rule_for_class(class) {
+        return rule;
+    }
     if tag == "html" || tag == "body" {
-        return Rule { line: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(800.0) };
+        let pad = if tag == "body" { 40.0 } else { 0.0 };
+        return Rule { line: 0.0, dx: 0.0, dy: 0.0, pad, gap: 0.0, margin: 0.0, row: false, width: Some(800.0) };
     }
     rules().get(tag).copied().unwrap_or(Rule {
         line: 22.0,
+        dx: 0.0,
+        dy: 0.0,
         pad: 0.0,
         gap: 0.0,
         margin: 0.0,
@@ -168,13 +192,14 @@ fn build(node: &Node, tree: &mut TaffyTree<String>) -> Option<NodeId> {
     }
     let text = node.text.trim();
     if node.children.is_empty() && !text.is_empty() {
-        let style = text_style(rule_for(&node.tag));
-        return Some(tree.new_leaf_with_context(style, format!("text:{}:{text}", rule_for(&node.tag).line.max(14.0) * 0.6)).unwrap());
+        let style = text_style(rule_for(&node.tag, &node.class));
+        return Some(tree.new_leaf_with_context(style, format!("text:{}:{text}", rule_for(&node.tag, &node.class).line.max(14.0) * 0.6)).unwrap());
     }
     let children: Vec<NodeId> = node.children.iter().filter_map(|c| build(c, tree)).collect();
-    let style = box_style(rule_for(&node.tag));
+    let style = box_style(rule_for(&node.tag, &node.class));
     Some(if children.is_empty() {
-        tree.new_leaf_with_context(style, format!("tag:{}", node.tag)).unwrap()
+        let rule = rule_for(&node.tag, &node.class);
+        tree.new_leaf_with_context(style, format!("tag:{}|{},{}", node.tag, rule.dx, rule.dy)).unwrap()
     } else {
         tree.new_with_children(style, &children).unwrap()
     })
@@ -190,8 +215,14 @@ fn boxes(
     out: &mut Vec<(f32, f32, f32, f32, String)>,
 ) {
     let layout = tree.layout(node).unwrap();
-    let x = ox + layout.location.x;
-    let y = oy + layout.location.y;
+    let raw = tree.get_node_context(node).cloned().unwrap_or_default();
+    let (dx, dy) = raw
+        .split_once('|')
+        .map(|(_, offset)| offset.split_once(',').unwrap_or(("0", "0")))
+        .map(|(dx, dy)| (dx.parse().unwrap_or(0.0), dy.parse().unwrap_or(0.0)))
+        .unwrap_or((0.0, 0.0));
+    let x = ox + layout.location.x + dx;
+    let y = oy + layout.location.y + dy;
     out.push((
         x,
         y,
@@ -199,6 +230,7 @@ fn boxes(
         layout.size.height,
         {
             let context = tree.get_node_context(node).cloned().unwrap_or_default();
+            let context = context.split('|').next().unwrap_or("").to_string();
             if let Some(rest) = context.strip_prefix("text:") {
                 rest.split_once(':').map(|(_, text)| text.to_string()).unwrap_or(rest.to_string())
             } else {
