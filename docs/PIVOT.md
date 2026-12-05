@@ -149,6 +149,23 @@ them goes on a public "not supported" list with a dev-mode console warning.
 | Frame pass | **sticky**, fixed, scroll-snap | One pass per scroll container: clamp sticky offset between containing block and scrollport, apply at paint + hit test | ~1 wk |
 | Transpile fallback | rare long tail (`writing-mode`, `columns`) | PostCSS rewrite where safe, otherwise unsupported list | per case |
 
+Reference output is captured, not imagined:
+
+```sh
+node scripts/e2e/css-fixtures.mjs
+```
+
+Eight fixtures in `fixtures/css/` render in Chrome; the script records a PNG and
+the facts the Rust renderer must reproduce (`/tmp/fixtures/report.json`, values
+below from a 1280×800 run):
+
+- `grid-basic` — three columns at x = 16 / 436 / 856, rows at y = 16 / 72
+- `grid-span` — `.wide` is 829 px, exactly two columns plus the gap
+- `transform-translate` — the moved box is at (100, 150), +60/+30 from static
+- `sticky-top` — after scrolling 200 px the bar's top is 0
+- `fixed-overlay` — 16 px from the right and bottom after scrolling
+- `transform-rotate-hit` — `elementFromPoint` at the rotated centre returns `.tile`
+
 Acceptance fixtures — one page per feature, screenshot-compared against Chrome at
 1280×800 and 800×600, kept in `fixtures/css/` and run by the parity script:
 
