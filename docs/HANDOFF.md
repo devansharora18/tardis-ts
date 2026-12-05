@@ -16,8 +16,9 @@ fixture facts and next work.
 ## Verified now
 
 - `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
-- `npm run build:node && npm run test:node`: **3 passed**; `renderHtml` returns
-  a PNG Buffer, honors the viewport, and `NativeDocument` builds a DOM.
+- `npm run build:node && npm run test:node`: **5 passed** (3 addon + 2 React);
+  `renderHtml` returns a PNG, `NativeDocument` builds a DOM, and a React
+  component renders and commits an update.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
@@ -47,14 +48,15 @@ fixture facts and next work.
   winit; sticky patched; 10 tests, resize + wheel.
 - Vello GPU headless — done — `--gpu-image` renders all fixtures through
   `anyrender_vello`; window presentation waits on DRI3.
-- napi host — done — `renderHtml`/`renderHtmlGpu`, `NativeDocument` DOM ops;
-  Node addon tests.
+- napi host — done — `renderHtml`/`renderHtmlGpu`, `NativeDocument` DOM ops.
+- React reconciler — done — `@tardis/react` renders and commits updates through
+  the native DOM; 2 Node tests.
 
 ## Next three steps
 
-1. React reconciler over `NativeDocument`.
+1. Event dispatch + `<input>`/IME over the React host.
 2. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
-3. Input/IME and `create-tardis-desktop` after the reconciler.
+3. `create-tardis-desktop` and packaging.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.

@@ -9,16 +9,18 @@
 4. Parley text shaping and Swash glyph raster (`62b8697`).
 5. Framework moved to `archive/`; CI is desktop-only.
 6. Full-stack `blitz-spike`: real fixture HTML + CSS through Blitz DOM
-   (Stylo/Taffy/Parley), Vello CPU paint, winit; 9 tests, sticky patched.
+   (Stylo/Taffy/Parley), Vello CPU paint, winit; 10 tests, sticky patched.
 7. Vello GPU headless render via `anyrender_vello` (`--gpu-image`).
+8. napi host + `@tardis/react` reconciler: React renders and commits updates
+   through the native DOM; 5 Node tests.
 
 ## Next (ordered)
 
-1. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
+1. **Events + IME** over the reconciler/native DOM.
+2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
-2. **M1 host** — the napi `renderHtml` bridge is done; add the React
-   reconciler → DOM ops, then `<input>`/IME, scroll, images. Acceptance: 1k rows
-   at 60 fps and RSS < 60 MB.
+3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at
+   60 fps and RSS < 60 MB.
 3. **M2 shell** — `create-tardis-desktop`, Vite dev loop, packaging;
    `npx create-tardis-desktop` to a dev window in < 60 s.
 4. **M3 compatibility** — forms, focus, AccessKit over the DOM, published CSS

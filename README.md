@@ -4,11 +4,11 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer complete; M1 host started.** The actual
-`fixtures/css/*.html` files parse, cascade, lay out, paint and present in a real
-window, and a napi-rs addon exposes `renderHtml` to Node. The React reconciler
-and packaging have not started. The old TSX framework is frozen in
-[`archive/`](archive/README.md).
+Status: **M0 renderer complete; M1 host and React reconciler started.** The
+actual `fixtures/css/*.html` files parse, cascade, lay out, paint and present in
+a real window, a napi-rs addon exposes `renderHtml`, and `@tardis/react` renders
+and updates components through the native DOM. Events/IME and packaging are
+still ahead. The old TSX framework is frozen in [`archive/`](archive/README.md).
 
 ## What works now
 
@@ -20,7 +20,7 @@ and packaging have not started. The old TSX framework is frozen in
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, resizable 1280×800 |
-| Host | **napi-rs 3** — `renderHtml`, `NativeDocument` DOM ops, GPU render |
+| Host | **napi-rs 3** + `@tardis/react` reconciler |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
@@ -59,6 +59,9 @@ npm run test:node
 node -e "const t=require('./node/tardis.node'); require('fs').writeFileSync('/tmp/n.png', t.renderHtml('<h1>hi</h1>'))"
 node -e "const t=require('./node/tardis.node'); const d=new t.NativeDocument('',400,200); const v=d.createElement('div'); d.setAttribute(v,'style','width:100px;height:50px;background:red'); d.setText(v,'hi'); d.appendChild(d.body(),v); require('fs').writeFileSync('/tmp/dom.png', d.renderPng())"
 
+# React over the native DOM (static render + commit updates)
+npm run test:react
+
 # Chrome oracle for the hand-built reference
 node scripts/e2e/css-fixtures.mjs
 node scripts/e2e/spike-fixtures.mjs
@@ -81,7 +84,8 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ```
 native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vello
   src/lib.rs                shared renderer + napi addon entry points
-node/                       generated tardis.node + Node addon tests
+node/                       generated tardis.node + Node/React tests
+packages/react/             @tardis/react reconciler over NativeDocument
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
 fixtures/css/               eight Chrome acceptance pages
@@ -96,8 +100,8 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 
 ## What is next
 
-1. **React reconciler** → DOM operations over the napi host.
-2. **M1**: input/IME, scroll, images; 1k-row list at 60 fps.
+1. **Events/IME** over the reconciler and native DOM.
+2. **M1**: focused input, selection, scroll, images; 1k-row list at 60 fps.
 3. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
 
 Networking is required for new crates. The exact work and host commands are in

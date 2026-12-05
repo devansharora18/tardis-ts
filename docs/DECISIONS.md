@@ -183,3 +183,8 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 177 | The Node tests use `node:test` and assert the PNG IHDR size | No test runner dependency at the root; the viewport assertion catches dimension plumbing regressions |
 | 178 | `NativeDocument` exposes numeric node handles and create/append/attribute/text/render methods | These are exactly the host-config seams a React reconciler needs; exposing them early makes the napi bridge testable before React exists |
 | 179 | The DOM smoke test builds a div, sets its style/text and renders a PNG | It exercises the mutation path end to end without a PNG decoder; the PNG signature and dimensions are the observable contract |
+| 180 | `@tardis/react` is a React 19 reconciler over `NativeDocument` | Keeps the target architecture (React + real DOM ops) while the native side owns CSS/layout/paint |
+| 181 | Host instances are `{ doc, handle }` wrappers | React passes instances between append/remove/insert calls without a document argument; the wrapper carries the native document with the handle |
+| 182 | Updates use `updateContainerSync` + `flushSyncWork` inside `flushSyncFromReconciler` | `updateContainer` alone scheduled work after `renderPng`, producing blank first frames; the sync path commits before the snapshot |
+| 183 | Text updates use a text node plus `updateText` (not `setText`) | React reuses a text instance across renders; appending a new text node would duplicate content |
+| 184 | Event props are accepted but not dispatched yet | The host config must not crash on `onClick`; dispatch needs Blitz hit testing and a pointer/keyboard loop, which is the next M1 slice |
