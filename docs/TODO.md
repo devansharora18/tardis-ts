@@ -195,3 +195,23 @@ Shipped: `tardis-ts build --pages <dir>` builds every `<dir>/<route>/main.tsx` t
 - **Filesystem dynamic routes** (`pages/[slug]/main.tsx`) are not mapped by the
   builder even though the router matches params.
 - **Per-route metadata, a 404 page and per-route error boundaries** are absent.
+
+## Pivot M0 — RUN ON HOST
+
+The M0 spike (`native/crates/dom-spike`) lays out a fixed HTML fixture through
+Taffy and prints the box tree. It is deliberately dependency-free because this
+environment cannot reach crates.io:
+
+```
+error: failed to download `grid v0.15.0` … HTTP request, but --offline
+```
+
+With network, the next steps are:
+
+```sh
+cargo fetch
+# 1. replace the fixture tokenizer with html5ever + markup5ever_rcdom
+# 2. add stylo + selectors for the real cascade, keeping a tag → Rule fallback
+# 3. measure cold start and RSS on the fixture page, record them in PIVOT.md
+cargo run -p dom-spike --release
+```

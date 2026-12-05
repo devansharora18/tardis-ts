@@ -118,6 +118,29 @@ option C for v1 and keep the HTML/CSS claim out of the pitch.
 - **Positioning.** "React without a webview" is a small, real market (internal
   tools, dashboards, kiosks). Do not market it as a general web framework.
 
+## Closing the CSS gaps (grid, transforms, sticky)
+
+Triage every unsupported property into one of four buckets. Anything outside
+them goes on a public "not supported" list with a dev-mode console warning.
+
+| Bucket | Features | Where the work is | Effort |
+|---|---|---|---|
+| Already in a dependency | **grid** (Taffy), `gap`, `aspect-ratio`, `flex-wrap` | Stylo → Taffy property mapping + fixtures | 1–2 wk |
+| Renderer math | **transforms**, filters, opacity, clip-path | Paint pushes a `kurbo::Affine` stack (Vello takes an affine per draw); hit testing inverts it; AccessKit bounds go through the same matrix | ~1 wk |
+| Frame pass | **sticky**, fixed, scroll-snap | One pass per scroll container: clamp sticky offset between containing block and scrollport, apply at paint + hit test | ~1 wk |
+| Transpile fallback | rare long tail (`writing-mode`, `columns`) | PostCSS rewrite where safe, otherwise unsupported list | per case |
+
+Acceptance fixtures — one page per feature, screenshot-compared against Chrome at
+1280×800 and 800×600, kept in `fixtures/css/` and run by the parity script:
+
+`grid-basic`, `grid-span`, `transform-translate`, `transform-rotate-hit`,
+`transform-nested`, `sticky-top`, `sticky-in-transform`, `fixed-overlay`.
+
+Scope decisions to fix now: transforms are 2D (`translate`, `scale`, `rotate`,
+`matrix`) — 3D and `perspective` are out of v1. Sticky is defined relative to the
+nearest scroll container; sticky inside a transformed ancestor follows the
+transformed box. Both are written into the CSS table, not discovered later.
+
 ## Non-goals
 
 Browsers in the app, arbitrary JS from the network, WebRTC/WebSockets inside the
