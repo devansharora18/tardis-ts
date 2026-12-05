@@ -25,3 +25,17 @@ test('renderHtml honors the viewport size', () => {
   assert.equal(png.readUInt32BE(16), 320)
   assert.equal(png.readUInt32BE(20), 200)
 })
+
+test('NativeDocument builds a DOM and renders it', () => {
+  const doc = new addon.NativeDocument('<style>body{margin:0;background:#fff}</style>', 320, 200)
+  const body = doc.body()
+  const div = doc.createElement('div')
+  doc.setAttribute(div, 'style', 'width:100px;height:60px;background:#ff0000')
+  doc.setText(div, 'hello')
+  doc.appendChild(body, div)
+  const png = doc.renderPng()
+  assert.ok(Buffer.isBuffer(png))
+  assert.ok(png.subarray(0, 8).equals(PNG_SIGNATURE))
+  assert.equal(png.readUInt32BE(16), 320)
+  assert.equal(png.readUInt32BE(20), 200)
+})

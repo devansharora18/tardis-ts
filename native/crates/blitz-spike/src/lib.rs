@@ -15,6 +15,8 @@ use taffy::style::{CoreStyle, Position};
 use napi::bindgen_prelude::Buffer;
 #[cfg(feature = "node")]
 use napi_derive::napi;
+#[cfg(feature = "node")]
+use blitz_dom::{ns, LocalName, QualName};
 
 const REGULAR: &[u8] = include_bytes!("../../../assets/LiberationSans-Regular.ttf");
 const BOLD: &[u8] = include_bytes!("../../../assets/LiberationSans-Bold.ttf");
@@ -170,4 +172,83 @@ pub fn render_html_gpu_node(html: String, width: Option<u32>, height: Option<u32
     render_gpu_html_bytes(&html, width.unwrap_or(1280), height.unwrap_or(800), Scroll::default())
         .map(|bytes| bytes.as_slice().into())
         .map_err(napi::Error::from_reason)
+}
+
+/// A live Blitz document exposed to Node. The React reconciler will use these
+/// element/text operations; for now they are directly testable from JS.
+#[cfg(feature = "node")]
+#[napi]
+pub struct NativeDocument {
+    doc: BaseDocument,
+    body: NodeId,
+    width: u32,
+    height: u32,
+}
+
+#[cfg(feature = "node")]
+#[napi]
+impl NativeDocument {
+    #[napi(constructor)]
+    pub fn new(html: Option<String>, width: Option<u32>, height: Option<u32>) -> Self {
+        let width = width.unwrap_or(1280);
+        let height = height.unwrap_or(800);
+        let doc = document(html.as_deref().unwrap_or(""), width, height);
+        let body = doc
+            .tree()
+            .iter()
+            .find(|(_, node)| {
+                node.element_data().is_some_and(|element| {
+                    let local: &str = element.name.local.as_ref();
+                    local == "body"
+                })
+            })
+            .map(|(id, _)| id)
+            .or_else(|| doc.tree().iter().next().map(|(id, _)| id))
+            .expect("document has a root");
+        NativeDocument { doc, body, width, height }
+    }
+
+    #[napi]
+    pub fn body(&self) -> u32 {
+        self.body.as_u64() as u32
+    }
+
+    #[napi]
+    pub fn create_element(&mut self, tag: String) -> u32 {
+        let name = QualName::new(None, ns!(html), LocalName::from(tag.as_str()));
+        let mut mutator = self.doc.mutate();
+        mutator.create_element(name, Vec::new()).as_u64() as u32
+    }
+
+    #[napi]
+    pub fn append_child(&mut self, parent: u32, child: u32) {
+        let parent = NodeId::from_u64(parent as u64);
+        let child = NodeId::from_u64(child as u64);
+        self.doc.mutate().append_children(parent, &[child]);
+    }
+
+    #[napi]
+    pub fn set_attribute(&mut self, node: u32, name: String, value: String) {
+        let node = NodeId::from_u64(node as u64);
+        let name = QualName::new(None, ns!(), LocalName::from(name.as_str()));
+        self.doc.mutate().set_attribute(node, name, &value);
+    }
+
+    #[napi]
+    pub fn set_text(&mut self, node: u32, text: String) {
+        let node = NodeId::from_u64(node as u64);
+        let mut mutator = self.doc.mutate();
+        let text_node = mutator.create_text_node(&text);
+        mutator.append_children(node, &[text_node]);
+    }
+
+    #[napi]
+    pub fn render_png(&mut self) -> napi::Result<Buffer> {
+        self.doc.resolve(0.0);
+        apply_sticky(&mut self.doc);
+        let pixmap = paint_cpu(&mut self.doc, self.width as u16, self.height as u16);
+        encode_png(&pixmap)
+            .map(|bytes| bytes.as_slice().into())
+            .map_err(napi::Error::from_reason)
+    }
 }
