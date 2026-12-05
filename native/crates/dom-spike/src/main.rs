@@ -19,6 +19,12 @@ fn font_system() -> FontSystem {
     FontSystem::new_with_locale_and_db("en-US".to_string(), db)
 }
 
+const TRANSFORM_PAGE: &str = r#"<!doctype html>
+<html><body>
+  <div class="box"></div>
+  <div class="box moved"></div>
+</body></html>"#;
+
 const PAGE: &str = r#"<!doctype html>
 <html><body>
   <header><h1>Tardis</h1><nav><a>Docs</a><a>GitHub</a></nav></header>
@@ -61,7 +67,7 @@ fn parse(source: &str) -> Node {
             let class = inner
                 .split_once("class=")
                 .map(|(_, rest)| rest.trim_start_matches(['"', '\'']))
-                .map(|rest| rest.split(['"', '\'', ' ']).next().unwrap_or("").to_string())
+                .map(|rest| rest.split(['"', '\'']).next().unwrap_or("").to_string())
                 .unwrap_or_default();
             if inner.ends_with('/') {
                 stack.last_mut().unwrap().children.push(Node { tag, class, text: String::new(), children: Vec::new() });
@@ -96,10 +102,11 @@ struct Rule {
     margin: f32,
     row: bool,
     width: Option<f32>,
+    height: Option<f32>,
 }
 
 fn rules() -> HashMap<&'static str, Rule> {
-    let block = Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: None };
+    let block = Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: None, height: None };
     HashMap::from([
         ("h1", Rule { line: 38.0, ..block }),
         ("h2", Rule { line: 30.0, ..block }),
@@ -113,10 +120,17 @@ fn rules() -> HashMap<&'static str, Rule> {
 }
 
 fn rule_for_class(class: &str) -> Option<Rule> {
-    // Transforms do not affect layout; they carry a paint offset.
-    match class {
-        "moved" => Some(Rule { line: 0.0, dx: 60.0, dy: 30.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0) }),
-        "box" => Some(Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0) }),
+    // Transforms do not affect layout; they carry a paint offset. A class list
+    // matches if any token names one of the rules below.
+    // Later tokens win, so `class="box moved"` takes the moved rule.
+    let matched = class
+        .split_whitespace()
+        .filter(|token| matches!(*token, "moved" | "box"))
+        .next_back()
+        .unwrap_or("");
+    match matched {
+        "moved" => Some(Rule { line: 0.0, dx: 60.0, dy: 30.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0), height: Some(80.0) }),
+        "box" => Some(Rule { line: 0.0, dx: 0.0, dy: 0.0, pad: 0.0, gap: 0.0, margin: 0.0, row: false, width: Some(120.0), height: Some(80.0) }),
         _ => None,
     }
 }
@@ -127,12 +141,13 @@ fn rule_for(tag: &str, class: &str) -> Rule {
     }
     if tag == "html" || tag == "body" {
         let pad = if tag == "body" { 40.0 } else { 0.0 };
-        return Rule { line: 0.0, dx: 0.0, dy: 0.0, pad, gap: 0.0, margin: 0.0, row: false, width: Some(800.0) };
+        return Rule { line: 0.0, dx: 0.0, dy: 0.0, pad, gap: 0.0, margin: 0.0, row: false, width: Some(800.0), height: None };
     }
     rules().get(tag).copied().unwrap_or(Rule {
         line: 22.0,
         dx: 0.0,
         dy: 0.0,
+        height: None,
         pad: 0.0,
         gap: 0.0,
         margin: 0.0,
@@ -157,7 +172,7 @@ fn box_style(rule: Rule) -> Style {
         },
         size: Size {
             width: rule.width.map(length).unwrap_or_else(auto),
-            height: auto(),
+            height: rule.height.map(length).unwrap_or_else(auto),
         },
         ..Default::default()
     }
@@ -335,7 +350,11 @@ fn blit(pixmap: &mut Pixmap, image: &cosmic_text::SwashImage, x: i32, y: i32, co
 }
 
 fn main() {
-    let page = parse(PAGE);
+    let source = match std::env::args().nth(1).as_deref() {
+        Some("transform") => TRANSFORM_PAGE,
+        _ => PAGE,
+    };
+    let page = parse(source);
     let mut tree: TaffyTree<String> = TaffyTree::new();
     let root = build(&page, &mut tree).expect("page produced no boxes");
     let mut font_system = font_system();
