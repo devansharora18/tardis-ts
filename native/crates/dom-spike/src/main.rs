@@ -8,6 +8,9 @@ use cosmic_text::{Attrs, Buffer, FontSystem, Metrics, Shaping, SwashCache, Swash
 use taffy::prelude::*;
 use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
+mod html;
+use html::{parse, Node};
+
 // Bundled fonts only: scanning system fonts costs ~35 MB of RSS at startup.
 const REGULAR: &[u8] = include_bytes!("../../core/assets/LiberationSans-Regular.ttf");
 const BOLD: &[u8] = include_bytes!("../../core/assets/LiberationSans-Bold.ttf");
@@ -99,61 +102,6 @@ fn pages() -> [Page; 9] {
         Page { name: "nested", source: NESTED_PAGE, window_scroll: 0.0, scroller_scroll: 0.0 },
         Page { name: "rotate", source: ROTATE_PAGE, window_scroll: 0.0, scroller_scroll: 0.0 },
     ]
-}
-
-/// A node of the fixed fixture page. Real HTML parsing arrives with html5ever
-/// once the registry is reachable; see docs/TODO.md, RUN ON HOST.
-struct Node {
-    tag: String,
-    class: String,
-    text: String,
-    children: Vec<Node>,
-}
-
-fn parse(source: &str) -> Node {
-    let mut stack = vec![Node { tag: "document".into(), class: String::new(), text: String::new(), children: Vec::new() }];
-    let bytes = source.as_bytes();
-    let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] == b'<' {
-            let close = source[index..].find('>').map(|at| index + at).unwrap_or(bytes.len() - 1);
-            let inner = source[index + 1..close].trim().to_string();
-            index = close + 1;
-            if inner.starts_with('!') || inner.is_empty() {
-                continue;
-            }
-            if inner.starts_with('/') {
-                if stack.len() > 1 {
-                    let node = stack.pop().unwrap();
-                    stack.last_mut().unwrap().children.push(node);
-                }
-                continue;
-            }
-            let tag = inner.split_whitespace().next().unwrap_or("div").to_string();
-            let class = inner
-                .split_once("class=")
-                .map(|(_, rest)| rest.trim_start_matches(['"', '\'']))
-                .map(|rest| rest.split(['"', '\'']).next().unwrap_or("").to_string())
-                .unwrap_or_default();
-            if inner.ends_with('/') {
-                stack.last_mut().unwrap().children.push(Node { tag, class, text: String::new(), children: Vec::new() });
-            } else {
-                stack.push(Node { tag, class, text: String::new(), children: Vec::new() });
-            }
-        } else {
-            let next = source[index..].find('<').map(|at| index + at).unwrap_or(bytes.len());
-            let text = source[index..next].trim().to_string();
-            if !text.is_empty() {
-                stack.last_mut().unwrap().text.push_str(&text);
-            }
-            index = next;
-        }
-    }
-    while stack.len() > 1 {
-        let node = stack.pop().unwrap();
-        stack.last_mut().unwrap().children.push(node);
-    }
-    stack.pop().unwrap()
 }
 
 /// The properties this spike understands. Grid, transforms and sticky are the
