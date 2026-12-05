@@ -1,0 +1,25 @@
+name: desktop
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Window backend libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
+            libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev
+      - name: Tests
+        run: cargo test --manifest-path native/Cargo.toml --workspace
+      - name: Clippy
+        run: cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Release build
+        run: cargo build --release --manifest-path native/Cargo.toml

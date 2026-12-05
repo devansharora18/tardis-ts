@@ -2,12 +2,12 @@
 
 ## 1. PROJECT IN 5 LINES
 
-`tardis-ts` was a TSX framework with its own compiler; it is now **frozen** and
-the repo is pivoting to a **desktop runtime**: a Rust window + Node host that
-renders **HTML/CSS** natively (no webview), with React on top. Target stack:
-html5ever → Stylo → Taffy → Parley → Vello. Current milestone: **M0** — the
-pipeline `native/crates/dom-spike` renders a fixture page to PNG + JSON rects.
-STEP 1 `fixed` is done (`d3a505e`); see docs/HANDOFF.md for the next step.
+`tardis` is a **desktop runtime**: a Rust window that renders HTML/CSS natively,
+with React planned on top and **no webview**. Target stack: html5ever → Stylo →
+Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Current
+milestone: **M0** — the spike renders eight CSS acceptance fixtures at Chrome
+parity and presents them in a real winit window. The TSX framework is frozen in
+`archive/` and is not part of the product.
 
 ## 2. ARCHITECTURE
 
@@ -17,151 +17,137 @@ STEP 1 `fixed` is done (`d3a505e`); see docs/HANDOFF.md for the next step.
 |---|---|---|
 | Parse | `html5ever` | The HTML5 parser browsers use; no hand-written tokenizer |
 | Cascade | `Stylo` (Servo) | Real CSS parsing, selectors, specificity, inheritance |
-| Layout | `Taffy` 0.5 | Already in use; flex + grid; the framework's own layout crate |
+| Layout | `Taffy` 0.5 | Flex + grid; already carrying the fixtures |
 | Text | `Parley` | Successor to cosmic-text with better shaping/line breaking |
 | Paint | `Vello` | GPU 2D via wgpu; replaces tiny-skia's CPU raster |
+| Window | `winit` + `softbuffer` | Native window, no webview |
+| Host | Node + napi-rs | npm ecosystem; QuickJS stays a sandboxed mode later |
 
-### Three architecture decisions (from docs/PIVOT.md, restated)
+### Three fixed decisions (from docs/PIVOT.md)
 
-1. **JS runs in Node via napi-rs**, not QuickJS — the npm ecosystem is the
-   reason people pick Electron. QuickJS stays a sandboxed mode later.
+1. **JS runs in Node via napi-rs**, not QuickJS — the npm ecosystem is the moat.
 2. **The reconciler targets DOM nodes** (`div`, `span`, `input`, `img`), not
-   custom primitives — keeps React libraries and CSS/Tailwind possible, which
-   React Native's primitive model forbids.
+   custom primitives — keeps React libraries, CSS and Tailwind usable.
 3. **CSS support is a published table** — v1: display block/flex, box model,
    borders/radius, backgrounds, typography, media queries, `:hover/:focus`,
-   custom properties. Out of v1: grid was listed out but Taffy has it; 3D
-   transforms, `perspective`, and shadows are out.
+   custom properties. Out of v1: 3D transforms, `perspective`, shadows.
 
 ### Exists now vs target
 
 | Stage | In use today | Swap plan |
 |---|---|---|
-| Parse | Hand tokenizer `parse()` in `main.rs` (tags + `class` attr only) | html5ever 0.39.0 (in the local cargo cache) |
-| Cascade | `rules()` / `rule_for(tag, class)` tables | Stylo (not cached — needs network) |
-| Layout | Taffy 0.5.2 | unchanged |
-| Measure | cosmic-text 0.12.1 via `font_system()` + measure callback | Parley |
-| Paint | tiny-skia 0.11.4 (`Pixmap`, `blit()`) | Vello (not cached — needs network) |
-| Fonts | Bundled `../core/assets/LiberationSans-{Regular,Bold}.ttf` via `include_bytes!` | same |
+| Parse | **html5ever 0.39** via a small `TreeSink` in `src/html.rs` | unchanged |
+| Cascade | Tag/class rule table in `main.rs` | Stylo (needs network) |
+| Layout | Taffy 0.5.2 — flex + grid | unchanged |
+| Text | cosmic-text 0.12.1 | Parley |
+| Paint | tiny-skia 0.11.4 | Vello (needs network) |
+| Window | winit 0.29 + softbuffer | unchanged |
+| Fonts | Bundled `native/crates/dom-spike/assets/LiberationSans-*.ttf` | same |
 
-### Data flow through `native/crates/dom-spike/src/main.rs`
+### Data flow
 
 ```
-PAGE / TRANSFORM_PAGE / OVERLAY_PAGE (const &str)
-  → parse(source) -> Node{tag, class, text, children}
-  → build(&node, &mut TaffyTree<String>) -> Option<NodeId>        (styles from rule_for)
-  → tree.compute_layout_with_measure(...)                           (cosmic-text measure closure)
-  → boxes(&tree, root, 0, 0, &mut Vec<(f32,f32,f32,f32,String)>)    (absolute rects)
-  → render(&tree, root, "/tmp/spike.png")                           (tiny-skia paint + JSON dump)
+PAGE constants (real HTML) in main.rs
+  → html::parse() with html5ever TreeSink -> Node{tag, class, text, children}
+  → build(&node, &mut TaffyTree<String>) -> Option<NodeId>   (rules from class/tag)
+  → tree.compute_layout_with_measure(...)                    (cosmic-text measure)
+  → boxes(...)                                               (affine world matrices)
+  → paint(...) -> Pixmap + BoxInfo                           (tiny-skia)
+  → render() writes PNG + JSON, or open_window() presents the same Pixmap
 ```
 
-Node context strings: `tag:<tag>|<dx>,<dy>` for leaves, `tag:<tag>|fixed` planned
-(see §7), `text:<font_size>:<text>` for text leaves. `boxes()` strips prefixes.
+`BoxInfo` carries the absolute bounds, local size, affine matrix, class, text,
+clip rect and colours. `hit_test` inverse-maps a point through `BoxInfo.matrix`.
 
 ### Key invariants
 
-- **Transforms apply at paint, never layout.** `dx/dy` from `.moved` is added in
-  `boxes()`, not in Taffy styles.
-- **Later class tokens win.** `class="box moved"` resolves `.moved` (rfind over
-  tokens in `rule_for_class`).
-- **Absolute rects.** Taffy `location` is parent-relative; `boxes()` accumulates.
-- **Text width + 2 px at paint.** Taffy rounds to whole pixels; without slack the
-  last glyph wraps onto a hidden line.
+- **Transforms apply at paint, never layout.** `translate`, `scale`, `rotate`
+  and `transform-origin` compose into one 2D affine matrix per node.
+- **Fixed nodes ignore ancestors** and pin to the viewport at the 16 px inset.
+- **Sticky nodes clamp to the nearest scrollport** after the scroll offset.
+- **Scrolled JSON is viewport-relative**; content above the scrollport is negative.
+- **Later class tokens win**, and classed text keeps a real box (padding/grid).
 - **Bundled fonts only.** Never call `FontSystem::new()` (system scan).
 
 ## 3. REPO MAP
 
 ```
-docs/                     PIVOT.md, CONTEXT.md (this file), HANDOFF.md, TODO.md,
-                          ROUTING.md, DECISIONS.md, UX-AUDIT.md, RECON.md, PLAN.md
-fixtures/css/             8 acceptance fixtures (fixed-overlay.html, grid-basic.html,
-                          grid-span.html, sticky-in-transform.html, sticky-top.html,
-                          transform-nested.html, transform-rotate-hit.html,
-                          transform-translate.html)
-scripts/e2e/              css-fixtures.mjs (Chrome oracle), parity.mjs, contrast.mjs,
-                          audit.mjs, buttons.mjs
-native/crates/core/       scene, text (cosmic-text), paint (tiny-skia), accesskit
-native/crates/js/         QuickJS host (rquickjs)
-native/crates/cli/        native binary entry
-native/crates/bench/      benchmarks
-native/crates/dom-spike/  M0 spike (this milestone)
-site/                     landing (Tardis port), landing-next (Next.js reference), docs app, pages/
-examples/                 frozen framework examples (calculator/ and starter/ are multi-file)
-test/                     vitest suites (JS side)
-node_modules/, dist/, target/, site/*/out/, site/landing-next/{.next,node_modules}/
-                          generated / ignored
+native/crates/dom-spike/       M0 renderer crate
+  src/main.rs                  rules, layout, paint, transforms, window
+  src/html.rs                  html5ever TreeSink -> Node
+  assets/                      bundled Liberation Sans regular/bold
+fixtures/css/                  8 acceptance fixtures (Chrome is ground truth)
+scripts/e2e/css-fixtures.mjs   Chrome oracle (PNG + report.json)
+scripts/e2e/spike-fixtures.mjs spike vs Chrome facts (8/8)
+docs/                          PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO
+archive/                       frozen TSX framework + its docs (graveyard)
+package.json                   only the spike/fixture commands; no npm deps
+.github/workflows/desktop.yml  cargo test/clippy/release build
 ```
+
+`archive/` is not built by CI and must not be used as a dependency. See
+`archive/README.md`.
 
 ## 4. HOW TO RUN
 
 Toolchain verified: `rustc 1.96.0`, `cargo 1.96.0`, `node v22.23.1`,
-`Google Chrome 155.0.8059.84`. Playwright:
-`$(npm root -g)/omniroute/node_modules/playwright/index.mjs`.
-No environment variables are required; proxies are not set.
+`Google Chrome 155.0.8059.84`. Playwright is loaded from the global npm root
+(`$(npm root -g)/omniroute/node_modules/playwright/index.mjs`); the repo has no
+npm dependencies.
 
 ```sh
-# build + run the spike (offline; all crates in the local cache)
-cd native && cargo run -q --offline -p dom-spike
-# → {"boxes":[{"label":"","x":0,"y":0,"w":1280,"h":386}, …]}
-# → wrote /tmp/spike.png (14 boxes)
+# box tree for one page
+cd native && cargo run -q --offline -p dom-spike -- grid
 
-cd native && cargo run -q --offline -p dom-spike -- transform
-# → {"boxes":[… {"label":"moved","x":100,"y":150,"w":120,"h":80}]}   (Chrome matches)
-
+# every page -> /tmp/spike-<name>.png
 cd native && cargo run -q --offline -p dom-spike -- all
-# → writes /tmp/spike-{page,transform,overlay,grid,grid-span,sticky,
-#   sticky-transform,nested,rotate}.png
+
+# real window (X11/Wayland)
+cd native && cargo run -q --offline -p dom-spike -- --window grid
+
+# headless window proof (this environment has no usable compositor capture)
+Xvfb :65 -screen 0 1400x900x24 &
+DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
+  cargo run -q --offline -p dom-spike -- --window grid
 
 # gates
-cd native && cargo test -q --offline --workspace        # ok (9 dom-spike tests)
-cd native && cargo clippy -q --offline --workspace --all-targets -- -D warnings   # clean
-npx vitest run            # 47 files, 235 tests passed
-npx tsc --noEmit          # clean
-npm run typecheck:apps    # clean
-node scripts/e2e/parity.mjs    # 13 px of 4.33 M, 13 of 4.27 M, 15 of 2.30 M (pass)
-node scripts/e2e/contrast.mjs "$PWD/site/dist"   # ✓ / and ✓ /docs/
-node scripts/e2e/css-fixtures.mjs                # 8 fixtures, no errors; writes /tmp/fixtures
-node scripts/e2e/spike-fixtures.mjs              # 8/8 spike pages match Chrome
+cd native && cargo test -q --offline --workspace        # 11 tests
+cd native && cargo clippy -q --offline --workspace --all-targets -- -D warnings
+node scripts/e2e/css-fixtures.mjs       # regenerate Chrome oracle
+node scripts/e2e/spike-fixtures.mjs     # 8/8 against /tmp/fixtures/report.json
 ```
 
-Measured in the spike (release build, `--release`, fixture page, 1280×800): **0.01 s
-wall, 14.8 MB peak RSS** with bundled fonts; **0.06 s, 55.6 MB** when
-`FontSystem::new()` scans system fonts.
+Measured in release, 1280×800 fixture page, bundled fonts: **0.01 s wall,
+16.7 MB peak RSS**. A system font scan costs 0.06 s / 55.6 MB; don't do it.
 
 ## 5. FIXTURES AND THE ORACLE
 
-Chrome is ground truth. Regenerate with `node scripts/e2e/css-fixtures.mjs`
-(writes `/tmp/fixtures/<name>.png` and `/tmp/fixtures/report.json`). Parity =
-every rect within **0.5 px** of Chrome.
+Chrome is ground truth. `node scripts/e2e/css-fixtures.mjs` writes
+`/tmp/fixtures/<name>.png` and `report.json` at 1280×800. Parity = every rect
+within **0.5 px**.
 
-| Fixture | File | Chrome ground truth (1280×800, scrolled as noted) | Spike | Test |
-|---|---|---|---|---|
-| transform-translate | fixtures/css/transform-translate.html | `.box` (40,40,120×80); `.moved` (100,150,120×80) | **PASS** | `transform_translate_matches_chrome` |
-| fixed-overlay | fixtures/css/fixed-overlay.html | `.overlay` right 16, bottom 16 after scrollY 200 | **PASS** | `fixed_overlay_pins_to_the_viewport` + view-node test |
-| sticky-top | fixtures/css/sticky-top.html | `.bar` top = 0 at scrollY 200 | **PASS** | `sticky_top_pins_the_bar_at_window_scroll` |
-| sticky-in-transform | fixtures/css/sticky-in-transform.html | `.bar` top = 0 at `.scroller.scrollTop = 120` | **PASS** | `sticky_inside_a_scroller_pins_to_its_top` |
-| grid-basic | fixtures/css/grid-basic.html | cells at (16,16) (436,16) (856,16) / (16,72) (436,72) (856,72) | **PASS** | `grid_basic_matches_chrome` |
-| grid-span | fixtures/css/grid-span.html | `.wide` (435,16,829×60); cells (16,16) (16,86) (435,86) | **PASS** | `grid_span_matches_chrome` |
-| transform-nested | fixtures/css/transform-nested.html | `.outer` (40,40,1800×75); `.inner` (70,40,150×75) | **PASS** | `nested_scale_matches_chrome` |
-| transform-rotate-hit | fixtures/css/transform-rotate-hit.html | `elementFromPoint` at tile centre → `.tile` | **PASS** | `rotated_tile_centre_hits_the_tile` |
+| Fixture | Chrome fact | Spike |
+|---|---|---|
+| transform-translate | `.box` (40,40,120×80); `.moved` (100,150,120×80) | PASS |
+| fixed-overlay | `.overlay` right 16, bottom 16 | PASS |
+| sticky-top | `.bar` top 0 at window scroll 200 | PASS |
+| sticky-in-transform | `.bar` top 0 at `.scroller` scroll 120 | PASS |
+| grid-basic | cells (16,16)(436,16)(856,16)/(16,72)(436,72)(856,72) | PASS |
+| grid-span | `.wide` (435,16,829×60); cells (16,16)(16,86)(435,86) | PASS |
+| transform-nested | `.outer` (40,40,1800×75); `.inner` (70,40,150×75) | PASS |
+| transform-rotate-hit | tile centre → `.tile` | PASS |
 
-`node scripts/e2e/spike-fixtures.mjs` runs the spike per page and compares all
-eight against `/tmp/fixtures/report.json` at 0.5 px; it prints `8/8`.
-
-The spike still renders *equivalents*, not the fixture files: its tokenizer
-understands tags + `class` only, so each page constant repeats the fixture's
-markup and the tag/class rule table stands in for the `<style>` block. Replacing
-that with html5ever + Stylo is the next M0 step.
+The pages are still **equivalents**: html5ever parses the markup, but the CSS
+`<style>` block is not executed; the tag/class table supplies the properties.
+The acceptance script runs each page and compares against the Chrome facts.
 
 ## 6. MILESTONES
 
-**M0 — static page spike.** HTML+CSS → winit window via the stack; record cold
-start and RSS. Status: all eight CSS fixtures pass headlessly at Chrome parity
-(parse → Taffy → cosmic-text → tiny-skia), numbers recorded. Remaining: html5ever
-swap (needs a `TreeSink`; `markup5ever_rcdom` is not cached), Stylo swap (2–3
-commits, network), Vello swap (2–3, network), then window host (2).
+**M0 — static page spike.** Status: **all eight fixtures pass**, html5ever parse
+and a real winit window are done; Stylo, Parley and Vello remain. Stylo and Vello
+need network. Window host is done.
 **M1 — interactive DOM.** Reconciler → nodes, `<input>` + IME, scroll, images; a
-React todo list at 60 fps; 1k-row list. Not started. (3–4 commits per item.)
+React todo list at 60 fps; 1k-row list. Not started.
 **M2 — app shell.** napi host, `create-tardis-desktop`, Vite dev loop,
 packaging. Not started.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
@@ -174,101 +160,88 @@ HTML/CSS claim for v1.
 
 ## 7. IN-FLIGHT WORK
 
-### css fixtures — done (`ac3945c`, `2cb8ba7`)
-All eight fixtures pass at the Chrome 1280×800 facts. The subset now includes
-Taffy grid (`repeat(3, 1fr)`, `grid-auto-rows`, `span 2`), a headless scroll pass
-(window 200 / scroller 120) that clamps sticky boxes to the nearest scrollport
-and clips scroller content, and a 2D affine stack at paint (`translate`, `scale`,
-`rotate`, `transform-origin`) with `hit_test` inverting it. `-- all` renders one
-PNG per page; `scripts/e2e/spike-fixtures.mjs` compares the box JSON with
-`/tmp/fixtures/report.json`. Known limits: glyphs are not rotated (the tile's
-text stays upright), sticky clamps the top only, and padding is uniform.
+### done
+- html5ever parse (2884e62): `src/html.rs` owns a small arena `TreeSink`, drops
+  `head/style`, and keys elements by leaked `QualName` for the `ElemName` borrow.
+- winit window (55a1800): the same pixmap as `-- all` goes through softbuffer.
+- All eight fixtures (ac3945c, 2cb8ba7): grid, fixed, sticky, nested transforms,
+  rotate hit testing; 11 tests and the Chrome comparator.
 
-### html5ever — not started
-`html5ever 0.39.0`, `markup5ever` and `tendril` are cached, but
-`markup5ever_rcdom` is not. Either write a minimal `TreeSink` over the spike's
-`Node` arena or vendor rcdom on a networked host. Until then the page constants
-in `main.rs` stand in for the fixture HTML.
+### blocked on network
+- **Stylo**: not in the local registry cache. Replace `rule_for`/`class_rule`
+  with the real cascade; keep the same box tree and fixtures.
+- **Parley**: swap `cosmic-text`; the measure callback is the seam.
+- **Vello**: swap tiny-skia; `paint()` is the seam. Vello's CPU path works
+  without a GPU adapter; the GPU path needs one.
 
-### Stylo / Vello — blocked
-Neither is in the local registry cache, and `cargo fetch` times out. On a
-networked host: `cd native && cargo fetch`, then swap the tag/class table for
-Stylo and tiny-skia for Vello one stage at a time. The eight fixture facts and
-the PNGs are the regression net for both swaps.
+### next, not started
+- M1: React reconciler → DOM nodes. This needs the Node/napi host first.
+- `create-tardis-desktop`, Vite loop, packaging.
+- AccessKit tree on the DOM, forms/focus compatibility.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT
 
-Cached (`~/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/`):
-`html5ever-0.39.0.crate`, `markup5ever-0.39.0.crate`, `tendril-0.5.1.crate`,
-`cssparser-0.37.0.crate`, `selectors-0.38.0.crate`, `taffy-0.5.2.crate`,
-`cosmic-text-0.12.1.crate`, `tiny-skia-0.11.4.crate`, `grid-0.14.0.crate`.
-`taffy 0.5.2`'s default `grid` feature resolves to the cached `grid 0.14.0`, so
-grid works offline.
-Not cached: **stylo**, **vello** (and any Servo crates),
-`markup5ever_rcdom-0.x`.
+Cached (`~/.cargo/registry/cache/index.crates.io-*`):
+`html5ever-0.39.0`, `markup5ever-0.39.0`, `tendril-0.5.1`, `taffy-0.5.2`,
+`grid-0.14.0`, `cosmic-text-0.12.1`, `tiny-skia-0.11.4`, `winit-0.29.15`,
+`softbuffer-0.4.8`.
+Not cached: **Stylo**, **Parley**, **Vello** (and Servo crates).
+`markup5ever_rcdom` is not cached; `src/html.rs` replaces it with an arena sink.
 
-Network status: `cargo fetch` fails here — downloads time out
-(`curl failed … Timeout was reached`). On a networked host run:
+Network: `cargo fetch` times out here. On a networked host:
 
 ```sh
 cd native && cargo fetch
-# then, to work offline from a vendored tree:
+# optionally vendor for later offline builds:
 cd native && cargo vendor vendor
 ```
 
-Display/GPU: none required for the spike; Vello needs a GPU adapter for the GPU
-path (CPU path exists). Any GUI window work is host-only.
+Display: the session compositor is Wayland; X11 capture needs an Xvfb and
+`WINIT_UNIX_BACKEND=x11` (see §4). No GPU is required for the current paint path.
 
 ## 9. CONVENTIONS
 
-- Git: one-line messages `feat:` / `fix:` / `test:` / `chore:` / `docs:`; no
-  body, no Co-Authored-By, no attribution; never squash/rebase/force-push;
-  commit after every working change; `git status` clean at every stop.
-- Every commit must pass: `cargo test`, `cargo clippy -D warnings`, `vitest`,
-  `tsc`, `typecheck:apps`.
+- Git: one-line messages `feat:` / `fix:` / `refactor:` / `test:` / `chore:` /
+  `docs:`; no body, no Co-Authored-By, no attribution; never squash/rebase/force
+  push; commit after every working change; `git status` clean at every stop.
+- Every commit must pass: `cargo test --workspace`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, and
+  `node scripts/e2e/spike-fixtures.mjs` when the renderer changes.
 - Rust: 2021 edition, `-D warnings`, no `unwrap()` in library paths (the spike
   uses it at the top level only), comments explain *why*.
-- Docs live in `docs/`; `docs/DECISIONS.md` is an append-only numbered table;
+- Docs live in `docs/`; `docs/DECISIONS.md` is append-only numbered;
   update `docs/HANDOFF.md` at the end of every session.
-- JS side (`site/`, `examples/`, `scripts/e2e`) is frozen framework code — do
-  not regress its tests.
+- `archive/` is a graveyard: no features, no fixes, no dependencies on it.
 
 ## 10. KNOWN TRAPS
 
-- `FontSystem::new()` costs ~45 MB and ~50 ms; use bundled fonts (§4 numbers).
-- Taffy returns parent-relative `location`; forgetting to accumulate produced
-  boxes stacked at (0,0) (`6ba49ce` fixed it).
-- Taffy flex items shrink by default. A scroller with fixed-height children
-  needs `flex_shrink: 0.0`, or the children compress to the scroller height and
-  the sticky scroll test measures the wrong heights.
-- Taffy rounds measured widths down; shape text at `width + 2` or the last glyph
-  wraps invisibly (`e9863c0`).
-- `class="a b"` must match any token, and the **last** matching token wins.
-- Node contexts are plain `String`s; prefixes (`tag:`, `text:`) must be stripped
-  before painting or labels render as `text:Tardis`.
-- The spike viewport is 1280×800 so grid facts compare with Chrome without
-  rescaling; fixed insets are `1280 - (x + w)` and `800 - (y + h)`.
-- Transforms are an affine stack at paint. Rotated text is positioned through
-  the matrix but glyphs stay upright; `hit_test` inverse-maps the point and
-  skips anonymous text nodes, which is why the tile returns `.tile`.
-- Scrolled box JSON is viewport-relative: content above the scrollport has a
-  negative `y`. The renderer clips scroller content to the container rect.
-- `cargo clippy` run from the repo root fails with `could not find Cargo.toml` —
-  always `cd native` first.
-- Chrome oracle: it scrolls before measuring (`window 200` / `.scroller 120`);
-  fixtures must keep those class names (`.bar`, `.scroller`, `.overlay`, `.cell`,
-  `.moved`, `.tile`) or the report shows `null`.
-- Playwright is not a project dependency; it is loaded from the global npm root
-  (`$(npm root -g)/omniroute/node_modules/playwright/index.mjs`).
+- `html5ever`'s `ElemName<'a>` borrows the element name. The arena stores leaked
+  `QualName`s; one page is parsed per process. Do not turn `parse` into a loop
+  without replacing that leak.
+- The parser drops `head/style/meta/script`; CSS is still the tag/class table.
+  A real `<style>` block will not affect layout until Stylo lands.
+- Taffy flex items shrink by default. Scroller children need `flex_shrink: 0.0`
+  or fixed heights compress.
+- The spike viewport is 1280×800; fixed insets are `1280 - (x + w)` and
+  `800 - (y + h)`.
+- Transforms are affine at paint; glyphs stay upright under rotation. Hit
+  testing inverse-maps the point and skips anonymous text nodes.
+- Classed text must keep a box (`boxed: true`) or padding/grid placement is lost.
+- Chrome oracle: keep `.bar`, `.scroller`, `.overlay`, `.cell`, `.moved`, `.tile`
+  class names or the report has `null`.
+- The session is Wayland; X11 capture needs `WINIT_UNIX_BACKEND=x11`,
+  `DISPLAY=:65`, and a running Xvfb. `import` is unreliable here; PIL
+  `ImageGrab.grab(xdisplay=':65')` and ffmpeg x11grab both work.
+- `cargo clippy` from the repo root fails with `could not find Cargo.toml` —
+  always `cd native` or pass `--manifest-path`.
 - Shell `cd` persists between commands in this harness: prefer absolute paths.
 
 ## 11. FIRST 3 ACTIONS FOR THE NEXT AGENT
 
 1. Run `cd native && cargo test -q --offline --workspace` and
-   `node scripts/e2e/spike-fixtures.mjs`; both must report 8/8. Then
-   `cd native && cargo run -q --offline -p dom-spike -- all` and open
-   `/tmp/spike-grid.png` and `/tmp/spike-rotate.png`.
-2. Read docs/HANDOFF.md. The next M0 item is the html5ever swap: write a minimal
-   `TreeSink` (rcdom is not cached) or vendor it on a networked host.
-3. Stylo and Vello need network; while offline, keep the fixture facts and PNG
-   comparison as the regression net and do not regress the frozen JS suite.
+   `node scripts/e2e/spike-fixtures.mjs`; both must pass 11 tests / 8 fixtures.
+2. Read docs/HANDOFF.md. The next M0 work is Stylo → Parley → Vello; Stylo and
+   Vello need network. Do not touch `archive/`.
+3. If network is available: `cd native && cargo fetch`, then replace the rule
+   table with Stylo while keeping `spike-fixtures.mjs` green. If not, verify the
+   window on Xvfb and stop at the blocked boundary.

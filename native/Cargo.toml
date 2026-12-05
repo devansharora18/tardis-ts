@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/core", "crates/js", "crates/cli", "crates/bench", "crates/dom-spike"]
+members = ["crates/dom-spike"]
 resolver = "2"
 
 [profile.release]

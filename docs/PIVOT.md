@@ -126,17 +126,16 @@ paint → PNG. The eight CSS fixtures also pass at Chrome parity.
 | | `FontSystem::new()` (system fonts) | Bundled fonts only |
 |---|---|---|
 | Wall clock, whole run | 0.06 s | **0.01 s** |
-| Peak RSS | 55.6 MB | **14.8 MB** |
+| Peak RSS | 55.6 MB | **16.7 MB** |
 
 The first number is the lesson: scanning the system font database costs ~45 MB
 and ~50 ms before a single box is laid out. Ship with bundled fonts and a
 configurable fallback, not a system scan. For context, the target in this
-document was 15–30 MB for an empty shell; the spike hits 14.8 MB while doing
-real layout and paint at 1280x800.
+document was 15–30 MB for an empty shell; the spike hits 16.7 MB while doing
+real layout, paint and a winit window dependency.
 
-Still missing from M0: html5ever (real parsing), Stylo (the cascade), Vello (GPU
-paint) and the winit window host. The eight fixtures pass through the
-hand-written tag/class subset in the meantime.
+Still missing from M0: Stylo (the cascade), Parley (text) and Vello (GPU paint).
+html5ever parsing and the winit window host are done.
 
 ## Closing the CSS gaps (grid, transforms, sticky)
 
@@ -157,9 +156,9 @@ node scripts/e2e/css-fixtures.mjs
 ```
 
 Status in the spike (2026-12-06): **grid, fixed, sticky and 2D transforms pass
-all eight fixtures** at 1280x800 through the hand-written subset; html5ever,
-Stylo, Vello and the window host remain. `node scripts/e2e/spike-fixtures.mjs`
-checks the spike against the captured facts.
+all eight fixtures** at 1280x800; html5ever and the winit window are done.
+Stylo, Parley and Vello remain, and they need network. The frozen TSX framework
+lives in `archive/` as a graveyard and is not built.
 
 Eight fixtures in `fixtures/css/` render in Chrome; the script records a PNG and
 the facts the Rust renderer must reproduce (`/tmp/fixtures/report.json`, values

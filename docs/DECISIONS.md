@@ -156,3 +156,9 @@ Assumptions and choices made during the TSX-native rewrite, newest first.
 | 150 | Transforms are a 2D affine stack at paint; hit testing inverts it; glyphs are not rotated | Layout must stay untransformed, and the fixture only checks the rotated centre hit; rotating glyph bitmaps is not needed for M0 |
 | 151 | Sticky clamps the top edge to the nearest scrollport and scroller content is clipped to its rect | Both sticky fixtures only assert `barTop = 0`; bottom clamping and nested scrollports can wait for M1 |
 | 152 | Flex items in the spike set `flex_shrink: 0.0` | A 200px scroller was compressing fixed-height children, so overflow and sticky offsets measured against the wrong heights |
+| 153 | The frozen TSX framework is moved to `archive/`, not deleted | The user asked for a graveyard rather than removal; history and working examples stay readable while the root becomes desktop-runtime-only |
+| 154 | The root repo is desktop-only: old `src/test/examples/site/bench/bin`, old native crates, framework docs and workflows leave the build | A repo that builds two products keeps the dead one in every gate; `archive/` is excluded from CI and from workspace members |
+| 155 | html5ever gets a small arena `TreeSink` instead of `markup5ever_rcdom` | rcdom is not in the offline registry; the arena is enough for tag/class/text and keeps the parse stage real |
+| 156 | Element `QualName`s are leaked for the parser's lifetime | `ElemName<'a>` borrows the name and the arena sits behind a `RefCell`; one page is parsed per process, so the leak is bounded by a run |
+| 157 | The M0 window is fixed 1280×800 through winit + softbuffer, no resize handling | The window proves presentation; responsive relayout belongs to M1, not the static spike |
+| 158 | The root `package.json` has no dependencies and only spike/fixture commands | The framework's npm graph moved with the archive; the two Node scripts use built-ins and global Playwright |
