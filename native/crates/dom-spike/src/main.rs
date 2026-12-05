@@ -3,10 +3,17 @@
 //! in today so the pipeline is real from the first commit.
 
 use std::collections::{HashMap, HashSet};
+use std::num::NonZeroU32;
+use std::sync::Arc;
 
 use cosmic_text::{Attrs, Buffer, FontSystem, Metrics, Shaping, SwashCache, SwashContent};
+use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
 use taffy::prelude::*;
 use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Stroke, Transform};
+use winit::dpi::LogicalSize;
+use winit::event::{Event, WindowEvent};
+use winit::event_loop::ControlFlow;
+use winit::window::WindowBuilder;
 
 mod html;
 use html::{parse, Node};
@@ -602,7 +609,7 @@ fn node_class(tree: &TaffyTree<String>, node: NodeId) -> String {
 
 /// M0 step 2: paint the box tree. This is the shape of `tardis-paint` before
 /// Vello: one pixmap, a rect per box, one shaped run per text leaf.
-fn render(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scroll: Scroll, path: &str) {
+fn paint(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scroll: Scroll) -> (Pixmap, Vec<BoxInfo>) {
     let mut pixmap = Pixmap::new(VIEWPORT_W as u32, VIEWPORT_H as u32).expect("pixmap");
     pixmap.fill(Color::from_rgba8(250, 249, 248, 255));
     let mut nodes = Vec::new();
@@ -670,6 +677,11 @@ fn render(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scrol
             }
         }
     }
+    (pixmap, nodes)
+}
+
+fn render(tree: &TaffyTree<String>, root: NodeId, fixed: &HashSet<NodeId>, scroll: Scroll, path: &str) {
+    let (pixmap, nodes) = paint(tree, root, fixed, scroll);
     pixmap.save_png(path).expect("write png");
     // Machine-readable rects: M0 acceptance compares these numbers with the
     // facts recorded from Chrome in /tmp/fixtures/report.json.
@@ -774,12 +786,90 @@ fn run(page: &Page, path: &str) {
     }
 }
 
+struct SharedWindow(Arc<winit::window::Window>);
+
+impl HasDisplayHandle for SharedWindow {
+    fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
+        self.0.display_handle()
+    }
+}
+
+impl HasWindowHandle for SharedWindow {
+    fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
+        self.0.window_handle()
+    }
+}
+
+fn present<D, W>(surface: &mut softbuffer::Surface<D, W>, pixmap: &Pixmap) -> Result<(), String>
+where
+    D: HasDisplayHandle,
+    W: HasWindowHandle,
+{
+    let width = NonZeroU32::new(pixmap.width()).ok_or("zero-width window")?;
+    let height = NonZeroU32::new(pixmap.height()).ok_or("zero-height window")?;
+    surface.resize(width, height).map_err(|err| format!("surface resize: {err}"))?;
+    let mut buffer = surface.buffer_mut().map_err(|err| format!("surface buffer: {err}"))?;
+    for (dst, px) in buffer.iter_mut().zip(pixmap.data().chunks_exact(4)) {
+        *dst = ((px[0] as u32) << 16) | ((px[1] as u32) << 8) | px[2] as u32;
+    }
+    buffer.present().map_err(|err| format!("present: {err}"))
+}
+
+/// Real winit window for the M0 spike. The same pixmap that `-- all` writes to
+/// disk is copied into a softbuffer surface; no GPU or webview is involved.
+fn open_window(page: &Page) -> Result<(), String> {
+    let event_loop = winit::event_loop::EventLoop::new().map_err(|err| format!("event loop: {err}"))?;
+    let window = Arc::new(
+        WindowBuilder::new()
+            .with_title(format!("Tardis M0 - {}", page.name))
+            .with_inner_size(LogicalSize::new(VIEWPORT_W, VIEWPORT_H))
+            .build(&event_loop)
+            .map_err(|err| format!("window: {err}"))?,
+    );
+    let context = softbuffer::Context::new(SharedWindow(window.clone()))
+        .map_err(|err| format!("softbuffer context: {err}"))?;
+    let mut surface = softbuffer::Surface::new(&context, SharedWindow(window.clone()))
+        .map_err(|err| format!("softbuffer surface: {err}"))?;
+    let (tree, root, fixed) = layout(page.source);
+    let scroll = Scroll { window: page.window_scroll, scroller: page.scroller_scroll };
+    let (pixmap, _) = paint(&tree, root, &fixed, scroll);
+    present(&mut surface, &pixmap)?;
+    window.request_redraw();
+    event_loop
+        .run(move |event, elwt| {
+            elwt.set_control_flow(ControlFlow::Wait);
+            if let Event::WindowEvent { event, .. } = event {
+                match event {
+                    WindowEvent::CloseRequested => elwt.exit(),
+                    WindowEvent::RedrawRequested => {
+                        if let Err(err) = present(&mut surface, &pixmap) {
+                            eprintln!("dom-spike: {err}");
+                            elwt.exit();
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        })
+        .map_err(|err| format!("event loop: {err}"))
+}
+
 fn main() {
-    let arg = std::env::args().nth(1).unwrap_or_default();
+    let mut args = std::env::args().skip(1);
+    let arg = args.next().unwrap_or_default();
     let pages = pages();
     if arg == "all" {
         for page in &pages {
             run(page, &format!("/tmp/spike-{}.png", page.name));
+        }
+        return;
+    }
+    if arg == "--window" {
+        let name = args.next().unwrap_or_default();
+        let page = pages.iter().find(|page| page.name == name).unwrap_or(&pages[0]);
+        if let Err(err) = open_window(page) {
+            eprintln!("dom-spike: {err}");
+            std::process::exit(1);
         }
         return;
     }

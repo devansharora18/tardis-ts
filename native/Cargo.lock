@@ -932,8 +932,11 @@ version = "0.0.0"
 dependencies = [
  "cosmic-text",
  "html5ever",
+ "raw-window-handle",
+ "softbuffer",
  "taffy",
  "tiny-skia",
+ "winit",
 ]
 
 [[package]]
