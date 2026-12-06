@@ -52,9 +52,10 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 - `useEffect` works with dependency arrays and setter bodies in App and
   components.
 - No `useMemo`, context, refs, Suspense or portals.
-- Lists work through `Array.from`, literal `.map` and state string-array `.map`.
-  `.length`, `[...items, value]` and `.filter` work. Object arrays support field
-  access and filtering but require a uniform field shape; pop is unsupported.
+- Lists work through `Array.from`, literal `.map` and state `.map` with
+  `(item, index)`. `.length`, `[...items, value]` and `.filter` work. Object
+  arrays support field access and filtering but require a uniform field shape;
+  pop is unsupported.
 - Conditional JSX and text work; multi-child conditional fragments do not.
 - No npm or arbitrary JavaScript at runtime.
 - No source maps, incremental compilation or hot reload.
