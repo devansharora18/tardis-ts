@@ -17,6 +17,10 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay }, async () => {
   const win = new NativeWindow(320, 200)
   const root = createRoot(win)
+  let wakeCount = 0
+  win.setEventCallback(() => {
+    wakeCount += 1
+  })
   const h = React.createElement
   const App = () => {
     const [count, setCount] = React.useState(0)
@@ -57,8 +61,10 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   const beforeTyping = win.renderPng()
   win.dispatchClick(50, 20)
   root.pollEvents()
+  const wakesBeforeTyping = wakeCount
   win.insertText('hello')
   await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.ok(wakeCount > wakesBeforeTyping, 'native input should wake JS without polling')
   assert.ok(root.pollEvents() > 0, 'typing should emit an input event')
   const afterTyping = win.renderPng()
   assert.ok(!beforeTyping.equals(afterTyping), 'typing should repaint the input')

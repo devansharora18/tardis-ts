@@ -280,17 +280,31 @@ export function mount(element, options = {}) {
   const window = new NativeWindow(width, height)
   const root = createRoot(window)
   root.render(element)
+  let stopped = false
+  let eventDriven = false
+  try {
+    if (typeof window.setEventCallback === 'function') {
+      window.setEventCallback(() => {
+        if (!stopped) root.pollEvents()
+      })
+      eventDriven = true
+    }
+  } catch {
+    // Older addons fall back to the polling timer below.
+  }
   const timer = setInterval(() => {
-    root.pollEvents()
+    if (!eventDriven) root.pollEvents()
     if (!window.isOpen()) {
+      stopped = true
       clearInterval(timer)
       options.onClose?.()
     }
-  }, 16)
+  }, eventDriven ? 50 : 16)
   return {
     window,
     root,
     stop() {
+      stopped = true
       clearInterval(timer)
       window.close()
     },

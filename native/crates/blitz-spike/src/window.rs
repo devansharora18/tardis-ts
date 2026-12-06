@@ -18,7 +18,8 @@ use blitz_traits::events::{
 };
 use keyboard_types::{Code, Key, Location, Modifiers, NamedKey};
 use blitz_dom::{ns, LocalName, QualName};
-use napi::bindgen_prelude::Buffer;
+use napi::bindgen_prelude::{Buffer, Function};
+use napi::threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode};
 use napi_derive::napi;
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
 use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
@@ -60,6 +61,16 @@ struct WindowShell {
 impl ShellProvider for WindowShell {
     fn request_redraw(&self) {
         let _ = self.proxy.send_event(Command::Redraw);
+    }
+}
+
+type EventWake = Arc<Mutex<Option<ThreadsafeFunction<(), (), (), napi::Status, false>>>>;
+
+fn wake_js(wake: &EventWake) {
+    if let Ok(guard) = wake.lock() {
+        if let Some(tsfn) = guard.as_ref() {
+            let _ = tsfn.call((), ThreadsafeFunctionCallMode::NonBlocking);
+        }
     }
 }
 
@@ -423,6 +434,7 @@ pub struct NativeWindow {
     proxy: EventLoopProxy<Command>,
     events: Mutex<Receiver<String>>,
     next: AtomicU32,
+    wake: EventWake,
 }
 
 #[napi]
@@ -433,6 +445,8 @@ impl NativeWindow {
         let height = height.unwrap_or(800);
         let (ready_tx, ready_rx) = mpsc::sync_channel::<Result<EventLoopProxy<Command>, String>>(1);
         let (event_tx, event_rx) = mpsc::channel::<String>();
+        let wake: EventWake = Arc::new(Mutex::new(None));
+        let loop_wake = wake.clone();
 
         thread::spawn(move || {
             let mut builder = EventLoopBuilder::<Command>::with_user_event();
@@ -502,8 +516,9 @@ impl NativeWindow {
                             Command::Redraw => window.request_redraw(),
                             Command::InsertText(text) => {
                                 doc.handle_ui_event(UiEvent::Ime(BlitzImeEvent::Commit(text)));
-                                doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
+                                wake_js(&loop_wake);
+                                doc.resolve(0.0);
                                 window.request_redraw();
                             }
                             Command::ImePreedit(text) => {
@@ -515,8 +530,9 @@ impl NativeWindow {
                                 if !handle_shortcut(&mut doc, &mut clipboard, &key, ctrl) {
                                     doc.handle_ui_event(UiEvent::KeyDown(synthetic_key(&key, ctrl, shift)));
                                 }
-                                doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
+                                wake_js(&loop_wake);
+                                doc.resolve(0.0);
                                 window.request_redraw();
                             }
                             Command::SyncInput => {
@@ -602,8 +618,9 @@ impl NativeWindow {
                                     };
                                     doc.handle_ui_event(ui);
                                 }
-                                doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
+                                wake_js(&loop_wake);
+                                doc.resolve(0.0);
                                 if event.state == ElementState::Pressed {
                                     let _ = sync_proxy.send_event(Command::SyncInput);
                                 }
@@ -618,8 +635,9 @@ impl NativeWindow {
                                     Ime::Disabled => BlitzImeEvent::Disabled,
                                 };
                                 doc.handle_ui_event(UiEvent::Ime(event));
-                                doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
+                                wake_js(&loop_wake);
+                                doc.resolve(0.0);
                                 let _ = sync_proxy.send_event(Command::SyncInput);
                                 window.request_redraw();
                             }
@@ -693,7 +711,21 @@ impl NativeWindow {
             Err(err) => return Err(napi::Error::from_reason(format!("window thread: {err}"))),
         };
 
-        Ok(NativeWindow { proxy, events: Mutex::new(event_rx), next: AtomicU32::new(2) })
+        Ok(NativeWindow {
+            proxy,
+            events: Mutex::new(event_rx),
+            next: AtomicU32::new(2),
+            wake,
+        })
+    }
+
+    #[napi]
+    pub fn set_event_callback(&self, callback: Function<(), ()>) -> napi::Result<()> {
+        let tsfn = callback.build_threadsafe_function::<()>().build()?;
+        if let Ok(mut guard) = self.wake.lock() {
+            *guard = Some(tsfn);
+        }
+        Ok(())
     }
 
     #[napi]
@@ -822,6 +854,9 @@ impl NativeWindow {
 
     #[napi]
     pub fn close(&self) {
+        if let Ok(mut guard) = self.wake.lock() {
+            *guard = None;
+        }
         let _ = self.proxy.send_event(Command::Shutdown);
     }
 }
