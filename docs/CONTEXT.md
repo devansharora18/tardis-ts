@@ -268,7 +268,8 @@ HTML/CSS claim for v1.
 
 ### next
 - **IME/selection**: modifiers, Shift+arrows, Ctrl+A/C/V and pointer
-  down/move/up are wired; a real IME composition still needs host verification.
+  down/move/up are wired. Synthetic preedit/commit is tested; a real IBus/XIM
+  engine is blocked by the headless private-DBus session and still needs a host.
 - **Images**: still missing.
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.

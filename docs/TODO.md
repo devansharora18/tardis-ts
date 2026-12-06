@@ -86,7 +86,7 @@ fixtures:
 - **VS Code-like editor**: real file IO, create/rename/delete, selection and
   clipboard done at `examples/editor` (tree, tabs, syntax colors, minimap,
   edit + save). Generic typing is 8.60 vs 4.68 ms; the editor is 9.99 ms.
-  Remaining: real-IME verification.
+  Synthetic preedit/commit is tested; a real IBus/XIM engine is still a host gap.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).

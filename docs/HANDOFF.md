@@ -48,7 +48,7 @@ fixture facts and next work.
 
 - Vello GPU **window surface** — headless GPU render works; Xvfb presentation
   needs DRI3.
-- M1: images and real-IME host verification; input/selection/clipboard work.
+- M1: images and a real IME engine host pass; input/selection/clipboard and synthetic preedit/commit work.
 - M2 publish/system package, M3 compatibility, M4 true cold boot.
 
 ## Session log
