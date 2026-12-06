@@ -30,6 +30,7 @@ fn run() -> Result<(), String> {
             println!("{}", path.display());
             Ok(())
         }
+        "pack" => pack(&args),
         "run" => {
             let path = build_project(&args)?;
             let separator = args
@@ -51,6 +52,70 @@ fn run() -> Result<(), String> {
     }
 }
 
+fn pack(args: &[String]) -> Result<(), String> {
+    let source = args.get(1).ok_or("pack needs a TSX file")?;
+    let source = Path::new(source);
+    let stem = source
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or("app");
+    let name = args
+        .iter()
+        .position(|arg| arg == "--name")
+        .and_then(|index| args.get(index + 1))
+        .cloned()
+        .unwrap_or_else(|| stem.to_string());
+    let name: String = name
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || character == '-' || character == '_' {
+                character
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let out = args
+        .iter()
+        .position(|arg| arg == "--out")
+        .and_then(|index| args.get(index + 1))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("dist"));
+    let build_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("target/tardis-native")
+        .join(&name);
+    let binary = build_app(source, &build_dir)?;
+    fs::create_dir_all(&out).map_err(|error| error.to_string())?;
+    let packaged = out.join(&name);
+    fs::copy(&binary, &packaged).map_err(|error| error.to_string())?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = fs::metadata(&packaged)
+            .map_err(|error| error.to_string())?
+            .permissions();
+        permissions.set_mode(0o755);
+        fs::set_permissions(&packaged, permissions).map_err(|error| error.to_string())?;
+    }
+    println!("{}", packaged.display());
+    if !args.iter().any(|arg| arg == "--no-tar") {
+        let tarball = PathBuf::from(format!("{}.tar.gz", out.display()));
+        let status = Command::new("tar")
+            .args(["-czf"])
+            .arg(&tarball)
+            .arg("-C")
+            .arg(&out)
+            .arg(&name)
+            .status()
+            .map_err(|error| error.to_string())?;
+        if !status.success() {
+            return Err("tar failed".into());
+        }
+        println!("{}", tarball.display());
+    }
+    Ok(())
+}
+
 fn build_project(args: &[String]) -> Result<PathBuf, String> {
     let source = args.get(1).ok_or("build needs a TSX file")?;
     let source = Path::new(source);
@@ -66,6 +131,10 @@ fn build_project(args: &[String]) -> Result<PathBuf, String> {
                 .unwrap_or("app");
             PathBuf::from("target/tardis-native").join(stem)
         });
+    build_app(source, &out)
+}
+
+fn build_app(source: &Path, out: &Path) -> Result<PathBuf, String> {
     let source_text = fs::read_to_string(source).map_err(|error| error.to_string())?;
     let app = parse::compile(&source_text)?;
     let rust = codegen::generate(&app);
@@ -92,5 +161,5 @@ fn build_project(args: &[String]) -> Result<PathBuf, String> {
 }
 
 fn usage() -> Result<(), String> {
-    Err("usage: tardis-compiler compile <app.tsx> --out <main.rs> | build <app.tsx> [--out <dir>] | run <app.tsx> [-- <args>]".into())
+    Err("usage: tardis compile <app.tsx> --out <main.rs> | build <app.tsx> [--out <dir>] | run <app.tsx> [-- <args>] | pack <app.tsx> [--out <dir>] [--name <name>] [--no-tar]".into())
 }

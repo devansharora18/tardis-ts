@@ -6,6 +6,7 @@ runtime**.
 ```sh
 cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
 cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
+cargo run --manifest-path compiler/Cargo.toml -- pack examples/compiled-tasks/app.tsx --out dist --name compiled-tasks
 cargo install --path compiler       # binary name: tardis
 ```
 
@@ -60,6 +61,9 @@ app.tsx
 `tardis-runtime` owns a Blitz document, a small `Element` tree, typed signals and
 a position-based patcher. The generated app is ordinary Rust and can be built
 with `cargo build --release`.
+
+`pack` copies the release binary to `dist/<name>` and writes `dist.tar.gz`.
+No Node is bundled.
 
 ## Runtime flags
 
