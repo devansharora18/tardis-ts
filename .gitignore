@@ -17,3 +17,4 @@ archive/**/dist/
 site/docs/content.generated.ts
 
 bench/desktop/tauri/src-tauri/target/
+bench/desktop/tauri/src-tauri/gen/
