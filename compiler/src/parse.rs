@@ -1011,6 +1011,38 @@ fn lower_expression(
                     }
                 }
             }
+            if let Some(member) = call.callee.as_member_expression() {
+                if member.static_property_name() == Some("filter") {
+                    if let MemberExpression::StaticMemberExpression(member) = member {
+                        let list = lower_expression(&member.object, lower, local)?;
+                        if !matches!(
+                            expr_type(&list, &lower.shared.states.borrow()),
+                            ValueType::List(_)
+                        ) {
+                            return Err("filter needs an array value".into());
+                        }
+                        let Some(Argument::ArrowFunctionExpression(arrow)) = call.arguments.first()
+                        else {
+                            return Err("filter needs an arrow predicate".into());
+                        };
+                        let Some(parameter) = arrow.params.items.first() else {
+                            return Err("filter predicate needs a parameter".into());
+                        };
+                        let BindingPatternKind::BindingIdentifier(parameter) =
+                            &parameter.pattern.kind
+                        else {
+                            return Err("filter parameter must be an identifier".into());
+                        };
+                        let predicate =
+                            lower_expression(arrow_body(arrow)?, lower, Some(&parameter.name))?;
+                        return Ok(Expr::Filter {
+                            list: Box::new(list),
+                            parameter: parameter.name.to_string(),
+                            predicate: Box::new(predicate),
+                        });
+                    }
+                }
+            }
             Err("function calls are not supported in expressions yet".into())
         }
         other => Err(format!("unsupported expression: {other:?}")),

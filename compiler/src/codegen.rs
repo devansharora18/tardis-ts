@@ -46,6 +46,17 @@ fn initial_rust(state: &StateModel) -> String {
         Expr::Bool(value) => value.to_string(),
         Expr::Array(items) => array_rust(items, &[], None),
         Expr::ListLength(inner) => format!("({}.len() as i64)", expr_rust(inner, &[], None)),
+        Expr::Filter {
+            list,
+            parameter,
+            predicate,
+        } => {
+            let predicate = strip_parens(predicate, expr_rust(predicate, &[], None));
+            format!(
+                "({}.into_iter().filter(|{parameter}| {{ let {parameter} = {parameter}.clone(); {predicate} }}).collect::<Vec<_>>())",
+                expr_rust(list, &[], None)
+            )
+        }
         Expr::Neg(inner) => format!("-{}", expr_rust(inner, &[], None)),
         other => expr_rust(other, &[], None),
     }
@@ -294,6 +305,7 @@ fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> S
             | Expr::Neg(_)
             | Expr::Array(_)
             | Expr::ListLength(_)
+            | Expr::Filter { .. }
     ) && value.starts_with('(')
         && value.ends_with(')')
     {
@@ -353,6 +365,24 @@ fn array_rust(items: &[ArrayItem], states: &[StateModel], state_prefix: Option<&
     }
 }
 
+fn strip_parens(expr: &Expr, mut value: String) -> String {
+    if matches!(
+        expr,
+        Expr::Binary { .. }
+            | Expr::Conditional { .. }
+            | Expr::Not(_)
+            | Expr::Neg(_)
+            | Expr::Array(_)
+            | Expr::ListLength(_)
+            | Expr::Filter { .. }
+    ) && value.starts_with('(')
+        && value.ends_with(')')
+    {
+        value = value[1..value.len() - 1].to_string();
+    }
+    value
+}
+
 fn collect_states(expr: &Expr, output: &mut Vec<String>) {
     match expr {
         Expr::State(name) => {
@@ -380,6 +410,12 @@ fn collect_states(expr: &Expr, output: &mut Vec<String>) {
             }
         }
         Expr::ListLength(inner) => collect_states(inner, output),
+        Expr::Filter {
+            list, predicate, ..
+        } => {
+            collect_states(list, output);
+            collect_states(predicate, output);
+        }
         _ => {}
     }
 }
@@ -393,6 +429,17 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
         Expr::Array(items) => array_rust(items, states, state_prefix),
         Expr::ListLength(inner) => {
             format!("({}.len() as i64)", expr_rust(inner, states, state_prefix))
+        }
+        Expr::Filter {
+            list,
+            parameter,
+            predicate,
+        } => {
+            let predicate = strip_parens(predicate, expr_rust(predicate, states, state_prefix));
+            format!(
+                "({}.into_iter().filter(|{parameter}| {{ let {parameter} = {parameter}.clone(); {predicate} }}).collect::<Vec<_>>())",
+                expr_rust(list, states, state_prefix)
+            )
         }
         Expr::State(name) => match state_prefix {
             Some(prefix) => format!("__{prefix}{name}.get()"),

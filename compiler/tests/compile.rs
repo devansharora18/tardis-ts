@@ -135,3 +135,12 @@ fn state_array_spread_and_length_compile() {
     assert!(rust.contains("__array.push"));
     assert!(rust.contains(".get().len() as i64"));
 }
+
+#[test]
+fn state_array_filter_compiles() {
+    let source = include_str!("../fixtures/state-array-filter.tsx");
+    let app = parse::compile(source).expect("parse filter");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains(".filter("));
+    assert!(rust.contains("collect::<Vec<_>>"));
+}

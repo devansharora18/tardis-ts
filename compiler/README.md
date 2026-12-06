@@ -23,7 +23,7 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - Component `useState` with unique state slots for static instances.
 - `useState` with number, string, boolean or string-array literals.
 - `.map` over a state string array or a literal array, rendered as a native list.
-- `items.length` and `[...items, value]` array updates.
+- `items.length`, `[...items, value]` and `items.filter(predicate)` updates.
 - `useEffect` with dependency arrays and setter-based bodies, in App and components.
 - JSX intrinsic elements and fragments.
 - Text interpolation, conditional and binary expressions.

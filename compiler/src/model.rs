@@ -15,6 +15,11 @@ pub enum Expr {
     Bool(bool),
     Array(Vec<ArrayItem>),
     ListLength(Box<Expr>),
+    Filter {
+        list: Box<Expr>,
+        parameter: String,
+        predicate: Box<Expr>,
+    },
     State(String),
     Local(String),
     EventValue,
@@ -151,6 +156,7 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
                 .unwrap_or(ValueType::Str),
         )),
         Expr::ListLength(_) => ValueType::Int,
+        Expr::Filter { list, .. } => expr_type(list, states),
         Expr::State(name) => states
             .iter()
             .find(|state| &state.name == name)
