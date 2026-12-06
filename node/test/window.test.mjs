@@ -168,5 +168,26 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   win.dispatchKey('v', true, false)
   await new Promise((resolve) => setTimeout(resolve, 80))
   assert.equal(win.focusedText(), 'hello', 'Ctrl+C then Ctrl+V should round-trip the selected text')
+
+  const ImeInput = () => {
+    const [value, setValue] = React.useState('')
+    return h('input', {
+      value,
+      onChange: (event) => setValue(event.target.value),
+      style: { width: 240, height: 40, fontSize: 20 },
+    })
+  }
+  root.render(h(ImeInput))
+  win.dispatchClick(20, 20)
+  root.pollEvents()
+  const beforePreedit = win.renderPng()
+  win.imePreedit('に')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const duringPreedit = win.renderPng()
+  assert.ok(!beforePreedit.equals(duringPreedit), 'IME preedit should repaint the input')
+  win.insertText('に')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.ok(root.pollEvents() > 0, 'IME commit should emit an input event')
+  assert.equal(win.focusedText(), 'に', 'IME commit should replace the preedit')
   win.close()
 })

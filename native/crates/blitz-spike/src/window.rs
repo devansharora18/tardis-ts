@@ -40,6 +40,7 @@ enum Command {
     Clear,
     SetViewportScroll(f64),
     InsertText(String),
+    ImePreedit(String),
     Key { key: String, ctrl: bool, shift: bool },
     SyncInput,
     FocusedText(Sender<String>),
@@ -337,7 +338,7 @@ fn apply_command(
             doc.resolve(0.0);
             apply_sticky(doc);
         }
-        Command::Ping | Command::InsertText(_) | Command::Key { .. } | Command::SyncInput | Command::FocusedText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
+        Command::Ping | Command::InsertText(_) | Command::ImePreedit(_) | Command::Key { .. } | Command::SyncInput | Command::FocusedText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
     }
 }
 
@@ -421,6 +422,11 @@ impl NativeWindow {
                                 doc.handle_ui_event(UiEvent::Ime(BlitzImeEvent::Commit(text)));
                                 doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
+                                window.request_redraw();
+                            }
+                            Command::ImePreedit(text) => {
+                                doc.handle_ui_event(UiEvent::Ime(BlitzImeEvent::Preedit(text, None)));
+                                doc.resolve(0.0);
                                 window.request_redraw();
                             }
                             Command::Key { key, ctrl, shift } => {
@@ -677,6 +683,11 @@ impl NativeWindow {
     #[napi]
     pub fn insert_text(&self, text: String) {
         let _ = self.proxy.send_event(Command::InsertText(text));
+    }
+
+    #[napi]
+    pub fn ime_preedit(&self, text: String) {
+        let _ = self.proxy.send_event(Command::ImePreedit(text));
     }
 
     #[napi]
