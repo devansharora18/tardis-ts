@@ -101,3 +101,35 @@ test(
   assert.ok(png.subarray(0, 8).equals(PNG_SIGNATURE))
   rmSync(dir, { recursive: true, force: true })
 })
+
+test(
+  'tardis-pack builds an RPM',
+  { skip: !hasDisplay || process.env.TARDIS_TEST_RPM !== '1' },
+  () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'tardis-rpm-'))
+    const name = `tardis-rpm-test-${process.pid}`
+    const out = path.join(dir, 'dist')
+    const build = spawnSync(
+      process.execPath,
+      [
+        path.join(root, 'bin/tardis-pack.mjs'),
+        'bench/desktop/app.mjs',
+        '--out',
+        out,
+        '--no-tar',
+        '--rpm',
+        '--name',
+        name,
+      ],
+      { cwd: root, encoding: 'utf8', timeout: 120000 },
+    )
+    assert.equal(build.status, 0, build.stderr || build.stdout)
+    const rpm = path.join(dir, `${name}-0.0.0-1.x86_64.rpm`)
+    assert.ok(existsSync(rpm))
+    const requires = spawnSync('rpm', ['-qpR', rpm], { encoding: 'utf8' })
+    assert.match(requires.stdout, /nodejs >= 20/)
+    const files = spawnSync('rpm', ['-qlp', rpm], { encoding: 'utf8' })
+    assert.match(files.stdout, new RegExp(`/opt/${name}/tardis`))
+    rmSync(dir, { recursive: true, force: true })
+  },
+)

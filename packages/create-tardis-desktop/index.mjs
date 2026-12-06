@@ -54,6 +54,7 @@ write(
         build: 'tardis-pack app.tsx --out dist',
         preview: './dist/tardis',
         appimage: 'tardis-pack app.tsx --out dist --appimage',
+        rpm: 'tardis-pack app.tsx --out dist --rpm',
         screenshot: 'tardis app.tsx --dev --screenshot screenshot.png --frames 5',
       },
       dependencies: {
@@ -135,6 +136,7 @@ npm run screenshot # write screenshot.png without leaving a window open
 npm run build      # dist/ + dist.tar.gz (requires Node 20+ at runtime)
 npm run preview    # run the packaged app from dist/
 npm run appimage   # dist.AppImage (needs appimagetool on PATH, Node 20+ and FUSE)
+npm run rpm        # RPM in the project root (needs rpmbuild, Node 20+)
 \`\`\`
 
 The generated project points at the local Tardis runtime with a \`file:\`

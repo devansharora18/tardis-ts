@@ -4,6 +4,7 @@
 // and a small launcher runs the app with the system Node binary.
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -21,7 +22,7 @@ const value = (flag, fallback) => {
 }
 
 if (!appArg) {
-  console.error('usage: tardis-pack <app.tsx|app.mjs> [--out dist] [--no-tar] [--appimage]')
+  console.error('usage: tardis-pack <app.tsx|app.mjs> [--out dist] [--no-tar] [--appimage] [--rpm]')
   process.exit(1)
 }
 
@@ -30,6 +31,7 @@ const appPath = path.resolve(appArg)
 const out = path.resolve(value('--out', 'dist'))
 const makeTar = !args.includes('--no-tar')
 const makeAppImage = args.includes('--appimage')
+const makeRpm = args.includes('--rpm')
 const name = (value('--name', path.basename(path.dirname(appPath))) || 'tardis-app')
   .toLowerCase()
   .replace(/[^a-z0-9-]+/g, '-')
@@ -123,6 +125,87 @@ if (makeTar) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
+let rpmPath = null
+if (makeRpm) {
+  const rpmbuild = value('--rpmbuild', process.env.RPMBUILD ?? 'rpmbuild')
+  const version = JSON.parse(fs.readFileSync(path.join(runtimeRoot, 'package.json'), 'utf8')).version
+  const topdir = fs.mkdtempSync(path.join(os.tmpdir(), 'tardis-rpm-'))
+  const sourceRoot = path.join(topdir, 'SOURCES')
+  const sourceDir = path.join(sourceRoot, `${name}-${version}`)
+  const specs = path.join(topdir, 'SPECS')
+  fs.mkdirSync(sourceDir, { recursive: true })
+  fs.mkdirSync(specs, { recursive: true })
+  fs.cpSync(out, sourceDir, { recursive: true })
+  fs.copyFileSync(icon, path.join(sourceDir, `${name}.png`))
+  fs.writeFileSync(
+    path.join(sourceDir, `${name}.desktop`),
+    `[Desktop Entry]
+Type=Application
+Name=${name}
+Exec=${name}
+Icon=${name}
+Terminal=false
+Categories=Development;
+`,
+  )
+  spawnSync('tar', ['-czf', path.join(sourceRoot, `${name}-${version}.tar.gz`), '-C', sourceRoot, `${name}-${version}`], {
+    stdio: 'inherit',
+  })
+  fs.writeFileSync(
+    path.join(specs, `${name}.spec`),
+    `%global __os_install_post %{nil}
+%global debug_package %{nil}
+%global _debugsource_packages %{nil}
+%global _debuginfo_subpackages %{nil}
+Name: ${name}
+Version: ${version}
+Release: 1
+Summary: ${name} desktop app built with Tardis
+License: MIT
+BuildArch: x86_64
+Source0: %{name}-%{version}.tar.gz
+AutoReqProv: no
+Requires: nodejs >= 20
+
+%description
+A React desktop app packaged with the Tardis native runtime.
+
+%prep
+%setup -q
+
+%install
+rm -rf %{buildroot}
+mkdir -p %{buildroot}/opt/${name}
+cp -a tardis app bin node packages node_modules tardis.json %{buildroot}/opt/${name}/
+mkdir -p %{buildroot}/usr/bin %{buildroot}/usr/share/applications %{buildroot}/usr/share/icons/hicolor/256x256/apps
+ln -s /opt/${name}/tardis %{buildroot}/usr/bin/${name}
+install -m 0644 ${name}.desktop %{buildroot}/usr/share/applications/${name}.desktop
+install -m 0644 ${name}.png %{buildroot}/usr/share/icons/hicolor/256x256/apps/${name}.png
+
+%files
+/opt/${name}
+/usr/bin/${name}
+/usr/share/applications/${name}.desktop
+/usr/share/icons/hicolor/256x256/apps/${name}.png
+
+%changelog
+* Sun Dec 06 2026 Tardis <dev@tardis.local> - ${version}-1
+- Build ${name}
+`,
+  )
+  const result = spawnSync(rpmbuild, ['-bb', path.join(specs, `${name}.spec`), '--define', `_topdir ${topdir}`], {
+    stdio: 'inherit',
+  })
+  if (result.status !== 0) {
+    fs.rmSync(topdir, { recursive: true, force: true })
+    process.exit(result.status ?? 1)
+  }
+  const built = path.join(topdir, 'RPMS', 'x86_64', `${name}-${version}-1.x86_64.rpm`)
+  rpmPath = path.join(path.dirname(out), `${name}-${version}-1.x86_64.rpm`)
+  fs.copyFileSync(built, rpmPath)
+  fs.rmSync(topdir, { recursive: true, force: true })
+}
+
 let appImagePath = null
 if (makeAppImage) {
   if (!fs.existsSync(icon)) {
@@ -180,3 +263,4 @@ console.log(`  launcher ${launcher}`)
 console.log(`  bundle   ${path.join(out, 'app/app.mjs')}`)
 if (tarPath) console.log(`  tarball  ${tarPath} (${size(tarPath)})`)
 if (appImagePath) console.log(`  appimage ${appImagePath} (${size(appImagePath)})`)
+if (rpmPath) console.log(`  rpm      ${rpmPath} (${size(rpmPath)})`)
