@@ -40,6 +40,9 @@ The Track 3C prototype compiles a **React TSX subset** to a native Rust binary
 with no Node and no JavaScript engine:
 
 ```sh
+cargo install --path compiler
+ tardis new my-app
+ tardis run my-app/app.tsx
 cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
 cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
 ```

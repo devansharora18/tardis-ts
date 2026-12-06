@@ -39,6 +39,7 @@ The runtime is deliberately small:
   `format!` style strings.
 - `examples/compiled-tasks` combines components, children, effects, state
   arrays, `.map`, spread, filter and conditional text in one compiled app.
+- `tardis new <dir>` writes a starter TSX app.
 - `tardis pack` writes a standalone binary and a **9.5 MB** tarball; no Node.
 - Stateless components with props expand into the parent tree.
 - Conditional JSX (`&&`, ternary) adds/removes elements.
