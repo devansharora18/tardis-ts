@@ -7,5 +7,6 @@
 | `editor/` | `npm run example:editor` | shared Tardis/Electron editor: tree, tabs, syntax colors, edit/save, file ops |
 | `docs/` | `npm run example:docs` | docs nav, filtering, code blocks, tables, prev/next |
 | `landing/` | `npm run example:landing` | hero, metrics, benchmark bars, code sample, example cards |
+| `terminal/` | `npm run example:terminal` | tabs, colored spans, command state, theme switch |
 
 Captures live in [`docs/screenshots/`](../docs/screenshots/).

@@ -165,6 +165,17 @@ bars, code sample, example cards and footer. Captured at 1280×2350.
 npm run example:landing
 ```
 
+### Terminal
+
+![Tardis terminal](docs/screenshots/terminal.png)
+
+A simulated shell with tabs, ANSI-style colored spans, command input, status bar
+and a dark/light theme command. It is a UI demo, not a real PTY.
+
+```sh
+npm run example:terminal
+```
+
 ## Repository map
 
 ```
@@ -183,6 +194,7 @@ examples/dashboard/         dashboard example (grid, table, state)
 examples/editor/            shared VS Code-like UI, Tardis + Electron hosts
 examples/docs/              documentation site (content + nav + tables)
 examples/landing/           landing page (hero, benchmark, examples)
+examples/terminal/          simulated shell (tabs, spans, command state)
 docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans + Mono regular/bold

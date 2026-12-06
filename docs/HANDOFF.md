@@ -85,6 +85,8 @@ fixture facts and next work.
   benchmark tables and prev/next; capture in `docs/screenshots/docs.png`.
 - M5 landing page — done — `examples/landing` with hero, window mockup, benchmark
   bars, code sample and example cards; capture in `docs/screenshots/landing.png`.
+- M5 terminal — done — simulated shell with tabs, spans, command state and a
+  theme switch; capture in `docs/screenshots/terminal.png`.
 
 ## Next three steps
 

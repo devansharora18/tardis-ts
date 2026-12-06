@@ -259,6 +259,8 @@ HTML/CSS claim for v1.
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window
   mockup, benchmark bars, code sample, example cards and footer (1280×2350).
+- M5 terminal: `examples/terminal` is a simulated shell with tabs,
+  ANSI-style spans, command input, history lines and a light/dark theme.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.

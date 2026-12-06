@@ -35,7 +35,7 @@
 5. **M4 benchmark** — five-row comparison and AppImage done; true cold boot
    and system-package sizes remain.
 6. **M5 examples** — dashboard, editor, docs site and landing page landed;
-   real-IME verification and more apps remain.
+   real-IME verification and more apps remain (terminal landed).
 7. **M6 hardening** — cross-platform packaging, signing and a real-GPU pass.
 
 ## Gate values
