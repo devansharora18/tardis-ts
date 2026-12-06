@@ -122,8 +122,9 @@ npm run example:dashboard
 A VS Code-like editor with a real file tree, tabs, syntax-colored code, a
 minimap, terminal prompt and status bar. Files are read from
 `examples/editor/workspace`; **EDIT** switches to a multiline textarea and
-**SAVE** writes the buffer back to disk. Selection, Shift+arrows and
-Ctrl+A/C/V work in the textarea. Monospace text is bundled with the runtime.
+**SAVE** writes the buffer back to disk. The Explorer toolbar creates folders
+and files, renames and deletes them with inline forms. Selection, Shift+arrows
+and Ctrl+A/C/V work in the textarea. Monospace text is bundled with the runtime.
 
 ```sh
 npm run example:editor
@@ -192,7 +193,7 @@ with the Node host as designed.
 
 ## What is next
 
-1. **Verify IME composition** on a real input method; add editor file management.
+1. **Verify IME composition** on a real input method; measure editor typing latency.
 2. **System package and true cold boot** for M4; the AppImage is done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.

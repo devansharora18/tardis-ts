@@ -75,7 +75,8 @@ fixture facts and next work.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — `examples/editor` reads `examples/editor/workspace`,
-  edits a textarea and saves to disk; capture in `docs/screenshots/editor.png`.
+  edits a textarea, saves to disk, and creates/renames/deletes files and folders
+  from the Explorer toolbar; capture in `docs/screenshots/editor.png`.
 - M5 docs site — done — `examples/docs` with nav, filtering, code blocks,
   benchmark tables and prev/next; capture in `docs/screenshots/docs.png`.
 - M5 landing page — done — `examples/landing` with hero, window mockup, benchmark
@@ -83,7 +84,7 @@ fixture facts and next work.
 
 ## Next three steps
 
-1. Verify IME composition on a real input method; add editor file management and typing latency.
+1. Verify IME composition on a real input method; measure editor typing latency.
 2. System package (`.deb`/RPM), publish the scaffold, true cold boot.
 3. The 1k performance/RSS decision and a GPU-host run.
 

@@ -250,8 +250,9 @@ HTML/CSS claim for v1.
   filterable table, pills and an activity feed; capture in `docs/screenshots/`.
 - M5 editor: `examples/editor` reads a real workspace with Node `fs`, opens
   files in tabs, renders syntax-colored code, edits in a textarea and saves
-  back to disk (`--watch-ignore` prevents the Vite loop). Selection and
-  clipboard work; a typing-latency benchmark remains.
+  back to disk. The Explorer toolbar creates files/folders, renames and deletes
+  with inline forms; empty directories stay visible. Selection and clipboard
+  work; real-IME verification and a typing-latency benchmark remain.
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window
@@ -278,7 +279,7 @@ HTML/CSS claim for v1.
 - **M4**: five-row comparison and Tardis AppImage done; true cold boot and
   system-package size remain.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
-  editor file management, real-IME verification and more apps remain.
+  real-IME verification, typing latency and more apps remain.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT
 
@@ -356,5 +357,5 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
 2. Read docs/HANDOFF.md. The next M0 polish is the **Vello GPU** window path;
    the CPU path is the fallback.
 3. If GPU is unavailable, verify IME composition and pointer drag selection on
-   a real window manager, then add editor file management. Do not touch
+   a real window manager, then measure editor typing latency. Do not touch
    `archive/`.
