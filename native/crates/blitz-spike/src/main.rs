@@ -363,6 +363,10 @@ mod tests {
         pixel[0] > 235 && pixel[1] > 235 && pixel[2] > 235
     }
 
+    fn is_red(pixel: [u8; 4]) -> bool {
+        pixel[0] > 200 && pixel[1] < 100 && pixel[2] < 100
+    }
+
     #[test]
     fn grid_basic_matches_chrome() {
         let (_, boxes) = rects(FIXTURES[2]);
@@ -421,6 +425,16 @@ mod tests {
     fn rotate_paints_the_rotated_tile() {
         let pixmap = painted(FIXTURES[7]);
         assert!(is_purple(pixel(&pixmap, 130, 90)));
+    }
+
+    #[test]
+    fn file_image_paints() {
+        let path = format!("{}/../../../fixtures/images/red.png", env!("CARGO_MANIFEST_DIR"));
+        let source = format!(r#"<img src="file://{path}" style="width:64px;height:64px">"#);
+        let mut doc = document(&source, 200, 200);
+        doc.resolve(0.0);
+        let pixmap = paint_doc(&mut doc);
+        assert!(is_red(pixel(&pixmap, 32, 32)));
     }
 
     #[test]

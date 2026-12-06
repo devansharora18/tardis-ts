@@ -2,10 +2,13 @@
 //! and Vello. The `blitz-spike` bin owns fixtures/windows; this library is the
 //! seam for the Node addon.
 
+use std::sync::Arc;
+
 use anyrender::ImageRenderer;
 use anyrender_vello_cpu::VelloCpuScenePainter;
 use blitz_dom::{BaseDocument, DocumentConfig, NodeId, Point};
 use blitz_html::HtmlDocument;
+use blitz_traits::net::{Bytes, NetHandler, NetProvider, Request};
 use blitz_traits::shell::{ColorScheme, Viewport};
 use parley::fontique::{Blob, Collection, CollectionOptions, GenericFamily, SourceCache};
 use parley::FontContext;
@@ -48,11 +51,30 @@ fn font_context() -> FontContext {
     FontContext { collection, source_cache: SourceCache::default() }
 }
 
+struct FileNetProvider;
+
+impl NetProvider for FileNetProvider {
+    fn fetch(&self, _doc_id: usize, request: Request, handler: Box<dyn NetHandler>) {
+        if request.url.scheme() != "file" {
+            return;
+        }
+        let Ok(path) = request.url.to_file_path() else {
+            return;
+        };
+        match std::fs::read(&path) {
+            Ok(bytes) => handler.bytes(request.url.to_string(), Bytes::from(bytes)),
+            Err(err) => handler.error(request.url.to_string(), err.to_string()),
+        }
+    }
+}
+
 pub fn document(source: &str, width: u32, height: u32) -> BaseDocument {
     let mut doc = HtmlDocument::from_html(
         source,
         DocumentConfig {
             viewport: Some(Viewport::new(width, height, 1.0, ColorScheme::Light)),
+            base_url: Some("file:///".to_string()),
+            net_provider: Some(Arc::new(FileNetProvider)),
             font_ctx: Some(font_context()),
             ..Default::default()
         },

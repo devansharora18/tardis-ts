@@ -274,9 +274,39 @@ fn send_input_event(doc: &BaseDocument, handles: &HashMap<u32, NodeId>, events: 
     }
 }
 
+fn load_images(doc: &mut BaseDocument, root: NodeId) {
+    fn collect(doc: &BaseDocument, id: NodeId, out: &mut Vec<(NodeId, String)>) {
+        let Some(node) = doc.get_node(id) else {
+            return;
+        };
+        if let Some(element) = node.element_data() {
+            let tag: &str = element.name.local.as_ref();
+            if tag == "img" {
+                if let Some(src) = element.attr(LocalName::from("src")) {
+                    out.push((id, src.to_string()));
+                }
+            }
+        }
+        for child in node.children.iter().copied() {
+            collect(doc, child, out);
+        }
+    }
+    let mut images = Vec::new();
+    collect(doc, root, &mut images);
+    for (id, src) in images {
+        let name = QualName::new(None, ns!(), LocalName::from("src"));
+        doc.mutate().set_attribute(id, name, &src);
+    }
+}
+
 fn hit_target(doc: &BaseDocument, handles: &HashMap<u32, NodeId>, x: f64, y: f64) -> Option<u32> {
-    doc.element_from_point(x as f32, y as f32)
-        .and_then(|node| handles.iter().find_map(|(id, &value)| (value == node).then_some(*id)))
+    let mut node = doc.element_from_point(x as f32, y as f32)?;
+    loop {
+        if let Some(target) = handles.iter().find_map(|(id, &value)| (value == node).then_some(*id)) {
+            return Some(target);
+        }
+        node = doc.get_node(node)?.parent?;
+    }
 }
 
 fn apply_command(
@@ -314,12 +344,20 @@ fn apply_command(
         Command::AppendChild { parent, child } => {
             if let (Some(&parent), Some(&child)) = (handles.get(&parent), handles.get(&child)) {
                 doc.mutate().append_children(parent, &[child]);
+                if doc.get_node(parent).is_some_and(|node| node.flags.is_in_document()) {
+                    load_images(doc, child);
+                }
             }
         }
         Command::InsertBefore { parent, child, before } => {
             let _ = parent;
             if let (Some(&child), Some(&before)) = (handles.get(&child), handles.get(&before)) {
                 doc.mutate().insert_nodes_before(before, &[child]);
+                if doc.get_node(before).and_then(|node| node.parent).is_some_and(|parent| {
+                    doc.get_node(parent).is_some_and(|node| node.flags.is_in_document())
+                }) {
+                    load_images(doc, child);
+                }
             }
         }
         Command::RemoveChild { parent, child } => {

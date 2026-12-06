@@ -24,7 +24,7 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
         onClick: () => setCount((value) => value + 1),
         style: { width: 200, height: 100, background: '#a78bfa', fontSize: 20 },
       },
-      `count ${count}`,
+      h('span', null, `count ${count}`),
     )
   }
   root.render(h(App))
