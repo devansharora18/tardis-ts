@@ -113,7 +113,7 @@ function App() {
               onChange={setDraft}
               placeholder="What needs doing?"
               ariaLabel="New task"
-              width={430}
+              width={400}
               height={34}
               padding={8}
               fontSize={13}
