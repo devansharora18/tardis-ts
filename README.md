@@ -8,8 +8,8 @@ Status: **M0 renderer complete; M1 interactive, M2 scaffold and packaging
 started.** React runs in a native window with controlled input, selection,
 clipboard and winit IME. `npm run desktop` opens an app, and
 `create-tardis-desktop` writes a project that can be packed into a 10.1 MB
-tarball or a 10.5 MB AppImage and run on system Node. Real-IME testing, a true
-cold boot and system packages are ahead. The old TSX framework is frozen in
+tarball, a 10.5 MB AppImage or an 8.1 MB RPM and run on system Node. Real-IME
+testing and a true cold boot are ahead. The old TSX framework is frozen in
 [`archive/`](archive/README.md).
 
 ## What works now
@@ -72,6 +72,9 @@ cd /tmp/my-app && npm run build && ./dist/tardis
 
 # AppImage (needs appimagetool on PATH)
 APPIMAGETOOL=/path/to/appimagetool npm run appimage && ./my-app.AppImage
+
+# Fedora RPM (needs rpmbuild; installs to /opt, requires Node 20+)
+npm run rpm && sudo rpm -i my-app-0.0.0-1.x86_64.rpm
 
 # Run all renderer tests
 npm run test:render

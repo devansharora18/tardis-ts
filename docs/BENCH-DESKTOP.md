@@ -83,17 +83,18 @@ sessions.
 
 ## Distribution size
 
-These are build artifacts, not system installers. They are not directly
-comparable without the system dependency they assume.
+These are build artifacts; the RPM is the only system package. They are not
+directly comparable without the system dependency they assume.
 
 | Host | Artifact | Size | External runtime |
 |---|---|---|---|
 | Tardis | `bench/desktop/pack.tar.gz` | **10.5 MB** (27 MB unpacked) | Node 20+ |
 | Tardis | `bench/desktop/tardis-bench.AppImage` | **10.5 MB** | Node 20+, FUSE |
+| Tardis | `bench/desktop/tardis-bench-0.0.0-1.x86_64.rpm` | **8.1 MB** | Node 20+ |
 | Tauri | release binary | **11.1 MB** | WebKitGTK 4.1 |
 | Electron | `node_modules/electron/dist` | **275 MB** | none (bundles Chromium) |
 
-Tardis and Tauri land at nearly the same footprint. Tardis depends on the user's
+The RPM is smallest; Tardis and Tauri land at nearly the same footprint. Tardis depends on the user's
 Node, Tauri on system WebKitGTK, and Electron carries its own browser engine and
 is about 26× larger.
 
@@ -140,8 +141,8 @@ varied by roughly ±5–10%, so treat deltas as directional. A true cold boot ne
 ## Still missing for M4
 
 - A true cold boot with dropped page caches.
-- A system package (`.deb`/RPM) with dependency resolution; AppImage is the
-  portable artifact for now.
+- A `.deb` package with dependency resolution; the Fedora RPM and AppImage
+  cover Fedora and portable Linux.
 - A second, more demanding app before drawing broader conclusions.
 - Re-run on a machine with a working GPU to show the accelerated paths.
 

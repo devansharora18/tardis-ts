@@ -49,7 +49,7 @@ fixture facts and next work.
 - Vello GPU **window surface** — headless GPU render works; Xvfb presentation
   needs DRI3.
 - M1: images and a real IME engine host pass; input/selection/clipboard and synthetic preedit/commit work.
-- M2 publish/system package, M3 compatibility, M4 true cold boot.
+- M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
 
@@ -87,7 +87,7 @@ fixture facts and next work.
 ## Next three steps
 
 1. Verify IME composition on a real input method.
-2. System package (`.deb`/RPM), publish the scaffold, true cold boot.
+2. Publish the scaffold, true cold boot, `.deb` packaging; the RPM is done.
 3. The 1k performance/RSS decision and a GPU-host run.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim

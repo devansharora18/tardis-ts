@@ -225,7 +225,7 @@ writes a project, and `tardis-pack` bundles it with the runtime into a
 relocatable directory + tarball (system Node 20+), and an AppImage wraps that
 directory in a 10.5 MB portable file. Scaffold → install → screenshot measured
 **5.8 s** locally, under the 60 s acceptance gate. Remaining: publish the
-package, produce a system package, and measure a true cold boot.
+package and measure a true cold boot. The Fedora RPM is done (8.1 MB).
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
@@ -275,12 +275,11 @@ HTML/CSS claim for v1.
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
   Decide the revised RSS gate (Node alone is 51 MB).
-- **M2**: scaffold + tarball + AppImage work locally; publish
-  `create-tardis-desktop` and build a system package. Acceptance:
+- **M2**: scaffold, tarball, AppImage and RPM work locally; publish
+  `create-tardis-desktop`. Acceptance:
   `npx create-tardis-desktop` → dev window < 60 s.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
-- **M4**: five-row comparison and Tardis AppImage done; true cold boot and
-  system-package size remain.
+- **M4**: five-row comparison, AppImage and RPM done; true cold boot remains.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
   real-IME verification and more apps remain.
 

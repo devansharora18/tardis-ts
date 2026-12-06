@@ -29,7 +29,7 @@
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at
    60 fps and RSS < 60 MB.
 3. **M2 shell** — scaffold, Vite dev loop, tarball and AppImage are done
-   locally; remaining: publish the scaffold and build a system package.
+   locally; remaining: publish the scaffold. The Fedora RPM is done.
 4. **M3 compatibility** — forms, focus, AccessKit over the DOM, published CSS
    table.
 5. **M4 benchmark** — five-row comparison and AppImage done; true cold boot

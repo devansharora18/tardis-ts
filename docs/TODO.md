@@ -59,7 +59,7 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 
 - Scaffold (`create-tardis-desktop`), Vite dev loop and `tardis-pack` are done
   locally; the 10.5 MB tarball and 10.5 MB AppImage run with system Node 20+.
-- Remaining: publish the scaffold, build a system package (.deb/RPM).
+- Remaining: publish the scaffold; the Fedora RPM is done, `.deb` is open.
 - Acceptance: `npx create-tardis-desktop` → dev window in **under 60 s**.
 
 ## M3 — compatibility
@@ -75,7 +75,7 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   (212.6 MB PSS, 11.1 MB), Electron **450 ms / 497.0 MB** (225.0 MB PSS,
   275 MB) for the 1k-row React app (`npm run bench:desktop`;
   `docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms (`docs/BENCH-TYPING.md`).
-- Remaining: a true cold boot and system-package sizes.
+- Remaining: a true cold boot; the RPM size is in the distribution table.
 
 ## M5 — examples and sites
 

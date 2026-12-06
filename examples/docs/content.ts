@@ -205,14 +205,14 @@ export const PAGES: Page[] = [
     id: 'packaging',
     group: 'Guides',
     title: 'Packaging',
-    summary: 'A tarball and an AppImage that run on the system Node, with no bundled browser.',
+    summary: 'A tarball, an AppImage and a Fedora RPM that run on the system Node, with no bundled browser.',
     blocks: [
       { kind: 'p', text: 'tardis-pack builds the app with Vite, copies the runtime and native addon next to it, and writes a shell launcher. The result runs with Node 20+ and does not need the source tree.' },
       { kind: 'h2', text: 'Build' },
       {
         kind: 'code',
         label: 'shell',
-        code: 'tardis-pack app.tsx --out dist\n./dist/tardis\n\ntardis-pack app.tsx --out dist --appimage --name my-app\n./my-app.AppImage',
+        code: 'tardis-pack app.tsx --out dist\n./dist/tardis\n\ntardis-pack app.tsx --out dist --appimage --name my-app\n./my-app.AppImage\n\ntardis-pack app.tsx --out dist --rpm --name my-app\nsudo rpm -i my-app-0.0.0-1.x86_64.rpm',
       },
       { kind: 'h2', text: 'What is inside' },
       {
@@ -227,14 +227,14 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Dependencies',
-        text: 'The 10.5 MB tarball and 10.5 MB AppImage exclude Node. Tauri excludes WebKitGTK in the same way. Electron bundles Chromium and is about 26× larger.',
+        text: 'The 10.5 MB tarball/AppImage and 8.1 MB RPM exclude Node. Tauri excludes WebKitGTK in the same way. Electron bundles Chromium and is about 26× larger.',
       },
       { kind: 'h2', text: 'Limits' },
       {
         kind: 'list',
         items: [
-          'No .deb or RPM yet; the AppImage needs FUSE, or --appimage-extract-and-run.',
-          'No installer signs the artifact or registers a desktop entry.',
+          'The Fedora RPM is 8.1 MB and installs to /opt; no .deb yet.',
+          'The AppImage needs FUSE, or --appimage-extract-and-run. Nothing is signed.',
           'The scaffold is local until create-tardis-desktop is published.',
         ],
       },
@@ -292,7 +292,7 @@ export const PAGES: Page[] = [
           'Verify real IME composition and measure editor-specific typing latency.',
           'Measure editor-specific typing latency and verify IME composition on a real input method.',
           'Build the landing page and this docs site as Tardis apps.',
-          'A system package, true cold boot and installer-to-installer sizes.',
+          'A .deb package, true cold boot and installer-to-installer sizes.',
           'Images, accessibility and a published CSS support table.',
         ],
       },
