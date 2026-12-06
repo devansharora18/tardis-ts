@@ -24,7 +24,6 @@ const INITIAL: Record<string, Conversation> = {
     subtitle: '8 members · 3 online',
     initials: 'DC',
     color: '#0f766e',
-    unread: 2,
     messages: [
       { from: 'Ada', text: 'The editor parity numbers are in. Tardis starts in 374 ms, Electron in 530 ms.', time: '09:12' },
       { from: 'Grace', text: 'And memory?', time: '09:13' },
@@ -40,6 +39,7 @@ const INITIAL: Record<string, Conversation> = {
     subtitle: '5 members · 2 online',
     initials: 'BC',
     color: '#a16207',
+    unread: 2,
     messages: [
       { from: 'Alan', text: 'The RPM is 8.1 MB compressed. AppImage is 10.5. Tauri binary is 11.1.', time: '08:40' },
       { from: 'You', text: 'Electron runtime dir is still 275 MB.', time: '08:41', own: true },
@@ -144,7 +144,7 @@ export default function Chat() {
               <div style={{ width: 32, height: 32, borderRadius: 99, background: item.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{item.initials}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <span style={{ fontSize: 12.5, fontWeight: selected ? 700 : 600, color: selected ? '#fff' : '#d4d4d4' }}>{item.name}</span>
+                  <span style={{ fontSize: 12.5, fontWeight: selected ? 700 : 600, color: selected ? '#fff' : '#d4d4d4', whiteSpace: 'nowrap' }}>{item.name}</span>
                   {item.unread ? <span style={{ marginLeft: 'auto', background: '#6ee7b7', color: '#07110d', borderRadius: 99, fontSize: 9, fontWeight: 700, padding: '1px 5px' }}>{item.unread}</span> : null}
                 </div>
                 <div style={{ fontSize: 10.5, color: '#7d8590', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.messages[item.messages.length - 1]?.text}</div>
