@@ -63,10 +63,17 @@ let pendingCommit = null
 function makeInstance(doc, type, props) {
   const handle = doc.createElement(type)
   applyProps(doc, handle, {}, props)
-  const instance = { doc, handle, props }
+  const instance = { doc, handle, type, props }
   if (!instanceProps.has(doc)) instanceProps.set(doc, new Map())
   instanceProps.get(doc).set(handle, instance)
   return instance
+}
+
+function syncInputValue(doc, child) {
+  const instance = instanceProps.get(doc)?.get(child.handle)
+  if (!instance || (instance.type !== 'textarea' && instance.type !== 'input')) return
+  if (instance.props.value == null) return
+  doc.setAttribute(child.handle, 'value', String(instance.props.value))
 }
 
 const hostConfig = {
@@ -113,15 +120,19 @@ const hostConfig = {
   },
   appendChild(parent, child) {
     parent.doc.appendChild(parent.handle, child.handle)
+    syncInputValue(parent.doc, child)
   },
   appendChildToContainer(container, child) {
     container.appendChild(container.body(), child.handle)
+    syncInputValue(container, child)
   },
   insertBefore(parent, child, before) {
     parent.doc.insertBefore(parent.handle, child.handle, before.handle)
+    syncInputValue(parent.doc, child)
   },
   insertInContainerBefore(container, child, before) {
     container.insertBefore(container.body(), child.handle, before.handle)
+    syncInputValue(container, child)
   },
   removeChild(parent, child) {
     parent.doc.removeChild(parent.handle, child.handle)
@@ -165,6 +176,29 @@ const hostConfig = {
 }
 
 const reconciler = Reconciler(hostConfig)
+
+function smallestInstanceAt(doc, x, y) {
+  if (typeof doc.boundingRect !== 'function') return null
+  let best = null
+  let bestArea = Infinity
+  for (const instance of instanceProps.get(doc)?.values() ?? []) {
+    let rect
+    try {
+      rect = doc.boundingRect(instance.handle)
+    } catch {
+      continue
+    }
+    if (!rect) continue
+    const [rx, ry, rw, rh] = rect
+    if (x < rx || y < ry || x > rx + rw || y > ry + rh) continue
+    const area = rw * rh
+    if (area < bestArea) {
+      best = instance.handle
+      bestArea = area
+    }
+  }
+  return best
+}
 
 function dispatchTarget(doc, target, type = 'click') {
   let stopped = false
@@ -260,7 +294,9 @@ export function createRoot(document) {
         await new Promise((resolve) => setTimeout(resolve, 0))
         return this.pollEvents() > 0
       }
-      const target = doc.elementFromPoint(x, y)
+      const direct = doc.elementFromPoint(x, y)
+      const best = smallestInstanceAt(doc, x, y)
+      const target = best ?? direct
       if (target == null) return false
       const invoked = dispatchTarget(doc, target, 'click')
       if (invoked) {

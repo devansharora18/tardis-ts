@@ -23,7 +23,7 @@ use napi::threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode};
 use napi_derive::napi;
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
 use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
-use winit::event::{ElementState, Event, Ime, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::event::{ElementState, Event, Ime, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::keyboard::{Key as WinitKey, ModifiersState, NamedKey as WinitNamedKey};
 use winit::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use winit::window::{Window, WindowBuilder};
@@ -322,11 +322,82 @@ fn load_images(doc: &mut BaseDocument, root: NodeId) {
     }
 }
 
+fn focus_at(doc: &mut BaseDocument, handles: &HashMap<u32, NodeId>, x: f64, y: f64) {
+    let start = hit_target(doc, handles, x, y)
+        .and_then(|id| handles.get(&id).copied())
+        .or_else(|| doc.element_from_point(x as f32, y as f32));
+    let Some(mut node) = start else {
+        return;
+    };
+    let mut fallback = None;
+    let mut focused = None;
+    loop {
+        let Some(current) = doc.get_node(node) else {
+            break;
+        };
+        if let Some(element) = current.element_data() {
+            fallback = Some(node);
+            if element.text_input_data().is_some() {
+                focused = Some(node);
+                break;
+            }
+        }
+        let Some(parent) = current.parent else {
+            break;
+        };
+        node = parent;
+    }
+    let Some(node) = focused.or(fallback) else {
+        return;
+    };
+    doc.set_focus_to(node);
+    apply_input_value(doc, node);
+}
+
+fn apply_input_value(doc: &mut BaseDocument, node: NodeId) {
+    let input_value = doc
+        .get_node(node)
+        .and_then(|node| node.element_data())
+        .and_then(|element| {
+            let tag: &str = element.name.local.as_ref();
+            if tag == "textarea" || tag == "input" {
+                element.attr(LocalName::from("value")).map(str::to_string)
+            } else {
+                None
+            }
+        });
+    let Some(value) = input_value else {
+        return;
+    };
+    let name = QualName::new(None, ns!(), LocalName::from("value"));
+    doc.mutate().set_attribute(node, name, &value);
+    let multiline = doc
+        .get_node(node)
+        .and_then(|node| node.element_data())
+        .is_some_and(|element| {
+            let local: &str = element.name.local.as_ref();
+            local == "textarea"
+        });
+    if multiline {
+        doc.handle_ui_event(UiEvent::KeyDown(synthetic_key("End", true, false)));
+    }
+}
+
 fn hit_target(doc: &BaseDocument, handles: &HashMap<u32, NodeId>, x: f64, y: f64) -> Option<u32> {
+    let mut direct: Option<(u32, f64)> = None;
     if let Some(mut node) = doc.element_from_point(x as f32, y as f32) {
         loop {
-            if let Some(target) = handles.iter().find_map(|(id, &value)| (value == node).then_some(*id)) {
-                return Some(target);
+            if let Some(target) = handles
+                .iter()
+                .find_map(|(id, &value)| (value == node).then_some(*id))
+            {
+                let area = doc
+                    .get_node(node)
+                    .filter(|node| node.element_data().is_some())
+                    .and_then(|_| doc.get_client_bounding_rect(node))
+                    .map_or(f64::MAX, |rect| (rect.width * rect.height) as f64);
+                direct = Some((target, area));
+                break;
             }
             let Some(parent) = doc.get_node(node).and_then(|node| node.parent) else {
                 break;
@@ -335,27 +406,34 @@ fn hit_target(doc: &BaseDocument, handles: &HashMap<u32, NodeId>, x: f64, y: f64
         }
     }
 
-    // Replaced elements (images, canvas) do not always resolve through the
-    // layout hit test. Fall back to the smallest React handle rect containing
-    // the point so their parent handlers still receive the click.
     let mut best: Option<(u32, f64)> = None;
     for (&id, &node) in handles {
+        let Some(current) = doc.get_node(node) else {
+            continue;
+        };
+        if current.element_data().is_none() {
+            continue;
+        }
         let Some(rect) = doc.get_client_bounding_rect(node) else {
             continue;
         };
-        if x < rect.x
-            || y < rect.y
-            || x > rect.x + rect.width
-            || y > rect.y + rect.height
-        {
+        if x < rect.x || y < rect.y || x > rect.x + rect.width || y > rect.y + rect.height {
             continue;
         }
-        let area = rect.width * rect.height;
+        let area = (rect.width * rect.height) as f64;
         if best.is_none_or(|(_, current)| area < current) {
             best = Some((id, area));
         }
     }
-    best.map(|(id, _)| id)
+
+    match (direct, best) {
+        (Some((_, direct_area)), Some((best_id, best_area))) if best_area < direct_area => {
+            Some(best_id)
+        }
+        (Some((direct_id, _)), _) => Some(direct_id),
+        (None, Some((best_id, _))) => Some(best_id),
+        (None, None) => None,
+    }
 }
 
 fn apply_command(
@@ -556,11 +634,27 @@ impl NativeWindow {
                             }
                             Command::Click(x, y) => {
                                 doc.resolve(0.0);
-                                if let Some(node) = doc.element_from_point(x as f32, y as f32) {
-                                    doc.set_focus_to(node);
+                                focus_at(&mut doc, &handles, x, y);
+                                doc.handle_ui_event(UiEvent::PointerDown(pointer_event(
+                                    x,
+                                    y,
+                                    MouseEventButtons::Primary,
+                                    Modifiers::default(),
+                                    &active_pointers,
+                                )));
+                                if let Some(node) = doc.get_focussed_node_id() {
+                                    apply_input_value(&mut doc, node);
                                 }
+                                doc.handle_ui_event(UiEvent::PointerUp(pointer_event(
+                                    x,
+                                    y,
+                                    MouseEventButtons::None,
+                                    Modifiers::default(),
+                                    &active_pointers,
+                                )));
                                 if let Some(target) = hit_target(&doc, &handles, x, y) {
                                     let _ = event_tx.send(format!("{{\"type\":\"click\",\"target\":{target}}}"));
+                                    wake_js(&loop_wake);
                                 }
                             }
                             Command::Capture(reply) => {
@@ -645,9 +739,7 @@ impl NativeWindow {
                                 mouse_down = true;
                                 doc.resolve(0.0);
                                 let mods = map_modifiers(modifiers);
-                                if let Some(node) = doc.element_from_point(cursor.0 as f32, cursor.1 as f32) {
-                                    doc.set_focus_to(node);
-                                }
+                                focus_at(&mut doc, &handles, cursor.0, cursor.1);
                                 doc.handle_ui_event(UiEvent::PointerDown(pointer_event(
                                     cursor.0,
                                     cursor.1,
@@ -655,6 +747,9 @@ impl NativeWindow {
                                     mods,
                                     &active_pointers,
                                 )));
+                                if let Some(node) = doc.get_focussed_node_id() {
+                                    apply_input_value(&mut doc, node);
+                                }
                                 if let Some(node) = doc.get_focussed_node_id() {
                                     if let Some(rect) = doc.get_client_bounding_rect(node) {
                                         window.set_ime_cursor_area(
@@ -665,6 +760,7 @@ impl NativeWindow {
                                 }
                                 if let Some(target) = hit_target(&doc, &handles, cursor.0, cursor.1) {
                                     let _ = event_tx.send(format!("{{\"type\":\"click\",\"target\":{target}}}"));
+                                    wake_js(&loop_wake);
                                 }
                                 window.request_redraw();
                             }
@@ -677,6 +773,58 @@ impl NativeWindow {
                                     map_modifiers(modifiers),
                                     &active_pointers,
                                 )));
+                                window.request_redraw();
+                            }
+                            WindowEvent::Touch(touch) => {
+                                let x = touch.location.x;
+                                let y = touch.location.y;
+                                cursor = (x, y);
+                                match touch.phase {
+                                    TouchPhase::Started => {
+                                        mouse_down = true;
+                                        doc.resolve(0.0);
+                                        focus_at(&mut doc, &handles, x, y);
+                                        doc.handle_ui_event(UiEvent::PointerDown(pointer_event(
+                                            x,
+                                            y,
+                                            MouseEventButtons::Primary,
+                                            map_modifiers(modifiers),
+                                            &active_pointers,
+                                        )));
+                                        if let Some(node) = doc.get_focussed_node_id() {
+                                            apply_input_value(&mut doc, node);
+                                        }
+                                        if let Some(target) = hit_target(&doc, &handles, x, y) {
+                                            let _ = event_tx.send(format!(
+                                                "{{\"type\":\"click\",\"target\":{target}}}"
+                                            ));
+                                            wake_js(&loop_wake);
+                                        }
+                                    }
+                                    TouchPhase::Moved => {
+                                        doc.handle_ui_event(UiEvent::PointerMove(pointer_event(
+                                            x,
+                                            y,
+                                            if mouse_down {
+                                                MouseEventButtons::Primary
+                                            } else {
+                                                MouseEventButtons::None
+                                            },
+                                            map_modifiers(modifiers),
+                                            &active_pointers,
+                                        )));
+                                    }
+                                    TouchPhase::Ended | TouchPhase::Cancelled => {
+                                        mouse_down = false;
+                                        doc.handle_ui_event(UiEvent::PointerUp(pointer_event(
+                                            x,
+                                            y,
+                                            MouseEventButtons::None,
+                                            map_modifiers(modifiers),
+                                            &active_pointers,
+                                        )));
+                                    }
+                                }
                                 window.request_redraw();
                             }
                             WindowEvent::MouseWheel { delta, .. } => {

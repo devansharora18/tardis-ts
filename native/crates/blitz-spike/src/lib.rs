@@ -465,6 +465,15 @@ impl NativeDocument {
     }
 
     #[napi]
+    pub fn bounding_rect(&mut self, node: u32) -> Option<Vec<f64>> {
+        self.doc.resolve(0.0);
+        let node = NodeId::from_u64(node as u64);
+        self.doc
+            .get_client_bounding_rect(node)
+            .map(|rect| vec![rect.x, rect.y, rect.width, rect.height])
+    }
+
+    #[napi]
     pub fn text_content(&self, node: u32) -> String {
         let node = NodeId::from_u64(node as u64);
         self.doc.get_node(node).map(|node| node.text_content()).unwrap_or_default()

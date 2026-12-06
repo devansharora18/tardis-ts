@@ -279,6 +279,41 @@ export function EditorUI({ backend, startEditing = false }: { backend: EditorBac
     }
   }
 
+  if (editing) {
+    return (
+      <main style={{ height: 800, display: 'flex', flexDirection: 'column', background: '#1e1e1e', color: '#d4d4d4' }}>
+        <header style={{ height: 36, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', background: '#323233', borderBottom: '1px solid #252526', fontSize: 12 }}>
+          <span style={{ fontWeight: 600 }}>{active}</span>
+          <span style={{ color: dirty ? '#e2c08d' : '#8a8a8a' }}>{dirty ? 'unsaved' : 'saved'}</span>
+          <button onClick={save} style={{ marginLeft: 'auto', font: '11px sans-serif', padding: '3px 10px', borderRadius: 3, border: '1px solid #3c3c3c', background: saveState === 'saved' ? '#1f6f3f' : '#2d2d2d', color: '#fff' }}>SAVE</button>
+          <button onClick={() => setEditing(false)} style={{ font: '11px sans-serif', padding: '3px 10px', borderRadius: 3, border: '1px solid #3c3c3c', background: '#0e639c', color: '#fff' }}>DONE</button>
+        </header>
+        <textarea
+          key={active}
+          value={text}
+          onChange={(event) => update(event.target.value)}
+          wrap="off"
+          style={{
+            width: 1280,
+            height: 760,
+            boxSizing: 'border-box',
+            margin: 0,
+            padding: '12px 16px',
+            border: 'none',
+            outline: 'none',
+            background: '#1e1e1e',
+            color: '#d4d4d4',
+            fontFamily: '"Liberation Mono", monospace',
+            fontSize: 13,
+            lineHeight: '20px',
+            resize: 'none',
+          }}
+        />
+        {error ? <div style={{ padding: 8, color: '#f48771', fontSize: 12 }}>{error}</div> : null}
+      </main>
+    )
+  }
+
   const toolStyle = {
     width: 17,
     height: 17,
@@ -540,49 +575,7 @@ export function EditorUI({ backend, startEditing = false }: { backend: EditorBac
 
           <div style={{ flex: 1, minHeight: 0, display: 'flex', background: '#1e1e1e' }}>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-              {editing ? (
-                <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-                  <div
-                    style={{
-                      width: 54,
-                      flexShrink: 0,
-                      textAlign: 'right',
-                      padding: '10px 14px 10px 0',
-                      color: '#858585',
-                      fontSize: 13,
-                      lineHeight: '20px',
-                      fontFamily: '"Liberation Mono", monospace',
-                    }}
-                  >
-                    {text.split('\n').map((_, index) => (
-                      <div key={index}>{index + 1}</div>
-                    ))}
-                  </div>
-                  <textarea
-                    key={active}
-                    onChange={(event) => update(event.target.value)}
-                    wrap="off"
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      margin: 0,
-                      padding: '10px 0',
-                      border: 'none',
-                      outline: 'none',
-                      background: '#1e1e1e',
-                      color: '#d4d4d4',
-                      fontFamily: '"Liberation Mono", monospace',
-                      fontSize: 13,
-                      lineHeight: '20px',
-                      resize: 'none',
-                    }}
-                  >
-                    {text}
-                  </textarea>
-                </div>
-              ) : (
-                <Code text={text} />
-              )}
+              <Code text={text} />
             </div>
           </div>
 
