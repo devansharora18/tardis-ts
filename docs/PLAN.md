@@ -28,12 +28,12 @@
    Keep the CPU window as fallback.
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at
    60 fps and RSS < 60 MB.
-3. **M2 shell** — `create-tardis-desktop`, Vite dev loop, packaging;
-   `npx create-tardis-desktop` to a dev window in < 60 s.
+3. **M2 shell** — scaffold, Vite dev loop and packaging are done locally;
+   remaining: publish the scaffold and build installers.
 4. **M3 compatibility** — forms, focus, AccessKit over the DOM, published CSS
    table.
-5. **M4 benchmark** — one app on Electron, Tauri and Tardis; publish RSS, cold
-   start, installer size, losses included.
+5. **M4 benchmark** — four-row comparison and Tardis tarball done; cold start
+   and installer sizes remain.
 6. **M5 examples** — many apps, including a VS Code-like editor that replaces
    Electron while keeping the web/React code; plus a landing page and docs site
    built with Tardis itself.
@@ -44,8 +44,9 @@
 - Fixture parity: every rect within **0.5 px** of Chrome at 1280×800.
 - Full-stack fixture: **0.01 s / 31.2 MB**; reference: 19.5 MB (bundled fonts).
 - React 1k-row: **8.21 ms scroll (122 fps)**, 47.03 ms full update, 131.9 MB
-  RSS. Desktop comparison: Tardis **391 ms / 122.2 MB RSS**, Tauri **464 ms /
-  333.2 MB**, Electron **770 ms / 616.3 MB** on the same app (`BENCH-DESKTOP.md`).
+  RSS. Desktop comparison: packaged Tardis **395 ms / 121.8 MB RSS** (10.1 MB),
+  Tauri **472 ms / 333.7 MB** (11 MB), Electron **756 ms / 614.4 MB** (275 MB)
+  on the same app (`BENCH-DESKTOP.md`).
   Scroll passes 60 fps; full update and RSS do not yet. Node alone is 51 MB, so
   the 60 MB gate is impossible with the Node host.
 - M1 stop rule: **60 fps** on a 1k-row list and **RSS < 60 MB**, or the HTML/CSS

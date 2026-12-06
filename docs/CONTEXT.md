@@ -7,8 +7,10 @@ with React planned on top and **no webview**. Target stack: html5ever → Stylo 
 Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milestone
 **M0 is complete on the Vello CPU path**, the GPU headless path works, the
 napi-rs host plus `@tardis/react` run in a native `NativeWindow` with controlled
-input, and `bin/tardis.mjs` opens a React app (TSX via Vite). The TSX framework
-is frozen in `archive/`.
+input, and `bin/tardis.mjs` opens a React app (TSX via Vite). A local
+`create-tardis-desktop` scaffold and `tardis-pack` produce a relocatable
+10.1 MB tarball that runs on system Node. The TSX framework is frozen in
+`archive/`.
 
 ## 2. ARCHITECTURE
 
@@ -164,11 +166,12 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
 React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on
-the same 1k-row React app: Tardis **391 ms / 122.2 MB RSS** (91.6 MB PSS), Tauri
-**464 ms / 333.2 MB RSS** (122.5 MB PSS), Electron **770 ms / 616.3 MB RSS**
-(267.4 MB PSS); see `docs/BENCH-DESKTOP.md`. Scroll meets the 60 fps gate; full
-updates and RSS do not yet. **Node alone is 51 MB**, so the 60 MB gate is
-impossible with the Node host; this needs a product decision.
+the same 1k-row React app: packaged Tardis **395 ms / 121.8 MB RSS** (93.7 MB
+PSS, 10.1 MB tarball), Tauri **472 ms / 333.7 MB RSS** (123.0 MB PSS, 11 MB
+binary), Electron **756 ms / 614.4 MB RSS** (263.0 MB PSS, 275 MB runtime); see
+`docs/BENCH-DESKTOP.md`. Scroll meets the 60 fps gate; full updates and RSS do
+not yet. **Node alone is 51 MB**, so the 60 MB gate is impossible with the Node
+host; this needs a product decision.
 
 Headless window proof (Wayland session needs Xvfb + forced X11):
 
@@ -214,13 +217,17 @@ Remaining: IME, selection, images, 1k performance. **Risk:** 1k-row scroll is
 the 60 MB gate).
 **M2 — app shell.** `bin/tardis.mjs` (`npm run desktop`) imports a `.mjs` React
 app; `--dev` serves TSX through Vite and re-renders on change. It mounts in
-`NativeWindow`, polls events and captures smoke PNGs. Remaining:
-`create-tardis-desktop` and packaging.
+`NativeWindow`, polls events and captures smoke PNGs. `create-tardis-desktop`
+writes a project, and `tardis-pack` bundles it with the runtime into a
+relocatable directory + tarball (system Node 20+). Scaffold → install →
+screenshot measured **5.8 s** locally, under the 60 s acceptance gate.
+Remaining: publish the package and produce installers.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
-cold start, installer size, losses included. The three-way comparison is done
-(391 ms Tardis, 464 ms Tauri, 770 ms Electron); packaging and cold start remain.
+cold start, installer size, losses included. The four-row comparison and the
+Tardis tarball are done (packaged Tardis 395 ms / 10.1 MB, Tauri 472 ms / 11 MB,
+Electron 756 ms / 275 MB); installers and cold start remain.
 
 **Stop rule:** if M1 misses 60 fps on the 1k list or RSS exceeds 60 MB, drop the
 HTML/CSS claim for v1.
@@ -233,6 +240,8 @@ HTML/CSS claim for v1.
 - Desktop runner: `bin/tardis.mjs` imports a React `.mjs` or TSX via Vite
   (`--dev`), mounts it with `mount()`, polls events and supports
   `--screenshot`/`--frames`; 2 smoke tests.
+- Scaffold + pack: `create-tardis-desktop` writes a TSX project;
+  `tardis-pack` builds `dist/` + `dist.tar.gz` (10.1 MB) that runs with Node.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
@@ -247,11 +256,11 @@ HTML/CSS claim for v1.
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
   Decide the revised RSS gate (Node alone is 51 MB).
-- **M2**: runner + Vite dev loop exist; add `create-tardis-desktop` and
-  packaging. Acceptance: `npx create-tardis-desktop` → dev window in < 60 s.
+- **M2**: scaffold + pack work locally; publish `create-tardis-desktop` and
+  build installers. Acceptance: `npx create-tardis-desktop` → dev window < 60 s.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
-- **M4**: three-way comparison done; packaging, cold start and installer size
-  remain.
+- **M4**: four-row comparison and Tardis tarball done; cold start and installer
+  size remain.
 - **M5**: examples, VS Code-like editor, landing/docs sites built with Tardis.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT

@@ -4,10 +4,11 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer complete; M1 interactive, M2 dev loop started.** React runs
-in a native window with controlled input, `npm run desktop` opens a `.mjs` app,
-and `npm run desktop:dev` serves a TSX app through Vite. IME/selection,
-packaging and the benchmark are ahead. The old TSX framework is frozen in
+Status: **M0 renderer complete; M1 interactive, M2 scaffold and packaging
+started.** React runs in a native window with controlled input,
+`npm run desktop` opens an app, and `create-tardis-desktop` writes a project
+that can be packed into a 10.1 MB tarball that runs on system Node. IME/selection,
+installers and cold start are ahead. The old TSX framework is frozen in
 [`archive/`](archive/README.md).
 
 ## What works now
@@ -61,6 +62,13 @@ npm run desktop:demo
 # TSX through the Vite dev loop
 npm run desktop:dev
 
+# Scaffold a new app (uses the local runtime path until it is published)
+node packages/create-tardis-desktop/index.mjs /tmp/my-app
+cd /tmp/my-app && npm install && npm run dev
+
+# Package an app: dist/ + dist.tar.gz, runs with system Node 20+
+cd /tmp/my-app && npm run build && ./dist/tardis
+
 # Run all renderer tests
 npm run test:render
 
@@ -97,8 +105,10 @@ native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vell
   src/lib.rs                shared renderer + napi addon entry points
 node/                       generated tardis.node + Node/React/window tests
 packages/react/             @tardis/react reconciler + mount()
+packages/create-tardis-desktop/  scaffold CLI
 bin/tardis.mjs              desktop runner: node app.mjs
-bench/desktop/              shared 1k-row React app + Vite bundle + Electron host
+bin/tardis-pack.mjs         packaged app builder (system Node)
+bench/desktop/              shared app + Vite/Electron/Tauri/packaged hosts
 examples/native-react/      first React desktop example
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
@@ -114,8 +124,9 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
 full React update**, and **131.9 MB RSS**; see
 [`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The desktop comparison on the
-same 1k-row React app: **391 ms / 122.2 MB RSS** for Tardis, **464 ms / 333.2 MB**
-for Tauri and **770 ms / 616.3 MB** for Electron; see
+same 1k-row React app: packaged Tardis **395 ms / 121.8 MB RSS** and a
+**10.1 MB tarball**, Tauri **472 ms / 333.7 MB** and an **11 MB binary**,
+Electron **756 ms / 614.4 MB** and a **275 MB runtime**; see
 [`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Scroll meets the gate; full
 updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
 with the Node host as designed.
@@ -123,13 +134,11 @@ with the Node host as designed.
 ## What is next
 
 1. **IME and selection** over the native bridge.
-2. **M2 shell**: `create-tardis-desktop` and packaging. The runner and Vite dev
-   loop are in place.
+2. **Installers and cold start** for M4; the scaffold and packaging are done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
 4. **M1**: images; 1k-row list at 60 fps.
-5. **M3 compatibility**; finish **M4** with Tardis packaging and cold start (the
-   three-way comparison already lands at 391 / 464 / 770 ms).
+5. **M3 compatibility**.
 6. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.
 

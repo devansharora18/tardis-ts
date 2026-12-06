@@ -57,7 +57,9 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 
 ## M2 — app shell
 
-- `create-tardis-desktop`, Vite dev loop, packaging.
+- Scaffold (`create-tardis-desktop`), Vite dev loop and `tardis-pack` are done
+  locally; the 10.1 MB tarball runs with system Node 20+.
+- Remaining: publish the scaffold, build `.deb`/AppImage installers.
 - Acceptance: `npx create-tardis-desktop` → dev window in **under 60 s**.
 
 ## M3 — compatibility
@@ -68,11 +70,11 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## M4 — benchmark
 
 - One identical app on Electron, Tauri and Tardis.
-- Comparison done: Tardis **391 ms / 122.2 MB RSS** (91.6 MB PSS), Tauri
-  **464 ms / 333.2 MB** (122.5 MB PSS), Electron **770 ms / 616.3 MB**
-  (267.4 MB PSS) for the 1k-row React app (`npm run bench:desktop`;
-  `docs/BENCH-DESKTOP.md`).
-- Publish RSS, cold start, installer size and losses included.
+- Comparison done: packaged Tardis **395 ms / 121.8 MB RSS** (93.7 MB PSS,
+  10.1 MB tarball), Tauri **472 ms / 333.7 MB** (123.0 MB PSS, 11 MB binary),
+  Electron **756 ms / 614.4 MB** (263.0 MB PSS, 275 MB runtime) for the 1k-row
+  React app (`npm run bench:desktop`; `docs/BENCH-DESKTOP.md`).
+- Remaining: cold start and installer-to-installer sizes.
 
 ## M5 — examples and sites
 

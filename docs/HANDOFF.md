@@ -33,11 +33,12 @@ fixture facts and next work.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
   **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on the same app:
-  Tardis **391 ms / 122.2 MB RSS** (91.6 MB PSS), Tauri **464 ms / 333.2 MB**
-  (122.5 MB PSS), Electron **770 ms / 616.3 MB** (267.4 MB PSS)
-  (`docs/BENCH-DESKTOP.md`). Scroll passes 60 fps; full update and RSS fail the
-  stop rule. Node alone is 51 MB, so the 60 MB gate cannot be met with the Node
-  host; this is an open product decision.
+  packaged Tardis **395 ms / 121.8 MB RSS** (93.7 MB PSS, 10.1 MB tarball),
+  Tauri **472 ms / 333.7 MB** (123.0 MB PSS, 11 MB binary), Electron **756 ms /
+  614.4 MB** (263.0 MB PSS, 275 MB runtime) (`docs/BENCH-DESKTOP.md`). Scroll
+  passes 60 fps; full update and RSS fail the stop rule. Node alone is 51 MB, so
+  the 60 MB gate cannot be met with the Node host; this is an open product
+  decision.
 - GPU headless render (`--gpu-image grid-basic`): **0.59 s / 136 MB** with
   llvmpipe; GPU window presentation needs DRI3 and is still host-only.
 
@@ -46,7 +47,7 @@ fixture facts and next work.
 - Vello GPU **window surface** — headless GPU render works; Xvfb presentation
   needs DRI3.
 - M1: Node/napi host, React reconciler, input/IME, scroll, images.
-- M2 shell, M3 compatibility, M4 benchmark.
+- M2 installers/publish, M3 compatibility, M4 cold start/installer sizes.
 
 ## Session log
 
@@ -68,11 +69,12 @@ fixture facts and next work.
   controlled input and capture; Linux-only.
 - Desktop runner — done — `bin/tardis.mjs`, `mount()`, screenshot smoke test.
 - Vite dev loop — done — `--dev` loads TSX and re-renders on change; 2 smoke tests.
+- Scaffold + pack — done — `create-tardis-desktop` and `tardis-pack`; a 10.1 MB
+  tarball runs with system Node 20+.
 
 ## Next three steps
 
-1. Package Tardis (`create-tardis-desktop`); measure cold start and installer
-   size against Tauri and Electron.
+1. Installers (`.deb`/AppImage) and cold-start numbers; publish the scaffold.
 2. IME/selection and the 1k performance/RSS decision.
 3. A second, heavier benchmark app and a GPU-host run.
 
