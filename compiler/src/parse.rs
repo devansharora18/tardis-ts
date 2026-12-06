@@ -14,10 +14,21 @@ use crate::model::{
 };
 
 pub fn compile(source: &str) -> Result<AppModel, String> {
+    let line_starts = line_starts(source);
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
     if let Some(error) = parsed.errors.first() {
-        return Err(format!("parse error: {error:?}"));
+        let offset = error
+            .labels
+            .as_ref()
+            .and_then(|labels| labels.first())
+            .map_or(0, |label| label.offset());
+        return Err(locate(
+            source,
+            &line_starts,
+            offset,
+            format!("parse error: {}", error.message),
+        ));
     }
 
     let mut functions = HashMap::new();
@@ -44,12 +55,6 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
     }
     let function = app.ok_or("expected `export default function App()`")?;
     let body = function.body.as_ref().ok_or("App has no body")?;
-    let mut line_starts = vec![0];
-    for (offset, byte) in source.bytes().enumerate() {
-        if byte == b'\n' {
-            line_starts.push(offset + 1);
-        }
-    }
     let shared = Shared {
         source: source.to_string(),
         line_starts,
@@ -176,17 +181,30 @@ impl Shared {
         if message.starts_with("line ") {
             return message;
         }
-        let mut offset = (offset as usize).min(self.source.len());
-        while offset > 0 && !self.source.is_char_boundary(offset) {
-            offset -= 1;
-        }
-        let line = self
-            .line_starts
-            .partition_point(|start| *start <= offset)
-            .saturating_sub(1);
-        let column = self.source[self.line_starts[line]..offset].chars().count() + 1;
-        format!("line {}:{column}: {message}", line + 1)
+        locate(&self.source, &self.line_starts, offset as usize, message)
     }
+}
+
+fn line_starts(source: &str) -> Vec<usize> {
+    let mut starts = vec![0];
+    for (offset, byte) in source.bytes().enumerate() {
+        if byte == b'\n' {
+            starts.push(offset + 1);
+        }
+    }
+    starts
+}
+
+fn locate(source: &str, line_starts: &[usize], offset: usize, message: String) -> String {
+    let mut offset = offset.min(source.len());
+    while offset > 0 && !source.is_char_boundary(offset) {
+        offset -= 1;
+    }
+    let line = line_starts
+        .partition_point(|start| *start <= offset)
+        .saturating_sub(1);
+    let column = source[line_starts[line]..offset].chars().count() + 1;
+    format!("line {}:{column}: {message}", line + 1)
 }
 
 struct Lower<'a, 'b> {

@@ -281,3 +281,11 @@ fn state_and_effect_errors_include_source_lines() {
     let error = parse::compile(effect).expect_err("missing deps");
     assert!(error.contains("line 5:"), "{error}");
 }
+
+#[test]
+fn syntax_errors_include_source_lines() {
+    let source = "import { useState } from 'react'\n\nexport default function App() {\n  return <main>oops</main\n}\n";
+    let error = parse::compile(source).expect_err("unclosed tag");
+    assert!(error.contains("parse error:"), "{error}");
+    assert!(error.contains("line 5:"), "{error}");
+}
