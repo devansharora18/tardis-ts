@@ -12,7 +12,7 @@
     "spike:all": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- all",
     "build:node": "node scripts/build-node.mjs",
     "test:render": "cargo test --manifest-path native/Cargo.toml --workspace",
-    "test:node": "node --test node/test/addon.test.mjs node/test/react.test.mjs",
+    "test:node": "node --test node/test/addon.test.mjs node/test/react.test.mjs node/test/workspace.test.mjs",
     "test": "npm run test:render && npm run build:node && npm run test:node",
     "fixtures:chrome": "node scripts/e2e/css-fixtures.mjs",
     "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs",
@@ -28,7 +28,7 @@
     "bench:pack": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack",
     "bench:appimage": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --appimage --name tardis-bench",
     "example:dashboard": "node bin/tardis.mjs examples/dashboard/app.tsx --dev",
-    "example:editor": "node bin/tardis.mjs examples/editor/app.tsx --dev",
+    "example:editor": "TARDIS_WATCH_IGNORE=examples/editor/workspace node bin/tardis.mjs examples/editor/app.tsx --dev",
     "example:docs": "node bin/tardis.mjs examples/docs/app.tsx --dev",
     "example:landing": "node bin/tardis.mjs examples/landing/app.tsx --dev"
   },

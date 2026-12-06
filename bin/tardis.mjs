@@ -11,7 +11,7 @@ const appPath = args.find(
   (arg, index) => !arg.startsWith('--') && !valueFlags.has(args[index - 1]),
 )
 if (!appPath) {
-  console.error('usage: tardis <app.tsx|app.mjs> [--dev] [--width 1280] [--height 800] [--screenshot out.png] [--frames 5]')
+  console.error('usage: tardis <app.tsx|app.mjs> [--dev] [--width 1280] [--height 800] [--screenshot out.png] [--frames 5] [--watch-ignore dir]')
   process.exit(1)
 }
 const value = (flag, fallback) => {
@@ -23,6 +23,7 @@ const height = Number(value('--height', '800'))
 const screenshot = value('--screenshot', '')
 const frames = Number(value('--frames', '5'))
 const dev = args.includes('--dev')
+const watchIgnore = value('--watch-ignore', '')
 
 let vite
 let Component
@@ -50,7 +51,8 @@ const app = mount(React.createElement(Component), {
 
 if (vite) {
   let queued = false
-  vite.watcher.on('change', () => {
+  vite.watcher.on('change', (file) => {
+    if (watchIgnore && path.resolve(file).startsWith(path.resolve(watchIgnore))) return
     if (queued) return
     queued = true
     setTimeout(async () => {

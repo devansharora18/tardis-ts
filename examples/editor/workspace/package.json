@@ -1,0 +1,12 @@
+{
+  "name": "tardis-editor-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tardis app.tsx --dev",
+    "build": "tardis-pack app.tsx --out dist"
+  },
+  "dependencies": {
+    "react": "^19.3.1"
+  }
+}

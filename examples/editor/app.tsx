@@ -1,115 +1,22 @@
 import { useState } from 'react'
+import { listWorkspace, metaFor, readText, writeText } from './workspace.mjs'
 
-type FileInfo = {
-  language: string
-  code: string
-  icon: string
-  tone: string
-}
-
-const FILES: Record<string, FileInfo> = {
-  'src/app.tsx': {
-    language: 'TypeScript React',
-    icon: 'TS',
-    tone: '#3178c6',
-    code: `import { useState } from 'react'
-import { mount } from '@tardis/react'
-
-export default function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <main style={{ font: '14px sans-serif' }}>
-      <h1>Tardis editor</h1>
-      <button onClick={() => setCount(count + 1)}>
-        count {count}
-      </button>
-    </main>
-  )
-}
-
-mount(<App />, { width: 1280, height: 800 })`,
-  },
-  'src/window.rs': {
-    language: 'Rust',
-    icon: 'RS',
-    tone: '#dea584',
-    code: `use winit::event::{Event, WindowEvent};
-use winit::event_loop::EventLoop;
-
-pub fn run() -> Result<(), String> {
-    let event_loop = EventLoop::new()
-        .map_err(|err| format!("event loop: {err}"))?;
-
-    event_loop.run(|event, elwt| {
-        if let Event::WindowEvent { event, .. } = event {
-            if let WindowEvent::CloseRequested = event {
-                elwt.exit();
-            }
-        }
-    })
-}`,
-  },
-  'src/lib.rs': {
-    language: 'Rust',
-    icon: 'RS',
-    tone: '#dea584',
-    code: `pub mod window;
-
-use blitz_dom::BaseDocument;
-
-pub fn document(html: &str) -> BaseDocument {
-    let mut doc = parse(html);
-    doc.resolve(0.0);
-    doc
-}
-
-pub fn paint(doc: &mut BaseDocument) {
-    let scene = build_scene(doc);
-    render_cpu(scene);
-}`,
-  },
-  'package.json': {
-    language: 'JSON',
-    icon: '{}',
-    tone: '#f1e05a',
-    code: `{
-  "name": "tardis-code",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "tardis app.tsx --dev",
-    "build": "tardis-pack app.tsx --out dist"
-  },
-  "dependencies": {
-    "react": "^19.3.1"
-  }
-}`,
-  },
-  'README.md': {
-    language: 'Markdown',
-    icon: 'MD',
-    tone: '#519aba',
-    code: `# Tardis Code
-
-A VS Code-like shell rendered by the Tardis native runtime.
-No Chromium, no webview, one process.
-
-## Run
-
-    npm run dev
-    npm run build`,
-  },
-}
-
-const TREE = [
-  { name: 'src', dir: true, depth: 0 },
-  { name: 'app.tsx', file: 'src/app.tsx', depth: 1 },
-  { name: 'window.rs', file: 'src/window.rs', depth: 1 },
-  { name: 'lib.rs', file: 'src/lib.rs', depth: 1 },
-  { name: 'package.json', file: 'package.json', depth: 0 },
-  { name: 'README.md', file: 'README.md', depth: 0 },
-]
+const PROCESS = (globalThis as { process?: { cwd?: () => string; env?: Record<string, string> } }).process
+const ROOT = PROCESS?.env?.TARDIS_EDITOR_ROOT || `${PROCESS?.cwd?.() ?? '.'}/examples/editor/workspace`
+const TREE = listWorkspace(ROOT)
+const START = ['src/app.tsx', 'src/window.rs'].filter((name) => TREE.some((entry) => !entry.dir && entry.path === name))
+const FIRST = TREE.find((entry) => !entry.dir)?.path ?? ''
+const INITIAL = START.length > 0 ? START : FIRST ? [FIRST] : []
+const BUFFERS = Object.fromEntries(
+  INITIAL.map((name) => {
+    try {
+      return [name, readText(ROOT, name)]
+    } catch {
+      return [name, '']
+    }
+  }),
+)
+const WORKSPACE_NAME = ROOT.split('/').filter(Boolean).pop()?.toUpperCase() ?? 'WORKSPACE'
 
 const COLORS = {
   plain: '#d4d4d4',
@@ -210,29 +117,57 @@ function Code({ text }: { text: string }) {
 }
 
 export default function Editor() {
-  const startEditing =
-    (globalThis as { process?: { env?: Record<string, string> } }).process?.env?.TARDIS_EDITOR_EDIT === '1'
-  const [open, setOpen] = useState(['src/app.tsx', 'src/window.rs'])
-  const [active, setActive] = useState('src/app.tsx')
-  const [expanded, setExpanded] = useState(true)
+  const startEditing = PROCESS?.env?.TARDIS_EDITOR_EDIT === '1'
+  const [open, setOpen] = useState(INITIAL)
+  const [active, setActive] = useState(INITIAL[0] ?? '')
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [editing, setEditing] = useState(startEditing)
-  const [buffers, setBuffers] = useState<Record<string, string>>(
-    Object.fromEntries(Object.entries(FILES).map(([name, file]) => [name, file.code])),
-  )
+  const [buffers, setBuffers] = useState<Record<string, string>>(BUFFERS)
+  const [saved, setSaved] = useState<Record<string, string>>(BUFFERS)
+  const [saveState, setSaveState] = useState('')
   const [command, setCommand] = useState('')
 
-  const file = FILES[active]
-  const text = buffers[active]
-  const dirty = text !== file.code
+  const file = metaFor(active)
+  const text = buffers[active] ?? ''
+  const dirty = Boolean(active) && text !== saved[active]
+  const visible = TREE.filter(
+    (entry) => !Object.keys(collapsed).some((dir) => collapsed[dir] && entry.path.startsWith(`${dir}/`)),
+  )
+
+  const load = (name: string) => {
+    if (buffers[name] !== undefined) return true
+    try {
+      const content = readText(ROOT, name)
+      setBuffers({ ...buffers, [name]: content })
+      setSaved({ ...saved, [name]: content })
+      return true
+    } catch {
+      return false
+    }
+  }
 
   const openFile = (name: string) => {
+    if (!load(name)) return
     if (!open.includes(name)) setOpen([...open, name])
     setActive(name)
     setEditing(false)
+    setSaveState('')
   }
 
   const update = (value: string) => {
     setBuffers({ ...buffers, [active]: value })
+    setSaveState('')
+  }
+
+  const save = () => {
+    if (!active || !dirty) return
+    try {
+      writeText(ROOT, active, text)
+      setSaved({ ...saved, [active]: text })
+      setSaveState('saved')
+    } catch {
+      setSaveState('error')
+    }
   }
 
   return (
@@ -317,57 +252,74 @@ export default function Editor() {
 
         <aside style={{ width: 236, flexShrink: 0, background: '#252526', borderRight: '1px solid #1e1e1e', display: 'flex', flexDirection: 'column' }}>
           <div style={{ padding: '10px 14px 8px', fontSize: 11, letterSpacing: '0.08em', color: '#bbbbbb' }}>OPEN EDITORS</div>
-          {open.map((name) => (
-            <div
-              key={name}
-              onClick={() => { setActive(name); setEditing(false) }}
-              style={{
-                padding: '3px 14px 3px 24px',
-                fontSize: 12,
-                color: name === active ? '#ffffff' : '#a9a9a9',
-                background: name === active ? '#37373d' : 'transparent',
-              }}
-            >
-              {name.split('/').pop()}
-            </div>
-          ))}
-          <div style={{ padding: '16px 14px 8px', fontSize: 11, letterSpacing: '0.08em', color: '#bbbbbb' }}>EXPLORER</div>
-          <div style={{ padding: '2px 10px 5px', fontSize: 12, fontWeight: 600, color: '#dddddd' }}>
-            <span onClick={() => setExpanded(!expanded)} style={{ display: 'inline-block', width: 14, color: '#9d9d9d' }}>
-              {expanded ? 'v' : '>'}
-            </span>
-            TARDIS-DESKTOP
-          </div>
-          {expanded && TREE.map((item) =>
-            item.dir ? (
-              <div key={item.name} onClick={() => setExpanded(!expanded)} style={{ padding: '2px 10px 2px 24px', fontSize: 12, color: '#cccccc' }}>
-                <span style={{ display: 'inline-block', width: 14, color: '#9d9d9d' }}>{expanded ? 'v' : '>'}</span>
-                {item.name}
-              </div>
-            ) : (
+          {open.map((name) => {
+            const meta = metaFor(name)
+            const isDirty = buffers[name] !== undefined && buffers[name] !== saved[name]
+            return (
               <div
-                key={item.file}
-                onClick={() => openFile(item.file!)}
+                key={name}
+                onClick={() => openFile(name)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 7,
-                  padding: `2px 10px 2px ${14 + item.depth * 14}px`,
+                  padding: '3px 14px 3px 24px',
                   fontSize: 12,
-                  color: item.file === active ? '#ffffff' : '#c4c4c4',
-                  background: item.file === active ? '#37373d' : 'transparent',
+                  color: name === active ? '#ffffff' : '#a9a9a9',
+                  background: name === active ? '#37373d' : 'transparent',
                 }}
               >
-                <span style={{ width: 16, color: FILES[item.file!].tone, fontSize: 10, fontWeight: 700 }}>{FILES[item.file!].icon}</span>
-                {item.name}
-                {buffers[item.file!] !== FILES[item.file!].code ? <span style={{ marginLeft: 4, color: '#e2c08d' }}>●</span> : null}
+                <span style={{ width: 16, color: meta.tone, fontSize: 10, fontWeight: 700 }}>{meta.icon}</span>
+                {name.split('/').pop()}
+                {isDirty ? <span style={{ marginLeft: 2, color: '#e2c08d' }}>●</span> : null}
               </div>
-            ),
-          )}
+            )
+          })}
+          <div style={{ padding: '16px 14px 8px', fontSize: 11, letterSpacing: '0.08em', color: '#bbbbbb' }}>EXPLORER</div>
+          <div style={{ padding: '2px 10px 5px', fontSize: 12, fontWeight: 600, color: '#dddddd' }}>
+            <span style={{ display: 'inline-block', width: 14, color: '#9d9d9d' }}>v</span>
+            {WORKSPACE_NAME}
+          </div>
+          {visible.map((entry) => {
+            if (entry.dir) {
+              const openDir = !collapsed[entry.path]
+              return (
+                <div
+                  key={entry.path}
+                  onClick={() => setCollapsed({ ...collapsed, [entry.path]: !collapsed[entry.path] })}
+                  style={{ padding: `2px 10px 2px ${10 + entry.depth * 12}px`, fontSize: 12, color: '#cccccc' }}
+                >
+                  <span style={{ display: 'inline-block', width: 14, color: '#9d9d9d' }}>{openDir ? 'v' : '>'}</span>
+                  {entry.name}
+                </div>
+              )
+            }
+            const meta = metaFor(entry.path)
+            const isDirty = buffers[entry.path] !== undefined && buffers[entry.path] !== saved[entry.path]
+            return (
+              <div
+                key={entry.path}
+                onClick={() => openFile(entry.path)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  padding: `2px 10px 2px ${14 + entry.depth * 14}px`,
+                  fontSize: 12,
+                  color: entry.path === active ? '#ffffff' : '#c4c4c4',
+                  background: entry.path === active ? '#37373d' : 'transparent',
+                }}
+              >
+                <span style={{ width: 16, color: meta.tone, fontSize: 10, fontWeight: 700 }}>{meta.icon}</span>
+                {entry.name}
+                {isDirty ? <span style={{ marginLeft: 4, color: '#e2c08d' }}>●</span> : null}
+              </div>
+            )
+          })}
           <div style={{ marginTop: 'auto', padding: '10px 14px', fontSize: 11, color: '#8a8a8a', borderTop: '1px solid #333333' }}>
             OUTLINE
-            <div style={{ marginTop: 4, color: '#c4c4c4' }}>App</div>
-            <div style={{ marginLeft: 10, color: '#9d9d9d' }}>useState</div>
+            <div style={{ marginTop: 4, color: '#c4c4c4' }}>{active.split('/').pop() || 'workspace'}</div>
+            <div style={{ marginLeft: 10, color: dirty ? '#e2c08d' : '#9d9d9d' }}>{dirty ? 'modified' : 'saved on disk'}</div>
           </div>
         </aside>
 
@@ -375,10 +327,11 @@ export default function Editor() {
           <div style={{ height: 35, flexShrink: 0, background: '#252526', display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}>
             {open.map((name) => {
               const selected = name === active
+              const meta = metaFor(name)
               return (
                 <div
                   key={name}
-                  onClick={() => { setActive(name); setEditing(false) }}
+                  onClick={() => openFile(name)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -391,9 +344,9 @@ export default function Editor() {
                     borderRight: '1px solid #1e1e1e',
                   }}
                 >
-                  <span style={{ color: FILES[name].tone, fontSize: 10, fontWeight: 700 }}>{FILES[name].icon}</span>
+                  <span style={{ color: meta.tone, fontSize: 10, fontWeight: 700 }}>{meta.icon}</span>
                   {name.split('/').pop()}
-                  {buffers[name] !== FILES[name].code ? <span style={{ color: '#e2c08d' }}>●</span> : null}
+                  {buffers[name] !== undefined && buffers[name] !== saved[name] ? <span style={{ color: '#e2c08d' }}>●</span> : null}
                 </div>
               )
             })}
@@ -407,8 +360,14 @@ export default function Editor() {
             <span>/</span>
             <span style={{ color: '#cccccc' }}>{active.split('/').pop()}</span>
             <button
+              onClick={save}
+              style={{ marginLeft: 'auto', font: '11px sans-serif', padding: '2px 8px', borderRadius: 3, border: '1px solid #3c3c3c', background: saveState === 'saved' ? '#1f6f3f' : '#2d2d2d', color: '#ffffff', opacity: dirty ? 1 : 0.7 }}
+            >
+              {saveState === 'error' ? 'RETRY' : dirty ? 'SAVE' : 'SAVED'}
+            </button>
+            <button
               onClick={() => setEditing(!editing)}
-              style={{ marginLeft: 'auto', font: '11px sans-serif', padding: '2px 8px', borderRadius: 3, border: '1px solid #3c3c3c', background: editing ? '#0e639c' : '#2d2d2d', color: '#ffffff' }}
+              style={{ marginLeft: 8, font: '11px sans-serif', padding: '2px 8px', borderRadius: 3, border: '1px solid #3c3c3c', background: editing ? '#0e639c' : '#2d2d2d', color: '#ffffff' }}
             >
               {editing ? 'DONE' : 'EDIT'}
             </button>
