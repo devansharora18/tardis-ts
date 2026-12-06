@@ -51,7 +51,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - `map` over runtime arrays, template literals, async code, npm imports.
 - Dynamic style values, rich event objects, conditional fragments with multiple
   children.
-- Source maps, hot reload, compiler diagnostics beyond parse/codegen errors.
+- Source maps and hot reload. Diagnostics include `line:column` but do not map
+  back to the generated Rust.
 
 This is a compiler for a **React subset**, not full React compatibility. The
 runtime has no JS engine; unsupported syntax fails at build time rather than

@@ -41,6 +41,8 @@ The runtime is deliberately small:
 - Conditional state: a stateful component inside `&&` or `?:` keeps its own
   state while visible; hiding the branch drops the state, so re-showing starts
   fresh.
+- Diagnostics: compile errors from JSX, hooks and effects carry `line:column`
+  (`tardis check` also prefixes the file path).
 - Controlled input: typing updates `value {text}`.
 - Typing: a controlled textarea updates its status line.
 - 1k rows: `Array.from` compiles to a native list and renders.
@@ -74,6 +76,8 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 - Conditional JSX and text work; multi-child conditional fragments do not.
 - No npm or arbitrary JavaScript at runtime.
 - No source maps, incremental compilation or hot reload.
+- Diagnostics are line/column only; unsupported syntax does not print the
+  offending source line yet.
 - Generated Cargo projects reference the runtime by absolute path; this is a
   development prototype, not a published toolchain.
 
@@ -82,4 +86,4 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 1. Effect cleanup and stateless effects in keyed rows.
 2. Keyed diffing and fine-grained updates for large lists.
 3. Array `pop`.
-4. Compiler diagnostics with source spans and source maps.
+4. Source maps and source-line excerpts in diagnostics.
