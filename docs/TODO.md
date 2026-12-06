@@ -58,7 +58,7 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## M2 — app shell
 
 - Scaffold (`create-tardis-desktop`), Vite dev loop and `tardis-pack` are done
-  locally; the 10.1 MB tarball and 10.2 MB AppImage run with system Node 20+.
+  locally; the 10.5 MB tarball and 10.5 MB AppImage run with system Node 20+.
 - Remaining: publish the scaffold, build a system package (.deb/RPM).
 - Acceptance: `npx create-tardis-desktop` → dev window in **under 60 s**.
 
@@ -70,10 +70,11 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## M4 — benchmark
 
 - One identical app on Electron, Tauri and Tardis.
-- Comparison done: Tardis AppImage **457 ms / 118.7 MB RSS** (88.1 MB PSS, 10.2 MB), Tauri
-  **461 ms / 333.3 MB** (122.5 MB PSS, 11 MB binary), Electron **775 ms /
-  613.4 MB** (265.4 MB PSS, 275 MB runtime) for the 1k-row
-  React app (`npm run bench:desktop`; `docs/BENCH-DESKTOP.md`).
+- Comparison done: packaged Tardis **369 ms / 121.7 MB RSS** (89.3 MB PSS,
+  10.5 MB), AppImage **460 ms / 120.2 MB**, Tauri **516 ms / 334.7 MB**
+  (212.6 MB PSS, 11.1 MB), Electron **450 ms / 497.0 MB** (225.0 MB PSS,
+  275 MB) for the 1k-row React app (`npm run bench:desktop`;
+  `docs/BENCH-DESKTOP.md`). Typing: 4.60 vs 4.61 ms (`docs/BENCH-TYPING.md`).
 - Remaining: a true cold boot and system-package sizes.
 
 ## M5 — examples and sites
@@ -84,8 +85,8 @@ fixtures:
 - Dashboard example done (`examples/dashboard`, capture committed).
 - **VS Code-like editor**: real file IO, create/rename/delete, selection and
   clipboard done at `examples/editor` (tree, tabs, syntax colors, minimap,
-  edit + save). Remaining: real-IME verification and typing-latency
-  measurements against Electron.
+  edit + save). Generic typing is 4.60 vs 4.61 ms; remaining: real-IME
+  verification and an editor-specific latency measurement.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).

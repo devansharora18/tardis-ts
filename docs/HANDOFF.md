@@ -33,9 +33,11 @@ fixture facts and next work.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
   **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on the same app:
-  Tardis AppImage **457 ms / 118.7 MB RSS** (88.1 MB PSS, 10.2 MB), unpacked
-  Tardis **374 ms**, Tauri **461 ms / 333.3 MB** (122.5 MB PSS, 11 MB binary),
-  Electron **775 ms / 613.4 MB** (265.4 MB PSS, 275 MB runtime) (`docs/BENCH-DESKTOP.md`). Scroll
+  packaged Tardis **369 ms / 121.7 MB RSS** (89.3 MB PSS, 10.5 MB), AppImage
+  **460 ms / 120.2 MB** (90.1 MB PSS), Tauri **516 ms / 334.7 MB** (212.6 MB
+  PSS, 11.1 MB binary), Electron **450 ms / 497.0 MB** (225.0 MB PSS, 275 MB
+  runtime) (`docs/BENCH-DESKTOP.md`). Typing: 4.60 vs 4.61 ms
+  (`docs/BENCH-TYPING.md`). Scroll
   passes 60 fps; full update and RSS fail the stop rule. Node alone is 51 MB, so
   the 60 MB gate cannot be met with the Node host; this is an open product
   decision.
@@ -70,7 +72,7 @@ fixture facts and next work.
 - Desktop runner — done — `bin/tardis.mjs`, `mount()`, screenshot smoke test.
 - Vite dev loop — done — `--dev` loads TSX and re-renders on change; 2 smoke tests.
 - Scaffold + pack — done — `create-tardis-desktop` and `tardis-pack`; a 10.1 MB
-  tarball and a 10.2 MB AppImage run with system Node 20+.
+  tarball and a 10.5 MB AppImage run with system Node 20+.
 - Cold artifact test — done — app files evicted; true cold boot still blocked.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.

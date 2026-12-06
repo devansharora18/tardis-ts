@@ -37,7 +37,7 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Status',
-        text: 'The renderer and interactive window work. IME, text selection, images and accessibility are not wired yet. The HTML/CSS claim is scoped to what the fixtures and examples exercise.',
+        text: 'The renderer and interactive window work. IME, selection and clipboard are wired; real IME composition still needs a host pass. Images and accessibility are missing. The HTML/CSS claim is scoped to what the fixtures and examples exercise.',
       },
       { kind: 'h2', text: 'Try it' },
       { kind: 'code', label: 'shell', code: 'npm install\nnpm run desktop:demo\nnpm run example:dashboard\nnpm run example:editor' },
@@ -153,7 +153,7 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Not done yet',
-        text: 'IME composition, text selection, clipboard and React selection state are not wired. The editor example uses a textarea for real typing, but it is plain text, not a rich code editor.',
+        text: 'IME, selection and clipboard are wired, but rich selection overlays and React selection state are still absent. The editor example uses a textarea for real typing; it is plain text, not a rich code editor.',
       },
     ],
   },
@@ -179,9 +179,10 @@ export const PAGES: Page[] = [
         kind: 'table',
         head: ['Host', 'Capture', 'Peak PSS', 'Artifact'],
         rows: [
-          ['Tardis AppImage', '457 ms', '88 MB', '10.2 MB'],
-          ['Tauri 2.13', '461 ms', '123 MB', '11 MB'],
-          ['Electron 45', '775 ms', '265 MB', '275 MB'],
+          ['Tardis (packaged)', '369 ms', '89 MB', '10.5 MB'],
+          ['Tardis AppImage', '460 ms', '90 MB', '10.5 MB'],
+          ['Tauri 2.13', '516 ms', '213 MB', '11.1 MB'],
+          ['Electron 45', '450 ms', '225 MB', '275 MB'],
         ],
       },
       {
@@ -226,7 +227,7 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Dependencies',
-        text: 'The 10.1 MB tarball and 10.2 MB AppImage exclude Node. Tauri excludes WebKitGTK in the same way. Electron bundles Chromium and is about 25× larger.',
+        text: 'The 10.5 MB tarball and 10.5 MB AppImage exclude Node. Tauri excludes WebKitGTK in the same way. Electron bundles Chromium and is about 26× larger.',
       },
       { kind: 'h2', text: 'Limits' },
       {
@@ -255,7 +256,7 @@ export const PAGES: Page[] = [
           ['Flexbox / grid', 'supported', 'Taffy 0.16'],
           ['Transforms / fixed', 'supported', 'fixture-checked'],
           ['Sticky', 'partial', 'patched in paint'],
-          ['Forms / input', 'partial', 'no placeholder, IME, selection'],
+          ['Forms / input', 'partial', 'no placeholder; IME/selection wired'],
           ['Images', 'missing', 'not wired'],
           ['Canvas / video', 'missing', 'not wired'],
           ['Accessibility', 'missing', 'AccessKit not wired'],
@@ -266,7 +267,7 @@ export const PAGES: Page[] = [
         kind: 'list',
         items: [
           'Input and textarea placeholders do not paint.',
-          'Text selection, clipboard and IME composition are absent.',
+          'Real IME composition still needs a host pass; rich selection overlays are absent.',
           'No system font fallback: Liberation Sans and Mono are bundled.',
           'No macOS or Windows window yet.',
         ],
@@ -288,8 +289,8 @@ export const PAGES: Page[] = [
       {
         kind: 'list',
         items: [
-          'IME, text selection and clipboard in the native window.',
-          'Wire the editor to real files and measure typing latency against Electron.',
+          'Verify real IME composition and measure editor-specific typing latency.',
+          'Measure editor-specific typing latency and verify IME composition on a real input method.',
           'Build the landing page and this docs site as Tardis apps.',
           'A system package, true cold boot and installer-to-installer sizes.',
           'Images, accessibility and a published CSS support table.',

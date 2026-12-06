@@ -14,18 +14,19 @@ and an input, then 1,000 text rows. Every host renders that exact module.
   paint. Node, the napi addon and winit are part of the measured process.
 - **Tardis (packaged)** is `tardis-pack` output: Vite bundles the app, the runtime
   files and native addon are copied next to it, and a shell launcher runs the
-  app with system Node. The tarball is **10.1 MB** (26 MB unpacked).
+  app with system Node. The tarball is **10.5 MB** (27 MB unpacked).
 - **Tardis (AppImage)** wraps that directory in a single-file portable executable
   using `appimagetool`. It still runs on system Node; FUSE mounts the image.
-  The AppImage is **10.2 MB**.
+  The AppImage is **10.5 MB**.
 - **Electron 45.6.1** loads the Vite production bundle with React DOM in a
   1280×800 `BrowserWindow`, and calls `webContents.capturePage()`.
 - **Tauri 2.13.0** embeds the same bundle at compile time and opens a 1280×800
   window through system **WebKitGTK 2.54.1**. The page calls a `ready` command;
   Rust takes a WebKitGTK snapshot of the visible view and writes it.
 
-All run with `NODE_ENV=production`. Electron gets `--no-sandbox` and
-`app.disableHardwareAcceleration()`. Tauri gets `GDK_BACKEND=x11`,
+All run with `NODE_ENV=production`. Electron is forced onto X11
+(`--ozone-platform=x11` plus an X11 session environment) and its menu bar is
+hidden so its capture is 1280×800. Tauri gets `GDK_BACKEND=x11`,
 `WEBKIT_DISABLE_COMPOSITING_MODE=1` and `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 This host is Xvfb with no usable GPU, and Tardis's window path is CPU-only, so
 this compares CPU rendering on every side.
@@ -40,29 +41,45 @@ ticks instead of calling `requestAnimationFrame`. Capture starts after the gate.
 - **Capture** is spawn to PNG mtime. **Exit** is spawn to process exit.
 - Peak memory samples the whole process tree every 5 ms. `RSS` is the sum of
   `VmRSS`; `PSS` is the sum of `Pss` from `smaps_rollup`. Summed PSS does not
-  double-count shared pages, so it is the fairer figure for multi-process hosts.
+  double-count pages inside the measured tree, but it still depends on what
+  other processes share the same libraries.
 - Host: Linux, Xvfb `:65` at 1400×900, release builds, warm page cache. This is
   not a cold-boot measurement.
-- Run-to-run spread on this host was about ±5% for Electron and Tauri and ±3%
-  for Tardis. Differences smaller than that are noise.
-- Tauri must be built once with `npm run bench:tauri:build`; without the binary
-  the harness skips it. The packaged rows need `npm run bench:pack` and
-  `npm run bench:appimage` (with `appimagetool` on `PATH`).
+- Run-to-run spread was about ±5% for Electron and Tauri and ±3% for Tardis.
+  Differences smaller than that are noise.
+- Tauri must be built once with `npm run bench:tauri:build`; the packaged rows
+  need `npm run bench:pack` and `npm run bench:appimage`.
 
 ## Result on this host (2026-12-06)
 
 | Host | Processes | Capture | Exit | Peak RSS | Peak PSS | PNG |
 |---|---:|---:|---:|---:|---:|---:|
-| Tardis (source) | 1 | **376.8 ms** | **386.8 ms** | **122.7 MB** | **92.1 MB** | 303 KB |
-| Tardis (packaged dist) | 1 | **373.8 ms** | **380.8 ms** | **121.6 MB** | **89.5 MB** | 303 KB |
-| Tardis (AppImage) | 1 | **456.8 ms** | **465.2 ms** | **118.7 MB** | **88.1 MB** | 303 KB |
-| Tauri 2.13 / WebKitGTK 2.54 | 3 | **460.7 ms** | **473.3 ms** | **333.3 MB** | **122.5 MB** | 159 KB |
-| Electron 45.6.1 | 6 | **774.7 ms** | **812.7 ms** | **613.4 MB** | **265.4 MB** | 191 KB |
+| Tardis (source) | 1 | **372.1 ms** | **382.4 ms** | **123.3 MB** | **93.0 MB** | 303 KB |
+| Tardis (packaged dist) | 1 | **369.0 ms** | **379.3 ms** | **121.7 MB** | **89.3 MB** | 303 KB |
+| Tardis (AppImage) | 1 | **460.1 ms** | **467.9 ms** | **120.2 MB** | **90.1 MB** | 303 KB |
+| Electron 45.6.1 | 6 | **450.0 ms** | **475.9 ms** | **497.0 MB** | **225.0 MB** | 136 KB |
+| Tauri 2.13 / WebKitGTK 2.54 | 3 | **516.0 ms** | **523.8 ms** | **334.7 MB** | **212.6 MB** | 159 KB |
 
-The unpacked Tardis app is the fastest at **374 ms**. Wrapping it in an AppImage
-adds about **83 ms** (22%) for the FUSE mount, which puts it essentially level
-with Tauri at **457 ms vs 461 ms**. Electron is **1.7×** slower than Tauri or the
-AppImage and **3×** heavier than Tardis on PSS.
+The unpacked Tardis app is the fastest at **369 ms**, about **18%** faster than
+Electron. Wrapping it in an AppImage adds about **91 ms** for the FUSE mount,
+which lands it at **460 ms** — within noise of Electron's **450 ms** and ahead of
+Tauri's **516 ms**. On this host Electron starts faster than Tauri.
+
+Peak PSS is **89–93 MB** for Tardis, **225 MB** for Electron and **213 MB** for
+Tauri. Tardis uses roughly **40%** of Electron's PSS, not the one-third claimed
+by earlier runs. Tauri and Electron are much closer on memory than their RSS
+figures suggest.
+
+### Correction from the first run
+
+The first Electron numbers (775 ms / 265 MB PSS) were captured while Electron
+selected the host's Wayland session instead of Xvfb, even though `DISPLAY`
+pointed at the benchmark display. Forcing the X11 Ozone backend and hiding the
+menu bar moved Electron to 450 ms / 225 MB PSS and restored a 1280×800 capture.
+The table above replaces those numbers. The earlier Tauri PSS of 123 MB also
+moved to 213 MB after stray WebKit processes were cleaned up; PSS shares pages
+across every process on the machine, so it is not stable across benchmark
+sessions.
 
 ## Distribution size
 
@@ -71,14 +88,14 @@ comparable without the system dependency they assume.
 
 | Host | Artifact | Size | External runtime |
 |---|---|---|---|
-| Tardis | `bench/desktop/pack.tar.gz` | **10.1 MB** (26 MB unpacked) | Node 20+ |
-| Tardis | `bench/desktop/tardis-bench.AppImage` | **10.2 MB** | Node 20+, FUSE |
-| Tauri | release binary | **11 MB** | WebKitGTK 4.1 |
+| Tardis | `bench/desktop/pack.tar.gz` | **10.5 MB** (27 MB unpacked) | Node 20+ |
+| Tardis | `bench/desktop/tardis-bench.AppImage` | **10.5 MB** | Node 20+, FUSE |
+| Tauri | release binary | **11.1 MB** | WebKitGTK 4.1 |
 | Electron | `node_modules/electron/dist` | **275 MB** | none (bundles Chromium) |
 
 Tardis and Tauri land at nearly the same footprint. Tardis depends on the user's
 Node, Tauri on system WebKitGTK, and Electron carries its own browser engine and
-is about 25× larger.
+is about 26× larger.
 
 ## Cold artifact test
 
@@ -88,17 +105,15 @@ libraries stay warm. It isolates how much the app's own files cost.
 
 | Host | Warm | Cold app files | Delta |
 |---|---:|---:|---:|
-| Tardis (source) | 376.8 ms | 426.2 ms | +49.4 ms |
-| Tardis (packaged dist) | 373.8 ms | 395.2 ms | +21.4 ms |
-| Tardis (AppImage) | 456.8 ms | 478.2 ms | +21.4 ms |
-| Tauri | 460.7 ms | 500.2 ms | +39.5 ms |
-| Electron | 774.7 ms | 922.2 ms | +147.5 ms |
+| Tardis (source) | 372.1 ms | 405.7 ms | +33.6 ms |
+| Tardis (packaged dist) | 369.0 ms | 406.6 ms | +37.6 ms |
+| Tardis (AppImage) | 460.1 ms | 467.6 ms | +7.5 ms |
+| Electron | 450.0 ms | 576.6 ms | +126.6 ms |
+| Tauri | 516.0 ms | 511.6 ms | −4.4 ms (noise) |
 
 Cold figures are 3-run medians; warm figures are 5-run medians. The cold medians
-varied by roughly ±5–10%, so treat the deltas as directional. A true cold boot
-needs `drop_caches` or a reboot, and this host does not grant either. AppImage is
-still within 22 ms of Tauri after eviction; its mount overhead dominates the
-change, not the file reads.
+varied by roughly ±5–10%, so treat deltas as directional. A true cold boot needs
+`drop_caches` or a reboot, and this host does not grant either.
 
 ## Losses and caveats
 
@@ -113,14 +128,12 @@ change, not the file reads.
 - **Tauri uses the system webview.** Its rendering, startup and memory depend on
   the installed WebKitGTK version, unlike Electron's bundled Chromium.
 - **AppImage needs FUSE.** Without it the fallback is
-  `--appimage-extract-and-run`, which is slower and not measured here. An
-  AppImage is a portable executable, not a system package: no menu entry or
-  dependency resolution.
-- **Tardis needs Node 20+.** The 10.1/10.2 MB figures exclude Node.
-- **Electron's 275 MB is a raw runtime directory**, not an installer. A packaged
-  Electron app would compress it, but the engine is still bundled.
-- **RSS overcounts shared pages.** Tauri's summed RSS (333 MB) is much further
-  from its PSS (123 MB) than Electron's. Use PSS for cross-host comparison.
+  `--appimage-extract-and-run`, which is slower and not measured here.
+- **Tardis needs Node 20+.** The 10.5 MB figures exclude Node.
+- **Electron's 275 MB is a raw runtime directory**, not an installer.
+- **PSS is not perfectly portable.** It is shared-page sensitive; the Tauri and
+  Electron numbers moved when stray processes were cleaned up. Use RSS for size
+  and PSS only as a rough cross-host signal.
 - **PNG size is not quality.** Different rasterizers encode different bytes; a
   smaller PNG does not mean a better frame.
 

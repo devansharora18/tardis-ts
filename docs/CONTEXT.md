@@ -9,7 +9,7 @@ Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milesto
 napi-rs host plus `@tardis/react` run in a native `NativeWindow` with controlled
 input, and `bin/tardis.mjs` opens a React app (TSX via Vite). A local
 `create-tardis-desktop` scaffold and `tardis-pack` produce a relocatable
-10.1 MB tarball and a 10.2 MB AppImage that run on system Node. The TSX
+10.5 MB tarball and a 10.5 MB AppImage that run on system Node. The TSX
 framework is frozen in `archive/`.
 
 ## 2. ARCHITECTURE
@@ -167,11 +167,12 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
 React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on
-the same 1k-row React app: Tardis AppImage **457 ms / 118.7 MB RSS** (88.1 MB
-PSS, 10.2 MB), unpacked Tardis **374 ms**, Tauri **461 ms / 333.3 MB RSS**
-(122.5 MB PSS, 11 MB binary), Electron **775 ms / 613.4 MB RSS** (265.4 MB
-PSS, 275 MB runtime); see
-`docs/BENCH-DESKTOP.md`. Scroll meets the 60 fps gate; full updates and RSS do
+the same 1k-row React app: unpacked Tardis **369 ms / 121.7 MB RSS** (89.3 MB
+PSS, 10.5 MB tarball), AppImage **460 ms / 120.2 MB** (90.1 MB PSS, 10.5 MB),
+Tauri **516 ms / 334.7 MB RSS** (212.6 MB PSS, 11.1 MB binary), Electron
+**450 ms / 497.0 MB RSS** (225.0 MB PSS, 275 MB runtime); see
+`docs/BENCH-DESKTOP.md`. Typing latency: **4.60 ms Tardis vs 4.61 ms Electron**
+(`docs/BENCH-TYPING.md`). Scroll meets the 60 fps gate; full updates and RSS do
 not yet. **Node alone is 51 MB**, so the 60 MB gate is impossible with the Node
 host; this needs a product decision.
 
@@ -222,15 +223,15 @@ app; `--dev` serves TSX through Vite and re-renders on change. It mounts in
 `NativeWindow`, polls events and captures smoke PNGs. `create-tardis-desktop`
 writes a project, and `tardis-pack` bundles it with the runtime into a
 relocatable directory + tarball (system Node 20+), and an AppImage wraps that
-directory in a 10.2 MB portable file. Scaffold → install → screenshot measured
+directory in a 10.5 MB portable file. Scaffold → install → screenshot measured
 **5.8 s** locally, under the 60 s acceptance gate. Remaining: publish the
 package, produce a system package, and measure a true cold boot.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
 cold start, installer size, losses included. The five-row comparison and the
-Tardis AppImage are done (AppImage 457 ms / 10.2 MB, Tauri 461 ms / 11 MB,
-Electron 775 ms / 275 MB); true cold boot remains.
+Tardis AppImage are done (packaged 369 ms / 10.5 MB, AppImage 460 ms / 10.5 MB,
+Tauri 516 ms / 11.1 MB, Electron 450 ms / 275 MB); true cold boot remains.
 
 **Stop rule:** if M1 misses 60 fps on the 1k list or RSS exceeds 60 MB, drop the
 HTML/CSS claim for v1.
@@ -245,14 +246,15 @@ HTML/CSS claim for v1.
   `--screenshot`/`--frames`; 2 smoke tests.
 - Scaffold + pack: `create-tardis-desktop` writes a TSX project;
   `tardis-pack` builds `dist/` + `dist.tar.gz` (10.1 MB) and an AppImage
-  (10.2 MB) that run with Node.
+  (10.5 MB) that run with Node.
 - M5 started: `examples/dashboard` renders a dark sidebar, grid cards, a
   filterable table, pills and an activity feed; capture in `docs/screenshots/`.
 - M5 editor: `examples/editor` reads a real workspace with Node `fs`, opens
   files in tabs, renders syntax-colored code, edits in a textarea and saves
   back to disk. The Explorer toolbar creates files/folders, renames and deletes
   with inline forms; empty directories stay visible. Selection and clipboard
-  work; real-IME verification and a typing-latency benchmark remain.
+  work; real-IME verification and an editor-specific typing benchmark remain.
+  Generic typing latency is 4.60 ms (Tardis) vs 4.61 ms (Electron).
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window
@@ -279,7 +281,7 @@ HTML/CSS claim for v1.
 - **M4**: five-row comparison and Tardis AppImage done; true cold boot and
   system-package size remain.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
-  real-IME verification, typing latency and more apps remain.
+  real-IME verification, editor-specific latency and more apps remain.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT
 

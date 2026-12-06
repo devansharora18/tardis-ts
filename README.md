@@ -8,7 +8,7 @@ Status: **M0 renderer complete; M1 interactive, M2 scaffold and packaging
 started.** React runs in a native window with controlled input, selection,
 clipboard and winit IME. `npm run desktop` opens an app, and
 `create-tardis-desktop` writes a project that can be packed into a 10.1 MB
-tarball or a 10.2 MB AppImage and run on system Node. Real-IME testing, a true
+tarball or a 10.5 MB AppImage and run on system Node. Real-IME testing, a true
 cold boot and system packages are ahead. The old TSX framework is frozen in
 [`archive/`](archive/README.md).
 
@@ -164,6 +164,7 @@ packages/create-tardis-desktop/  scaffold CLI
 bin/tardis.mjs              desktop runner: node app.mjs
 bin/tardis-pack.mjs         packaged app builder (system Node)
 bench/desktop/              shared app + Vite/Electron/Tauri/packaged hosts
+bench/typing/               typing-latency app + Electron host
 examples/native-react/      first React desktop example
 examples/dashboard/         dashboard example (grid, table, state)
 examples/editor/            VS Code-like shell + editable buffer
@@ -184,10 +185,12 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
 full React update**, and **131.9 MB RSS**; see
 [`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The desktop comparison on the
-same 1k-row React app: Tardis AppImage **457 ms / 118.7 MB RSS** and **10.2 MB**, Tauri **461 ms /
-333.3 MB** and an **11 MB binary**, Electron **775 ms / 613.4 MB** and a
-**275 MB runtime**; see
-[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Scroll meets the gate; full
+same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
+**10.5 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
+Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
+[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **4.60 ms**
+on Tardis and **4.61 ms** on Electron in the external X11 harness
+([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). Scroll meets the gate; full
 updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
 with the Node host as designed.
 

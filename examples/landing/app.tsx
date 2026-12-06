@@ -5,9 +5,9 @@ const LINE = '#20302a'
 const MUTED = '#9fb3aa'
 
 const METRICS = [
-  { label: 'AppImage', value: '10.2 MB', note: 'Node 20+ · no Chromium' },
-  { label: 'Startup', value: '457 ms', note: 'vs 775 ms Electron' },
-  { label: 'Peak PSS', value: '88 MB', note: 'vs 265 MB Electron' },
+  { label: 'AppImage', value: '10.5 MB', note: 'Node 20+ · no Chromium' },
+  { label: 'Startup', value: '369 ms', note: 'vs 450 ms Electron' },
+  { label: 'Peak PSS', value: '89 MB', note: 'vs 225 MB Electron' },
 ]
 
 const FEATURES = [
@@ -29,9 +29,9 @@ const FEATURES = [
 ]
 
 const BARS = [
-  { name: 'Tardis', ms: 457, pss: '88 MB', width: '59%' },
-  { name: 'Tauri', ms: 461, pss: '123 MB', width: '60%' },
-  { name: 'Electron', ms: 775, pss: '265 MB', width: '100%' },
+  { name: 'Tardis', ms: 369, pss: '89 MB', width: '72%' },
+  { name: 'Tauri', ms: 516, pss: '213 MB', width: '100%' },
+  { name: 'Electron', ms: 450, pss: '225 MB', width: '87%' },
 ]
 
 function WindowMock() {
@@ -160,7 +160,7 @@ export default function Landing() {
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20, marginBottom: 26 }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 10.5, letterSpacing: '0.14em', color: '#0f766e', marginBottom: 8 }}>THE HONEST BENCHMARK</div>
-              <h2 style={{ margin: 0, fontSize: 32, letterSpacing: '-0.025em' }}>Half the startup. A third of the memory.</h2>
+              <h2 style={{ margin: 0, fontSize: 32, letterSpacing: '-0.025em' }}>A fifth faster. Less than half the memory.</h2>
               <p style={{ margin: '8px 0 0', maxWidth: 620, fontSize: 13.5, color: '#6f6a5f', lineHeight: 1.6 }}>
                 Same 1,000-row React app, same PNG capture, five runs, warm cache, CPU rendering on Xvfb. Tardis is the least compatible host, and this is a simple app.
               </p>
@@ -181,7 +181,7 @@ export default function Landing() {
           <div style={{ display: 'flex', gap: 24, marginTop: 16, fontSize: 11, color: '#8a8377' }}>
             <span>1k-row scroll 122 fps</span>
             <span>full React update 47 ms</span>
-            <span>AppImage 10.2 MB</span>
+            <span>AppImage 10.5 MB</span>
             <span>Tauri 11 MB</span>
             <span>Electron 275 MB</span>
           </div>
@@ -196,7 +196,7 @@ export default function Landing() {
             <p style={{ margin: '10px 0 16px', maxWidth: 460, fontSize: 13.5, color: MUTED, lineHeight: 1.65 }}>
               The runner imports your component, mounts it in the native window and polls real pointer and keyboard events. No bundler requirement in development; Vite handles TSX when you want it.
             </p>
-            {['Controlled inputs and click state', 'Vite dev loop with hot re-render', 'Package to a 10.2 MB AppImage'].map((item) => (
+            {['Controlled inputs and click state', 'Vite dev loop with hot re-render', 'Package to a 10.5 MB AppImage'].map((item) => (
               <div key={item} style={{ display: 'flex', gap: 8, fontSize: 12.5, color: '#d7e5df', marginBottom: 7 }}>
                 <span style={{ color: ACCENT }}>+</span><span>{item}</span>
               </div>
