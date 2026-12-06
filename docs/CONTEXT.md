@@ -247,9 +247,10 @@ HTML/CSS claim for v1.
   (10.2 MB) that run with Node.
 - M5 started: `examples/dashboard` renders a dark sidebar, grid cards, a
   filterable table, pills and an activity feed; capture in `docs/screenshots/`.
-- M5 editor shell: `examples/editor` has a file tree, tabs, syntax-colored code,
-  a minimap, terminal prompt and status bar; EDIT swaps in a real textarea.
-  Selection/IME, file IO and a benchmark remain.
+- M5 editor: `examples/editor` reads a real workspace with Node `fs`, opens
+  files in tabs, renders syntax-colored code, edits in a textarea and saves
+  back to disk (`--watch-ignore` prevents the Vite loop). Selection/IME and a
+  typing-latency benchmark remain.
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window

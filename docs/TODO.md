@@ -82,9 +82,9 @@ After the benchmark, build a library of real apps on the runtime, not toy
 fixtures:
 
 - Dashboard example done (`examples/dashboard`, capture committed).
-- **VS Code-like editor**: shell done at `examples/editor` (file tree, tabs,
-  syntax colors, minimap, textarea edit mode). Remaining: real file IO, IME and
-  selection, then typing-latency measurements against Electron.
+- **VS Code-like editor**: real file IO done at `examples/editor` (tree, tabs,
+  syntax colors, minimap, edit + save). Remaining: IME/selection, create/rename
+  files, then typing-latency measurements against Electron.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).

@@ -118,9 +118,10 @@ npm run example:dashboard
 
 ![Tardis editor](docs/screenshots/editor.png)
 
-A VS Code-like shell with a file tree, tabs, syntax-colored code, a minimap,
-a terminal prompt and a status bar. The **EDIT** button switches the active
-buffer to a real multiline textarea; monospace text is bundled with the
+A VS Code-like editor with a real file tree, tabs, syntax-colored code, a
+minimap, terminal prompt and status bar. Files are read from
+`examples/editor/workspace`; **EDIT** switches to a multiline textarea and
+**SAVE** writes the buffer back to disk. Monospace text is bundled with the
 runtime.
 
 ```sh
