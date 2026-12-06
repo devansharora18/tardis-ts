@@ -26,6 +26,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - Function components with destructured props and `children`, inlined at build time.
 - Component `useState` with unique slots for static instances, plus per-row
   keyed state inside `.map` when the row has a `key` or an index parameter.
+- `useEffect` with dependency arrays and setter-based bodies, in App, components
+  and stateful keyed rows.
 - `useState` with number, string, boolean, string-array or object-array literals.
 - `.map` over a state string/object array or a literal array, rendered as a
   native list; supports `(item, index)` and `.field` access, plus filtering.
@@ -33,7 +35,6 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
   `items.slice(start, end)` updates.
 - Derived locals such as `const done = tasks.filter(...)` in App and components;
   local lists can be mapped and used in handlers.
-- `useEffect` with dependency arrays and setter-based bodies, in App and components.
 - `useMemo` as a pure derived local (recomputed each render; no cache).
 - JSX intrinsic elements and fragments.
 - Text interpolation, conditional and binary expressions.
@@ -45,8 +46,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
 ## Not supported yet
 
-- `useEffect` inside lists or conditionals, and `useState` inside conditionals;
-  context, refs, portals.
+- Hooks inside conditionals; `useEffect` in stateless components inside keyed
+  rows; effect cleanup; context, refs, portals.
 - `map` over runtime arrays, template literals, async code, npm imports.
 - Dynamic style values, rich event objects, conditional fragments with multiple
   children.

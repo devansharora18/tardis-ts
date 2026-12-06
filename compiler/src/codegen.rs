@@ -18,31 +18,33 @@ pub fn generate(app: &AppModel) -> String {
             initial_rust(state)
         ));
     }
+    for local in &app.locals {
+        let value = strip_parens(&local.expr, expr_rust(&local.expr, &app.states, None));
+        output.push_str(&format!("    let {} = {};\n", local.name, value));
+    }
     for effect in &app.effects {
-        let deps = effect
-            .deps
-            .iter()
-            .map(|dependency| {
-                format!(
-                    "format!(\"{{:?}}\", {})",
-                    expr_rust(dependency, &app.states, None)
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(", ");
+        let deps = effect_deps_rust(&effect.deps, &app.states);
         output.push_str(&format!(
             "    cx.use_effect(vec![{deps}], {});\n",
             handler_rust(&effect.handler, &app.states, false)
         ));
     }
-    for local in &app.locals {
-        let value = strip_parens(&local.expr, expr_rust(&local.expr, &app.states, None));
-        output.push_str(&format!("    let {} = {};\n", local.name, value));
-    }
     output.push_str("    ");
     output.push_str(&element_rust(&app.root, &app.states));
     output.push_str("\n}\n");
     output
+}
+
+fn effect_deps_rust(deps: &[Expr], states: &[StateModel]) -> String {
+    deps.iter()
+        .map(|dependency| {
+            format!(
+                "format!(\"{{:?}}\", {})",
+                expr_rust(dependency, states, None)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn initial_rust(state: &StateModel) -> String {
@@ -90,6 +92,15 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
             "let {} = {}; ",
             local.name,
             strip_parens(&local.expr, expr_rust(&local.expr, states, None))
+        ));
+    }
+    for effect in &element.keyed_effects {
+        lets.push_str(&format!(
+            "cx.use_effect_keyed(format!(\"{}:{{:?}}\", {}), vec![{}], {}); ",
+            effect.prefix,
+            expr_rust(&effect.key, states, None),
+            effect_deps_rust(&effect.deps, states),
+            handler_rust(&effect.handler, states, false)
         ));
     }
     if lets.is_empty() {

@@ -219,3 +219,21 @@ fn stateful_rows_compile_to_keyed_state() {
     assert!(rust.contains("row0_count:"));
     assert!(!rust.contains("let row0_count = cx.use_state("));
 }
+
+#[test]
+fn stateful_rows_compile_to_keyed_effects() {
+    let source = include_str!("../fixtures/keyed-rows.tsx");
+    let app = parse::compile(source).expect("parse keyed effects");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("use_effect_keyed"));
+    assert!(rust.contains("row0.effect0"));
+}
+
+#[test]
+fn app_effects_can_depend_on_locals() {
+    let source = include_str!("../fixtures/effect-local-deps.tsx");
+    let app = parse::compile(source).expect("parse local effect deps");
+    let rust = codegen::generate(&app);
+    assert!(rust.find("let doubled").unwrap() < rust.find("use_effect").unwrap());
+    assert!(rust.contains("__doubled"));
+}

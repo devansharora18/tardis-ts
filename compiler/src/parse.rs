@@ -9,7 +9,8 @@ use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::model::{
     expr_type, AppModel, ArrayItem, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr,
-    HandlerModel, KeyedStateModel, LocalModel, StateModel, StyleModel, StylePart, ValueType,
+    HandlerModel, KeyedEffectModel, KeyedStateModel, LocalModel, StateModel, StyleModel, StylePart,
+    ValueType,
 };
 
 pub fn compile(source: &str) -> Result<AppModel, String> {
@@ -79,7 +80,7 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         in_conditional: false,
         instance_key: None,
     };
-    parse_effects(&body.statements, &lower)?;
+    parse_effects(&body.statements, &lower, None, None, &mut Vec::new())?;
     let root = parse_return(&body.statements, &lower)?;
     let effects = shared.effects.borrow().clone();
     let states = shared.states.into_inner();
@@ -255,7 +256,13 @@ fn binding_name(pattern: Option<&BindingPattern>) -> Result<String, String> {
     Ok(identifier.name.to_string())
 }
 
-fn parse_effects(statements: &[Statement], lower: &Lower) -> Result<(), String> {
+fn parse_effects(
+    statements: &[Statement],
+    lower: &Lower,
+    keyed: Option<&Expr>,
+    prefix: Option<&str>,
+    keyed_effects: &mut Vec<KeyedEffectModel>,
+) -> Result<(), String> {
     for statement in statements {
         let Statement::ExpressionStatement(statement) = statement else {
             continue;
@@ -285,10 +292,21 @@ fn parse_effects(statements: &[Statement], lower: &Lower) -> Result<(), String> 
                 .ok_or("unsupported useEffect dependency")?;
             dependencies.push(lower_expression(expression, lower, None)?);
         }
-        lower.shared.effects.borrow_mut().push(EffectModel {
-            deps: dependencies,
-            handler: lower_effect_handler(arrow, lower)?,
-        });
+        let handler = lower_effect_handler(arrow, lower)?;
+        if let (Some(key), Some(prefix)) = (keyed, prefix) {
+            let index = keyed_effects.len();
+            keyed_effects.push(KeyedEffectModel {
+                prefix: format!("{prefix}.effect{index}"),
+                key: key.clone(),
+                deps: dependencies,
+                handler,
+            });
+        } else {
+            lower.shared.effects.borrow_mut().push(EffectModel {
+                deps: dependencies,
+                handler,
+            });
+        }
     }
     Ok(())
 }
@@ -412,6 +430,7 @@ fn lower_element(element: &JSXElement, lower: &Lower) -> Result<ElementModel, St
         input,
         locals: Vec::new(),
         keyed_states: Vec::new(),
+        keyed_effects: Vec::new(),
     })
 }
 
@@ -499,11 +518,6 @@ fn expand_component(
                 "<{name}> uses hooks and cannot be rendered inside a conditional yet"
             ));
         }
-        if has_effect && lower.in_list {
-            return Err(format!(
-                "<{name}> uses useEffect and cannot be rendered inside a list yet"
-            ));
-        }
         if lower.in_list && lower.instance_key.is_none() {
             return Err(format!(
                 "<{name}> uses hooks inside a list; give the row a key prop or an index parameter"
@@ -525,6 +539,7 @@ fn expand_component(
         };
         let mut component_setters = lower.setters.clone();
         let mut keyed_states = Vec::new();
+        let mut keyed_effects = Vec::new();
         let added = parse_state_declarations(
             &body.statements,
             &prop_lower,
@@ -569,15 +584,27 @@ fn expand_component(
             in_conditional: false,
             instance_key: lower.instance_key.clone(),
         };
-        parse_effects(&body.statements, &nested)?;
+        parse_effects(
+            &body.statements,
+            &nested,
+            lower.instance_key.as_ref(),
+            Some(&prefix),
+            &mut keyed_effects,
+        )?;
         let mut root = parse_return(&body.statements, &nested)?;
         root.locals = locals;
         root.keyed_states = keyed_states;
+        root.keyed_effects = keyed_effects;
         Ok(root)
     } else {
         if has_effect && (lower.in_list || lower.in_conditional) {
             return Err(format!(
                 "<{name}> uses useEffect and cannot be rendered inside a list or conditional yet"
+            ));
+        }
+        if has_effect && lower.instance_key.is_some() {
+            return Err(format!(
+                "<{name}> uses useEffect inside a keyed row; move the effect into a stateful component"
             ));
         }
         let nested = Lower {
@@ -611,7 +638,7 @@ fn expand_component(
             in_conditional: false,
             instance_key: lower.instance_key.clone(),
         };
-        parse_effects(&body.statements, &nested)?;
+        parse_effects(&body.statements, &nested, None, None, &mut Vec::new())?;
         let mut root = parse_return(&body.statements, &nested)?;
         root.locals = locals;
         Ok(root)

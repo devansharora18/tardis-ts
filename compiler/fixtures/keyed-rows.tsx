@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 function Row({ label }: { label: string }) {
   const [count, setCount] = useState(0)
   const [picked, setPicked] = useState('none')
+  const [seen, setSeen] = useState(false)
+  useEffect(() => setSeen(true), [])
   return (
     <div style={{ display: 'flex', gap: 8, padding: 6 }}>
       <span>{label}</span>
@@ -10,6 +12,7 @@ function Row({ label }: { label: string }) {
       <span>{count}</span>
       <button onClick={() => setPicked(label)}>{label}?</button>
       <span>{picked}</span>
+      <span>{seen ? 'seen' : 'new'}</span>
     </div>
   )
 }

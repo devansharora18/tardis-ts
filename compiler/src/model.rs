@@ -85,6 +85,14 @@ pub struct KeyedStateModel {
 }
 
 #[derive(Clone, Debug)]
+pub struct KeyedEffectModel {
+    pub prefix: String,
+    pub key: Expr,
+    pub deps: Vec<Expr>,
+    pub handler: HandlerModel,
+}
+
+#[derive(Clone, Debug)]
 pub struct HandlerModel {
     pub signal: String,
     pub value: Expr,
@@ -112,6 +120,7 @@ pub struct ElementModel {
     pub input: Option<HandlerModel>,
     pub locals: Vec<LocalModel>,
     pub keyed_states: Vec<KeyedStateModel>,
+    pub keyed_effects: Vec<KeyedEffectModel>,
 }
 
 #[derive(Clone, Debug)]

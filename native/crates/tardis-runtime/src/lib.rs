@@ -17,12 +17,12 @@ pub struct Context {
     states: Vec<Box<dyn Any>>,
     next: usize,
     effect_deps: Vec<Option<Vec<String>>>,
-    effects: Vec<Box<dyn FnOnce()>>,
+    effects: RefCell<Vec<Box<dyn FnOnce()>>>,
     next_effect: usize,
     keyed_states: RefCell<HashMap<String, Box<dyn Any>>>,
     seen_states: RefCell<HashSet<String>>,
-    keyed_effect_deps: HashMap<String, Vec<String>>,
-    seen_effects: HashSet<String>,
+    keyed_effect_deps: RefCell<HashMap<String, Vec<String>>>,
+    seen_effects: RefCell<HashSet<String>>,
     dirty: Rc<Cell<bool>>,
 }
 
@@ -38,12 +38,12 @@ impl Context {
             states: Vec::new(),
             next: 0,
             effect_deps: Vec::new(),
-            effects: Vec::new(),
+            effects: RefCell::new(Vec::new()),
             next_effect: 0,
             keyed_states: RefCell::new(HashMap::new()),
             seen_states: RefCell::new(HashSet::new()),
-            keyed_effect_deps: HashMap::new(),
-            seen_effects: HashSet::new(),
+            keyed_effect_deps: RefCell::new(HashMap::new()),
+            seen_effects: RefCell::new(HashSet::new()),
             dirty: Rc::new(Cell::new(false)),
         }
     }
@@ -52,7 +52,7 @@ impl Context {
         self.next = 0;
         self.next_effect = 0;
         self.seen_states.get_mut().clear();
-        self.seen_effects.clear();
+        self.seen_effects.get_mut().clear();
         self.dirty.set(false);
     }
 
@@ -61,8 +61,10 @@ impl Context {
         self.keyed_states
             .get_mut()
             .retain(|key, _| seen_states.contains(key));
+        let seen_effects = self.seen_effects.borrow();
         self.keyed_effect_deps
-            .retain(|key, _| self.seen_effects.contains(key));
+            .get_mut()
+            .retain(|key, _| seen_effects.contains(key));
     }
 
     pub fn use_state_keyed<T: Clone + 'static>(&self, key: String, initial: T) -> Signal<T> {
@@ -80,15 +82,16 @@ impl Context {
     }
 
     pub fn use_effect_keyed(
-        &mut self,
+        &self,
         key: String,
         deps: Vec<String>,
         callback: impl FnOnce() + 'static,
     ) {
-        self.seen_effects.insert(key.clone());
-        if self.keyed_effect_deps.get(&key) != Some(&deps) {
-            self.keyed_effect_deps.insert(key, deps);
-            self.effects.push(Box::new(callback));
+        self.seen_effects.borrow_mut().insert(key.clone());
+        let mut keyed_deps = self.keyed_effect_deps.borrow_mut();
+        if keyed_deps.get(&key) != Some(&deps) {
+            keyed_deps.insert(key, deps);
+            self.effects.borrow_mut().push(Box::new(callback));
         }
     }
 
@@ -100,12 +103,12 @@ impl Context {
         }
         if self.effect_deps[index].as_ref() != Some(&deps) {
             self.effect_deps[index] = Some(deps);
-            self.effects.push(Box::new(callback));
+            self.effects.borrow_mut().push(Box::new(callback));
         }
     }
 
     pub fn run_effects(&mut self) -> bool {
-        let effects = std::mem::take(&mut self.effects);
+        let effects = std::mem::take(self.effects.get_mut());
         for effect in effects {
             effect();
         }
@@ -688,6 +691,29 @@ mod tests {
         let _ = context.use_state(0i64);
         context.use_effect(vec![], || {});
         assert!(!context.run_effects());
+    }
+
+    #[test]
+    fn keyed_effect_runs_once_per_key_and_prunes() {
+        let mut context = Context::new();
+        context.begin_render();
+        let signal = context.use_state_keyed("row:a".into(), 0i64);
+        let update = signal.clone();
+        context.use_effect_keyed("effect:a".into(), vec![], move || update.set(1));
+        context.finish_render();
+        assert!(context.run_effects());
+        assert_eq!(signal.get(), 1);
+
+        context.begin_render();
+        let same = context.use_state_keyed("row:a".into(), 0i64);
+        let update = same.clone();
+        context.use_effect_keyed("effect:a".into(), vec![], move || update.set(2));
+        context.finish_render();
+        assert!(!context.run_effects());
+
+        context.begin_render();
+        context.finish_render();
+        assert!(!context.keyed_effect_deps.borrow().contains_key("effect:a"));
     }
 
     #[test]
