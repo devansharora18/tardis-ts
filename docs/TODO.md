@@ -20,6 +20,19 @@ cd native && cargo run -p blitz-spike -- --gpu grid-basic
 
 Keep `anyrender_vello_cpu` as the headless/fallback path.
 
+## Editor and input
+
+- File-tree clicks, full-window EDIT, typing and SAVE are verified end to end
+  with real XTEST input on Xvfb.
+- Clicks now prefer the smallest React handle rect and wake the Node event loop;
+  programmatic clicks use the same fallback.
+- Touch events map to pointer down/move/up and a click on touch start, at scale
+  factor 1.
+- **Open:** live HiDPI paint (scale 2) is black for the editor window while the
+  document capture is crisp. Dashboard and simple windows paint at 2x. A real
+  presentation/redraw fix is needed before claiming HiDPI support; touch
+  coordinates also need the same scale handling.
+
 ## RUN ON HOST — window smoke
 
 The M0 window resizes and handles wheel scrolling. The native `--interactive`

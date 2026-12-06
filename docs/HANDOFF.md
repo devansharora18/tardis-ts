@@ -101,6 +101,9 @@ fixture facts and next work.
   rerun and on unmount; verified by the `Panel` fixture.
 - Negative slice indexes — done — `slice(0, -1)`, `slice(-2)` and `slice()`
   follow JS semantics; verified by the slice fixture.
+- Editor input — done — file-tree clicks, full-window EDIT, typing and SAVE
+  verified with real XTEST; hit testing prefers the smallest React rect; clicks
+  wake the Node event loop. Touch events map to pointer/click at scale 1.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron
