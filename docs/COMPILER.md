@@ -50,7 +50,7 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
   components.
 - No `useMemo`, context, refs, Suspense or portals.
 - Lists only from `Array.from({ length }, ...)`, not runtime `map`.
-- Conditional JSX works for single elements, not multi-child fragments.
+- Conditional JSX and text work; multi-child conditional fragments do not.
 - No npm or arbitrary JavaScript at runtime.
 - No source maps, incremental compilation or hot reload.
 - Generated Cargo projects reference the runtime by absolute path; this is a
