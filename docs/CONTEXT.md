@@ -171,7 +171,7 @@ the same 1k-row React app: unpacked Tardis **369 ms / 121.7 MB RSS** (89.3 MB
 PSS, 10.9 MB tarball), AppImage **460 ms / 120.2 MB** (90.1 MB PSS, 10.9 MB),
 Tauri **516 ms / 334.7 MB RSS** (212.6 MB PSS, 11.1 MB binary), Electron
 **450 ms / 497.0 MB RSS** (225.0 MB PSS, 275 MB runtime); see
-`docs/BENCH-DESKTOP.md`. Typing latency: **8.60 ms Tardis vs 4.68 ms Electron**
+`docs/BENCH-DESKTOP.md`. Typing latency: **6.99 ms Tardis vs 4.72 ms Electron**
 (`docs/BENCH-TYPING.md`). Scroll meets the 60 fps gate; full updates and RSS do
 not yet. **Node alone is 51 MB**, so the 60 MB gate is impossible with the Node
 host; this needs a product decision.
@@ -254,7 +254,7 @@ HTML/CSS claim for v1.
   back to disk. The Explorer toolbar creates files/folders, renames and deletes
   with inline forms; empty directories stay visible. Selection and clipboard
   work; real-IME verification and more examples remain. Generic typing is
-  8.60 ms vs 4.68 ms on Electron; the shared editor is 9.50 vs 6.68 ms.
+  6.99 ms vs 4.72 ms on Electron; the shared editor is 9.50 vs 6.68 ms.
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window

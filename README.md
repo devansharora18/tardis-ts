@@ -253,7 +253,7 @@ full React update**, and **131.9 MB RSS**; see
 same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
 **10.9 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
 Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
-[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **8.60 ms** on Tardis and **4.68 ms** on Electron in the external X11
+[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **6.99 ms** on Tardis and **4.72 ms** on Electron in the external X11
 harness ([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). The same editor UI on both
 shells: Tardis **374 ms / 116 MB RSS**, Electron **530 ms / 481 MB**; editor
 typing is **9.50 ms** vs **6.68 ms** ([`docs/BENCH-EDITOR.md`](docs/BENCH-EDITOR.md)).

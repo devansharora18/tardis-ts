@@ -17,7 +17,7 @@ false positive.
 
 ## Method
 
-- Xvfb `:66`, 1400×900. Electron is forced onto X11 with
+- Xvfb `:67`, 1400×900. Electron is forced onto X11 with
   `--ozone-platform=x11` and an X11 session environment; its menu bar is hidden.
 - The harness focuses the textarea, injects three warm-up keys, then measures
   **30 keys per round × 5 rounds**. Each round starts a fresh app process.
@@ -31,22 +31,28 @@ false positive.
 
 | Host | Median | p95 | Per-round medians |
 |---|---:|---:|---|
-| Tardis | **8.60 ms** | **10.02 ms** | 8.42, 8.82, 8.66, 8.50, 8.26 |
-| Electron 45.6.1 | **4.68 ms** | **5.68 ms** | 4.63, 4.63, 4.75, 4.79, 4.44 |
+| Tardis | **6.99 ms** | **8.67 ms** | 7.03, 7.00, 6.72, 7.05, 7.05 |
+| Electron 45.6.1 | **4.72 ms** | **5.77 ms** | 4.65, 4.88, 5.17, 4.36, 4.62 |
 
 All 150 samples per host were detected; none missed.
 
-**Electron is about 1.8× faster on this workload.** Tardis still lands under a
-16.7 ms frame, but its key → status update is slower. The earlier 4.60 vs
-4.61 ms table was measured before live redraws resolved pending layout; it was
-paint without the React status update and is retired. After the layout fix, the
-gap is real and repeatable.
+**Tardis improved from 8.60 ms to 6.99 ms** after native input events started
+waking JavaScript directly instead of waiting for the 16 ms poll timer. It is
+now about 1.5× slower than Electron on this status-line surface, down from 1.8×.
+Tardis still lands under a 16.7 ms frame; the remaining gap is mostly X11 event
+delivery and present, not React.
+
+The earlier 4.60 vs 4.61 ms table was measured before live redraws resolved
+pending layout; it was paint without the React status update and is retired.
 
 ## Caveats
 
 - **The harness has a floor.** XTEST delivery, the X server round trip and the
   polling loop cost several milliseconds. A difference below roughly 0.5 ms is
   not resolvable here.
+- **What the 7 ms contains.** A trace on this host measured ~0.2 ms from key
+  event to JS wake, ~0.5–1 ms in React, ~1.5 ms in paint and ~1.3–2.5 ms in
+  present. The rest is X11 delivery and harness polling.
 - **Xvfb is not a display compositor benchmark.** There is no physical display,
   vsync or GPU compositor. The same setup is used for both hosts, but the
   absolute numbers would change on a real desktop.
@@ -80,5 +86,5 @@ The shared editor UI now runs on both shells; the full table is in
 | Electron | **6.68 ms** | **7.84 ms** |
 
 Electron is about 30% faster on the editor's glyph path. The generic status
-benchmark stays at 8.60 vs 4.68 ms because it samples a different surface
+benchmark improved to 6.99 vs 4.72 ms because it samples a different surface
 (React status text), not the textarea glyph.

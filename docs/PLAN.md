@@ -45,7 +45,7 @@
 - React 1k-row: **8.21 ms scroll (122 fps)**, 47.03 ms full update, 131.9 MB
   RSS. Desktop comparison: packaged Tardis **369 ms / 121.7 MB RSS** (10.9 MB),
   Tauri **516 ms / 334.7 MB** (11.1 MB), Electron **450 ms / 497.0 MB**
-  (275 MB) on the same app (`BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms
+  (275 MB) on the same app (`BENCH-DESKTOP.md`). Typing: 6.99 vs 4.72 ms
   (`BENCH-TYPING.md`).
   Scroll passes 60 fps; full update and RSS do not yet. Node alone is 51 MB, so
   the 60 MB gate is impossible with the Node host.

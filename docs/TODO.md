@@ -76,7 +76,7 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   10.9 MB), AppImage **460 ms / 120.2 MB** (10.9 MB), Tauri **516 ms / 334.7 MB**
   (212.6 MB PSS, 11.1 MB), Electron **450 ms / 497.0 MB** (225.0 MB PSS,
   275 MB) for the 1k-row React app (`npm run bench:desktop`;
-  `docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms (`docs/BENCH-TYPING.md`).
+  `docs/BENCH-DESKTOP.md`). Typing: 6.99 vs 4.72 ms (`docs/BENCH-TYPING.md`).
 - Remaining: a true cold boot; the RPM size is in the distribution table.
 - The timing and memory rows predate HTTP/TLS image support. Package sizes
   were re-measured (10.9 MB tarball/AppImage, 8.3 MB RPM); re-run
@@ -91,7 +91,7 @@ fixtures:
 - Dashboard example done (`examples/dashboard`, capture committed).
 - **VS Code-like editor**: shared Tardis/Electron UI at `examples/editor`
   (tree, tabs, syntax colors, minimap, edit/save, file ops). Generic typing is
-  8.60 vs 4.68 ms. Shell parity: Tardis 374 ms/116 MB vs Electron 530 ms/481 MB;
+  6.99 vs 4.72 ms. Shell parity: Tardis 374 ms/116 MB vs Electron 530 ms/481 MB;
   editor typing 9.50 vs 6.68 ms (`docs/BENCH-EDITOR.md`). Synthetic
   preedit/commit is tested; a real IBus/XIM engine is still a host gap.
 - A broader examples set (file manager, terminal, chat, gallery); all four are done.

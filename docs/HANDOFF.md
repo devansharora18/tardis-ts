@@ -36,7 +36,7 @@ fixture facts and next work.
   packaged Tardis **369 ms / 121.7 MB RSS** (89.3 MB PSS, 10.9 MB), AppImage
   **460 ms / 120.2 MB** (90.1 MB PSS), Tauri **516 ms / 334.7 MB** (212.6 MB
   PSS, 11.1 MB binary), Electron **450 ms / 497.0 MB** (225.0 MB PSS, 275 MB
-  runtime) (`docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms
+  runtime) (`docs/BENCH-DESKTOP.md`). Typing: 6.99 vs 4.72 ms
   (`docs/BENCH-TYPING.md`). Scroll
   passes 60 fps; full update and RSS fail the stop rule. Node alone is 51 MB, so
   the 60 MB gate cannot be met with the Node host; this is an open product

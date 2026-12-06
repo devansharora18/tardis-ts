@@ -57,6 +57,9 @@ outside the sampled region as the line grows; they are not input drops.
 - **File bridge**: direct Node `fs` versus synchronous preload/IPC. The IPC path
   is a real difference; it shows up in startup and memory, not in the shared UI.
 - **Font rasterization** and default form metrics differ; the PNG sizes differ.
+- The editor typing rows predate the event-driven input wake. A later 3-round
+  re-run measured 9.6–10.2 ms for Tardis and 6.6–7.0 ms for Electron, within
+  run-to-run noise.
 - **Artifact**: Tardis is a 28 MB unpacked app directory; Electron is a 275 MB
   runtime directory. Neither row is an installer. The startup/memory rows
   predate HTTP/TLS image support; the unpacked size was re-measured after it.
