@@ -35,11 +35,11 @@ cargo run -q -p blitz-spike -- all                 # 8 real fixture PNGs
 - Vello GPU is wired for headless images; the window surface needs DRI3.
   `anyrender_vello_cpu` stays the fallback.
 - napi-rs host: `renderHtml`/`renderHtmlGpu`; `@tardis/react` renders, updates,
-  dispatches programmatic clicks and scrolls. `NativeWindow` runs the same React
-  tree in a native winit thread with a command/event bridge; one window per
-  process on Linux.
-- Native `blitz-shell` window handles real input for HTML forms; React controlled
-  inputs/IME are not wired yet.
+  dispatches programmatic clicks/scrolls. `NativeWindow` runs the same React tree
+  in a native winit thread; clicks and controlled input events flow through
+  `pollEvent()`. One window per process on Linux.
+- Native `blitz-shell` window handles real input for HTML forms; React IME and
+  selection are not wired yet.
 - `scripts/build-node.mjs` builds the `node` feature and copies
   `libblitz_spike.*` to `node/tardis.node`; the addon is ignored by git.
 - Window verification on this host is Wayland; Xvfb + forced X11 is the capture

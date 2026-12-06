@@ -16,11 +16,12 @@
 9. Native interactive window: `blitz-shell` + Vello CPU handles real
    pointer/keyboard/focus/scroll/IME on `fixtures/css/interactive.html`.
 10. Native React window: `NativeWindow` winit-thread bridge; React renders,
-    clicks update state and capture returns a PNG; 1 Node window test.
+    clicks update state, controlled inputs accept typing, capture returns PNG;
+    1 Node window test.
 
 ## Next (ordered)
 
-1. **Controlled inputs/IME** over `NativeWindow`.
+1. **IME/selection** over `NativeWindow`.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at

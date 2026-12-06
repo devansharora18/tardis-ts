@@ -4,11 +4,10 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer complete; M1 interactivity works on Linux.** The real
-fixtures render, a napi-rs `NativeWindow` runs a React tree in a native winit
-window with click-driven state updates, and HTML forms are interactive. Keyboard/
-IME and controlled inputs, packaging and the benchmark are ahead. The old TSX
-framework is frozen in [`archive/`](archive/README.md).
+Status: **M0 renderer complete; M1 interactivity works on Linux.** React runs in a
+native window, clicks update state, and a controlled `<input>` accepts typed
+text and caret movement. IME, selection, images, packaging and the benchmark are
+ahead. The old TSX framework is frozen in [`archive/`](archive/README.md).
 
 ## What works now
 
@@ -20,7 +19,7 @@ framework is frozen in [`archive/`](archive/README.md).
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, resizable 1280×800 |
-| Host | **napi-rs 3** + `@tardis/react` reconciler + native `NativeWindow` |
+| Host | **napi-rs 3** + `@tardis/react` + native `NativeWindow` (controlled input) |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
@@ -111,11 +110,11 @@ with the Node host as designed.
 
 ## What is next
 
-1. **Keyboard/IME and controlled inputs** over the native bridge.
+1. **IME and selection** over the native bridge.
 2. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
-3. **M1**: focused input, selection, images; 1k-row list at 60 fps.
-4. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
+3. **M1**: images; 1k-row list at 60 fps; then M2 shell/packaging.
+4. **M3 compatibility**, **M4 Electron/Tauri benchmark**.
 5. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.
 

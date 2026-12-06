@@ -44,8 +44,9 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## M1 — interactive DOM
 
 - **Native React window done:** `NativeWindow` runs a winit thread, Node sends
-  DOM commands, clicks are polled and captured; Linux only, one window/process.
-- Next: controlled inputs/IME; then performance/RSS and packaging.
+  DOM commands, clicks/input are polled, controlled `<input>` works and capture
+  returns PNG; Linux only, one window/process.
+- Next: IME/selection; then performance/RSS and packaging.
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   Current baseline: scroll 8.21 ms (pass), full React update 47.03 ms and
   131.9 MB RSS (fail). **Node alone is 51 MB**, so the 60 MB gate cannot be met

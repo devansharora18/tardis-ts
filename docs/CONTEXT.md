@@ -73,8 +73,9 @@ Node path:
 Native React window:
   new NativeWindow(w,h) → dedicated winit thread + BaseDocument
   Node DOM commands → command channel → document/window
-  click/key events ← pollEvent() ← winit thread
+  click/input events ← pollEvent() ← winit thread
   renderPng() → capture command → PNG
+  keyboard → Blitz key/IME events → input value → React onChange
 ```
 
 React updates are flushed synchronously inside `createRoot.render`
@@ -195,11 +196,11 @@ strict rect comparator.
 HTML/CSS through html5ever + Stylo + Taffy + Parley, Vello CPU paint and Vello
 GPU headless render, winit window; eight fixtures. Remaining M0 polish: a Vello
 GPU **window surface** — Xvfb has no DRI3 for presentation.
-**M1 — interactive DOM.** The React host runs in a native `NativeWindow` with
-click-driven state updates; the Blitz shell window handles real HTML pointer and
-keyboard input. Remaining: controlled `<input>`/IME, selection, images, and the
-1k-row performance work. **Risk:** 1k-row scroll is 8.21 ms (pass), but a full
-React update is 47.03 ms and RSS is 131.9 MB (fail the 60 MB gate).
+**M1 — interactive DOM.** React runs in a native `NativeWindow`; clicks update
+state and a controlled `<input>` accepts typed text, caret and input events.
+Remaining: IME, selection, images, 1k performance. **Risk:** 1k-row scroll is
+8.21 ms (pass), but a full React update is 47.03 ms and RSS is 131.9 MB (fail
+the 60 MB gate).
 **M2 — app shell.** `create-tardis-desktop`, Vite dev loop,
 packaging. Not started. The napi host itself is already in place.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
@@ -223,8 +224,8 @@ HTML/CSS claim for v1.
 - Framework archived; CI is desktop-only.
 
 ### next
-- **Controlled inputs/IME**: React `value`/`onChange`, caret, selection and IME
-  over the native bridge.
+- **IME/selection**: key mapping covers text, Backspace/Enter/arrows; IME
+  composition and selection are not wired yet.
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
@@ -308,5 +309,5 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
    look like Chrome.
 2. Read docs/HANDOFF.md. The next M0 polish is the **Vello GPU** window path;
    the CPU path is the fallback.
-3. If GPU is unavailable, add controlled inputs/IME over the `NativeWindow`
-   bridge. Do not touch `archive/`.
+3. If GPU is unavailable, add IME/selection over the `NativeWindow` bridge. Do
+   not touch `archive/`.
