@@ -34,7 +34,7 @@
    table.
 5. **M4 benchmark** — five-row comparison and AppImage done; true cold boot
    and system-package sizes remain.
-6. **M5 examples** — dashboard and editor shell landed; many apps and the editor's file IO remain.
+6. **M5 examples** — dashboard, editor shell and docs site landed; the landing page and editor file IO remain.
    Electron while keeping the web/React code; plus a landing page and docs site
    built with Tardis itself.
 7. **M6 hardening** — cross-platform packaging, signing and a real-GPU pass.

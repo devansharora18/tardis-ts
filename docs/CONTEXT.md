@@ -250,6 +250,8 @@ HTML/CSS claim for v1.
 - M5 editor shell: `examples/editor` has a file tree, tabs, syntax-colored code,
   a minimap, terminal prompt and status bar; EDIT swaps in a real textarea.
   Selection/IME, file IO and a benchmark remain.
+- M5 docs site: `examples/docs` renders the project docs with grouped nav,
+  filtering, code blocks, tables, an on-this-page column and prev/next.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.

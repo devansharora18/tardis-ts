@@ -127,6 +127,18 @@ runtime.
 npm run example:editor
 ```
 
+### Docs site
+
+![Tardis docs site](docs/screenshots/docs.png)
+
+A searchable documentation site rendered by Tardis itself: grouped sidebar,
+scrollable content, code blocks, callouts, benchmark tables, an on-this-page
+column and previous/next navigation.
+
+```sh
+npm run example:docs
+```
+
 ## Repository map
 
 ```
@@ -141,6 +153,7 @@ bench/desktop/              shared app + Vite/Electron/Tauri/packaged hosts
 examples/native-react/      first React desktop example
 examples/dashboard/         dashboard example (grid, table, state)
 examples/editor/            VS Code-like shell + editable buffer
+examples/docs/              documentation site (content + nav + tables)
 docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans + Mono regular/bold

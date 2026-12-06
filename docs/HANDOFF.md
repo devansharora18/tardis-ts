@@ -76,6 +76,8 @@ fixture facts and next work.
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor shell — done — `examples/editor` with file tree, tabs, syntax
   colors, minimap and textarea edit mode; capture in `docs/screenshots/editor.png`.
+- M5 docs site — done — `examples/docs` with nav, filtering, code blocks,
+  benchmark tables and prev/next; capture in `docs/screenshots/docs.png`.
 
 ## Next three steps
 

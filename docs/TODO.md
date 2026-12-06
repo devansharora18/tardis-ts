@@ -86,8 +86,10 @@ fixtures:
   syntax colors, minimap, textarea edit mode). Remaining: real file IO, IME and
   selection, then typing-latency measurements against Electron.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
-- A **landing page** and a **docs website** built with Tardis itself, not as
-  static HTML, so the public surface dogfoods the runtime.
+- **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
+  benchmark tables, prev/next).
+- A **landing page** built with Tardis itself, not as static HTML, so the public
+  surface dogfoods the runtime.
 
 ## M6 — hardening
 
