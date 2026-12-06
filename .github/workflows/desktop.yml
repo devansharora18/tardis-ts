@@ -32,3 +32,4 @@ jobs:
           Xvfb :99 -screen 0 1024x768x24 &
           DISPLAY=:99 WINIT_UNIX_BACKEND=x11 node --test node/test/window.test.mjs
           DISPLAY=:99 WINIT_UNIX_BACKEND=x11 node --test node/test/desktop.test.mjs
+          DISPLAY=:99 WINIT_UNIX_BACKEND=x11 node --test node/test/pack.test.mjs

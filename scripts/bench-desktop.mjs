@@ -8,13 +8,19 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
-const runs = Number(process.env.BENCH_RUNS ?? 3)
+const runs = Number(process.env.BENCH_RUNS ?? 5)
 const only = process.env.BENCH_HOST?.split(',').filter(Boolean)
 
 const hosts = {
   tardis: {
     command: process.execPath,
     args: ['bin/tardis.mjs', 'bench/desktop/app.mjs', '--screenshot', '', '--frames', '2'],
+    env: { NODE_ENV: 'production', WINIT_UNIX_BACKEND: 'x11' },
+    png: true,
+  },
+  'tardis-packaged': {
+    command: path.join(root, 'bench/desktop/pack/tardis'),
+    args: ['--screenshot', '', '--frames', '2'],
     env: { NODE_ENV: 'production', WINIT_UNIX_BACKEND: 'x11' },
     png: true,
   },

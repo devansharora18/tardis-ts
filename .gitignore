@@ -18,3 +18,5 @@ site/docs/content.generated.ts
 
 bench/desktop/tauri/src-tauri/target/
 bench/desktop/tauri/src-tauri/gen/
+bench/desktop/pack/
+bench/desktop/pack.tar.gz

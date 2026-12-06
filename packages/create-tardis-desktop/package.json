@@ -1,0 +1,9 @@
+{
+  "name": "create-tardis-desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "create-tardis-desktop": "index.mjs"
+  }
+}

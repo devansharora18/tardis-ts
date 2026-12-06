@@ -21,10 +21,11 @@
     "test:window": "node --test node/test/window.test.mjs",
     "desktop": "node bin/tardis.mjs",
     "desktop:demo": "node bin/tardis.mjs examples/native-react/app.mjs",
-    "test:desktop": "node --test node/test/desktop.test.mjs",
+    "test:desktop": "node --test node/test/desktop.test.mjs node/test/pack.test.mjs",
     "desktop:dev": "node bin/tardis.mjs examples/native-react/app.tsx --dev",
-    "bench:desktop": "vite build bench/desktop --base ./ && node scripts/bench-desktop.mjs",
-    "bench:tauri:build": "vite build bench/desktop --base ./ && cargo build --release --manifest-path bench/desktop/tauri/src-tauri/Cargo.toml"
+    "bench:desktop": "vite build bench/desktop --base ./ && node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar && node scripts/bench-desktop.mjs",
+    "bench:tauri:build": "vite build bench/desktop --base ./ && cargo build --release --manifest-path bench/desktop/tauri/src-tauri/Cargo.toml",
+    "bench:pack": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -34,5 +35,17 @@
   },
   "devDependencies": {
     "electron": "^45.6.1"
+  },
+  "bin": {
+    "tardis": "bin/tardis.mjs",
+    "tardis-pack": "bin/tardis-pack.mjs"
+  },
+  "files": [
+    "bin",
+    "packages/react",
+    "node/tardis.node"
+  ],
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -6,7 +6,10 @@ import React from 'react'
 import { mount } from '../packages/react/index.mjs'
 
 const args = process.argv.slice(2)
-const appPath = args.find((arg) => !arg.startsWith('--'))
+const valueFlags = new Set(['--width', '--height', '--screenshot', '--frames'])
+const appPath = args.find(
+  (arg, index) => !arg.startsWith('--') && !valueFlags.has(args[index - 1]),
+)
 if (!appPath) {
   console.error('usage: tardis <app.tsx|app.mjs> [--dev] [--width 1280] [--height 800] [--screenshot out.png] [--frames 5]')
   process.exit(1)

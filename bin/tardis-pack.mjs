@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+// Build a relocatable Tardis app directory. The app is bundled with Vite; the
+// runtime files, native addon and shared React packages are copied next to it,
+// and a small launcher runs the app with the system Node binary.
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+
+const require = createRequire(import.meta.url)
+
+const args = process.argv.slice(2)
+const valueFlags = new Set(['--out'])
+const appArg = args.find(
+  (arg, index) => !arg.startsWith('--') && !valueFlags.has(args[index - 1]),
+)
+const value = (flag, fallback) => {
+  const index = args.indexOf(flag)
+  return index >= 0 && args[index + 1] ? args[index + 1] : fallback
+}
+
+if (!appArg) {
+  console.error('usage: tardis-pack <app.tsx|app.mjs> [--out dist] [--no-tar]')
+  process.exit(1)
+}
+
+const runtimeRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
+const appPath = path.resolve(appArg)
+const out = path.resolve(value('--out', 'dist'))
+const makeTar = !args.includes('--no-tar')
+
+if (!fs.existsSync(appPath)) {
+  console.error(`missing app: ${appPath}`)
+  process.exit(1)
+}
+if (out === path.parse(out).root || out === path.resolve('/') || out === process.cwd()) {
+  console.error(`refusing to replace ${out}`)
+  process.exit(1)
+}
+for (const required of ['bin/tardis.mjs', 'packages/react/index.mjs', 'node/tardis.node']) {
+  if (!fs.existsSync(path.join(runtimeRoot, required))) {
+    console.error(`missing runtime file: ${required} (run npm run build:node)`)
+    process.exit(1)
+  }
+}
+
+fs.rmSync(out, { recursive: true, force: true })
+fs.mkdirSync(out, { recursive: true })
+
+const { build } = await import('vite')
+await build({
+  configFile: false,
+  root: path.dirname(appPath),
+  logLevel: 'error',
+  build: {
+    ssr: appPath,
+    outDir: path.join(out, 'app'),
+    emptyOutDir: true,
+    copyPublicDir: false,
+    minify: false,
+    target: 'node20',
+    rollupOptions: {
+      external: ['react', 'react-dom', 'react-reconciler', 'scheduler', /^node:/],
+      output: { entryFileNames: 'app.mjs', format: 'es' },
+    },
+  },
+  ssr: { external: ['react', 'react-dom', 'react-reconciler', 'scheduler'] },
+})
+
+fs.mkdirSync(path.join(out, 'bin'), { recursive: true })
+fs.copyFileSync(path.join(runtimeRoot, 'bin/tardis.mjs'), path.join(out, 'bin/tardis.mjs'))
+fs.cpSync(path.join(runtimeRoot, 'packages/react'), path.join(out, 'packages/react'), {
+  recursive: true,
+})
+fs.mkdirSync(path.join(out, 'node'), { recursive: true })
+fs.copyFileSync(path.join(runtimeRoot, 'node/tardis.node'), path.join(out, 'node/tardis.node'))
+
+const runtimePackages = ['react', 'react-reconciler', 'scheduler']
+for (const name of runtimePackages) {
+  let source
+  try {
+    source = path.dirname(require.resolve(`${name}/package.json`))
+  } catch {
+    console.error(`missing runtime package: ${name}`)
+    process.exit(1)
+  }
+  fs.cpSync(source, path.join(out, 'node_modules', name), { recursive: true, dereference: true })
+}
+
+const launcher = path.join(out, 'tardis')
+fs.writeFileSync(
+  launcher,
+  `#!/bin/sh
+set -e
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "\${TARDIS_NODE:-node}" "$DIR/bin/tardis.mjs" "$DIR/app/app.mjs" "$@"
+`,
+)
+fs.chmodSync(launcher, 0o755)
+
+const manifest = {
+  runtime: 'tardis-desktop',
+  version: JSON.parse(fs.readFileSync(path.join(runtimeRoot, 'package.json'), 'utf8')).version,
+  app: path.relative(out, path.join(out, 'app/app.mjs')),
+  requires: { node: '>=20', os: 'linux' },
+}
+fs.writeFileSync(path.join(out, 'tardis.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+
+let tarPath = null
+if (makeTar) {
+  tarPath = `${out}.tar.gz`
+  fs.rmSync(tarPath, { force: true })
+  const result = spawnSync('tar', ['-czf', tarPath, '-C', path.dirname(out), path.basename(out)], {
+    stdio: 'inherit',
+  })
+  if (result.status !== 0) process.exit(result.status ?? 1)
+}
+
+const size = (file) => `${(fs.statSync(file).size / 1024 / 1024).toFixed(1)} MB`
+console.log(`packed ${appPath}`)
+console.log(`  launcher ${launcher}`)
+console.log(`  bundle   ${path.join(out, 'app/app.mjs')}`)
+if (tarPath) console.log(`  tarball  ${tarPath} (${size(tarPath)})`)
