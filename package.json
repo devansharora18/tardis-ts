@@ -25,7 +25,8 @@
     "desktop:dev": "node bin/tardis.mjs examples/native-react/app.tsx --dev",
     "bench:desktop": "vite build bench/desktop --base ./ && node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar && node scripts/bench-desktop.mjs",
     "bench:tauri:build": "vite build bench/desktop --base ./ && cargo build --release --manifest-path bench/desktop/tauri/src-tauri/Cargo.toml",
-    "bench:pack": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack"
+    "bench:pack": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack",
+    "bench:appimage": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --appimage --name tardis-bench"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -41,6 +42,7 @@
     "tardis-pack": "bin/tardis-pack.mjs"
   },
   "files": [
+    "assets/tardis-icon.png",
     "bin",
     "packages/react",
     "node/tardis.node"

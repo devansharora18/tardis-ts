@@ -21,7 +21,7 @@ const value = (flag, fallback) => {
 }
 
 if (!appArg) {
-  console.error('usage: tardis-pack <app.tsx|app.mjs> [--out dist] [--no-tar]')
+  console.error('usage: tardis-pack <app.tsx|app.mjs> [--out dist] [--no-tar] [--appimage]')
   process.exit(1)
 }
 
@@ -29,6 +29,12 @@ const runtimeRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const appPath = path.resolve(appArg)
 const out = path.resolve(value('--out', 'dist'))
 const makeTar = !args.includes('--no-tar')
+const makeAppImage = args.includes('--appimage')
+const name = (value('--name', path.basename(path.dirname(appPath))) || 'tardis-app')
+  .toLowerCase()
+  .replace(/[^a-z0-9-]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+const icon = path.resolve(value('--icon', path.join(runtimeRoot, 'assets/tardis-icon.png')))
 
 if (!fs.existsSync(appPath)) {
   console.error(`missing app: ${appPath}`)
@@ -117,8 +123,60 @@ if (makeTar) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
+let appImagePath = null
+if (makeAppImage) {
+  if (!fs.existsSync(icon)) {
+    console.error(`missing icon: ${icon}`)
+    process.exit(1)
+  }
+  const tool = value('--appimage-tool', process.env.APPIMAGETOOL ?? 'appimagetool')
+  const toolPath = tool.includes(path.sep) ? path.resolve(tool) : tool
+  if (toolPath.includes(path.sep) && !fs.existsSync(toolPath)) {
+    console.error(`missing appimagetool: ${toolPath}`)
+    process.exit(1)
+  }
+
+  const appDir = path.join(path.dirname(out), `${name}.AppDir`)
+  fs.rmSync(appDir, { recursive: true, force: true })
+  fs.mkdirSync(path.join(appDir, 'usr/lib', name), { recursive: true })
+  fs.cpSync(out, path.join(appDir, 'usr/lib', name), { recursive: true })
+  fs.copyFileSync(icon, path.join(appDir, `${name}.png`))
+  fs.copyFileSync(icon, path.join(appDir, '.DirIcon'))
+  fs.writeFileSync(
+    path.join(appDir, 'AppRun'),
+    `#!/bin/sh
+set -e
+HERE=\${APPDIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
+exec "\${TARDIS_NODE:-node}" "$HERE/usr/lib/${name}/bin/tardis.mjs" "$HERE/usr/lib/${name}/app/app.mjs" "$@"
+`,
+  )
+  fs.chmodSync(path.join(appDir, 'AppRun'), 0o755)
+  fs.writeFileSync(
+    path.join(appDir, `${name}.desktop`),
+    `[Desktop Entry]
+Type=Application
+Name=${name}
+Exec=${name}
+Icon=${name}
+Terminal=false
+Categories=Development;
+`,
+  )
+  fs.chmodSync(path.join(appDir, `${name}.desktop`), 0o755)
+
+  appImagePath = path.join(path.dirname(out), `${name}.AppImage`)
+  fs.rmSync(appImagePath, { force: true })
+  const result = spawnSync(toolPath, ['--no-appstream', appDir, appImagePath], {
+    stdio: 'inherit',
+    env: { ...process.env, ARCH: 'x86_64', NO_STRIP: '1' },
+  })
+  fs.rmSync(appDir, { recursive: true, force: true })
+  if (result.status !== 0) process.exit(result.status ?? 1)
+}
+
 const size = (file) => `${(fs.statSync(file).size / 1024 / 1024).toFixed(1)} MB`
 console.log(`packed ${appPath}`)
 console.log(`  launcher ${launcher}`)
 console.log(`  bundle   ${path.join(out, 'app/app.mjs')}`)
 if (tarPath) console.log(`  tarball  ${tarPath} (${size(tarPath)})`)
+if (appImagePath) console.log(`  appimage ${appImagePath} (${size(appImagePath)})`)

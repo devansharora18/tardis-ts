@@ -63,3 +63,38 @@ test('tardis-pack produces a launcher and a capture', { skip: !hasDisplay }, () 
   assert.equal(png.readUInt32BE(20), 800)
   rmSync(out, { recursive: true, force: true })
 })
+
+test('tardis-pack builds a runnable AppImage', { skip: !hasDisplay || !process.env.APPIMAGETOOL }, () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'tardis-appimage-'))
+  const name = `tardis-test-${process.pid}`
+  const out = path.join(dir, 'dist')
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'bin/tardis-pack.mjs'),
+      'examples/native-react/app.mjs',
+      '--out',
+      out,
+      '--no-tar',
+      '--appimage',
+      '--name',
+      name,
+    ],
+    { cwd: root, encoding: 'utf8', timeout: 60000 },
+  )
+  assert.equal(result.status, 0, result.stderr || result.stdout)
+  const appImage = path.join(dir, `${name}.AppImage`)
+  assert.ok(existsSync(appImage))
+
+  const pngPath = path.join(dir, 'capture.png')
+  const run = spawnSync(appImage, ['--screenshot', pngPath, '--frames', '2'], {
+    cwd: dir,
+    env: { ...process.env, WINIT_UNIX_BACKEND: 'x11' },
+    encoding: 'utf8',
+    timeout: 20000,
+  })
+  assert.equal(run.status, 0, run.stderr || run.stdout)
+  const png = readFileSync(pngPath)
+  assert.ok(png.subarray(0, 8).equals(PNG_SIGNATURE))
+  rmSync(dir, { recursive: true, force: true })
+})

@@ -2,7 +2,7 @@
 // renders it through NativeWindow; Electron loads a Vite browser bundle of the
 // same module; Tauri embeds that bundle in a WebKitGTK window. Each host writes
 // a PNG of the 1k-row page and exits.
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,24 +10,35 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const runs = Number(process.env.BENCH_RUNS ?? 5)
 const only = process.env.BENCH_HOST?.split(',').filter(Boolean)
+const cold = process.env.BENCH_COLD === '1'
 
 const hosts = {
   tardis: {
     command: process.execPath,
     args: ['bin/tardis.mjs', 'bench/desktop/app.mjs', '--screenshot', '', '--frames', '2'],
     env: { NODE_ENV: 'production', WINIT_UNIX_BACKEND: 'x11' },
+    paths: ['bin/tardis.mjs', 'packages/react', 'node/tardis.node', 'bench/desktop/app.mjs', 'node_modules/react', 'node_modules/react-reconciler', 'node_modules/scheduler'],
+    png: true,
+  },
+  'tardis-appimage': {
+    command: path.join(root, 'bench/desktop/tardis-bench.AppImage'),
+    args: ['--screenshot', '', '--frames', '2'],
+    env: { NODE_ENV: 'production', WINIT_UNIX_BACKEND: 'x11' },
+    paths: ['bench/desktop/tardis-bench.AppImage'],
     png: true,
   },
   'tardis-packaged': {
     command: path.join(root, 'bench/desktop/pack/tardis'),
     args: ['--screenshot', '', '--frames', '2'],
     env: { NODE_ENV: 'production', WINIT_UNIX_BACKEND: 'x11' },
+    paths: ['bench/desktop/pack'],
     png: true,
   },
   electron: {
     command: path.join(root, 'node_modules/electron/dist/electron'),
     args: ['bench/desktop/electron/main.cjs'],
     env: { ELECTRON_DISABLE_SECURITY_WARNINGS: '1' },
+    paths: ['node_modules/electron/dist'],
     png: true,
   },
   tauri: {
@@ -38,8 +49,29 @@ const hosts = {
       WEBKIT_DISABLE_COMPOSITING_MODE: '1',
       WEBKIT_DISABLE_DMABUF_RENDERER: '1',
     },
+    paths: ['bench/desktop/tauri/src-tauri/target/release/tardis-bench-tauri'],
     png: true,
   },
+}
+
+const EVICT = `
+import os, sys
+for root in sys.argv[1:]:
+    if os.path.isdir(root):
+        files = [os.path.join(d, f) for d, _, names in os.walk(root) for f in names]
+    else:
+        files = [root]
+    for file in files:
+        try:
+            fd = os.open(file, os.O_RDONLY)
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+            os.close(fd)
+        except OSError:
+            pass
+`
+
+function evict(paths) {
+  spawnSync('python3', ['-c', EVICT, ...paths], { stdio: 'ignore' })
 }
 
 function childrenOf(pid) {
@@ -87,6 +119,7 @@ function runHost(name, host) {
     const args = host.args.map((arg) => (arg === '' ? out : arg))
     const env = { ...process.env, ...host.env, ...(host.png ? { BENCH_OUT: out } : {}) }
     rmSync(out, { force: true })
+    if (cold) evict((host.paths ?? []).map((file) => path.resolve(root, file)))
     const started = performance.now()
     const startedEpoch = Date.now()
     const child = spawn(host.command, args, {
@@ -146,6 +179,7 @@ function runHost(name, host) {
       rmSync(out, { force: true })
       resolve({
         host: name,
+        cold,
         exit_code: code,
         signal,
         timed_out: timedOut,
@@ -209,5 +243,5 @@ const summary = Object.fromEntries(
   }),
 )
 
-console.log(JSON.stringify({ runs, summary, samples: results }, null, 2))
+console.log(JSON.stringify({ runs, cold, summary, samples: results }, null, 2))
 if (Object.values(summary).some((entry) => entry.ok !== entry.runs)) process.exit(1)
