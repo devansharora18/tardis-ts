@@ -212,6 +212,13 @@ function isStaticProp(name: string, expression: ts.Expression): boolean {
   if (EVENT_PROP.test(name)) return true
   if (name === 'key' || name === 'ref') return true
   if (ts.isArrowFunction(expression) || ts.isFunctionExpression(expression)) return true
+  if (
+    ts.isJsxElement(expression) ||
+    ts.isJsxSelfClosingElement(expression) ||
+    ts.isJsxFragment(expression)
+  ) {
+    return true
+  }
   return false
 }
 

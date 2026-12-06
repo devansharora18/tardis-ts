@@ -36,6 +36,12 @@ describe('tsx compiler', () => {
     expect(out).not.toContain('onClick: () => () =>')
   })
 
+  it('keeps JSX-valued props static', () => {
+    const out = compile(`export const A = () => <Card header={<span>title</span>} />`)
+    expect(out).toContain('header: _tjsx("span"')
+    expect(out).not.toContain('header: () => _tjsx')
+  })
+
   it('keeps function-valued props unwrapped', () => {
     const out = compile(`export const A = () => <List renderItem={(x) => <Row item={x} />} />`)
     expect(out).toContain('renderItem: (x) => _tjsx(Row')
