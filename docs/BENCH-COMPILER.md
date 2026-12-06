@@ -68,7 +68,7 @@ session.
   workload: 43.2 MB vs 48 MB, 29.5 ms vs 48.2 ms ready, 4.51 ms vs 4.2–5.5 ms
   typing. It is **not** full React compatibility: components and children are inlined,
   component `useState` and `useEffect` work for static instances,
-  conditional elements, string-array `.map`, spread/length/filter work,
+  conditional elements, string/object-array `.map`, spread/length/filter and object fields work,
   other hooks and npm are out.
 - The compiled tarball is **9.5 MB** versus the runtime React tarball's 10.9 MB,
   and neither needs Electron's 275 MB browser runtime.
