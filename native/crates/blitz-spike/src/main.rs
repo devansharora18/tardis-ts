@@ -8,7 +8,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyrender::{ImageRenderer, WindowRenderer};
+use anyrender_vello_cpu::VelloCpuWindowRenderer;
 use blitz_dom::{BaseDocument, Point};
+use blitz_shell::{BlitzApplication, BlitzShellProxy, WindowConfig};
 use blitz_spike::{apply_scroll, apply_sticky, document, paint_cpu, Scroll};
 use blitz_traits::shell::{ColorScheme, Viewport};
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
@@ -27,7 +29,7 @@ struct Fixture {
     scroller_scroll: f64,
 }
 
-const FIXTURES: [Fixture; 8] = [
+const FIXTURES: [Fixture; 9] = [
     Fixture { name: "transform-translate", window_scroll: 0.0, scroller_scroll: 0.0 },
     Fixture { name: "fixed-overlay", window_scroll: 0.0, scroller_scroll: 0.0 },
     Fixture { name: "grid-basic", window_scroll: 0.0, scroller_scroll: 0.0 },
@@ -36,6 +38,7 @@ const FIXTURES: [Fixture; 8] = [
     Fixture { name: "sticky-in-transform", window_scroll: 0.0, scroller_scroll: 120.0 },
     Fixture { name: "transform-nested", window_scroll: 0.0, scroller_scroll: 0.0 },
     Fixture { name: "transform-rotate-hit", window_scroll: 0.0, scroller_scroll: 0.0 },
+    Fixture { name: "interactive", window_scroll: 0.0, scroller_scroll: 0.0 },
 ];
 
 fn scroll_for(fixture: Fixture) -> Scroll {
@@ -266,6 +269,17 @@ fn open_gpu_window(fixture: Fixture) -> Result<(), String> {
         .map_err(|err| format!("event loop: {err}"))
 }
 
+fn open_interactive(fixture: Fixture) -> Result<(), String> {
+    let source = std::fs::read_to_string(fixture_path(fixture.name)).map_err(|err| format!("fixture: {err}"))?;
+    let mut doc = document(&source, WIDTH as u32, HEIGHT as u32);
+    apply_scroll(&mut doc, scroll_for(fixture));
+    let event_loop = blitz_shell::create_default_event_loop();
+    let (proxy, receiver) = BlitzShellProxy::new(event_loop.create_proxy());
+    let mut app = BlitzApplication::new(proxy, receiver);
+    app.add_window(WindowConfig::new(Box::new(doc), VelloCpuWindowRenderer::new()));
+    event_loop.run_app(app).map_err(|err| format!("event loop: {err}"))
+}
+
 fn main() {
     let mut args = std::env::args().skip(1);
     let arg = args.next().unwrap_or_default();
@@ -275,12 +289,13 @@ fn main() {
         }
         return;
     }
-    if arg == "--window" || arg == "--gpu" || arg == "--gpu-image" {
+    if arg == "--window" || arg == "--gpu" || arg == "--gpu-image" || arg == "--interactive" {
         let name = args.next().unwrap_or_default();
         let fixture = FIXTURES.iter().find(|fixture| fixture.name == name).copied().unwrap_or(FIXTURES[0]);
         let result = match arg.as_str() {
             "--gpu" => open_gpu_window(fixture),
             "--gpu-image" => render_gpu_image(fixture, &format!("/tmp/blitz-gpu-{}.png", fixture.name)),
+            "--interactive" => open_interactive(fixture),
             _ => open_window(fixture),
         };
         if let Err(err) = result {
