@@ -45,7 +45,8 @@
     "bench:dioxus": "node scripts/bench-dioxus.mjs",
     "compiler:test": "cargo test --manifest-path compiler/Cargo.toml",
     "compiler:build": "cargo build --release --manifest-path compiler/Cargo.toml",
-    "compiler:counter": "cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx"
+    "compiler:counter": "cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx",
+    "bench:compiler": "node scripts/bench-compiler.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
