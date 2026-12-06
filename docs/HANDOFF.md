@@ -109,8 +109,8 @@ fixture facts and next work.
   native binary with components, children, effects and state arrays; `tardis
   pack` ships a 9.5 MB tarball.
 - Tardis Compiler — alpha — TSX subset → Rust → native binary; no Node. 1k page
-  is **43.2 MB / 23 MB binary**; typing **4.51 ms**; ready **29.5 ms**. Counter, input, typing, components, children, conditional JSX/text, effects, state-array `.map` with index, spread/length/filter, object-array fields and
-  1k-list fixtures verified. See `docs/COMPILER.md`.
+  is **43.2 MB / 23 MB binary**; typing **4.51 ms**; ready **29.5 ms**. Counter, input, typing, components, children, conditional JSX/text, effects, state-array `.map` with index, spread/length/filter, object-array fields,
+  derived locals and 1k-list fixtures verified. See `docs/COMPILER.md`.
 
 ## Next three steps
 
