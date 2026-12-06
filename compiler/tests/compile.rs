@@ -315,3 +315,12 @@ fn stateless_components_get_keyed_effects() {
     assert!(rust.contains("use_effect_keyed"));
     assert!(rust.contains(".effect0"));
 }
+
+#[test]
+fn effect_cleanup_compiles() {
+    let source = include_str!("../fixtures/effect-cleanup.tsx");
+    let app = parse::compile(source).expect("parse effect cleanup");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("Some(Box::new("));
+    assert!(rust.contains("use_effect_keyed"));
+}

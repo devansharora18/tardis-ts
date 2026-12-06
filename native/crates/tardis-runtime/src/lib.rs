@@ -17,11 +17,14 @@ pub struct Context {
     states: Vec<Box<dyn Any>>,
     next: usize,
     effect_deps: Vec<Option<Vec<String>>>,
+    effect_cleanups: Vec<Option<Box<dyn FnOnce()>>>,
     effects: RefCell<Vec<Box<dyn FnOnce()>>>,
+    pending_cleanups: RefCell<Vec<Box<dyn FnOnce()>>>,
     next_effect: usize,
     keyed_states: RefCell<HashMap<String, Box<dyn Any>>>,
     seen_states: RefCell<HashSet<String>>,
     keyed_effect_deps: RefCell<HashMap<String, Vec<String>>>,
+    keyed_cleanups: RefCell<HashMap<String, Box<dyn FnOnce()>>>,
     seen_effects: RefCell<HashSet<String>>,
     dirty: Rc<Cell<bool>>,
 }
@@ -38,11 +41,14 @@ impl Context {
             states: Vec::new(),
             next: 0,
             effect_deps: Vec::new(),
+            effect_cleanups: Vec::new(),
             effects: RefCell::new(Vec::new()),
+            pending_cleanups: RefCell::new(Vec::new()),
             next_effect: 0,
             keyed_states: RefCell::new(HashMap::new()),
             seen_states: RefCell::new(HashSet::new()),
             keyed_effect_deps: RefCell::new(HashMap::new()),
+            keyed_cleanups: RefCell::new(HashMap::new()),
             seen_effects: RefCell::new(HashSet::new()),
             dirty: Rc::new(Cell::new(false)),
         }
@@ -65,6 +71,17 @@ impl Context {
         self.keyed_effect_deps
             .get_mut()
             .retain(|key, _| seen_effects.contains(key));
+        let mut cleanups = self.keyed_cleanups.borrow_mut();
+        let pending: Vec<String> = cleanups
+            .keys()
+            .filter(|key| !seen_effects.contains(*key))
+            .cloned()
+            .collect();
+        for key in pending {
+            if let Some(cleanup) = cleanups.remove(&key) {
+                self.pending_cleanups.borrow_mut().push(cleanup);
+            }
+        }
     }
 
     pub fn use_state_keyed<T: Clone + 'static>(&self, key: String, initial: T) -> Signal<T> {
@@ -86,28 +103,51 @@ impl Context {
         key: String,
         deps: Vec<String>,
         callback: impl FnOnce() + 'static,
+        cleanup: Option<Box<dyn FnOnce()>>,
     ) {
         self.seen_effects.borrow_mut().insert(key.clone());
         let mut keyed_deps = self.keyed_effect_deps.borrow_mut();
         if keyed_deps.get(&key) != Some(&deps) {
-            keyed_deps.insert(key, deps);
+            keyed_deps.insert(key.clone(), deps);
+            if let Some(cleanup) = self.keyed_cleanups.borrow_mut().remove(&key) {
+                self.pending_cleanups.borrow_mut().push(cleanup);
+            }
+            if let Some(cleanup) = cleanup {
+                self.keyed_cleanups.borrow_mut().insert(key, cleanup);
+            }
             self.effects.borrow_mut().push(Box::new(callback));
         }
     }
 
-    pub fn use_effect(&mut self, deps: Vec<String>, callback: impl FnOnce() + 'static) {
+    pub fn use_effect(
+        &mut self,
+        deps: Vec<String>,
+        callback: impl FnOnce() + 'static,
+        cleanup: Option<Box<dyn FnOnce()>>,
+    ) {
         let index = self.next_effect;
         self.next_effect += 1;
         if self.effect_deps.len() <= index {
             self.effect_deps.resize_with(index + 1, || None);
         }
+        if self.effect_cleanups.len() <= index {
+            self.effect_cleanups.resize_with(index + 1, || None);
+        }
         if self.effect_deps[index].as_ref() != Some(&deps) {
             self.effect_deps[index] = Some(deps);
+            if let Some(cleanup) = self.effect_cleanups[index].take() {
+                self.pending_cleanups.borrow_mut().push(cleanup);
+            }
+            self.effect_cleanups[index] = cleanup;
             self.effects.borrow_mut().push(Box::new(callback));
         }
     }
 
     pub fn run_effects(&mut self) -> bool {
+        let cleanups = std::mem::take(self.pending_cleanups.get_mut());
+        for cleanup in cleanups {
+            cleanup();
+        }
         let effects = std::mem::take(self.effects.get_mut());
         for effect in effects {
             effect();
@@ -818,13 +858,13 @@ mod tests {
         context.begin_render();
         let signal = context.use_state(0i64);
         let update = signal.clone();
-        context.use_effect(vec![], move || update.set(1));
+        context.use_effect(vec![], move || update.set(1), None);
         assert!(context.run_effects());
         assert_eq!(signal.get(), 1);
 
         context.begin_render();
         let _ = context.use_state(0i64);
-        context.use_effect(vec![], || {});
+        context.use_effect(vec![], || {}, None);
         assert!(!context.run_effects());
     }
 
@@ -896,7 +936,7 @@ mod tests {
         context.begin_render();
         let signal = context.use_state_keyed("row:a".into(), 0i64);
         let update = signal.clone();
-        context.use_effect_keyed("effect:a".into(), vec![], move || update.set(1));
+        context.use_effect_keyed("effect:a".into(), vec![], move || update.set(1), None);
         context.finish_render();
         assert!(context.run_effects());
         assert_eq!(signal.get(), 1);
@@ -904,13 +944,81 @@ mod tests {
         context.begin_render();
         let same = context.use_state_keyed("row:a".into(), 0i64);
         let update = same.clone();
-        context.use_effect_keyed("effect:a".into(), vec![], move || update.set(2));
+        context.use_effect_keyed("effect:a".into(), vec![], move || update.set(2), None);
         context.finish_render();
         assert!(!context.run_effects());
 
         context.begin_render();
         context.finish_render();
         assert!(!context.keyed_effect_deps.borrow().contains_key("effect:a"));
+    }
+
+    #[test]
+    fn effect_cleanup_runs_before_rerun_and_on_unmount() {
+        let mut context = Context::new();
+        let runs = Rc::new(Cell::new(0));
+        let cleans = Rc::new(Cell::new(0));
+
+        let run = runs.clone();
+        let clean = cleans.clone();
+        context.begin_render();
+        context.use_effect(
+            vec!["a".into()],
+            move || run.set(run.get() + 1),
+            Some(Box::new(move || clean.set(clean.get() + 1))),
+        );
+        context.finish_render();
+        context.run_effects();
+        assert_eq!(runs.get(), 1);
+        assert_eq!(cleans.get(), 0);
+
+        let run = runs.clone();
+        let clean = cleans.clone();
+        context.begin_render();
+        context.use_effect(
+            vec!["a".into()],
+            move || run.set(run.get() + 1),
+            Some(Box::new(move || clean.set(clean.get() + 1))),
+        );
+        context.finish_render();
+        context.run_effects();
+        assert_eq!(runs.get(), 1);
+        assert_eq!(cleans.get(), 0);
+
+        let run = runs.clone();
+        let clean = cleans.clone();
+        context.begin_render();
+        context.use_effect(
+            vec!["b".into()],
+            move || run.set(run.get() + 1),
+            Some(Box::new(move || clean.set(clean.get() + 1))),
+        );
+        context.finish_render();
+        context.run_effects();
+        assert_eq!(runs.get(), 2);
+        assert_eq!(cleans.get(), 1);
+    }
+
+    #[test]
+    fn keyed_effect_cleanup_runs_on_unmount() {
+        let mut context = Context::new();
+        let cleans = Rc::new(Cell::new(0));
+        let clean = cleans.clone();
+        context.begin_render();
+        context.use_effect_keyed(
+            "row:a".into(),
+            vec![],
+            || {},
+            Some(Box::new(move || clean.set(clean.get() + 1))),
+        );
+        context.finish_render();
+        context.run_effects();
+        assert_eq!(cleans.get(), 0);
+
+        context.begin_render();
+        context.finish_render();
+        context.run_effects();
+        assert_eq!(cleans.get(), 1);
     }
 
     #[test]

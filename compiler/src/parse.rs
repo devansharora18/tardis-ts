@@ -369,7 +369,7 @@ fn parse_effect(
             .ok_or("unsupported useEffect dependency")?;
         dependencies.push(lower_expression(expression, lower, None)?);
     }
-    let handler = lower_effect_handler(arrow, lower)?;
+    let (handler, cleanup) = parse_effect_body(arrow, lower)?;
     if let (Some(key), Some(prefix)) = (keyed, prefix) {
         let index = keyed_effects.len();
         keyed_effects.push(KeyedEffectModel {
@@ -377,22 +377,68 @@ fn parse_effect(
             key: key.clone(),
             deps: dependencies,
             handler,
+            cleanup,
         });
     } else {
         lower.shared.effects.borrow_mut().push(EffectModel {
             deps: dependencies,
             handler,
+            cleanup,
         });
     }
     Ok(())
 }
 
-fn lower_effect_handler(
+fn parse_effect_body(
     arrow: &ArrowFunctionExpression,
     lower: &Lower,
-) -> Result<HandlerModel, String> {
-    let body = arrow_body(arrow)?;
-    let Expression::CallExpression(call) = body else {
+) -> Result<(HandlerModel, Option<HandlerModel>), String> {
+    let mut handler = None;
+    let mut cleanup = None;
+    for statement in &arrow.body.statements {
+        match statement {
+            Statement::ExpressionStatement(statement) => {
+                if handler.is_some() {
+                    return Err("useEffect body supports one setter call".into());
+                }
+                handler = Some(lower_effect_handler(&statement.expression, lower)?);
+            }
+            Statement::ReturnStatement(statement) => {
+                let argument = statement
+                    .argument
+                    .as_ref()
+                    .ok_or("useEffect cleanup return needs a function")?;
+                let Expression::ArrowFunctionExpression(arrow) = unwrap(argument) else {
+                    return Err("useEffect cleanup must be an arrow function".into());
+                };
+                cleanup = parse_cleanup(arrow, lower)?;
+            }
+            _ => return Err("useEffect body supports setter calls and one cleanup return".into()),
+        }
+    }
+    let handler = handler.ok_or("useEffect body must call a setter")?;
+    Ok((handler, cleanup))
+}
+
+fn parse_cleanup(
+    arrow: &ArrowFunctionExpression,
+    lower: &Lower,
+) -> Result<Option<HandlerModel>, String> {
+    let mut handler = None;
+    for statement in &arrow.body.statements {
+        let Statement::ExpressionStatement(statement) = statement else {
+            return Err("useEffect cleanup supports setter calls only".into());
+        };
+        if handler.is_some() {
+            return Err("useEffect cleanup supports one setter call".into());
+        }
+        handler = Some(lower_effect_handler(&statement.expression, lower)?);
+    }
+    Ok(handler)
+}
+
+fn lower_effect_handler(expression: &Expression, lower: &Lower) -> Result<HandlerModel, String> {
+    let Expression::CallExpression(call) = unwrap(expression) else {
         return Err("useEffect body must call a setter".into());
     };
     let Expression::Identifier(callee) = &call.callee else {

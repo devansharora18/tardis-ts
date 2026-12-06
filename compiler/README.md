@@ -28,8 +28,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
   keyed state inside `.map` when the row has a `key` or an index parameter.
 - Explicit row `key`s also move DOM nodes when the list reorders; index keys
   stay positional.
-- `useEffect` with dependency arrays and setter-based bodies, in App, components
-  and stateful keyed rows.
+- `useEffect` with dependency arrays, setter-based bodies and a cleanup return,
+  in App, components and keyed rows.
 - `useState` with number, string, boolean, string-array or object-array literals.
 - `.map` over a state string/object array or a literal array, rendered as a
   native list; supports `(item, index)` and `.field` access, plus filtering.
@@ -48,7 +48,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
 ## Not supported yet
 
-- Effect cleanup, context, refs, portals.
+- Effect bodies with more than one setter call or arbitrary statements; context,
+  refs, portals.
 - `map` over runtime arrays, template literals, async code, npm imports.
 - Dynamic style values, rich event objects, conditional fragments with multiple
   children.

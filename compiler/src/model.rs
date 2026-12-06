@@ -90,6 +90,7 @@ pub struct KeyedEffectModel {
     pub key: Expr,
     pub deps: Vec<Expr>,
     pub handler: HandlerModel,
+    pub cleanup: Option<HandlerModel>,
 }
 
 #[derive(Clone, Debug)]
@@ -170,6 +171,7 @@ pub enum ChildModel {
 pub struct EffectModel {
     pub deps: Vec<Expr>,
     pub handler: HandlerModel,
+    pub cleanup: Option<HandlerModel>,
 }
 
 #[derive(Clone, Debug)]

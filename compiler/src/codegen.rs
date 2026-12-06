@@ -25,14 +25,22 @@ pub fn generate(app: &AppModel) -> String {
     for effect in &app.effects {
         let deps = effect_deps_rust(&effect.deps, &app.states);
         output.push_str(&format!(
-            "    cx.use_effect(vec![{deps}], {});\n",
-            handler_rust(&effect.handler, &app.states, false)
+            "    cx.use_effect(vec![{deps}], {}, {});\n",
+            handler_rust(&effect.handler, &app.states, false),
+            cleanup_rust(&effect.cleanup, &app.states)
         ));
     }
     output.push_str("    ");
     output.push_str(&element_rust(&app.root, &app.states));
     output.push_str("\n}\n");
     output
+}
+
+fn cleanup_rust(cleanup: &Option<HandlerModel>, states: &[StateModel]) -> String {
+    match cleanup {
+        Some(handler) => format!("Some(Box::new({}))", handler_rust(handler, states, false)),
+        None => "None".into(),
+    }
 }
 
 fn effect_deps_rust(deps: &[Expr], states: &[StateModel]) -> String {
@@ -96,11 +104,12 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
     }
     for effect in &element.keyed_effects {
         lets.push_str(&format!(
-            "cx.use_effect_keyed(format!(\"{}:{{:?}}\", {}), vec![{}], {}); ",
+            "cx.use_effect_keyed(format!(\"{}:{{:?}}\", {}), vec![{}], {}, {}); ",
             effect.prefix,
             expr_rust(&effect.key, states, None),
             effect_deps_rust(&effect.deps, states),
-            handler_rust(&effect.handler, states, false)
+            handler_rust(&effect.handler, states, false),
+            cleanup_rust(&effect.cleanup, states)
         ));
     }
     if lets.is_empty() {
