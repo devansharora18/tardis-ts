@@ -1,0 +1,647 @@
+use std::collections::HashMap;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::*;
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
+
+use crate::model::{
+    AppModel, AttrValue, BinOp, ChildModel, ElementModel, Expr, HandlerModel, StateModel, ValueType,
+};
+
+pub fn compile(source: &str) -> Result<AppModel, String> {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
+    if let Some(error) = parsed.errors.first() {
+        return Err(format!("parse error: {error:?}"));
+    }
+
+    let function = find_app(&parsed.program)?;
+    let body = function.body.as_ref().ok_or("App has no body")?;
+    let (states, setters) = parse_states(&body.statements)?;
+    let root = parse_return(&body.statements, &states, &setters)?;
+    Ok(AppModel { states, root })
+}
+
+fn find_app<'a>(program: &'a Program<'a>) -> Result<&'a Function<'a>, String> {
+    for statement in &program.body {
+        if let Statement::ExportDefaultDeclaration(export) = statement {
+            if let ExportDefaultDeclarationKind::FunctionDeclaration(function) = &export.declaration
+            {
+                return Ok(function);
+            }
+        }
+    }
+    Err("expected `export default function App()`".into())
+}
+
+fn parse_states(
+    statements: &[Statement],
+) -> Result<(Vec<StateModel>, HashMap<String, String>), String> {
+    let mut states = Vec::new();
+    let mut setters = HashMap::new();
+    for statement in statements {
+        let Statement::VariableDeclaration(declaration) = statement else {
+            continue;
+        };
+        for declarator in &declaration.declarations {
+            let Some(init) = &declarator.init else {
+                continue;
+            };
+            let Expression::CallExpression(call) = init else {
+                continue;
+            };
+            let Expression::Identifier(callee) = &call.callee else {
+                continue;
+            };
+            if callee.name != "useState" {
+                continue;
+            }
+            let BindingPatternKind::ArrayPattern(array) = &declarator.id.kind else {
+                return Err("useState must be destructured as `const [value, setValue]`".into());
+            };
+            let value_name = binding_name(array.elements.first().and_then(|item| item.as_ref()))?;
+            let setter_name = binding_name(array.elements.get(1).and_then(|item| item.as_ref()))?;
+            let initial = call
+                .arguments
+                .first()
+                .ok_or("useState needs an initial value")?;
+            let initial = lower_argument(initial)?;
+            let value_type = value_type_of(&initial);
+            states.push(StateModel {
+                name: value_name.clone(),
+                value_type,
+                initial,
+            });
+            setters.insert(setter_name, value_name);
+        }
+    }
+    Ok((states, setters))
+}
+
+fn binding_name(pattern: Option<&BindingPattern>) -> Result<String, String> {
+    let Some(pattern) = pattern else {
+        return Err("useState needs both a value and a setter".into());
+    };
+    let BindingPatternKind::BindingIdentifier(identifier) = &pattern.kind else {
+        return Err("useState bindings must be identifiers".into());
+    };
+    Ok(identifier.name.to_string())
+}
+
+fn parse_return(
+    statements: &[Statement],
+    states: &[StateModel],
+    setters: &HashMap<String, String>,
+) -> Result<ElementModel, String> {
+    for statement in statements {
+        if let Statement::ReturnStatement(return_statement) = statement {
+            let expression = return_statement.argument.as_ref().ok_or("empty return")?;
+            let Expression::JSXElement(element) = unwrap(expression) else {
+                return Err("App must return a JSX element".into());
+            };
+            return lower_element(element, states, setters);
+        }
+    }
+    Err("App must return JSX".into())
+}
+
+fn unwrap<'a>(expression: &'a Expression<'a>) -> &'a Expression<'a> {
+    match expression {
+        Expression::ParenthesizedExpression(inner) => unwrap(&inner.expression),
+        Expression::TSAsExpression(inner) => unwrap(&inner.expression),
+        _ => expression,
+    }
+}
+
+fn lower_element(
+    element: &JSXElement,
+    states: &[StateModel],
+    setters: &HashMap<String, String>,
+) -> Result<ElementModel, String> {
+    let tag = jsx_name(&element.opening_element.name)?;
+    if !tag.chars().next().is_some_and(|ch| ch.is_ascii_lowercase()) {
+        return Err(format!("component <{tag}> is not supported yet"));
+    }
+
+    let mut attrs = Vec::new();
+    let mut style = None;
+    let mut click = None;
+    let mut input = None;
+
+    for item in &element.opening_element.attributes {
+        let JSXAttributeItem::Attribute(attribute) = item else {
+            return Err("spread attributes are not supported yet".into());
+        };
+        let name = attribute_name(&attribute.name)?;
+        let value = attribute.value.as_ref();
+
+        if name == "style" {
+            let Some(JSXAttributeValue::ExpressionContainer(container)) = value else {
+                return Err("style must be an object expression".into());
+            };
+            let JSXExpression::ObjectExpression(object) = &container.expression else {
+                return Err("style must be an object expression".into());
+            };
+            style = Some(style_object(object)?);
+            continue;
+        }
+
+        if name == "onClick" {
+            let handler = attr_expression(value, "onClick")?;
+            click = Some(lower_handler(handler, states, setters, false)?);
+            continue;
+        }
+        if name == "onChange" || name == "onInput" {
+            let handler = attr_expression(value, &name)?;
+            input = Some(lower_handler(handler, states, setters, true)?);
+            continue;
+        }
+
+        let attr_name = match name.as_str() {
+            "className" => "class",
+            other => other,
+        };
+        match value {
+            None => attrs.push((attr_name.to_string(), AttrValue::Static(String::new()))),
+            Some(JSXAttributeValue::StringLiteral(text)) => attrs.push((
+                attr_name.to_string(),
+                AttrValue::Static(text.value.to_string()),
+            )),
+            Some(JSXAttributeValue::ExpressionContainer(container)) => {
+                let expression = lower_jsx_expression(&container.expression, states)?;
+                attrs.push((attr_name.to_string(), AttrValue::Expr(expression)));
+            }
+            Some(JSXAttributeValue::Element(_)) | Some(JSXAttributeValue::Fragment(_)) => {
+                return Err(format!("attribute {name} cannot be a JSX value"));
+            }
+        }
+    }
+
+    let children = lower_children(&element.children, states, setters)?;
+    Ok(ElementModel {
+        tag,
+        attrs,
+        style,
+        children,
+        click,
+        input,
+    })
+}
+
+fn lower_array_from(
+    call: &CallExpression,
+    states: &[StateModel],
+    setters: &HashMap<String, String>,
+) -> Result<Option<(u64, String, ElementModel)>, String> {
+    let Some(member) = call.callee.as_member_expression() else {
+        return Ok(None);
+    };
+    if member.static_property_name() != Some("from") {
+        return Ok(None);
+    }
+    let MemberExpression::StaticMemberExpression(member) = member else {
+        return Ok(None);
+    };
+    let Expression::Identifier(object) = &member.object else {
+        return Ok(None);
+    };
+    if object.name != "Array" {
+        return Ok(None);
+    }
+    let Some(Argument::ObjectExpression(options)) = call.arguments.first() else {
+        return Ok(None);
+    };
+    let mut count = None;
+    for property in &options.properties {
+        let ObjectPropertyKind::ObjectProperty(property) = property else {
+            continue;
+        };
+        if property_name(&property.key)? != "length" {
+            continue;
+        }
+        if let Expression::NumericLiteral(number) = &property.value {
+            count = Some(number.value as u64);
+        }
+    }
+    let Some(count) = count else {
+        return Ok(None);
+    };
+    let Some(Argument::ArrowFunctionExpression(arrow)) = call.arguments.get(1) else {
+        return Ok(None);
+    };
+    let Some(parameter) = arrow.params.items.get(1) else {
+        return Ok(None);
+    };
+    let BindingPatternKind::BindingIdentifier(index) = &parameter.pattern.kind else {
+        return Ok(None);
+    };
+    let body = arrow_body(arrow)?;
+    let Expression::JSXElement(element) = unwrap(body) else {
+        return Ok(None);
+    };
+    Ok(Some((
+        count,
+        index.name.to_string(),
+        lower_element(element, states, setters)?,
+    )))
+}
+
+fn lower_children(
+    children: &[JSXChild],
+    states: &[StateModel],
+    setters: &HashMap<String, String>,
+) -> Result<Vec<ChildModel>, String> {
+    let mut output = Vec::new();
+    for child in children {
+        match child {
+            JSXChild::Text(text) => {
+                let text = normalize_text(&text.value);
+                if !text.is_empty() {
+                    output.push(ChildModel::Text(text));
+                }
+            }
+            JSXChild::Element(element) => {
+                output.push(ChildModel::Element(Box::new(lower_element(
+                    element, states, setters,
+                )?)));
+            }
+            JSXChild::Fragment(fragment) => {
+                output.extend(lower_children(&fragment.children, states, setters)?);
+            }
+            JSXChild::ExpressionContainer(container) => match &container.expression {
+                JSXExpression::JSXElement(element) => {
+                    output.push(ChildModel::Element(Box::new(lower_element(
+                        element, states, setters,
+                    )?)));
+                }
+                JSXExpression::JSXFragment(fragment) => {
+                    output.extend(lower_children(&fragment.children, states, setters)?);
+                }
+                JSXExpression::EmptyExpression(_) => {}
+                JSXExpression::CallExpression(call) => {
+                    if let Some((count, index, element)) = lower_array_from(call, states, setters)?
+                    {
+                        output.push(ChildModel::List {
+                            count,
+                            index,
+                            element: Box::new(element),
+                        });
+                    } else {
+                        return Err(
+                            "only Array.from({ length }, ...) lists are supported in JSX calls"
+                                .into(),
+                        );
+                    }
+                }
+                expression => {
+                    output.push(ChildModel::Expr(lower_jsx_expression(expression, states)?));
+                }
+            },
+            JSXChild::Spread(_) => return Err("JSX spread children are not supported yet".into()),
+        }
+    }
+    Ok(output)
+}
+
+fn jsx_name(name: &JSXElementName) -> Result<String, String> {
+    match name {
+        JSXElementName::Identifier(identifier) => Ok(identifier.name.to_string()),
+        JSXElementName::IdentifierReference(identifier) => Ok(identifier.name.to_string()),
+        _ => Err("namespaced and member JSX names are not supported yet".into()),
+    }
+}
+
+fn attribute_name(name: &JSXAttributeName) -> Result<String, String> {
+    match name {
+        JSXAttributeName::Identifier(identifier) => Ok(identifier.name.to_string()),
+        JSXAttributeName::NamespacedName(_) => {
+            Err("namespaced attributes are not supported".into())
+        }
+    }
+}
+
+fn attr_expression<'a>(
+    value: Option<&'a JSXAttributeValue<'a>>,
+    name: &str,
+) -> Result<&'a JSXExpression<'a>, String> {
+    let Some(JSXAttributeValue::ExpressionContainer(container)) = value else {
+        return Err(format!("{name} must be an expression"));
+    };
+    match &container.expression {
+        JSXExpression::ArrowFunctionExpression(_) => Ok(&container.expression),
+        _ => Err(format!("{name} must be an arrow function")),
+    }
+}
+
+fn lower_handler(
+    expression: &JSXExpression,
+    states: &[StateModel],
+    setters: &HashMap<String, String>,
+    input: bool,
+) -> Result<HandlerModel, String> {
+    let JSXExpression::ArrowFunctionExpression(arrow) = expression else {
+        return Err("event handler must be an arrow function".into());
+    };
+    let body = arrow_body(arrow)?;
+    let Expression::CallExpression(call) = body else {
+        return Err("event handler must call a setter".into());
+    };
+    let Expression::Identifier(callee) = &call.callee else {
+        return Err("event handler setter must be an identifier".into());
+    };
+    let signal = setters
+        .get(callee.name.as_str())
+        .ok_or_else(|| format!("{} is not a useState setter", callee.name))?
+        .clone();
+    let argument = call.arguments.first().ok_or("setter needs a value")?;
+
+    if let Argument::ArrowFunctionExpression(updater) = argument {
+        let parameter = first_parameter(updater)?;
+        let value = lower_expression(arrow_body(updater)?, states, Some(&parameter))?;
+        return Ok(HandlerModel {
+            signal,
+            value,
+            parameter: Some(parameter),
+        });
+    }
+
+    let value = lower_argument(argument)?;
+    if input && matches!(value, Expr::EventValue) {
+        return Ok(HandlerModel {
+            signal,
+            value,
+            parameter: None,
+        });
+    }
+    Ok(HandlerModel {
+        signal,
+        value: lower_expression(value_expression(argument)?, states, None)?,
+        parameter: None,
+    })
+}
+
+fn value_expression<'a>(argument: &'a Argument<'a>) -> Result<&'a Expression<'a>, String> {
+    match argument {
+        Argument::SpreadElement(_) => Err("spread setter arguments are not supported".into()),
+        argument => Ok(argument.as_expression().ok_or("expected an expression")?),
+    }
+}
+
+fn lower_argument(argument: &Argument) -> Result<Expr, String> {
+    lower_expression(value_expression(argument)?, &[], None)
+}
+
+fn arrow_body<'a>(arrow: &'a ArrowFunctionExpression<'a>) -> Result<&'a Expression<'a>, String> {
+    if let Some(Statement::ExpressionStatement(statement)) = arrow.body.statements.first() {
+        return Ok(&statement.expression);
+    }
+    if let Some(Statement::ReturnStatement(statement)) = arrow.body.statements.first() {
+        return statement
+            .argument
+            .as_ref()
+            .ok_or_else(|| "empty return".into());
+    }
+    Err("arrow body must be an expression".into())
+}
+
+fn first_parameter(arrow: &ArrowFunctionExpression) -> Result<String, String> {
+    let Some(parameter) = arrow.params.items.first() else {
+        return Err("functional updater needs a parameter".into());
+    };
+    let BindingPatternKind::BindingIdentifier(identifier) = &parameter.pattern.kind else {
+        return Err("functional updater parameter must be an identifier".into());
+    };
+    Ok(identifier.name.to_string())
+}
+
+fn lower_jsx_expression(expression: &JSXExpression, states: &[StateModel]) -> Result<Expr, String> {
+    let expression = match expression {
+        JSXExpression::EmptyExpression(_) => return Err("empty JSX expression".into()),
+        expression => expression.as_expression().ok_or("expected an expression")?,
+    };
+    lower_expression(expression, states, None)
+}
+
+fn lower_expression(
+    expression: &Expression,
+    states: &[StateModel],
+    local: Option<&str>,
+) -> Result<Expr, String> {
+    match expression {
+        Expression::NumericLiteral(number) => {
+            if number.raw.as_ref().is_some_and(|raw| raw.contains('.')) {
+                Ok(Expr::Float(number.value))
+            } else {
+                Ok(Expr::Int(number.value as i64))
+            }
+        }
+        Expression::StringLiteral(text) => Ok(Expr::Str(text.value.to_string())),
+        Expression::BooleanLiteral(boolean) => Ok(Expr::Bool(boolean.value)),
+        Expression::Identifier(identifier) => {
+            if let Some(local) = local {
+                if identifier.name == local {
+                    return Ok(Expr::Local(local.to_string()));
+                }
+            }
+            if states
+                .iter()
+                .any(|state| state.name == identifier.name.as_str())
+            {
+                Ok(Expr::State(identifier.name.to_string()))
+            } else {
+                Ok(Expr::Local(identifier.name.to_string()))
+            }
+        }
+        Expression::BinaryExpression(binary) => Ok(Expr::Binary {
+            left: Box::new(lower_expression(&binary.left, states, local)?),
+            op: binary_op(binary.operator)?,
+            right: Box::new(lower_expression(&binary.right, states, local)?),
+        }),
+        Expression::LogicalExpression(logical) => Ok(Expr::Binary {
+            left: Box::new(lower_expression(&logical.left, states, local)?),
+            op: match logical.operator {
+                LogicalOperator::And => BinOp::And,
+                LogicalOperator::Or => BinOp::Or,
+                LogicalOperator::Coalesce => return Err("?? is not supported yet".into()),
+            },
+            right: Box::new(lower_expression(&logical.right, states, local)?),
+        }),
+        Expression::UnaryExpression(unary) => match unary.operator {
+            UnaryOperator::LogicalNot => Ok(Expr::Not(Box::new(lower_expression(
+                &unary.argument,
+                states,
+                local,
+            )?))),
+            UnaryOperator::UnaryNegation => Ok(Expr::Neg(Box::new(lower_expression(
+                &unary.argument,
+                states,
+                local,
+            )?))),
+            _ => Err("unsupported unary operator".into()),
+        },
+        Expression::ConditionalExpression(conditional) => Ok(Expr::Conditional {
+            test: Box::new(lower_expression(&conditional.test, states, local)?),
+            then: Box::new(lower_expression(&conditional.consequent, states, local)?),
+            else_: Box::new(lower_expression(&conditional.alternate, states, local)?),
+        }),
+        Expression::ParenthesizedExpression(parenthesized) => {
+            lower_expression(&parenthesized.expression, states, local)
+        }
+        Expression::TSAsExpression(cast) => lower_expression(&cast.expression, states, local),
+        Expression::StaticMemberExpression(_)
+        | Expression::ComputedMemberExpression(_)
+        | Expression::PrivateFieldExpression(_) => {
+            let Some(member) = expression.as_member_expression() else {
+                return Err("unsupported member expression".into());
+            };
+            if is_event_value(member) {
+                Ok(Expr::EventValue)
+            } else {
+                Err("only event.target.value is supported in expressions".into())
+            }
+        }
+        Expression::CallExpression(call) => {
+            if let Expression::Identifier(callee) = &call.callee {
+                if callee.name == "String" {
+                    if let Some(argument) = call.arguments.first() {
+                        return lower_expression(value_expression(argument)?, states, local);
+                    }
+                }
+            }
+            Err("function calls are not supported in expressions yet".into())
+        }
+        other => Err(format!("unsupported expression: {other:?}")),
+    }
+}
+
+fn binary_op(operator: BinaryOperator) -> Result<BinOp, String> {
+    Ok(match operator {
+        BinaryOperator::Addition => BinOp::Add,
+        BinaryOperator::Subtraction => BinOp::Sub,
+        BinaryOperator::Multiplication => BinOp::Mul,
+        BinaryOperator::Division => BinOp::Div,
+        BinaryOperator::StrictEquality | BinaryOperator::Equality => BinOp::Eq,
+        BinaryOperator::StrictInequality | BinaryOperator::Inequality => BinOp::Ne,
+        BinaryOperator::LessThan => BinOp::Lt,
+        BinaryOperator::LessEqualThan => BinOp::Le,
+        BinaryOperator::GreaterThan => BinOp::Gt,
+        BinaryOperator::GreaterEqualThan => BinOp::Ge,
+        other => return Err(format!("unsupported binary operator: {other:?}")),
+    })
+}
+
+fn is_event_value(member: &MemberExpression) -> bool {
+    let Some(property) = member.static_property_name() else {
+        return false;
+    };
+    if property != "value" {
+        return false;
+    }
+    let MemberExpression::StaticMemberExpression(inner) = member else {
+        return false;
+    };
+    let Some(inner_member) = inner.object.as_member_expression() else {
+        return false;
+    };
+    inner_member.static_property_name() == Some("target")
+}
+
+fn style_object(object: &ObjectExpression) -> Result<String, String> {
+    let mut output = String::new();
+    for property in &object.properties {
+        let ObjectPropertyKind::ObjectProperty(property) = property else {
+            return Err("style spread is not supported yet".into());
+        };
+        let name = property_name(&property.key)?;
+        let css_name = kebab(&name);
+        match &property.value {
+            Expression::NumericLiteral(number) => {
+                let value = if unitless(&name) {
+                    number.value.to_string()
+                } else {
+                    format!("{}px", number.value)
+                };
+                output.push_str(&format!("{css_name}:{value};"));
+            }
+            Expression::StringLiteral(text) => {
+                output.push_str(&format!("{css_name}:{};", text.value));
+            }
+            Expression::BooleanLiteral(boolean) => {
+                if boolean.value {
+                    output.push_str(&format!("{css_name}:true;"));
+                }
+            }
+            _ => return Err(format!("style value for {name} must be a literal")),
+        }
+    }
+    Ok(output)
+}
+
+fn property_name(key: &PropertyKey) -> Result<String, String> {
+    match key {
+        PropertyKey::StaticIdentifier(identifier) => Ok(identifier.name.to_string()),
+        PropertyKey::StringLiteral(text) => Ok(text.value.to_string()),
+        _ => Err("style keys must be identifiers or strings".into()),
+    }
+}
+
+fn kebab(name: &str) -> String {
+    let mut output = String::new();
+    for (index, character) in name.chars().enumerate() {
+        if character.is_ascii_uppercase() {
+            if index > 0 {
+                output.push('-');
+            }
+            output.push(character.to_ascii_lowercase());
+        } else {
+            output.push(character);
+        }
+    }
+    output
+}
+
+fn unitless(name: &str) -> bool {
+    matches!(
+        name,
+        "opacity"
+            | "zIndex"
+            | "flex"
+            | "flexGrow"
+            | "flexShrink"
+            | "order"
+            | "lineHeight"
+            | "fontWeight"
+            | "zoom"
+    )
+}
+
+fn normalize_text(text: &str) -> String {
+    if !text.contains('\n') {
+        return text.to_string();
+    }
+    let leading = text.starts_with(|character: char| character.is_whitespace());
+    let trailing = text.ends_with(|character: char| character.is_whitespace());
+    let mut text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if text.is_empty() {
+        return text;
+    }
+    if leading {
+        text.insert(0, ' ');
+    }
+    if trailing {
+        text.push(' ');
+    }
+    text
+}
+
+fn value_type_of(expr: &Expr) -> ValueType {
+    match expr {
+        Expr::Int(_) => ValueType::Int,
+        Expr::Float(_) => ValueType::Float,
+        Expr::Str(_) => ValueType::Str,
+        Expr::Bool(_) => ValueType::Bool,
+        _ => ValueType::Int,
+    }
+}

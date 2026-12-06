@@ -1,0 +1,152 @@
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ValueType {
+    Int,
+    Float,
+    Str,
+    Bool,
+}
+
+#[derive(Clone, Debug)]
+pub enum Expr {
+    Int(i64),
+    Float(f64),
+    Str(String),
+    Bool(bool),
+    State(String),
+    Local(String),
+    EventValue,
+    Binary {
+        left: Box<Expr>,
+        op: BinOp,
+        right: Box<Expr>,
+    },
+    Not(Box<Expr>),
+    Neg(Box<Expr>),
+    Conditional {
+        test: Box<Expr>,
+        then: Box<Expr>,
+        else_: Box<Expr>,
+    },
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum BinOp {
+    Add,
+    Sub,
+    Mul,
+    Div,
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    And,
+    Or,
+}
+
+#[derive(Clone, Debug)]
+pub struct StateModel {
+    pub name: String,
+    pub value_type: ValueType,
+    pub initial: Expr,
+}
+
+#[derive(Clone, Debug)]
+pub struct HandlerModel {
+    pub signal: String,
+    pub value: Expr,
+    pub parameter: Option<String>,
+}
+
+#[derive(Clone, Debug)]
+pub struct ElementModel {
+    pub tag: String,
+    pub attrs: Vec<(String, AttrValue)>,
+    pub style: Option<String>,
+    pub children: Vec<ChildModel>,
+    pub click: Option<HandlerModel>,
+    pub input: Option<HandlerModel>,
+}
+
+#[derive(Clone, Debug)]
+pub enum AttrValue {
+    Static(String),
+    Expr(Expr),
+}
+
+#[derive(Clone, Debug)]
+pub enum ChildModel {
+    Text(String),
+    Expr(Expr),
+    Element(Box<ElementModel>),
+    List {
+        count: u64,
+        index: String,
+        element: Box<ElementModel>,
+    },
+}
+
+#[derive(Clone, Debug)]
+pub struct AppModel {
+    pub states: Vec<StateModel>,
+    pub root: ElementModel,
+}
+
+pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
+    match expr {
+        Expr::Int(_) => ValueType::Int,
+        Expr::Float(_) => ValueType::Float,
+        Expr::Str(_) => ValueType::Str,
+        Expr::Bool(_) => ValueType::Bool,
+        Expr::State(name) => states
+            .iter()
+            .find(|state| &state.name == name)
+            .map(|state| state.value_type)
+            .unwrap_or(ValueType::Int),
+        Expr::Local(_) | Expr::EventValue => ValueType::Str,
+        Expr::Binary { left, op, right } => match op {
+            BinOp::Add => {
+                if expr_type(left, states) == ValueType::Str
+                    || expr_type(right, states) == ValueType::Str
+                {
+                    ValueType::Str
+                } else if expr_type(left, states) == ValueType::Float
+                    || expr_type(right, states) == ValueType::Float
+                {
+                    ValueType::Float
+                } else {
+                    ValueType::Int
+                }
+            }
+            BinOp::Sub | BinOp::Mul | BinOp::Div => {
+                if expr_type(left, states) == ValueType::Float
+                    || expr_type(right, states) == ValueType::Float
+                {
+                    ValueType::Float
+                } else {
+                    ValueType::Int
+                }
+            }
+            BinOp::Eq
+            | BinOp::Ne
+            | BinOp::Lt
+            | BinOp::Le
+            | BinOp::Gt
+            | BinOp::Ge
+            | BinOp::And
+            | BinOp::Or => ValueType::Bool,
+        },
+        Expr::Not(_) => ValueType::Bool,
+        Expr::Neg(inner) => expr_type(inner, states),
+        Expr::Conditional { then, else_, .. } => {
+            let then_type = expr_type(then, states);
+            let else_type = expr_type(else_, states);
+            if then_type == else_type {
+                then_type
+            } else {
+                ValueType::Str
+            }
+        }
+    }
+}

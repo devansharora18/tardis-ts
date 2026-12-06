@@ -1,0 +1,68 @@
+# Tardis Compiler (alpha)
+
+Write React TSX; compile it to a native binary with **no Node and no JavaScript
+runtime**.
+
+```sh
+cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
+cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
+```
+
+The generated app uses `native/crates/tardis-runtime` (Blitz + Vello CPU) and is
+built with Cargo. The runtime binary is printed by `build`; `run` launches it.
+
+## Supported today
+
+- `export default function App()` with no props.
+- `useState` with number, string or boolean literals.
+- JSX intrinsic elements and fragments.
+- Text interpolation, conditional and binary expressions.
+- `onClick` / `onChange` / `onInput` handlers that call a state setter.
+- Static `style={{ ... }}` objects (camelCase → kebab-case, px units).
+- `Array.from({ length: N }, (_, index) => <JSX />)` lists.
+
+## Not supported yet
+
+- Components, props, `useEffect`, `useMemo`, context, refs, portals.
+- `map` over runtime arrays, template literals, async code, npm imports.
+- Dynamic style values, conditional JSX trees, rich event objects.
+- Source maps, hot reload, compiler diagnostics beyond parse/codegen errors.
+
+This is a compiler for a **React subset**, not full React compatibility. The
+runtime has no JS engine; unsupported syntax fails at build time rather than
+silently falling back.
+
+## Pipeline
+
+```
+app.tsx
+  → oxc parser
+  → AppModel (states, elements, handlers)
+  → Rust source (`Element::new(...)`, `Context::use_state`)
+  → generated Cargo project
+  → native binary
+```
+
+`tardis-runtime` owns a Blitz document, a small `Element` tree, typed signals and
+a position-based patcher. The generated app is ordinary Rust and can be built
+with `cargo build --release`.
+
+## Runtime flags
+
+```sh
+./tardis-generated-app                     # interactive window
+./tardis-generated-app --dump-text         # print body text
+./tardis-generated-app --screenshot out.png
+./tardis-generated-app --click-text increment
+./tardis-generated-app --input-text hello
+```
+
+`TARDIS_READY=1 ./tardis-generated-app` prints `READY` after the first render for
+startup measurements.
+
+## Tests
+
+```sh
+cargo test --manifest-path compiler/Cargo.toml
+cargo test --manifest-path native/Cargo.toml -p tardis-runtime
+```

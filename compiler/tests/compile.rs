@@ -1,0 +1,31 @@
+use tardis_compiler::{codegen, parse};
+
+#[test]
+fn counter_generates_native_rust() {
+    let source = include_str!("../fixtures/counter.tsx");
+    let app = parse::compile(source).expect("parse counter");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("use_state(0i64)"));
+    assert!(rust.contains("on_click"));
+    assert!(rust.contains("Counter"));
+    assert!(rust.contains("__count"));
+}
+
+#[test]
+fn controlled_input_generates_input_handler() {
+    let source = include_str!("../fixtures/input.tsx");
+    let app = parse::compile(source).expect("parse input");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("on_input"));
+    assert!(rust.contains("use_state(String::from(\"\"))"));
+    assert!(rust.contains("value"));
+}
+
+#[test]
+fn array_from_generates_a_list() {
+    let source = include_str!("../fixtures/list.tsx");
+    let app = parse::compile(source).expect("parse list");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("extend((0..1000)"));
+    assert!(rust.contains("row"));
+}

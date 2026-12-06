@@ -1,0 +1,223 @@
+use crate::model::{
+    expr_type, AppModel, AttrValue, ChildModel, ElementModel, Expr, HandlerModel, StateModel,
+    ValueType,
+};
+
+pub fn generate(app: &AppModel) -> String {
+    let mut output = String::new();
+    output.push_str("use tardis_runtime::{run, Context, Element};\n\n");
+    output.push_str("fn main() {\n    run(app);\n}\n\n");
+    output.push_str("fn app(cx: &mut Context) -> Element {\n");
+    for state in &app.states {
+        output.push_str(&format!(
+            "    let {} = cx.use_state({});\n",
+            state.name,
+            initial_rust(state)
+        ));
+    }
+    output.push_str("    ");
+    output.push_str(&element_rust(&app.root, &app.states));
+    output.push_str("\n}\n");
+    output
+}
+
+fn initial_rust(state: &StateModel) -> String {
+    match &state.initial {
+        Expr::Int(value) => format!("{value}i64"),
+        Expr::Float(value) => format!("{value}f64"),
+        Expr::Str(value) => format!("String::from({value:?})"),
+        Expr::Bool(value) => value.to_string(),
+        other => expr_rust(other, &[], None),
+    }
+}
+
+fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
+    let mut output = format!("Element::new({:?})", element.tag);
+    if let Some(style) = &element.style {
+        output.push_str(&format!(".style({style:?})"));
+    }
+    for (name, value) in &element.attrs {
+        if name == "key" || (element.tag == "textarea" && name == "value") {
+            continue;
+        }
+        match value {
+            AttrValue::Static(value) => output.push_str(&format!(".attr({name:?}, {value:?})")),
+            AttrValue::Expr(expr) => {
+                let rendered = expr_rust(expr, states, None);
+                let value = if expr_type(expr, states) == ValueType::Str {
+                    rendered
+                } else {
+                    format!("({rendered}).to_string()")
+                };
+                output.push_str(&format!(".attr({name:?}, {value})"));
+            }
+        }
+    }
+    if let Some(handler) = &element.click {
+        output.push_str(&format!(
+            ".on_click({})",
+            handler_rust(handler, states, false)
+        ));
+    }
+    if let Some(handler) = &element.input {
+        output.push_str(&format!(
+            ".on_input({})",
+            handler_rust(handler, states, true)
+        ));
+    }
+
+    let mut text_parts: Vec<TextPart> = Vec::new();
+    for child in &element.children {
+        match child {
+            ChildModel::Text(text) => text_parts.push(TextPart::Static(text.clone())),
+            ChildModel::Expr(expr) => text_parts.push(TextPart::Dynamic(expr.clone())),
+            ChildModel::Element(child) => {
+                flush_text(&mut output, &mut text_parts, states);
+                output.push_str(&format!(".child({})", element_rust(child, states)));
+            }
+            ChildModel::List {
+                count,
+                index,
+                element,
+            } => {
+                flush_text(&mut output, &mut text_parts, states);
+                output.push_str(&format!(
+                    ".extend((0..{count}).map(|{index}| {}))",
+                    element_rust(element, states)
+                ));
+            }
+        }
+    }
+    flush_text(&mut output, &mut text_parts, states);
+    output
+}
+
+enum TextPart {
+    Static(String),
+    Dynamic(Expr),
+}
+
+fn flush_text(output: &mut String, parts: &mut Vec<TextPart>, states: &[StateModel]) {
+    if parts.is_empty() {
+        return;
+    }
+    let has_dynamic = parts
+        .iter()
+        .any(|part| matches!(part, TextPart::Dynamic(_)));
+    if !has_dynamic {
+        let text: String = parts
+            .iter()
+            .map(|part| match part {
+                TextPart::Static(text) => text.as_str(),
+                TextPart::Dynamic(_) => "",
+            })
+            .collect();
+        if !text.is_empty() {
+            output.push_str(&format!(".text({text:?})"));
+        }
+    } else if parts.len() == 1 {
+        if let TextPart::Dynamic(expr) = &parts[0] {
+            let rendered = expr_rust(expr, states, None);
+            if expr_type(expr, states) == ValueType::Str {
+                output.push_str(&format!(".text({rendered})"));
+            } else {
+                output.push_str(&format!(".text(format!(\"{{}}\", {rendered}))"));
+            }
+        }
+    } else {
+        let mut format_string = String::new();
+        let mut args = Vec::new();
+        for part in parts.iter() {
+            match part {
+                TextPart::Static(text) => {
+                    format_string.push_str(&text.replace('{', "{{").replace('}', "}}"));
+                }
+                TextPart::Dynamic(expr) => {
+                    format_string.push_str("{}");
+                    args.push(expr_rust(expr, states, None));
+                }
+            }
+        }
+        output.push_str(&format!(
+            ".text(format!({format_string:?}{}))",
+            if args.is_empty() {
+                String::new()
+            } else {
+                format!(", {}", args.join(", "))
+            }
+        ));
+    }
+    parts.clear();
+}
+
+fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> String {
+    let signal = &handler.signal;
+    let mut value = expr_rust(&handler.value, states, Some(""));
+    if matches!(
+        handler.value,
+        Expr::Binary { .. } | Expr::Conditional { .. }
+    ) && value.starts_with('(')
+        && value.ends_with(')')
+    {
+        value = value[1..value.len() - 1].to_string();
+    }
+    let setter = if input {
+        format!("move |__value: String| __{signal}.set({value})")
+    } else if let Some(parameter) = &handler.parameter {
+        format!("move || {{ let {parameter} = __{signal}.get(); __{signal}.set({value}) }}")
+    } else {
+        format!("move || __{signal}.set({value})")
+    };
+    format!("{{ let __{signal} = {signal}.clone(); {setter} }}")
+}
+
+fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> String {
+    match expr {
+        Expr::Int(value) => format!("{value}i64"),
+        Expr::Float(value) => format!("{value}f64"),
+        Expr::Str(value) => format!("String::from({value:?})"),
+        Expr::Bool(value) => value.to_string(),
+        Expr::State(name) => match state_prefix {
+            Some(prefix) => format!("__{prefix}{name}.get()"),
+            None => format!("{name}.get()"),
+        },
+        Expr::Local(name) => name.clone(),
+        Expr::EventValue => "__value".to_string(),
+        Expr::Binary { left, op, right } => {
+            if matches!(op, crate::model::BinOp::Add) && expr_type(expr, states) == ValueType::Str {
+                return format!(
+                    "format!(\"{{}}{{}}\", {}, {})",
+                    expr_rust(left, states, state_prefix),
+                    expr_rust(right, states, state_prefix)
+                );
+            }
+            let op = match op {
+                crate::model::BinOp::Add => "+",
+                crate::model::BinOp::Sub => "-",
+                crate::model::BinOp::Mul => "*",
+                crate::model::BinOp::Div => "/",
+                crate::model::BinOp::Eq => "==",
+                crate::model::BinOp::Ne => "!=",
+                crate::model::BinOp::Lt => "<",
+                crate::model::BinOp::Le => "<=",
+                crate::model::BinOp::Gt => ">",
+                crate::model::BinOp::Ge => ">=",
+                crate::model::BinOp::And => "&&",
+                crate::model::BinOp::Or => "||",
+            };
+            format!(
+                "({} {op} {})",
+                expr_rust(left, states, state_prefix),
+                expr_rust(right, states, state_prefix)
+            )
+        }
+        Expr::Not(inner) => format!("(!{})", expr_rust(inner, states, state_prefix)),
+        Expr::Neg(inner) => format!("(-{})", expr_rust(inner, states, state_prefix)),
+        Expr::Conditional { test, then, else_ } => format!(
+            "(if {} {{ {} }} else {{ {} }})",
+            expr_rust(test, states, state_prefix),
+            expr_rust(then, states, state_prefix),
+            expr_rust(else_, states, state_prefix)
+        ),
+    }
+}

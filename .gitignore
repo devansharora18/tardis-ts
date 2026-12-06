@@ -28,3 +28,5 @@ examples/editor/pack/
 bench/desktop/dioxus/target/
 
 bench/typing/dioxus/target/
+
+compiler/target/
