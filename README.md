@@ -57,8 +57,8 @@ On the 1k-row page it uses **42.1 MB RSS**, matches Dioxus Native on typing
 **9.5 MB** standalone tarball. In the latest run it also started faster than
 Dioxus Native (28.6 ms vs 48.2 ms ready). It is a subset — components, props and
 children, `useState` and `useEffect` (including per-row keyed state and effects
-in lists), JSX, conditional elements, setter events, `Array.from` lists,
-string/object-array
+in lists and conditional branches), JSX, conditional elements, setter events,
+`Array.from` lists, string/object-array
 `.map` with index, spread/length/slice, nested field access, `.filter` and
 derived locals in App and components — not full React compatibility. See
 [`docs/COMPILER.md`](docs/COMPILER.md) and

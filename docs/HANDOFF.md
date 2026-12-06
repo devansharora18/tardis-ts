@@ -15,8 +15,8 @@ fixture facts and next work.
 
 ## Verified now
 
-- `cargo test --offline --workspace`: **29 passed, 1 ignored** (14 full-stack,
-  11 reference, 4 runtime).
+- `cargo test --offline --workspace`: **30 passed, 1 ignored** (14 full-stack,
+  11 reference, 5 runtime).
 - `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React).
 - `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
   click state, controlled input and textarea typing, Ctrl+A, Shift+Arrow
@@ -83,6 +83,8 @@ fixture facts and next work.
   prune on unmount; verified with add/drop/reset rows and per-row counters.
 - Keyed row effects — done — `use_effect_keyed` runs once per row and deps,
   prunes with the row; verified by a per-row `seen` flag.
+- Conditional hooks — done — conditional children are built lazily; stateful
+  components get a call-site key, so hiding a branch drops its state.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron

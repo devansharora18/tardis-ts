@@ -282,7 +282,8 @@ HTML/CSS claim for v1.
 - Compiler prototype (Track 3C): `compiler/` lowers a React TSX subset to Rust
   and builds against `tardis-runtime`. No Node at runtime. The 1k page uses
   **42.1 MB RSS**, typing **5.16 ms** and **28.6 ms** ready; the binary is
-  **23 MB**. Keyed `.map` rows can own `useState` and `useEffect`. See
+  **23 MB**. Keyed `.map` rows and conditional branches can own `useState` and
+  `useEffect`. See
   `docs/COMPILER.md` and `docs/BENCH-COMPILER.md`.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,

@@ -25,6 +25,7 @@ The runtime is deliberately small:
 - `Context::use_state` stores typed `Signal<T>` values by hook index;
   `use_state_keyed` and `use_effect_keyed` keep per-row signals and effects in a
   keyed store and prune unseen keys after each render.
+- Conditional children are built lazily, so hidden branches allocate no state.
 - `Element` is a retained tree of tags, attributes, text and event closures.
 - `patch_tree` updates text/attributes/handlers in place; unchanged static
   subtrees are skipped.
@@ -37,6 +38,9 @@ The runtime is deliberately small:
 - Keyed rows: each stateful row in a `.map` keeps its own `useState` and runs
   its own `useEffect`; state survives sibling and parent updates and is dropped
   when the row is removed.
+- Conditional state: a stateful component inside `&&` or `?:` keeps its own
+  state while visible; hiding the branch drops the state, so re-showing starts
+  fresh.
 - Controlled input: typing updates `value {text}`.
 - Typing: a controlled textarea updates its status line.
 - 1k rows: `Array.from` compiles to a native list and renders.
@@ -56,8 +60,8 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 ## Gaps
 
 - Components, props and `children` are inlined. Component `useState` and
-  `useEffect` work for static instances and stateful keyed `.map` rows; hooks
-  inside conditionals are rejected.
+  `useEffect` work for static instances, stateful keyed `.map` rows and
+  stateful components inside conditionals.
 - `useEffect` works with dependency arrays and setter bodies in App and
   components. Derived `const` locals in App and component bodies are typed, scoped,
   rendered and capturable by handlers.
