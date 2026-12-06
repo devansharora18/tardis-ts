@@ -233,7 +233,8 @@ and a globally installed Playwright.
 - [x] Callable/coercible state getters and recursive JSX unwrapping.
 - [x] `render(<App />)`.
 - [x] JSX-valued props stay static.
-- [x] `examples/native-counter` converted to JSX + hooks and verified native/web.
+- [x] `examples/native-counter` and `examples/react-todo` converted to JSX +
+  hooks and verified native/web.
 - [ ] Convert the remaining examples from raw `jsx()` to JSX; do it app by app,
   keeping the native/web screenshots unchanged.
 - [ ] Add `useReducer`/`useContext` only when an example needs shared state.

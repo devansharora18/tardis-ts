@@ -372,7 +372,8 @@ TODO.md.
 4. **Compiler** — JSX-valued props stay static; conditional/array expressions
    still become getters. Done.
 5. **Starter** — `examples/native-counter` is JSX + hooks and verified in the
-   native QuickJS bundle and the web DOM host. Done.
+   native QuickJS bundle and the web DOM host. `examples/react-todo` adds a
+   controlled field and a derived list. Done.
 6. **Docs** — README quick start, TSX guide, API reference and ADR 0006. Done.
 7. **Remaining** — migrate the other raw `jsx()` examples incrementally; add
    `useReducer`/`useContext` only when an app needs them.

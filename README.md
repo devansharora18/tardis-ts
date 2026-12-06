@@ -132,6 +132,8 @@ keeps its own dark VS Code-like shell.
   with search, row inspector, and only the visible window mounted.
 - **Tardis Counter** (`examples/native-counter`) — React-shaped `useState` starter with
   the same shell, commands, and both-host note.
+- **Tardis Todo** (`examples/react-todo`) — controlled `TextField`, `useState`
+  arrays, `useMemo` filtering and add/toggle/remove in one small TSX app.
 - **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
   tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with
   Zed in [docs/EDITORS.md](docs/EDITORS.md).

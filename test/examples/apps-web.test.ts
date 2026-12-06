@@ -117,7 +117,18 @@ describe('office and utility examples', () => {
     ['forms', ['Tardis Forms', 'Create your workspace', 'Full name']],
     ['virtual-10k', ['Tardis Directory', 'Ada Lovelace', '10,000 people.csv']],
     ['native-counter', ['Tardis Counter', 'One hook. Two hosts.']],
+    ['react-todo', ['Tardis Todo', 'Today', '3 of 3']],
   ]
+
+  it('filters and toggles a useState todo list', async () => {
+    const { dom, app } = await mount('examples/react-todo/app.tsx')
+    expect(app.textContent).toContain('3 of 3')
+    click(dom, leaf(dom, 'Open'))
+    expect(app.textContent).toContain('2 of 3')
+    const boxes = app.querySelectorAll<HTMLElement>('[role="checkbox"]')
+    click(dom, boxes[0]!)
+    expect(app.textContent).toContain('1 of 3')
+  }, 120_000)
 
   it('increments the useState counter', async () => {
     const { dom, app } = await mount('examples/native-counter/app.tsx')
