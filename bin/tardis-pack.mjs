@@ -166,6 +166,7 @@ BuildArch: x86_64
 Source0: %{name}-%{version}.tar.gz
 AutoReqProv: no
 Requires: nodejs >= 20
+Requires: openssl-libs
 
 %description
 A React desktop app packaged with the Tardis native runtime.
