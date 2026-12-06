@@ -35,6 +35,8 @@ The runtime is deliberately small:
 - Controlled input: typing updates `value {text}`.
 - Typing: a controlled textarea updates its status line.
 - 1k rows: `Array.from` compiles to a native list and renders.
+- Dynamic style expressions (for example striped row backgrounds) compile to
+  `format!` style strings.
 - Stateless components with props expand into the parent tree.
 - Conditional JSX (`&&`, ternary) adds/removes elements.
 

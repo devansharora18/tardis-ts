@@ -58,7 +58,7 @@ of Electron, with **2.9× less RSS**.
 ## Compiled Tardis comparison
 
 `docs/BENCH-COMPILER.md` now has the compiled-TSX result on the same workload:
-**42.1 MB RSS**, **29.6 ms ready**, **331 ms capture*** and **4.78 ms typing**.
+**43.2 MB RSS**, **29.5 ms ready**, **330 ms capture*** and **4.51 ms typing**.
 That path removes Node and beats Dioxus Native on these desktop metrics while
 matching its typing range. The Dioxus result below remains the renderer-only
 control for the runtime React host.
