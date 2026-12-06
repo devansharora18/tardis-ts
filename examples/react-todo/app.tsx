@@ -233,7 +233,9 @@ function App() {
           </span>
         </div>
         <div style={{ flexGrow: 1 }} />
-        <span style={{ fontSize: 10, color: term.dim }}>3 of 3 in view</span>
+        <span style={{ fontSize: 10, color: term.dim }}>
+          {visible.length} of {total} in view
+        </span>
       </TermPanel>
     </TermFrame>
   )
