@@ -252,6 +252,8 @@ HTML/CSS claim for v1.
   Selection/IME, file IO and a benchmark remain.
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
+- M5 landing page: `examples/landing` renders the pitch with a native-window
+  mockup, benchmark bars, code sample, example cards and footer (1280×2350).
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
@@ -272,7 +274,8 @@ HTML/CSS claim for v1.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
 - **M4**: five-row comparison and Tardis AppImage done; true cold boot and
   system-package size remain.
-- **M5**: examples, VS Code-like editor, landing/docs sites built with Tardis.
+- **M5**: dashboard, editor shell, docs site and landing page built with Tardis;
+  editor file IO, selection/IME and more apps remain.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT
 

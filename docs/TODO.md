@@ -88,8 +88,8 @@ fixtures:
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).
-- A **landing page** built with Tardis itself, not as static HTML, so the public
-  surface dogfoods the runtime.
+- **Landing page**: done at `examples/landing` (hero, window mockup, benchmark
+  bars, code sample, examples). The public surface now dogfoods the runtime.
 
 ## M6 — hardening
 

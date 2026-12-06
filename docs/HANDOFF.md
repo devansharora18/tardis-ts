@@ -78,6 +78,8 @@ fixture facts and next work.
   colors, minimap and textarea edit mode; capture in `docs/screenshots/editor.png`.
 - M5 docs site — done — `examples/docs` with nav, filtering, code blocks,
   benchmark tables and prev/next; capture in `docs/screenshots/docs.png`.
+- M5 landing page — done — `examples/landing` with hero, window mockup, benchmark
+  bars, code sample and example cards; capture in `docs/screenshots/landing.png`.
 
 ## Next three steps
 

@@ -6,5 +6,6 @@
 | `dashboard/` | `npm run example:dashboard` | flex + grid, cards, table, filter state, pills |
 | `editor/` | `npm run example:editor` | file tree, tabs, syntax colors, minimap, textarea edit mode |
 | `docs/` | `npm run example:docs` | docs nav, filtering, code blocks, tables, prev/next |
+| `landing/` | `npm run example:landing` | hero, metrics, benchmark bars, code sample, example cards |
 
 Captures live in [`docs/screenshots/`](../docs/screenshots/).

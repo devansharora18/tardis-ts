@@ -139,6 +139,17 @@ column and previous/next navigation.
 npm run example:docs
 ```
 
+### Landing page
+
+![Tardis landing page](docs/screenshots/landing.png)
+
+The public pitch, rendered by Tardis: hero, native-window mockup, benchmark
+bars, code sample, example cards and footer. Captured at 1280×2350.
+
+```sh
+npm run example:landing
+```
+
 ## Repository map
 
 ```
@@ -154,6 +165,7 @@ examples/native-react/      first React desktop example
 examples/dashboard/         dashboard example (grid, table, state)
 examples/editor/            VS Code-like shell + editable buffer
 examples/docs/              documentation site (content + nav + tables)
+examples/landing/           landing page (hero, benchmark, examples)
 docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans + Mono regular/bold
