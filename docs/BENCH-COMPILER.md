@@ -85,7 +85,8 @@ open.
   workload: 42.5 MB vs 48 MB, 29.9 ms vs 48.2 ms ready, 4.81 ms vs 4.2–5.5 ms
   typing. It is **not** full React compatibility: components and children are
   inlined, component `useState` and `useEffect` work for static instances,
-  keyed `.map` rows and conditional branches; conditional elements,
+  keyed `.map` rows and conditional branches, and effect cleanups run on unmount;
+  conditional elements,
   string/object-array `.map` with index, spread/length/slice/filter, nested
   object fields, derived locals and component-scoped locals work, other hooks
   and npm are out.

@@ -92,10 +92,11 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   `Array.from` lists, counter/input/typing/1k fixtures, native window, keyed
   per-row `useState` and `useEffect` in state/local `.map` lists, keyed state
   and effects for components inside conditionals, stateless effects in keyed
-  rows, and keyed DOM node moves on row reorder. Click-to-paint on the 1k list
-  is benchmarked at **8.93 ms** median.
-- Next: effect cleanup; array pop; fine-grained updates for large lists; source
-  maps and source-line excerpts in errors.
+  rows, keyed DOM node moves on row reorder, and effect cleanup on deps change
+  or unmount. Click-to-paint on the 1k list is benchmarked at **8.93 ms**
+  median.
+- Next: array pop; fine-grained updates for large lists; multi-statement effect
+  bodies; source maps and source-line excerpts in errors.
 - Not supported: npm, arbitrary JS, context/refs/Suspense/portals, template
   literals, dynamic style values.
 - The generated Cargo project references `tardis-runtime` by absolute path; this

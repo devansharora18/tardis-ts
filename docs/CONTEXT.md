@@ -284,7 +284,7 @@ HTML/CSS claim for v1.
   **42.5 MB RSS**, typing **4.81 ms**, **29.9 ms** ready and **8.93 ms**
   click-to-paint on the 1k list; the binary is **23 MB**. Keyed `.map` rows keep
   DOM identity across reorders, and keyed rows/conditional branches can own
-  `useState` and `useEffect`. See
+  `useState` and `useEffect` with cleanup. See
   `docs/COMPILER.md` and `docs/BENCH-COMPILER.md`.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,

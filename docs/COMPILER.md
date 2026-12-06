@@ -25,6 +25,8 @@ The runtime is deliberately small:
 - `Context::use_state` stores typed `Signal<T>` values by hook index;
   `use_state_keyed` and `use_effect_keyed` keep per-row signals and effects in a
   keyed store and prune unseen keys after each render.
+- Effect cleanups are queued and run before pending effects, including when a
+  keyed row or conditional branch disappears.
 - Conditional children are built lazily, so hidden branches allocate no state.
 - `Element` is a retained tree of tags, attributes, text and event closures.
 - `patch_tree` updates text/attributes/handlers in place; unchanged static
@@ -43,6 +45,8 @@ The runtime is deliberately small:
   patching.
 - Stateless components with `useEffect` inside keyed rows or conditionals get
   per-row keyed effects.
+- Effect cleanup: a returned arrow runs before a deps-triggered rerun and when
+  the component/row unmounts.
 - Conditional state: a stateful component inside `&&` or `?:` keeps its own
   state while visible; hiding the branch drops the state, so re-showing starts
   fresh.
@@ -67,8 +71,10 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 ## Gaps
 
 - Components, props and `children` are inlined. Component `useState` and
-  `useEffect` work for static instances, stateful keyed `.map` rows,
-  conditional branches and stateless effects inside keyed rows.
+  `useEffect` (with cleanup) work for static instances, keyed `.map` rows,
+  conditional branches and stateless effects inside keyed rows. Effect bodies
+  support one setter call plus one cleanup setter; timers and subscriptions are
+  not implemented.
 - `useEffect` works with dependency arrays and setter bodies in App and
   components. Derived `const` locals in App and component bodies are typed, scoped,
   rendered and capturable by handlers.
@@ -89,7 +95,7 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 
 ## Next
 
-1. Effect cleanup.
-2. Fine-grained updates for large lists.
+1. Fine-grained updates for large lists.
+2. Multi-statement effect bodies, timers and subscriptions.
 3. Array `pop`.
 4. Source maps and source-line excerpts in diagnostics.
