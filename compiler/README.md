@@ -24,8 +24,7 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - `style={{ ... }}` objects with literal or expression values (camelCase →
   kebab-case, px units).
 - `Array.from({ length: N }, (_, index) => <JSX />)` lists.
-- Conditional JSX: `{condition && <Element />}` and
-  `{condition ? <A /> : <B />}`.
+- Conditional JSX and text: `{condition && ...}` and `{condition ? ... : ...}`.
 
 ## Not supported yet
 

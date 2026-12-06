@@ -106,3 +106,12 @@ fn dynamic_style_values_generate_format_strings() {
     assert!(rust.contains("background:{}"));
     assert!(rust.contains("format!"));
 }
+
+#[test]
+fn conditional_text_lowers_to_an_expression() {
+    let source = include_str!("../fixtures/conditional-text.tsx");
+    let app = parse::compile(source).expect("parse conditional text");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("if"));
+    assert!(rust.contains("off"));
+}

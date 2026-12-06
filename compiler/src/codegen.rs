@@ -216,7 +216,15 @@ fn flush_text(output: &mut String, parts: &mut Vec<TextPart>, states: &[StateMod
         }
     } else if parts.len() == 1 {
         if let TextPart::Dynamic(expr) = &parts[0] {
-            let rendered = expr_rust(expr, states, None);
+            let mut rendered = expr_rust(expr, states, None);
+            if matches!(
+                expr,
+                Expr::Binary { .. } | Expr::Conditional { .. } | Expr::Not(_) | Expr::Neg(_)
+            ) && rendered.starts_with('(')
+                && rendered.ends_with(')')
+            {
+                rendered = rendered[1..rendered.len() - 1].to_string();
+            }
             if expr_type(expr, states) == ValueType::Str {
                 output.push_str(&format!(".text({rendered})"));
             } else {
