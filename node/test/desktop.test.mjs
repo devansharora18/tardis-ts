@@ -28,3 +28,31 @@ test('tardis runner opens a native React app and captures it', { skip: !hasDispl
   assert.equal(png.readUInt32BE(20), 800)
   rmSync(out, { force: true })
 })
+
+test('tardis --dev loads a TSX app through Vite', { skip: !hasDisplay }, () => {
+  const out = `/tmp/tardis-desktop-vite-${process.pid}.png`
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'bin/tardis.mjs'),
+      'examples/native-react/app.tsx',
+      '--dev',
+      '--screenshot',
+      out,
+      '--frames',
+      '5',
+    ],
+    {
+      cwd: root,
+      env: { ...process.env, WINIT_UNIX_BACKEND: 'x11' },
+      encoding: 'utf8',
+      timeout: 30000,
+    },
+  )
+  assert.equal(result.status, 0, result.stderr || result.stdout)
+  const png = readFileSync(out)
+  assert.ok(png.subarray(0, 8).equals(PNG_SIGNATURE))
+  assert.equal(png.readUInt32BE(16), 1280)
+  assert.equal(png.readUInt32BE(20), 800)
+  rmSync(out, { force: true })
+})

@@ -21,10 +21,12 @@
     "test:window": "node --test node/test/window.test.mjs",
     "desktop": "node bin/tardis.mjs",
     "desktop:demo": "node bin/tardis.mjs examples/native-react/app.mjs",
-    "test:desktop": "node --test node/test/desktop.test.mjs"
+    "test:desktop": "node --test node/test/desktop.test.mjs",
+    "desktop:dev": "node bin/tardis.mjs examples/native-react/app.tsx --dev"
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-reconciler": "^0.34.0"
+    "react-reconciler": "^0.34.0",
+    "vite": "^8.4.1"
   }
 }

@@ -8,7 +8,7 @@ import { mount } from '../packages/react/index.mjs'
 const args = process.argv.slice(2)
 const appPath = args.find((arg) => !arg.startsWith('--'))
 if (!appPath) {
-  console.error('usage: tardis <app.mjs> [--width 1280] [--height 800] [--screenshot out.png] [--frames 5]')
+  console.error('usage: tardis <app.tsx|app.mjs> [--dev] [--width 1280] [--height 800] [--screenshot out.png] [--frames 5]')
   process.exit(1)
 }
 const value = (flag, fallback) => {
@@ -19,9 +19,24 @@ const width = Number(value('--width', '1280'))
 const height = Number(value('--height', '800'))
 const screenshot = value('--screenshot', '')
 const frames = Number(value('--frames', '5'))
+const dev = args.includes('--dev')
 
-const module = await import(pathToFileURL(path.resolve(appPath)).href)
-const Component = module.default ?? module.App
+let vite
+let Component
+if (dev) {
+  const { createServer } = await import('vite')
+  vite = await createServer({
+    root: process.cwd(),
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'error',
+  })
+  const module = await vite.ssrLoadModule(path.resolve(appPath))
+  Component = module.default ?? module.App
+} else {
+  const module = await import(pathToFileURL(path.resolve(appPath)).href)
+  Component = module.default ?? module.App
+}
 if (typeof Component !== 'function') throw new Error(`${appPath} must export a React component as default or App`)
 
 const app = mount(React.createElement(Component), {
@@ -29,6 +44,24 @@ const app = mount(React.createElement(Component), {
   height,
   onClose: () => process.exit(0),
 })
+
+if (vite) {
+  let queued = false
+  vite.watcher.on('change', () => {
+    if (queued) return
+    queued = true
+    setTimeout(async () => {
+      queued = false
+      try {
+        const module = await vite.ssrLoadModule(path.resolve(appPath))
+        const Next = module.default ?? module.App
+        if (typeof Next === 'function') app.root.render(React.createElement(Next))
+      } catch (error) {
+        console.error(error)
+      }
+    }, 50)
+  })
+}
 
 if (screenshot) {
   let seen = 0
