@@ -125,3 +125,13 @@ fn state_arrays_map_into_native_lists() {
     assert!(rust.contains("into_iter()"));
     assert!(rust.contains("vec![String::from"));
 }
+
+#[test]
+fn state_array_spread_and_length_compile() {
+    let source = include_str!("../fixtures/state-array-add.tsx");
+    let app = parse::compile(source).expect("parse state array add");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("__array.extend"));
+    assert!(rust.contains("__array.push"));
+    assert!(rust.contains(".get().len() as i64"));
+}

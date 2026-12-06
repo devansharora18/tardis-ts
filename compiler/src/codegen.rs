@@ -1,6 +1,6 @@
 use crate::model::{
-    expr_type, AppModel, AttrValue, ChildModel, ElementModel, Expr, HandlerModel, StateModel,
-    StyleModel, StylePart, ValueType,
+    expr_type, AppModel, ArrayItem, AttrValue, ChildModel, ElementModel, Expr, HandlerModel,
+    StateModel, StyleModel, StylePart, ValueType,
 };
 
 pub fn generate(app: &AppModel) -> String {
@@ -44,14 +44,8 @@ fn initial_rust(state: &StateModel) -> String {
         Expr::Float(value) => format!("{value}f64"),
         Expr::Str(value) => format!("String::from({value:?})"),
         Expr::Bool(value) => value.to_string(),
-        Expr::Array(items) => format!(
-            "vec![{}]",
-            items
-                .iter()
-                .map(|item| expr_rust(item, &[], None))
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
+        Expr::Array(items) => array_rust(items, &[], None),
+        Expr::ListLength(inner) => format!("({}.len() as i64)", expr_rust(inner, &[], None)),
         Expr::Neg(inner) => format!("-{}", expr_rust(inner, &[], None)),
         other => expr_rust(other, &[], None),
     }
@@ -294,7 +288,11 @@ fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> S
     let mut value = expr_rust(&handler.value, states, Some(""));
     if matches!(
         handler.value,
-        Expr::Binary { .. } | Expr::Conditional { .. } | Expr::Not(_) | Expr::Neg(_)
+        Expr::Binary { .. }
+            | Expr::Conditional { .. }
+            | Expr::Not(_)
+            | Expr::Neg(_)
+            | Expr::Array(_)
     ) && value.starts_with('(')
         && value.ends_with(')')
     {
@@ -319,6 +317,41 @@ fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> S
     format!("{{ {lets}{setter} }}")
 }
 
+fn array_rust(items: &[ArrayItem], states: &[StateModel], state_prefix: Option<&str>) -> String {
+    if items
+        .iter()
+        .any(|item| matches!(item, ArrayItem::Spread(_)))
+    {
+        let mut output = String::from("({ let mut __array = Vec::new();");
+        for item in items {
+            match item {
+                ArrayItem::Value(value) => output.push_str(&format!(
+                    " __array.push({});",
+                    expr_rust(value, states, state_prefix)
+                )),
+                ArrayItem::Spread(value) => output.push_str(&format!(
+                    " __array.extend({});",
+                    expr_rust(value, states, state_prefix)
+                )),
+            }
+        }
+        output.push_str(" __array })");
+        output
+    } else {
+        format!(
+            "vec![{}]",
+            items
+                .iter()
+                .map(|item| match item {
+                    ArrayItem::Value(value) => expr_rust(value, states, state_prefix),
+                    ArrayItem::Spread(_) => unreachable!(),
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    }
+}
+
 fn collect_states(expr: &Expr, output: &mut Vec<String>) {
     match expr {
         Expr::State(name) => {
@@ -336,6 +369,16 @@ fn collect_states(expr: &Expr, output: &mut Vec<String>) {
             collect_states(then, output);
             collect_states(else_, output);
         }
+        Expr::Array(items) => {
+            for item in items {
+                match item {
+                    ArrayItem::Value(value) | ArrayItem::Spread(value) => {
+                        collect_states(value, output)
+                    }
+                }
+            }
+        }
+        Expr::ListLength(inner) => collect_states(inner, output),
         _ => {}
     }
 }
@@ -346,14 +389,10 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
         Expr::Float(value) => format!("{value}f64"),
         Expr::Str(value) => format!("String::from({value:?})"),
         Expr::Bool(value) => value.to_string(),
-        Expr::Array(items) => format!(
-            "vec![{}]",
-            items
-                .iter()
-                .map(|item| expr_rust(item, states, state_prefix))
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
+        Expr::Array(items) => array_rust(items, states, state_prefix),
+        Expr::ListLength(inner) => {
+            format!("({}.len() as i64)", expr_rust(inner, states, state_prefix))
+        }
         Expr::State(name) => match state_prefix {
             Some(prefix) => format!("__{prefix}{name}.get()"),
             None => format!("{name}.get()"),

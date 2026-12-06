@@ -13,7 +13,8 @@ pub enum Expr {
     Float(f64),
     Str(String),
     Bool(bool),
-    Array(Vec<Expr>),
+    Array(Vec<ArrayItem>),
+    ListLength(Box<Expr>),
     State(String),
     Local(String),
     EventValue,
@@ -90,6 +91,12 @@ pub enum AttrValue {
 }
 
 #[derive(Clone, Debug)]
+pub enum ArrayItem {
+    Value(Expr),
+    Spread(Expr),
+}
+
+#[derive(Clone, Debug)]
 pub enum ChildModel {
     Text(String),
     Expr(Expr),
@@ -133,10 +140,17 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
         Expr::Bool(_) => ValueType::Bool,
         Expr::Array(items) => ValueType::List(Box::new(
             items
-                .first()
-                .map(|item| expr_type(item, states))
+                .iter()
+                .find_map(|item| match item {
+                    ArrayItem::Value(value) => Some(expr_type(value, states)),
+                    ArrayItem::Spread(value) => match expr_type(value, states) {
+                        ValueType::List(inner) => Some(*inner),
+                        _ => None,
+                    },
+                })
                 .unwrap_or(ValueType::Str),
         )),
+        Expr::ListLength(_) => ValueType::Int,
         Expr::State(name) => states
             .iter()
             .find(|state| &state.name == name)

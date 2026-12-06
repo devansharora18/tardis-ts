@@ -8,7 +8,7 @@ use oxc_span::SourceType;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::model::{
-    expr_type, AppModel, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr,
+    expr_type, AppModel, ArrayItem, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr,
     HandlerModel, StateModel, StyleModel, StylePart, ValueType,
 };
 
@@ -602,9 +602,12 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
                 if matches!(array_element, ArrayExpressionElement::Elision(_)) {
                     continue;
                 }
+                if matches!(array_element, ArrayExpressionElement::SpreadElement(_)) {
+                    return Err("spread inside a mapped array is not supported".into());
+                }
                 let expression = array_element
                     .as_expression()
-                    .ok_or("array spread is not supported yet")?;
+                    .ok_or("unsupported mapped array item")?;
                 let value = lower_expression(expression, lower, None)?;
                 let mut bindings = lower.bindings.clone();
                 bindings.insert(item_name.clone(), value);
@@ -905,10 +908,18 @@ fn lower_expression(
                 if matches!(element, ArrayExpressionElement::Elision(_)) {
                     return Err("empty array slots are not supported".into());
                 }
-                let expression = element
-                    .as_expression()
-                    .ok_or("array spread is not supported yet")?;
-                items.push(lower_expression(expression, lower, local)?);
+                if let ArrayExpressionElement::SpreadElement(spread) = element {
+                    items.push(ArrayItem::Spread(lower_expression(
+                        &spread.argument,
+                        lower,
+                        local,
+                    )?));
+                    continue;
+                }
+                let expression = element.as_expression().ok_or("unsupported array item")?;
+                items.push(ArrayItem::Value(lower_expression(
+                    expression, lower, local,
+                )?));
             }
             Ok(Expr::Array(items))
         }
@@ -975,10 +986,21 @@ fn lower_expression(
             let Some(member) = expression.as_member_expression() else {
                 return Err("unsupported member expression".into());
             };
+            if member.static_property_name() == Some("length") {
+                if let MemberExpression::StaticMemberExpression(inner) = member {
+                    let object = lower_expression(&inner.object, lower, local)?;
+                    if matches!(
+                        expr_type(&object, &lower.shared.states.borrow()),
+                        ValueType::List(_)
+                    ) {
+                        return Ok(Expr::ListLength(Box::new(object)));
+                    }
+                }
+            }
             if is_event_value(member) {
                 Ok(Expr::EventValue)
             } else {
-                Err("only event.target.value is supported in expressions".into())
+                Err("only event.target.value and list.length are supported in expressions".into())
             }
         }
         Expression::CallExpression(call) => {
@@ -1131,9 +1153,7 @@ fn value_type_of(expr: &Expr) -> ValueType {
         Expr::Float(_) => ValueType::Float,
         Expr::Str(_) => ValueType::Str,
         Expr::Bool(_) => ValueType::Bool,
-        Expr::Array(items) => ValueType::List(Box::new(
-            items.first().map(value_type_of).unwrap_or(ValueType::Str),
-        )),
+        Expr::Array(_) | Expr::ListLength(_) => expr_type(expr, &[]),
         _ => ValueType::Int,
     }
 }
