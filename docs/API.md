@@ -3,6 +3,20 @@
 All runtime imports come from `@devansharora18/tardis-ts/scene` unless noted.
 The package is TSX-native: components run once and bind to a retained scene tree.
 
+## Hooks
+
+| API | Contract |
+|---|---|
+| `useState(initial)` | `[value, setValue]`; value is callable and coerces to its current value; JSX unwraps it |
+| `useMemo(fn)` | derived getter; signals read inside `fn` are tracked |
+| `useEffect(fn, deps?)` | runs after mount and when the getters in `deps` change; returns cleanup |
+| `useCallback(fn, deps?)` | returns `fn`; components run once |
+| `useRef(initial)` | mutable `{ current }` box without tracking |
+
+`useEffect` dependency arrays take getters (`[count]`), not calls (`[count()]`).
+Use JSX conditionals for reactive branches; an `if` in the component body runs
+once.
+
 ## Reactivity
 
 | API | Contract |
@@ -18,7 +32,7 @@ The package is TSX-native: components run once and bind to a retained scene tree
 
 ## Rendering
 
-- `render(factory) -> { root, dispose }`
+- `render(<App />) -> { root, dispose }`; a factory is also accepted
 - `dynamic(factory)` — reactive region; return a node, array, string, or null
 - `jsx(type, props, ...children)` — compiler target; components are functions
 - `Fragment` — transparent grouping

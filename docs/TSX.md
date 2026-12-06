@@ -9,7 +9,7 @@ The same entry runs on Linux, macOS, Windows, and the web. Mobile is deferred.
 
 ```tsx
 import '@devansharora18/tardis-ts/web' // no-op outside a browser
-import { createSignal, render } from '@devansharora18/tardis-ts/scene'
+import { render, useState } from '@devansharora18/tardis-ts/scene'
 ```
 
 The web import boots the DOM host when `document` exists. In QuickJS it is a
@@ -27,6 +27,53 @@ Layout differs by host: native uses taffy and cosmic-text; web uses CSS flex
 and the browser's text engine. Styles, line heights, and `box-sizing` are kept
 aligned, but font metrics and line breaks can differ.
 
+
+## Hooks (React-style)
+
+The default authoring surface looks like React. Components run once; state is a
+fine-grained signal underneath.
+
+```tsx
+import { render, useState, useMemo, useEffect } from '@devansharora18/tardis-ts/scene'
+
+function App() {
+  const [count, setCount] = useState(0)
+  const double = useMemo(() => count * 2)
+
+  useEffect(() => {
+    console.log('count', count())
+  }, [count])
+
+  return (
+    <div>
+      <h1>Count: {count}</h1>
+      <p>Double: {double}</p>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </div>
+  )
+}
+
+render(<App />)
+```
+
+Rules of the layer:
+
+- `useState` returns `[value, setValue]`. The value is callable (`count()`) and
+  coerces to its current value (`count + 1`, `` `${count}` ``). JSX unwraps it,
+  so `{count}` is enough.
+- `useMemo(fn)` tracks every signal read inside `fn`. `useEffect(fn, deps)`
+  tracks the getters in `deps` (pass `[count]`, not `[count()]`), and a returned
+  function is cleanup. `useRef`, `useCallback` and `useState` are available.
+- TypeScript sees a state value as `T & (() => T)`, so `count + 1` and
+  `` `${count}` `` type-check as well as run. Boolean truthiness is the one
+  exception: a function is always truthy at runtime. Write boolean JSX branches
+  with the call form (`{flag() ? <A /> : <B />}`), not `{flag ? ...}`.
+- Components run **once**, not on every state change. Reactive branches belong
+  in JSX: `{count ? <A /> : <B />}`. An `if` in the function body runs once.
+  Derived values that must update belong in `useMemo` or in JSX.
+- `render(<App />)` and `render(() => <App />)` both work.
+- The lower-level `createSignal`/`createEffect` API below remains available
+  when you want explicit control.
 
 ## Signals
 

@@ -63,24 +63,29 @@ node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx --target web
 
 ```tsx
 import '@devansharora18/tardis-ts/web'
-import { createSignal, render } from '@devansharora18/tardis-ts/scene'
-
-const [count, setCount] = createSignal(0)
+import { render, useState } from '@devansharora18/tardis-ts/scene'
 
 function App() {
+  const [count, setCount] = useState(0)
+
   return (
     <div style={{ padding: 32, gap: 12 }}>
       <h1>Tardis</h1>
-      <p>Count: {count()}</p>
-      <button style={{ width: 200 }} onClick={() => setCount((n) => n + 1)}>
+      <p>Count: {count}</p>
+      <button style={{ width: 200 }} onClick={() => setCount(count + 1)}>
         Increment
       </button>
     </div>
   )
 }
 
-render(() => <App />)
+render(<App />)
 ```
+
+`useState` returns a callable getter that JSX unwraps, so `{count}` and
+`setCount(count + 1)` read like React while updates patch one text node. The
+same module also exports `useMemo`, `useEffect`, `useCallback`, `useRef` and the
+always-available `createSignal` primitives.
 
 `@devansharora18/tardis-ts/web` boots the DOM host in a browser. In QuickJS there
 is no `document`, so the import is a no-op and the native host receives the
@@ -125,7 +130,7 @@ keeps its own dark VS Code-like shell.
   checkboxes, async submit, progress steps, and a success state.
 - **Tardis Directory** (`examples/virtual-10k`) — 10,000-row virtualized table
   with search, row inspector, and only the visible window mounted.
-- **Tardis Counter** (`examples/native-counter`) — minimal signal starter with
+- **Tardis Counter** (`examples/native-counter`) — React-shaped `useState` starter with
   the same shell, commands, and both-host note.
 - **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
   tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with
@@ -233,11 +238,11 @@ Export the component and guard the client render:
 
 ```tsx
 export function App() {
-  const [name] = createSignal('Ada')
-  return <h1>Hello {name()}</h1>
+  const [name] = useState('Ada')
+  return <h1>Hello {name}</h1>
 }
 
-if (typeof document !== 'undefined') render(() => <App />)
+if (typeof document !== 'undefined') render(<App />)
 ```
 
 On the server:

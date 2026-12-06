@@ -361,3 +361,18 @@ Status (2026-12-06): steps 1–5 are done — `ac3945c` (spike), `2cb8ba7`
 writes a PNG per fixture. The remaining M0 work is the parser/cascade/paint swap
 and the window host, tracked under **Pivot M0 — remaining, RUN ON HOST** in
 TODO.md.
+
+## React-style authoring (2026-12-07)
+
+1. **Hooks** — `useState`, `useMemo`, `useEffect`, `useCallback`, `useRef` over
+   the signal graph. Done.
+2. **Getter coercion** — callable state getters with `valueOf`/
+   `Symbol.toPrimitive`; JSX unwraps getters recursively. Done.
+3. **Render surface** — `render(<App />)` and `render(() => <App />)`. Done.
+4. **Compiler** — JSX-valued props stay static; conditional/array expressions
+   still become getters. Done.
+5. **Starter** — `examples/native-counter` is JSX + hooks and verified in the
+   native QuickJS bundle and the web DOM host. Done.
+6. **Docs** — README quick start, TSX guide, API reference and ADR 0006. Done.
+7. **Remaining** — migrate the other raw `jsx()` examples incrementally; add
+   `useReducer`/`useContext` only when an app needs them.

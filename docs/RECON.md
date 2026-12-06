@@ -150,3 +150,20 @@ and native accesskit are explicitly out of this slice.
   view node with a text child.
 - Transforms currently carry only `dx/dy`. Nested scale needs an affine stack;
   rotate hit testing needs the inverse of that stack.
+
+## React-style authoring recon (2026-12-07)
+
+- The compiler already accepts real JSX; every committed example uses raw
+  `jsx()` / `dynamic()` calls because they were pre-transformed and are imported
+  directly by Vitest.
+- `bundleApp` and the CLI do compile JSX, so examples can return to TSX source
+  without changing the bundle path.
+- Dynamic children are `dynamic(() => expr)`; unwrapping getter functions in
+  `reconcileDynamic`, text bindings, styles, image sources and a11y values makes
+  `{count}` work alongside `{count()}`.
+- The native QuickJS failure on the first React-shaped starter was a function
+  child: `statusLeft={<span/>}` was wrapped as a prop getter and the shell did
+  not call it. JSX-valued props are now static by compiler rule (ADR 0006).
+- Vitest's temp-module harness resolves a separately compiled module; direct
+  binding tests stay in `test/scene/runtime.test.ts`, while full JSX behavior is
+  covered by the web bundle tests in `test/examples/apps-web.test.ts`.

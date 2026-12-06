@@ -226,3 +226,15 @@ build it, fix it, or depend on it.
 
 No npm install is needed at the root; the two fixture scripts use Node built-ins
 and a globally installed Playwright.
+
+## React-style authoring
+
+- [x] `useState`, `useMemo`, `useEffect`, `useCallback`, `useRef`.
+- [x] Callable/coercible state getters and recursive JSX unwrapping.
+- [x] `render(<App />)`.
+- [x] JSX-valued props stay static.
+- [x] `examples/native-counter` converted to JSX + hooks and verified native/web.
+- [ ] Convert the remaining examples from raw `jsx()` to JSX; do it app by app,
+  keeping the native/web screenshots unchanged.
+- [ ] Add `useReducer`/`useContext` only when an example needs shared state.
+- [ ] Keep the low-level `createSignal` API documented for library code.
