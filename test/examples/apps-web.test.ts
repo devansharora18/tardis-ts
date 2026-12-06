@@ -116,8 +116,14 @@ describe('office and utility examples', () => {
     ['image-viewer', ['Tardis Photos', 'orbits.png', 'DETAILS']],
     ['forms', ['Tardis Forms', 'Create your workspace', 'Full name']],
     ['virtual-10k', ['Tardis Directory', 'Ada Lovelace', '10,000 people.csv']],
-    ['native-counter', ['Tardis Counter', 'One signal. Two hosts.']],
+    ['native-counter', ['Tardis Counter', 'One hook. Two hosts.']],
   ]
+
+  it('increments the useState counter', async () => {
+    const { dom, app } = await mount('examples/native-counter/app.tsx')
+    click(dom, leaf(dom, '+'))
+    expect(app.textContent).toContain('count = 1')
+  }, 120_000)
 
   it.each(cases)('%s mounts with its shell', async (entry, texts) => {
     const { app } = await mount(`examples/${entry}/app.tsx`)
