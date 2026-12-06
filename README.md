@@ -93,7 +93,7 @@ same scene patches.
 
 ## Example applications
 
-Sixteen apps share one original light desktop system
+Seventeen apps live in `examples/`. Most share one original light desktop system
 (`examples/shared/office.tsx`): title bar, ribbon or toolbar, status bar, drawn
 icons, and a per-app accent. No vendor icons or artwork are copied. The editor
 keeps its own dark VS Code-like shell.
@@ -130,10 +130,10 @@ keeps its own dark VS Code-like shell.
   checkboxes, async submit, progress steps, and a success state.
 - **Tardis Directory** (`examples/virtual-10k`) — 10,000-row virtualized table
   with search, row inspector, and only the visible window mounted.
-- **Tardis Counter** (`examples/native-counter`) — React-shaped `useState` starter with
-  the same shell, commands, and both-host note.
+- **Tardis Counter** (`examples/native-counter`) — React-shaped `useState` starter in
+  a terminal shell, with the same both-host note.
 - **Tardis Todo** (`examples/react-todo`) — controlled `TextField`, `useState`
-  arrays, `useMemo` filtering and add/toggle/remove in one small TSX app.
+  arrays, `useMemo` filtering and add/toggle/remove in the terminal shell.
 - **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
   tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with
   Zed in [docs/EDITORS.md](docs/EDITORS.md).

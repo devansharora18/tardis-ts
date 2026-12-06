@@ -1,11 +1,13 @@
 # Examples catalog
 
-Sixteen apps live in `examples/`. Fifteen run on native and web; the PDF editor
-is web-only because it depends on PDF.js canvas rendering and Blob downloads.
+Seventeen apps live in `examples/`. Sixteen run on native and web; the PDF
+editor is web-only because it depends on PDF.js canvas rendering and Blob
+downloads.
 
 | App | Path | Highlights |
 |---|---|---|
-| Tardis Counter | `examples/native-counter` | signals, commands, starter card |
+| Tardis Counter | `examples/native-counter` | `useState`, terminal shell, starter |
+| Tardis Todo | `examples/react-todo` | `useState` array, `useMemo` filter, controlled field |
 | Tardis Forms | `examples/forms` | createForm, validation, plans, async submit |
 | Tardis Directory | `examples/virtual-10k` | 10k-row virtual table, search, inspector |
 | Tardis Code | `examples/editor` | VS Code-like tabs, palette, minimap, syntax colors |
@@ -30,8 +32,15 @@ node dist/bin/tardis-ts.js build examples/editor/app.tsx --target web --out /tmp
 node dist/bin/tardis-ts.js screenshot examples/spreadsheet/app.tsx -o sheet.png
 ```
 
-The non-editor apps share `examples/shared/office.tsx`, an original
-Fluent-class shell with no vendor artwork. `test/examples/build.test.ts` builds
+Most office-style apps share `examples/shared/office.tsx`, an original
+Fluent-class shell with no vendor artwork. The counter and todo use
+`examples/shared/terminal.tsx` instead: a green-black terminal material with
+mono type, square panels and one phosphor accent. Screenshots:
+
+![Tardis Todo](screenshots/react-todo.png)
+
+![Tardis Counter](screenshots/native-counter.png)
+ `test/examples/build.test.ts` builds
 every example for web; formula, paint PNG, calculator, weather, chat, markdown,
 and app-mount tests live in `test/examples/`. `test/web/dom.test.ts` guards the
 base border and text-field behavior.

@@ -237,5 +237,7 @@ and a globally installed Playwright.
   hooks and verified native/web.
 - [ ] Convert the remaining examples from raw `jsx()` to JSX; do it app by app,
   keeping the native/web screenshots unchanged.
+- [ ] Move the remaining office apps to the terminal shell only if their content
+  suits a console; do not restyle forms/spreadsheet apps just for consistency.
 - [ ] Add `useReducer`/`useContext` only when an example needs shared state.
 - [ ] Keep the low-level `createSignal` API documented for library code.
