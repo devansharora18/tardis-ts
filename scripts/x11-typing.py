@@ -50,6 +50,7 @@ def main():
     parser.add_argument('--sample-w', type=int, default=220)
     parser.add_argument('--sample-h', type=int, default=30)
     parser.add_argument('--keys', type=int, default=30)
+    parser.add_argument('--min-diff', type=int, default=4)
     args = parser.parse_args()
 
     dpy = display.Display()
@@ -82,6 +83,8 @@ def main():
         dpy.sync()
 
     click()
+    window.set_input_focus(X.RevertToParent, X.CurrentTime)
+    dpy.sync()
     time.sleep(0.4)
 
     sx, sy = ox + args.sample_x, oy + args.sample_y
@@ -112,7 +115,7 @@ def main():
             current = pixels(root, sx, sy, args.sample_w, args.sample_h)
             if current != baseline:
                 diff = sum(1 for a, b in zip(current, baseline) if a != b)
-                if diff > 4:
+                if diff > args.min_diff:
                     found = (time.perf_counter() - started) * 1000
                     break
         if found is None:
