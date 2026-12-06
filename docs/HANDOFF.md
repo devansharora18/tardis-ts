@@ -88,6 +88,8 @@ fixture facts and next work.
 - Located diagnostics — done — TSX parse errors plus JSX, hook and effect errors
   report `line:column` through `Shared::error_at`; `tardis check` prefixes the
   file.
+- Update benchmark — done — XTEST click-to-paint on the 1k list is **8.64 ms**
+  median, 9.88 ms p95, inside a 60 Hz frame.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron

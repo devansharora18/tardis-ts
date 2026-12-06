@@ -20,7 +20,7 @@ host, Dioxus Native and Electron on the same 1k-row page.
 
 | Host | Ready | Capture | Peak RSS | Peak PSS | Artifact |
 |---|---:|---:|---:|---:|---:|
-| **Compiled Tardis** | **28.6 ms** | **328.5 ms*** | **42.1 MB** | **35.9 MB** | **23 MB** |
+| **Compiled Tardis** | **29.0 ms** | **326.8 ms*** | **42.1 MB** | **35.5 MB** | **23 MB** |
 | Dioxus Native 0.8 alpha | 48.2 ms | 355.8 ms* | 48.0 MB | 39.9 MB | 23 MB |
 | Tardis (runtime React) | — | 369.0 ms | 121.7 MB | 89.3 MB | 10.9 MB + Node |
 | Electron 45 | — | 450.0 ms | 497.0 MB | 225.0 MB | 275 MB |
@@ -40,16 +40,32 @@ were taken side by side on the same display.
 
 | Host | Median | p95 | Peak RSS |
 |---|---:|---:|---:|
-| Compiled Tardis | **5.16 ms** | **6.35 ms** | **35.8 MB** |
+| Compiled Tardis | **4.81 ms** | **6.03 ms** | **35.6 MB** |
 | Dioxus Native | 5.46 ms | 5.52 ms | 35.7 MB |
 | Tardis (runtime React) | 6.99 ms | 8.67 ms | ~102 MB |
 | Electron 45 | 4.72 ms | 5.77 ms | not measured |
 
-Typing is inside the Dioxus Native band (5.16 vs 4.2–5.5 ms) and faster than the
-runtime React host (6.99 ms). An earlier run of the same compiled fixture
-measured 4.51 ms, so treat absolute typing medians as ±1 ms and compare hosts in
-the same session. The latest full run was re-measured after keyed row state
-landed; the benchmark fixtures themselves did not change.
+Typing is inside the Dioxus Native band (4.81 vs 4.2–5.5 ms) and faster than the
+runtime React host (6.99 ms). Runs of the same compiled fixture have measured
+4.51–5.16 ms, so treat absolute typing medians as ±1 ms and compare hosts in the
+same session. The benchmark fixtures themselves did not change.
+
+## Click-to-paint on the 1k list
+
+One XTEST click on the header `count` button, then polling the button pixels
+until they change. The click updates one state value; the app rebuilds the full
+element tree, patches the 1,000 rows and paints.
+
+| Host | Median | p95 | Peak RSS |
+|---|---:|---:|---:|
+| Compiled Tardis | **8.64 ms** | **9.88 ms** | **46.3 MB** |
+
+24 clicks across three runs, 8 per run, no missed samples. **8.64 ms is inside
+a 60 Hz frame (16.7 ms).** This is the full click-to-paint path on Xvfb with
+software paint: XTEST dispatch, event handling, element rebuild, patch and
+paint. It is not an Electron comparison; Electron was not measured with this
+harness. Peak RSS is higher than the typing run because the 1k-row window is
+open.
 
 ## Size
 
@@ -66,7 +82,7 @@ landed; the benchmark fixtures themselves did not change.
 - Moving React semantics to build time removes the Node floor. The compiled app
   is **79 MB smaller** than the runtime React host on the same page.
 - The compiler prototype matches or beats the Dioxus Native renderer on this
-  workload: 42.1 MB vs 48 MB, 28.6 ms vs 48.2 ms ready, 5.16 ms vs 4.2–5.5 ms
+  workload: 42.1 MB vs 48 MB, 29.0 ms vs 48.2 ms ready, 4.81 ms vs 4.2–5.5 ms
   typing. It is **not** full React compatibility: components and children are
   inlined, component `useState` and `useEffect` work for static instances,
   keyed `.map` rows and conditional branches; conditional elements,
@@ -75,25 +91,27 @@ landed; the benchmark fixtures themselves did not change.
   and npm are out.
 - The compiled tarball is **9.5 MB** versus the runtime React tarball's 10.9 MB,
   and neither needs Electron's 275 MB browser runtime.
-- Fine-grained codegen is the next step for large reactive updates; the initial
-  render already matches the Rust control.
-- Reactive updates on the 1k list are not benchmarked here; the initial
-  render/memory are. The runtime patcher skips unchanged subtrees, but the app
-  function still rebuilds the element tree.
+- A click that changes state on the 1k list paints in **8.64 ms** median
+  (9.88 ms p95), inside a 60 Hz frame. The app function still rebuilds the full
+  element tree and the patcher updates text in place; fine-grained updates are
+  the next optimization, not a prerequisite for interactivity.
 
 ## Reproduce
 
 ```sh
 DISPLAY=:67 npm run bench:compiler
+DISPLAY=:67 BENCH_CLICKS=0 npm run bench:compiler   # skip click-to-paint
 ```
 
 The exact generated binary path is printed by `build`.
 
 ## Caveats
 
-- Typing moved from 4.51 ms to 5.16 ms between runs on this host; the generated
-  typing fixture did not change. The RSS and ready numbers are from the latest
-  five-run set, not mixed across hosts.
+- Typing has measured 4.51–5.16 ms across runs on this host; the generated
+  typing fixture did not change. The RSS, ready and click numbers come from the
+  latest full run, not mixed across hosts.
+- The click harness measures one click at a time with Xvfb paint; it does not
+  exercise rapid multi-click queues or real-GPU presentation.
 - React subset, not React. Unsupported syntax fails at build time.
 - External capture, Xvfb, CPU rendering, warm caches, no true cold boot.
 - The generated project points at the local runtime by absolute path.

@@ -281,9 +281,9 @@ HTML/CSS claim for v1.
   **6.99 ms**. See `docs/BENCH-DIOXUS.md`.
 - Compiler prototype (Track 3C): `compiler/` lowers a React TSX subset to Rust
   and builds against `tardis-runtime`. No Node at runtime. The 1k page uses
-  **42.1 MB RSS**, typing **5.16 ms** and **28.6 ms** ready; the binary is
-  **23 MB**. Keyed `.map` rows and conditional branches can own `useState` and
-  `useEffect`. See
+  **42.1 MB RSS**, typing **4.81 ms**, **29.0 ms** ready and **8.64 ms**
+  click-to-paint on the 1k list; the binary is **23 MB**. Keyed `.map` rows and
+  conditional branches can own `useState` and `useEffect`. See
   `docs/COMPILER.md` and `docs/BENCH-COMPILER.md`.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
