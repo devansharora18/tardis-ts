@@ -9,7 +9,7 @@ use anyrender_vello_cpu::VelloCpuScenePainter;
 use blitz_dom::{BaseDocument, DocumentConfig, LocalName, NodeId, Point};
 use blitz_html::HtmlDocument;
 use blitz_traits::net::{Bytes, NetHandler, NetProvider, Request};
-use blitz_traits::shell::{ColorScheme, Viewport};
+use blitz_traits::shell::{ColorScheme, ShellProvider, Viewport};
 use kurbo::Affine;
 use parley::fontique::{Blob, Collection, CollectionOptions, GenericFamily, SourceCache};
 use parley::style::StyleProperty;
@@ -54,30 +54,78 @@ fn font_context() -> FontContext {
     FontContext { collection, source_cache: SourceCache::default() }
 }
 
-struct FileNetProvider;
+struct RuntimeNetProvider;
 
-impl NetProvider for FileNetProvider {
+fn fetch_http(url: &str) -> Result<Vec<u8>, String> {
+    let tls = ureq::tls::TlsConfig::builder()
+        .provider(ureq::tls::TlsProvider::NativeTls)
+        .build();
+    let mut response = ureq::get(url)
+        .config()
+        .tls_config(tls)
+        .timeout_global(Some(std::time::Duration::from_secs(10)))
+        .build()
+        .call()
+        .map_err(|err| err.to_string())?;
+    response.body_mut().read_to_vec().map_err(|err| err.to_string())
+}
+
+impl NetProvider for RuntimeNetProvider {
     fn fetch(&self, _doc_id: usize, request: Request, handler: Box<dyn NetHandler>) {
-        if request.url.scheme() != "file" {
-            return;
-        }
-        let Ok(path) = request.url.to_file_path() else {
-            return;
-        };
-        match std::fs::read(&path) {
-            Ok(bytes) => handler.bytes(request.url.to_string(), Bytes::from(bytes)),
-            Err(err) => handler.error(request.url.to_string(), err.to_string()),
+        let url = request.url;
+        let resolved = url.to_string();
+        match url.scheme() {
+            "file" => {
+                let result = url
+                    .to_file_path()
+                    .map_err(|_| "invalid file URL".to_string())
+                    .and_then(|path| std::fs::read(path).map_err(|err| err.to_string()));
+                match result {
+                    Ok(bytes) => handler.bytes(resolved, Bytes::from(bytes)),
+                    Err(err) => handler.error(resolved, err),
+                }
+            }
+            "data" => {
+                let result = data_url::DataUrl::process(url.as_str())
+                    .map_err(|err| format!("data URL: {err:?}"))
+                    .and_then(|data| {
+                        data.decode_to_vec()
+                            .map(|(bytes, _)| bytes)
+                            .map_err(|err| format!("data URL: {err}"))
+                    });
+                match result {
+                    Ok(bytes) => handler.bytes(resolved, Bytes::from(bytes)),
+                    Err(err) => handler.error(resolved, err),
+                }
+            }
+            "http" | "https" => {
+                std::thread::spawn(move || match fetch_http(url.as_str()) {
+                    Ok(bytes) => handler.bytes(resolved, Bytes::from(bytes)),
+                    Err(err) => handler.error(resolved, err),
+                });
+            }
+            scheme => handler.error(resolved, format!("unsupported URL scheme: {scheme}")),
         }
     }
 }
 
 pub fn document(source: &str, width: u32, height: u32) -> BaseDocument {
+    document_with_shell(source, width, height, None)
+}
+
+pub fn document_with_shell(
+    source: &str,
+    width: u32,
+    height: u32,
+    shell_provider: Option<Arc<dyn ShellProvider>>,
+) -> BaseDocument {
     let mut doc = HtmlDocument::from_html(
         source,
         DocumentConfig {
             viewport: Some(Viewport::new(width, height, 1.0, ColorScheme::Light)),
             base_url: Some("file:///".to_string()),
-            net_provider: Some(Arc::new(FileNetProvider)),
+            net_provider: Some(Arc::new(RuntimeNetProvider)),
+            shell_provider,
             font_ctx: Some(font_context()),
             ..Default::default()
         },

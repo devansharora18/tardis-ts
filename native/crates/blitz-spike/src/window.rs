@@ -11,6 +11,7 @@ use std::thread;
 
 use atomic_refcell::AtomicRefCell;
 use blitz_dom::{BaseDocument, Document, NodeId, Point};
+use blitz_traits::shell::ShellProvider;
 use blitz_traits::events::{
     BlitzImeEvent, BlitzKeyEvent, BlitzPointerEvent, BlitzPointerId, KeyState, MouseEventButton,
     MouseEventButtons, PointerCoords, PointerDetails, UiEvent,
@@ -26,7 +27,7 @@ use winit::keyboard::{Key as WinitKey, ModifiersState, NamedKey as WinitNamedKey
 use winit::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use winit::window::{Window, WindowBuilder};
 
-use crate::{apply_sticky, document, encode_png, paint_cpu};
+use crate::{apply_sticky, document_with_shell, encode_png, paint_cpu};
 
 enum Command {
     CreateElement { id: u32, tag: String },
@@ -48,7 +49,18 @@ enum Command {
     Parent { id: u32, reply: Sender<Option<u32>> },
     Click(f64, f64),
     Capture(Sender<Result<Vec<u8>, String>>),
+    Redraw,
     Shutdown,
+}
+
+struct WindowShell {
+    proxy: EventLoopProxy<Command>,
+}
+
+impl ShellProvider for WindowShell {
+    fn request_redraw(&self) {
+        let _ = self.proxy.send_event(Command::Redraw);
+    }
 }
 
 struct SharedWindow(Arc<Window>);
@@ -402,7 +414,7 @@ fn apply_command(
             doc.resolve(0.0);
             apply_sticky(doc);
         }
-        Command::Ping | Command::InsertText(_) | Command::ImePreedit(_) | Command::Key { .. } | Command::SyncInput | Command::FocusedText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
+        Command::Ping | Command::Redraw | Command::InsertText(_) | Command::ImePreedit(_) | Command::Key { .. } | Command::SyncInput | Command::FocusedText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
     }
 }
 
@@ -463,7 +475,12 @@ impl NativeWindow {
                 }
             };
             window.set_ime_allowed(true);
-            let mut doc = document("", width, height);
+            let mut doc = document_with_shell(
+                "",
+                width,
+                height,
+                Some(Arc::new(WindowShell { proxy: proxy.clone() })),
+            );
             let mut handles = HashMap::new();
             if let Some(body) = body_node(&doc) {
                 handles.insert(1, body);
@@ -482,6 +499,7 @@ impl NativeWindow {
                     match event {
                         Event::UserEvent(command) => match command {
                             Command::Ping => {}
+                            Command::Redraw => window.request_redraw(),
                             Command::InsertText(text) => {
                                 doc.handle_ui_event(UiEvent::Ime(BlitzImeEvent::Commit(text)));
                                 doc.resolve(0.0);

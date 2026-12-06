@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+import http from 'node:http'
 import React from 'react'
 import { createRoot } from '../../packages/react/index.mjs'
 
@@ -203,5 +205,36 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   await new Promise((resolve) => setTimeout(resolve, 50))
   root.pollEvents()
   assert.equal(imageClicks, 1, 'clicking image pixels should reach the React img handler')
+
+  const dashboard = readFileSync(new URL('../../docs/screenshots/dashboard.png', import.meta.url))
+  const server = http.createServer((_request, response) => {
+    response.writeHead(200, {
+      'content-type': 'image/png',
+      'content-length': dashboard.length,
+      connection: 'close',
+    })
+    response.end(dashboard)
+  })
+  try {
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const { port } = server.address()
+    const NetworkImage = () =>
+      h('img', {
+        src: `http://127.0.0.1:${port}/dashboard.png`,
+        style: { width: 300, height: 180 },
+      })
+    root.render(h(NetworkImage))
+    const deadline = Date.now() + 5000
+    let png
+    do {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      png = win.renderPng()
+    } while (png.length < 10000 && Date.now() < deadline)
+    assert.ok(png.length >= 10000, `network image capture was ${png.length} bytes`)
+    assert.equal(png.readUInt32BE(16), 320)
+    assert.equal(png.readUInt32BE(20), 200)
+  } finally {
+    server.close()
+  }
   win.close()
 })

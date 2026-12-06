@@ -27,6 +27,8 @@ arboard = { version = "3.7", default-features = false }
 vello_cpu = "0.4"
 parley = "0.13"
 peniko = "0.6"
+data-url = "0.3"
+ureq = { version = "3.5", default-features = false, features = ["native-tls", "gzip"] }
 kurbo = "0.13"
 tiny-skia = { version = "0.11", features = ["png-format"] }
 taffy = { version = "=0.16.0", default-features = false, features = ["std"] }

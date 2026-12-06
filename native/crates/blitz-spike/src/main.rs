@@ -311,8 +311,30 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Read, Write};
 
     type BoxRect = (String, f64, f64, f64, f64);
+
+    fn serve_once(bytes: Vec<u8>) -> u16 {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().expect("accept");
+            let mut request = [0; 1024];
+            let _ = stream.read(&mut request);
+            let header = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                bytes.len()
+            );
+            stream.write_all(header.as_bytes()).expect("header");
+            stream.write_all(&bytes).expect("body");
+        });
+        port
+    }
+
+    fn red_png() -> Vec<u8> {
+        std::fs::read(format!("{}/../../../fixtures/images/red.png", env!("CARGO_MANIFEST_DIR"))).expect("red png")
+    }
 
     fn rects(fixture: Fixture) -> (BaseDocument, Vec<BoxRect>) {
         let source = std::fs::read_to_string(fixture_path(fixture.name)).expect("fixture");
@@ -445,6 +467,49 @@ mod tests {
         let path = format!("{}/../../../fixtures/images/red.png", env!("CARGO_MANIFEST_DIR"));
         let source = format!(r#"<img src="file://{path}" style="width:64px;height:64px">"#);
         let mut doc = document(&source, 200, 200);
+        doc.resolve(0.0);
+        let pixmap = paint_doc(&mut doc);
+        assert!(is_red(pixel(&pixmap, 32, 32)));
+    }
+
+    #[test]
+    fn http_image_paints() {
+        let port = serve_once(red_png());
+        let source = format!(r#"<img src="http://127.0.0.1:{port}/red.png" style="width:64px;height:64px">"#);
+        let mut doc = document(&source, 200, 200);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        loop {
+            doc.resolve(0.0);
+            let pixmap = paint_doc(&mut doc);
+            if is_red(pixel(&pixmap, 32, 32)) {
+                return;
+            }
+            assert!(std::time::Instant::now() < deadline, "HTTP image did not paint");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
+    #[test]
+    #[ignore = "requires network access"]
+    fn https_image_paints() {
+        let source = r#"<img src="https://httpbin.org/image/png" style="width:100px;height:100px">"#;
+        let mut doc = document(source, 120, 120);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        loop {
+            doc.resolve(0.0);
+            let pixmap = paint_doc(&mut doc);
+            if (0..100).any(|x| (0..100).any(|y| !is_white(pixel(&pixmap, x, y)))) {
+                return;
+            }
+            assert!(std::time::Instant::now() < deadline, "HTTPS image did not paint");
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+    }
+
+    #[test]
+    fn data_uri_image_paints() {
+        let source = r#"<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='red'/%3E%3C/svg%3E" style="width:64px;height:64px">"#;
+        let mut doc = document(source, 200, 200);
         doc.resolve(0.0);
         let pixmap = paint_doc(&mut doc);
         assert!(is_red(pixel(&pixmap, 32, 32)));
