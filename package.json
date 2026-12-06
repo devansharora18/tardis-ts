@@ -18,7 +18,10 @@
     "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs",
     "test:react": "node --test node/test/react.test.mjs",
     "bench:render": "node scripts/bench-render.mjs",
-    "test:window": "node --test node/test/window.test.mjs"
+    "test:window": "node --test node/test/window.test.mjs",
+    "desktop": "node bin/tardis.mjs",
+    "desktop:demo": "node bin/tardis.mjs examples/native-react/app.mjs",
+    "test:desktop": "node --test node/test/desktop.test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

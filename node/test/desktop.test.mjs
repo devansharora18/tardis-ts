@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { readFileSync, rmSync } from 'node:fs'
+import { test } from 'node:test'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)))
+const hasDisplay = Boolean(process.env.DISPLAY)
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+test('tardis runner opens a native React app and captures it', { skip: !hasDisplay }, () => {
+  const out = `/tmp/tardis-desktop-${process.pid}.png`
+  const result = spawnSync(
+    process.execPath,
+    [path.join(root, 'bin/tardis.mjs'), 'examples/native-react/app.mjs', '--screenshot', out, '--frames', '5'],
+    {
+      cwd: root,
+      env: { ...process.env, WINIT_UNIX_BACKEND: 'x11' },
+      encoding: 'utf8',
+      timeout: 15000,
+    },
+  )
+  assert.equal(result.status, 0, result.stderr || result.stdout)
+  const png = readFileSync(out)
+  assert.ok(png.subarray(0, 8).equals(PNG_SIGNATURE))
+  assert.equal(png.readUInt32BE(16), 1280)
+  assert.equal(png.readUInt32BE(20), 800)
+  rmSync(out, { force: true })
+})

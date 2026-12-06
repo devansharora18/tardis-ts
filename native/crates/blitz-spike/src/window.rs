@@ -36,6 +36,7 @@ enum Command {
     Clear,
     SetViewportScroll(f64),
     InsertText(String),
+    Ping,
     Parent { id: u32, reply: Sender<Option<u32>> },
     Click(f64, f64),
     Capture(Sender<Result<Vec<u8>, String>>),
@@ -201,7 +202,7 @@ fn apply_command(
             doc.resolve(0.0);
             apply_sticky(doc);
         }
-        Command::InsertText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
+        Command::Ping | Command::InsertText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
     }
 }
 
@@ -274,6 +275,7 @@ impl NativeWindow {
                     elwt.set_control_flow(ControlFlow::Wait);
                     match event {
                         Event::UserEvent(command) => match command {
+                            Command::Ping => {}
                             Command::InsertText(text) => {
                                 doc.handle_ui_event(UiEvent::Ime(BlitzImeEvent::Commit(text)));
                                 doc.resolve(0.0);
@@ -482,6 +484,11 @@ impl NativeWindow {
             Ok(event) => Some(event),
             Err(TryRecvError::Empty) | Err(TryRecvError::Disconnected) => None,
         }
+    }
+
+    #[napi]
+    pub fn is_open(&self) -> bool {
+        self.proxy.send_event(Command::Ping).is_ok()
     }
 
     #[napi]

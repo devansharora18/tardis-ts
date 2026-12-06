@@ -9,7 +9,7 @@ import constants from 'react-reconciler/constants.js'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const NativeDocument = require('../../node/tardis.node').NativeDocument
+const { NativeDocument, NativeWindow } = require('../../node/tardis.node')
 
 const UNITLESS = new Set([
   'opacity',
@@ -274,6 +274,32 @@ export function createRoot(document) {
   }
 }
 
+export function mount(element, options = {}) {
+  const width = options.width ?? 1280
+  const height = options.height ?? 800
+  const window = new NativeWindow(width, height)
+  const root = createRoot(window)
+  root.render(element)
+  const timer = setInterval(() => {
+    root.pollEvents()
+    if (!window.isOpen()) {
+      clearInterval(timer)
+      options.onClose?.()
+    }
+  }, 16)
+  return {
+    window,
+    root,
+    stop() {
+      clearInterval(timer)
+      window.close()
+    },
+    capture() {
+      return window.renderPng()
+    },
+  }
+}
+
 export function renderToBuffer(element, options = {}) {
   const width = options.width ?? 1280
   const height = options.height ?? 800
@@ -283,4 +309,4 @@ export function renderToBuffer(element, options = {}) {
   return doc.renderPng()
 }
 
-export { NativeDocument }
+export { NativeDocument, NativeWindow }
