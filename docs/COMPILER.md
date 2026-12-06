@@ -41,6 +41,8 @@ The runtime is deliberately small:
 - Keyed reorders: rows with an explicit `key` move their DOM nodes when the
   order changes, so node identity follows the key. Index keys keep positional
   patching.
+- Stateless components with `useEffect` inside keyed rows or conditionals get
+  per-row keyed effects.
 - Conditional state: a stateful component inside `&&` or `?:` keeps its own
   state while visible; hiding the branch drops the state, so re-showing starts
   fresh.
@@ -65,8 +67,8 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 ## Gaps
 
 - Components, props and `children` are inlined. Component `useState` and
-  `useEffect` work for static instances, stateful keyed `.map` rows and
-  stateful components inside conditionals.
+  `useEffect` work for static instances, stateful keyed `.map` rows,
+  conditional branches and stateless effects inside keyed rows.
 - `useEffect` works with dependency arrays and setter bodies in App and
   components. Derived `const` locals in App and component bodies are typed, scoped,
   rendered and capturable by handlers.
@@ -87,7 +89,7 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 
 ## Next
 
-1. Effect cleanup and stateless effects in keyed rows.
+1. Effect cleanup.
 2. Fine-grained updates for large lists.
 3. Array `pop`.
 4. Source maps and source-line excerpts in diagnostics.

@@ -91,11 +91,11 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 - Done: TSX subset → Rust, `useState`, JSX, setter events, static styles,
   `Array.from` lists, counter/input/typing/1k fixtures, native window, keyed
   per-row `useState` and `useEffect` in state/local `.map` lists, keyed state
-  for stateful components inside conditionals, and keyed DOM node moves on row
-  reorder. Click-to-paint on the 1k list is benchmarked at **8.93 ms** median.
-- Next: effect cleanup and stateless effects in keyed rows; array pop;
-  fine-grained updates for large lists; source maps and source-line excerpts in
-  errors.
+  and effects for components inside conditionals, stateless effects in keyed
+  rows, and keyed DOM node moves on row reorder. Click-to-paint on the 1k list
+  is benchmarked at **8.93 ms** median.
+- Next: effect cleanup; array pop; fine-grained updates for large lists; source
+  maps and source-line excerpts in errors.
 - Not supported: npm, arbitrary JS, context/refs/Suspense/portals, template
   literals, dynamic style values.
 - The generated Cargo project references `tardis-runtime` by absolute path; this
