@@ -65,9 +65,9 @@ session.
   is **80 MB smaller** than the runtime React host on the same page.
 - The compiler prototype matches or beats the Dioxus Native renderer on this
   workload: 42.1 MB vs 48 MB, 29.6 ms vs 48.2 ms ready, 4.78 ms vs 4.2–5.5 ms
-  typing. It is **not** full React compatibility: stateless components are
-  inlined, conditional elements work, hooks beyond `useState` are missing, and
-  npm is out.
+  typing. It is **not** full React compatibility: components are inlined, component
+  `useState` works for static instances, conditional elements work, hooks
+  beyond `useState` are missing, and npm is out.
 - Fine-grained codegen is the next step for large reactive updates; the initial
   render already matches the Rust control.
 - Reactive updates on the 1k list are not benchmarked here; the initial

@@ -46,8 +46,8 @@ cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.ts
 
 On the 1k-row page it uses **42.1 MB RSS**, matches Dioxus Native on typing
 (4.78 ms) and produces a **23 MB** binary. In the latest run it also started
-faster than Dioxus Native (29.6 ms vs 48.2 ms ready). It is a subset — stateless components and props, `useState`, JSX, conditional elements,
-setter events and `Array.from` lists — not full React compatibility. See [`docs/COMPILER.md`](docs/COMPILER.md) and
+faster than Dioxus Native (29.6 ms vs 48.2 ms ready). It is a subset — components and props, component `useState`, JSX, conditional
+elements, setter events and `Array.from` lists — not full React compatibility. See [`docs/COMPILER.md`](docs/COMPILER.md) and
 [`docs/BENCH-COMPILER.md`](docs/BENCH-COMPILER.md).
 
 ## Run it
