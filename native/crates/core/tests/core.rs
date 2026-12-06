@@ -82,6 +82,24 @@ fn fragments_are_transparent_to_layout() {
 }
 
 #[test]
+fn fragments_do_not_block_hits_on_their_children() {
+    let mut engine = Engine::new(300.0, 200.0);
+    apply(
+        &mut engine,
+        r##"[
+          {"op":"create","id":1,"kind":"view","parent":0,"index":0},
+          {"op":"style","id":1,"props":{"padding":10,"flexDirection":"row"}},
+          {"op":"create","id":2,"kind":"fragment","parent":1,"index":0},
+          {"op":"create","id":3,"kind":"text","parent":2,"index":0},
+          {"op":"text","id":3,"value":"inside"},
+          {"op":"style","id":3,"props":{"fontSize":20}}
+        ]"##,
+    );
+    engine.dump().unwrap();
+    assert_eq!(engine.hit_test(15.0, 15.0), Some(3));
+}
+
+#[test]
 fn invalid_patch_leaves_the_scene_untouched() {
     let mut engine = sample();
     let before = engine.scene.nodes.len();

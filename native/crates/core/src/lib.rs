@@ -203,7 +203,11 @@ fn hit_node(scene: &Scene, layout: &ComputedLayout, id: u32, x: f32, y: f32) -> 
         return None;
     }
     let rect = layout.rects.get(&id)?;
+    // A dynamic fragment is a transparent grouping node. Taffy gives it a
+    // 0x0 rect while its children are laid out normally, so checking its
+    // bounds would reject every hit inside `{items.map(...)}`.
     if id != scene.root
+        && node.kind != NodeKind::Fragment
         && !(x >= rect.x && y >= rect.y && x < rect.x + rect.width && y < rect.y + rect.height)
     {
         return None;
