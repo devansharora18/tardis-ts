@@ -41,8 +41,9 @@ with no Node and no JavaScript engine:
 
 ```sh
 cargo install --path compiler
- tardis new my-app
- tardis run my-app/app.tsx
+tardis new my-app
+tardis check my-app/app.tsx
+tardis run my-app/app.tsx
 cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
 cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
 ```
