@@ -38,6 +38,9 @@ The runtime is deliberately small:
 - Keyed rows: each stateful row in a `.map` keeps its own `useState` and runs
   its own `useEffect`; state survives sibling and parent updates and is dropped
   when the row is removed.
+- Keyed reorders: rows with an explicit `key` move their DOM nodes when the
+  order changes, so node identity follows the key. Index keys keep positional
+  patching.
 - Conditional state: a stateful component inside `&&` or `?:` keeps its own
   state while visible; hiding the branch drops the state, so re-showing starts
   fresh.
@@ -73,6 +76,7 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
   Object arrays support field access, nested objects and filtering but require a
   uniform field shape; pop is unsupported. A stateful row needs a stable `key`
   (or an index parameter); its state and effects are dropped when it unmounts.
+  Explicit keys also move DOM nodes on reorder; index keys are positional.
 - Conditional JSX and text work; multi-child conditional fragments do not.
 - No npm or arbitrary JavaScript at runtime.
 - No source maps, incremental compilation or hot reload.
@@ -84,6 +88,6 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 ## Next
 
 1. Effect cleanup and stateless effects in keyed rows.
-2. Keyed diffing and fine-grained updates for large lists.
+2. Fine-grained updates for large lists.
 3. Array `pop`.
 4. Source maps and source-line excerpts in diagnostics.

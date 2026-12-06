@@ -20,7 +20,7 @@ host, Dioxus Native and Electron on the same 1k-row page.
 
 | Host | Ready | Capture | Peak RSS | Peak PSS | Artifact |
 |---|---:|---:|---:|---:|---:|
-| **Compiled Tardis** | **29.0 ms** | **326.8 ms*** | **42.1 MB** | **35.5 MB** | **23 MB** |
+| **Compiled Tardis** | **29.9 ms** | **330.4 ms*** | **42.5 MB** | **37.1 MB** | **23 MB** |
 | Dioxus Native 0.8 alpha | 48.2 ms | 355.8 ms* | 48.0 MB | 39.9 MB | 23 MB |
 | Tardis (runtime React) | — | 369.0 ms | 121.7 MB | 89.3 MB | 10.9 MB + Node |
 | Electron 45 | — | 450.0 ms | 497.0 MB | 225.0 MB | 275 MB |
@@ -40,7 +40,7 @@ were taken side by side on the same display.
 
 | Host | Median | p95 | Peak RSS |
 |---|---:|---:|---:|
-| Compiled Tardis | **4.81 ms** | **6.03 ms** | **35.6 MB** |
+| Compiled Tardis | **4.81 ms** | **6.29 ms** | **39.6 MB** |
 | Dioxus Native | 5.46 ms | 5.52 ms | 35.7 MB |
 | Tardis (runtime React) | 6.99 ms | 8.67 ms | ~102 MB |
 | Electron 45 | 4.72 ms | 5.77 ms | not measured |
@@ -58,9 +58,9 @@ element tree, patches the 1,000 rows and paints.
 
 | Host | Median | p95 | Peak RSS |
 |---|---:|---:|---:|
-| Compiled Tardis | **8.64 ms** | **9.88 ms** | **46.3 MB** |
+| Compiled Tardis | **8.93 ms** | **10.67 ms** | **46.6 MB** |
 
-24 clicks across three runs, 8 per run, no missed samples. **8.64 ms is inside
+24 clicks across three runs, 8 per run, no missed samples. **8.93 ms is inside
 a 60 Hz frame (16.7 ms).** This is the full click-to-paint path on Xvfb with
 software paint: XTEST dispatch, event handling, element rebuild, patch and
 paint. It is not an Electron comparison; Electron was not measured with this
@@ -82,7 +82,7 @@ open.
 - Moving React semantics to build time removes the Node floor. The compiled app
   is **79 MB smaller** than the runtime React host on the same page.
 - The compiler prototype matches or beats the Dioxus Native renderer on this
-  workload: 42.1 MB vs 48 MB, 29.0 ms vs 48.2 ms ready, 4.81 ms vs 4.2–5.5 ms
+  workload: 42.5 MB vs 48 MB, 29.9 ms vs 48.2 ms ready, 4.81 ms vs 4.2–5.5 ms
   typing. It is **not** full React compatibility: components and children are
   inlined, component `useState` and `useEffect` work for static instances,
   keyed `.map` rows and conditional branches; conditional elements,
@@ -91,8 +91,8 @@ open.
   and npm are out.
 - The compiled tarball is **9.5 MB** versus the runtime React tarball's 10.9 MB,
   and neither needs Electron's 275 MB browser runtime.
-- A click that changes state on the 1k list paints in **8.64 ms** median
-  (9.88 ms p95), inside a 60 Hz frame. The app function still rebuilds the full
+- A click that changes state on the 1k list paints in **8.93 ms** median
+  (10.67 ms p95), inside a 60 Hz frame. The app function still rebuilds the full
   element tree and the patcher updates text in place; fine-grained updates are
   the next optimization, not a prerequisite for interactivity.
 

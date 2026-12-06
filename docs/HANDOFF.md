@@ -15,8 +15,8 @@ fixture facts and next work.
 
 ## Verified now
 
-- `cargo test --offline --workspace`: **30 passed, 1 ignored** (14 full-stack,
-  11 reference, 5 runtime).
+- `cargo test --offline --workspace`: **32 passed, 1 ignored** (14 full-stack,
+  11 reference, 7 runtime).
 - `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React).
 - `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
   click state, controlled input and textarea typing, Ctrl+A, Shift+Arrow
@@ -54,6 +54,8 @@ fixture facts and next work.
 - Dioxus Desktop/WebKit variant; the native variant is done.
 - Compiler parity: effect cleanup, stateless effects in keyed rows,
   fine-grained updates, array pop, source maps and npm imports.
+- Keyed rows now move DOM nodes on reorder; focus/selection preservation across
+  a reorder is not tested in a real window yet.
 - M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -88,8 +90,11 @@ fixture facts and next work.
 - Located diagnostics — done — TSX parse errors plus JSX, hook and effect errors
   report `line:column` through `Shared::error_at`; `tardis check` prefixes the
   file.
-- Update benchmark — done — XTEST click-to-paint on the 1k list is **8.64 ms**
-  median, 9.88 ms p95, inside a 60 Hz frame.
+- Update benchmark — done — XTEST click-to-paint on the 1k list is **8.93 ms**
+  median, 10.67 ms p95, inside a 60 Hz frame.
+- Keyed DOM diffing — done — explicit keys move DOM nodes on reorder; index keys
+  keep positional patching. Verified by a runtime node-identity test and the
+  Flip fixture.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron
