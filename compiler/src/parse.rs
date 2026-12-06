@@ -44,7 +44,17 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
     }
     let function = app.ok_or("expected `export default function App()`")?;
     let body = function.body.as_ref().ok_or("App has no body")?;
-    let shared = Shared::default();
+    let mut line_starts = vec![0];
+    for (offset, byte) in source.bytes().enumerate() {
+        if byte == b'\n' {
+            line_starts.push(offset + 1);
+        }
+    }
+    let shared = Shared {
+        source: source.to_string(),
+        line_starts,
+        ..Shared::default()
+    };
     let bindings = HashMap::new();
     let empty_setters = HashMap::new();
     let stack = Vec::new();
@@ -157,6 +167,26 @@ struct Shared {
     states: RefCell<Vec<StateModel>>,
     effects: RefCell<Vec<EffectModel>>,
     instances: Cell<usize>,
+    source: String,
+    line_starts: Vec<usize>,
+}
+
+impl Shared {
+    fn error_at(&self, offset: u32, message: String) -> String {
+        if message.starts_with("line ") {
+            return message;
+        }
+        let mut offset = (offset as usize).min(self.source.len());
+        while offset > 0 && !self.source.is_char_boundary(offset) {
+            offset -= 1;
+        }
+        let line = self
+            .line_starts
+            .partition_point(|start| *start <= offset)
+            .saturating_sub(1);
+        let column = self.source[self.line_starts[line]..offset].chars().count() + 1;
+        format!("line {}:{column}: {message}", line + 1)
+    }
 }
 
 struct Lower<'a, 'b> {
@@ -219,16 +249,24 @@ fn parse_state_declarations(
             if callee.name != "useState" {
                 continue;
             }
+            let offset = declarator.span.start;
             let BindingPatternKind::ArrayPattern(array) = &declarator.id.kind else {
-                return Err("useState must be destructured as `const [value, setValue]`".into());
+                return Err(lower.shared.error_at(
+                    offset,
+                    "useState must be destructured as `const [value, setValue]`".into(),
+                ));
             };
-            let value_name = binding_name(array.elements.first().and_then(|item| item.as_ref()))?;
-            let setter_name = binding_name(array.elements.get(1).and_then(|item| item.as_ref()))?;
-            let initial = call
-                .arguments
-                .first()
-                .ok_or("useState needs an initial value")?;
-            let initial = lower_expression(value_expression(initial)?, lower, None)?;
+            let value_name = binding_name(array.elements.first().and_then(|item| item.as_ref()))
+                .map_err(|error| lower.shared.error_at(offset, error))?;
+            let setter_name = binding_name(array.elements.get(1).and_then(|item| item.as_ref()))
+                .map_err(|error| lower.shared.error_at(offset, error))?;
+            let initial = call.arguments.first().ok_or_else(|| {
+                lower
+                    .shared
+                    .error_at(offset, "useState needs an initial value".into())
+            })?;
+            let initial = lower_expression(value_expression(initial)?, lower, None)
+                .map_err(|error| lower.shared.error_at(offset, error))?;
             let value_type = value_type_of(&initial);
             let signal = match prefix {
                 Some(prefix) => format!("{prefix}_{value_name}"),
@@ -284,37 +322,49 @@ fn parse_effects(
         if callee.name != "useEffect" {
             continue;
         }
-        let Some(Argument::ArrowFunctionExpression(arrow)) = call.arguments.first() else {
-            return Err("useEffect needs an arrow function".into());
-        };
-        let Some(Argument::ArrayExpression(deps)) = call.arguments.get(1) else {
-            return Err("useEffect needs a dependency array".into());
-        };
-        let mut dependencies = Vec::new();
-        for element in &deps.elements {
-            if matches!(element, ArrayExpressionElement::Elision(_)) {
-                return Err("empty useEffect dependency slots are not supported".into());
-            }
-            let expression = element
-                .as_expression()
-                .ok_or("unsupported useEffect dependency")?;
-            dependencies.push(lower_expression(expression, lower, None)?);
+        parse_effect(call, lower, keyed, prefix, keyed_effects)
+            .map_err(|error| lower.shared.error_at(statement.span.start, error))?;
+    }
+    Ok(())
+}
+
+fn parse_effect(
+    call: &CallExpression,
+    lower: &Lower,
+    keyed: Option<&Expr>,
+    prefix: Option<&str>,
+    keyed_effects: &mut Vec<KeyedEffectModel>,
+) -> Result<(), String> {
+    let Some(Argument::ArrowFunctionExpression(arrow)) = call.arguments.first() else {
+        return Err("useEffect needs an arrow function".into());
+    };
+    let Some(Argument::ArrayExpression(deps)) = call.arguments.get(1) else {
+        return Err("useEffect needs a dependency array".into());
+    };
+    let mut dependencies = Vec::new();
+    for element in &deps.elements {
+        if matches!(element, ArrayExpressionElement::Elision(_)) {
+            return Err("empty useEffect dependency slots are not supported".into());
         }
-        let handler = lower_effect_handler(arrow, lower)?;
-        if let (Some(key), Some(prefix)) = (keyed, prefix) {
-            let index = keyed_effects.len();
-            keyed_effects.push(KeyedEffectModel {
-                prefix: format!("{prefix}.effect{index}"),
-                key: key.clone(),
-                deps: dependencies,
-                handler,
-            });
-        } else {
-            lower.shared.effects.borrow_mut().push(EffectModel {
-                deps: dependencies,
-                handler,
-            });
-        }
+        let expression = element
+            .as_expression()
+            .ok_or("unsupported useEffect dependency")?;
+        dependencies.push(lower_expression(expression, lower, None)?);
+    }
+    let handler = lower_effect_handler(arrow, lower)?;
+    if let (Some(key), Some(prefix)) = (keyed, prefix) {
+        let index = keyed_effects.len();
+        keyed_effects.push(KeyedEffectModel {
+            prefix: format!("{prefix}.effect{index}"),
+            key: key.clone(),
+            deps: dependencies,
+            handler,
+        });
+    } else {
+        lower.shared.effects.borrow_mut().push(EffectModel {
+            deps: dependencies,
+            handler,
+        });
     }
     Ok(())
 }
@@ -366,6 +416,11 @@ fn unwrap<'a>(expression: &'a Expression<'a>) -> &'a Expression<'a> {
 }
 
 fn lower_element(element: &JSXElement, lower: &Lower) -> Result<ElementModel, String> {
+    lower_element_inner(element, lower)
+        .map_err(|error| lower.shared.error_at(element.span.start, error))
+}
+
+fn lower_element_inner(element: &JSXElement, lower: &Lower) -> Result<ElementModel, String> {
     let tag = jsx_name(&element.opening_element.name)?;
     if tag.chars().next().is_some_and(|ch| ch.is_ascii_uppercase()) {
         return expand_component(&tag, element, lower);

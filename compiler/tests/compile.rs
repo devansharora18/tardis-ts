@@ -247,3 +247,37 @@ fn stateful_components_compile_inside_conditionals() {
     assert!(rust.contains("child_if("));
     assert!(rust.contains("|| {"));
 }
+
+#[test]
+fn compile_errors_include_source_lines() {
+    let source = r#"import { useState } from 'react'
+
+function Row() {
+  const [n, setN] = useState(0)
+  return <span>{n}</span>
+}
+
+export default function App() {
+  const [items, setItems] = useState([{ id: 'a' }])
+  return (
+    <main>
+      <div>{items.map((item) => <Row />)}</div>
+    </main>
+  )
+}
+"#;
+    let error = parse::compile(source).expect_err("hooks in a keyless list");
+    assert!(error.contains("line 12:"), "{error}");
+    assert!(error.contains("key prop or an index parameter"), "{error}");
+}
+
+#[test]
+fn state_and_effect_errors_include_source_lines() {
+    let state = "import { useState } from 'react'\n\nexport default function App() {\n  const [count] = useState(0)\n  return <main>{count}</main>\n}\n";
+    let error = parse::compile(state).expect_err("missing setter");
+    assert!(error.contains("line 4:"), "{error}");
+
+    let effect = "import { useEffect, useState } from 'react'\n\nexport default function App() {\n  const [count, setCount] = useState(0)\n  useEffect(() => setCount(count + 1))\n  return <main>{count}</main>\n}\n";
+    let error = parse::compile(effect).expect_err("missing deps");
+    assert!(error.contains("line 5:"), "{error}");
+}
