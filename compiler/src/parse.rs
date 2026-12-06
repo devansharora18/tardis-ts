@@ -703,14 +703,9 @@ fn expand_component(
         root.keyed_effects = keyed_effects;
         Ok(root)
     } else {
-        if has_effect && (lower.in_list || lower.in_conditional) {
+        if has_effect && lower.in_list && lower.instance_key.is_none() {
             return Err(format!(
-                "<{name}> uses useEffect and cannot be rendered inside a list or conditional yet"
-            ));
-        }
-        if has_effect && lower.instance_key.is_some() {
-            return Err(format!(
-                "<{name}> uses useEffect inside a keyed row; move the effect into a stateful component"
+                "<{name}> uses useEffect inside a list; give the row a key prop or an index parameter"
             ));
         }
         let nested = Lower {
@@ -744,9 +739,24 @@ fn expand_component(
             in_conditional: false,
             instance_key: lower.instance_key.clone(),
         };
-        parse_effects(&body.statements, &nested, None, None, &mut Vec::new())?;
+        let mut keyed_effects = Vec::new();
+        if has_effect && lower.instance_key.is_some() {
+            let instance = lower.shared.instances.get();
+            lower.shared.instances.set(instance + 1);
+            let prefix = format!("{}{instance}", name.to_ascii_lowercase());
+            parse_effects(
+                &body.statements,
+                &nested,
+                lower.instance_key.as_ref(),
+                Some(&prefix),
+                &mut keyed_effects,
+            )?;
+        } else {
+            parse_effects(&body.statements, &nested, None, None, &mut Vec::new())?;
+        }
         let mut root = parse_return(&body.statements, &nested)?;
         root.locals = locals;
+        root.keyed_effects = keyed_effects;
         Ok(root)
     }
 }

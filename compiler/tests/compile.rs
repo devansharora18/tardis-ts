@@ -306,3 +306,12 @@ fn index_keys_keep_positional_patching() {
     let rust = codegen::generate(&app);
     assert!(!rust.contains(".key("));
 }
+
+#[test]
+fn stateless_components_get_keyed_effects() {
+    let source = include_str!("../fixtures/stateless-effects.tsx");
+    let app = parse::compile(source).expect("parse stateless effects");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("use_effect_keyed"));
+    assert!(rust.contains(".effect0"));
+}
