@@ -71,9 +71,9 @@ fixture facts and next work.
 
 ## Next three steps
 
-1. `create-tardis-desktop` scaffold + packaging.
-2. IME and selection over `NativeWindow`.
-3. 1k performance/RSS decision; Vello GPU window on a DRI3 host.
+1. Tauri on the same Vite bundle and harness; publish the three-way table.
+2. `create-tardis-desktop` + packaging, then cold start and installer size.
+3. IME/selection and the 1k performance/RSS decision.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.
