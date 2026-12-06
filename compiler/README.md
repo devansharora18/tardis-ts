@@ -24,7 +24,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
 - `export default function App()` with no props.
 - Function components with destructured props and `children`, inlined at build time.
-- Component `useState` with unique state slots for static instances.
+- Component `useState` with unique slots for static instances, plus per-row
+  keyed state inside `.map` when the row has a `key` or an index parameter.
 - `useState` with number, string, boolean, string-array or object-array literals.
 - `.map` over a state string/object array or a literal array, rendered as a
   native list; supports `(item, index)` and `.field` access, plus filtering.
@@ -44,7 +45,7 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
 ## Not supported yet
 
-- Stateful components or effects inside lists or conditionals, `useMemo`,
+- `useEffect` inside lists or conditionals, and `useState` inside conditionals;
   context, refs, portals.
 - `map` over runtime arrays, template literals, async code, npm imports.
 - Dynamic style values, rich event objects, conditional fragments with multiple

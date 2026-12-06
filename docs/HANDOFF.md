@@ -15,7 +15,8 @@ fixture facts and next work.
 
 ## Verified now
 
-- `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
+- `cargo test --offline --workspace`: **28 passed, 1 ignored** (14 full-stack,
+  11 reference, 3 runtime).
 - `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React).
 - `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
   click state, controlled input and textarea typing, Ctrl+A, Shift+Arrow
@@ -51,8 +52,8 @@ fixture facts and next work.
 - M1: a real IME engine host pass; input/selection/clipboard, file/data/HTTP
   images, placeholders and synthetic preedit/commit work.
 - Dioxus Desktop/WebKit variant; the native variant is done.
-- Compiler parity: components/props, `useEffect`, runtime `map`, fine-grained
-  updates, diagnostics and source maps.
+- Compiler parity: `useEffect` in keyed rows, fine-grained updates, array pop,
+  diagnostics, source maps and npm imports.
 - M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -78,6 +79,8 @@ fixture facts and next work.
 - Scaffold + pack — done — `create-tardis-desktop` and `tardis-pack`; a 10.9 MB
   tarball and a 10.9 MB AppImage run with system Node 20+ and OpenSSL 3.
 - Cold artifact test — done — app files evicted; true cold boot still blocked.
+- Keyed row state — done — `use_state_keyed` store, stable `key`/index keys and
+  prune on unmount; verified with add/drop/reset rows and per-row counters.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron

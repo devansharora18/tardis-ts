@@ -22,7 +22,9 @@ native/crates/
 
 The runtime is deliberately small:
 
-- `Context::use_state` stores typed `Signal<T>` values by hook index.
+- `Context::use_state` stores typed `Signal<T>` values by hook index;
+  `use_state_keyed` keeps per-row signals in a keyed store and prunes unseen
+  keys after each render.
 - `Element` is a retained tree of tags, attributes, text and event closures.
 - `patch_tree` updates text/attributes/handlers in place; unchanged static
   subtrees are skipped.
@@ -32,6 +34,8 @@ The runtime is deliberately small:
 ## Verified today
 
 - Counter: click changes `Counter 0` to `Counter 1`.
+- Keyed rows: each stateful row in a `.map` keeps its own `useState`; state
+  survives sibling and parent updates and is dropped when the row is removed.
 - Controlled input: typing updates `value {text}`.
 - Typing: a controlled textarea updates its status line.
 - 1k rows: `Array.from` compiles to a native list and renders.
@@ -51,14 +55,17 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 ## Gaps
 
 - Components, props and `children` are inlined. Component `useState` works for
-  static instances, but not inside lists or conditionals.
+  static instances and for keyed `.map` rows; state inside conditionals is
+  rejected, and `useEffect` inside lists is not supported yet.
 - `useEffect` works with dependency arrays and setter bodies in App and
   components. Derived `const` locals in App and component bodies are typed, scoped,
   rendered and capturable by handlers.
-- No `useMemo`, context, refs, Suspense or portals.
+- No context, refs, Suspense or portals.
 - Lists work through `Array.from`, literal `.map` and state `.map` with
-  `(item, index)`. `.length`, `[...items, value]`, `.filter` and `.slice` work. Object arrays support field access, nested
-  objects and filtering but require a uniform field shape; pop is unsupported.
+  `(item, index)`. `.length`, `[...items, value]`, `.filter` and `.slice` work.
+  Object arrays support field access, nested objects and filtering but require a
+  uniform field shape; pop is unsupported. A stateful row needs a stable `key`
+  (or an index parameter); its state is dropped when the row unmounts.
 - Conditional JSX and text work; multi-child conditional fragments do not.
 - No npm or arbitrary JavaScript at runtime.
 - No source maps, incremental compilation or hot reload.
@@ -67,9 +74,7 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 
 ## Next
 
-1. Components and props.
-2. `useEffect` and dependency tracking.
-3. Runtime array `map` and keyed diffing.
-4. Fine-grained updates for large lists.
-5. Compiler diagnostics and source maps.
-6. `tardis build` integration with the existing CLI and packaging.
+1. `useEffect` in keyed rows.
+2. Keyed diffing and fine-grained updates for large lists.
+3. Array `pop`.
+4. Compiler diagnostics with source spans and source maps.

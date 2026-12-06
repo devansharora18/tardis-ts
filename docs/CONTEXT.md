@@ -281,8 +281,8 @@ HTML/CSS claim for v1.
   **6.99 ms**. See `docs/BENCH-DIOXUS.md`.
 - Compiler prototype (Track 3C): `compiler/` lowers a React TSX subset to Rust
   and builds against `tardis-runtime`. No Node at runtime. The 1k page uses
-  **43.2 MB RSS** and typing **4.51 ms**; the binary is **23 MB**; ready is
-  **29.5 ms**. See
+  **42.1 MB RSS**, typing **5.16 ms** and **28.6 ms** ready; the binary is
+  **23 MB**. Keyed `.map` rows can own `useState`. See
   `docs/COMPILER.md` and `docs/BENCH-COMPILER.md`.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
@@ -307,9 +307,9 @@ HTML/CSS claim for v1.
 - **M3**: focus edge cases, AccessKit over the DOM, published CSS table;
   placeholders, file/data/network images are done.
 - **Host cost**: Dioxus Native proves the renderer is not the bottleneck. The
-  compiled TSX path is the chosen answer: extend the compiler beyond one
-  component, add props/components, effects, keyed lists and fine-grained
-  updates. A Dioxus Desktop/WebKit variant is still open.
+  compiled TSX path is the chosen answer: extend the compiler to effects in
+  keyed rows and fine-grained updates. A Dioxus Desktop/WebKit variant is still
+  open.
 - **M4**: five-row comparison, AppImage and RPM done; true cold boot remains.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
   real-IME verification and more apps remain.
