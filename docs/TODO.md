@@ -22,12 +22,17 @@ Keep `anyrender_vello_cpu` as the headless/fallback path.
 
 ## RUN ON HOST — window smoke
 
-The M0 window resizes and handles wheel scrolling. The GPU window surface needs
-DRI3; the CPU window works on Xvfb.
+The M0 window resizes and handles wheel scrolling. The native `--interactive`
+window was verified on Xvfb for pointer input and checkbox toggling; typing/IME
+needs a real window manager/focus. The GPU window surface needs DRI3.
 
 ```sh
 cd native && cargo run -p blitz-spike -- --window grid-basic
 # verify: window maps, paints the real fixture, closes on the window manager.
+# Native interactive form:
+cd native && cargo run -p blitz-spike -- --interactive interactive
+# verify with a real WM: click the input, type text, toggle the checkbox,
+# open the select. Xvfb can verify pointer/checkbox but not focus/IME reliably.
 # On this Wayland session, X11 capture needs:
 Xvfb :65 -screen 0 1400x900x24 &
 DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
