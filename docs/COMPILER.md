@@ -1,0 +1,58 @@
+# Tardis Compiler — React TSX to a native binary
+
+The compiler is the Track 3C answer to the product thesis: **write React, run
+native, no JavaScript engine**.
+
+It parses a TSX subset, lowers it to a native element/state model, emits Rust,
+and builds that Rust against `tardis-runtime` (Blitz + Vello CPU). There is no
+Node, V8 or QuickJS in the produced process.
+
+## Current slice
+
+```
+compiler/
+  src/parse.rs       oxc TSX → AppModel
+  src/model.rs       states, elements, expressions, handlers
+  src/codegen.rs     AppModel → Rust source + Cargo project
+  fixtures/          counter, input, typing, 1k list
+native/crates/
+  tardis-runtime/    Element tree, typed signals, patcher, winit window
+  blitz-spike/       shared Blitz/Vello renderer and native document
+```
+
+The runtime is deliberately small:
+
+- `Context::use_state` stores typed `Signal<T>` values by hook index.
+- `Element` is a retained tree of tags, attributes, text and event closures.
+- `patch_tree` updates text/attributes/handlers in place; unchanged static
+  subtrees are skipped.
+- The window handles focus, keyboard, IME, clicks, scrolling and softbuffer
+  presentation.
+
+## Verified today
+
+- Counter: click changes `Counter 0` to `Counter 1`.
+- Controlled input: typing updates `value {text}`.
+- Typing: a controlled textarea updates its status line.
+- 1k rows: `Array.from` compiles to a native list and renders.
+
+See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
+
+## Gaps
+
+- One component, no props.
+- No `useEffect`, `useMemo`, context, refs, Suspense or portals.
+- Lists only from `Array.from({ length }, ...)`, not runtime `map`.
+- No npm or arbitrary JavaScript at runtime.
+- No source maps, incremental compilation or hot reload.
+- Generated Cargo projects reference the runtime by absolute path; this is a
+  development prototype, not a published toolchain.
+
+## Next
+
+1. Components and props.
+2. `useEffect` and dependency tracking.
+3. Runtime array `map` and keyed diffing.
+4. Fine-grained updates for large lists.
+5. Compiler diagnostics and source maps.
+6. `tardis build` integration with the existing CLI and packaging.

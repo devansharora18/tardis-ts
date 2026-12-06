@@ -44,13 +44,16 @@ line.
 
 | Host | Median | p95 | Peak RSS | Peak PSS |
 |---|---:|---:|---:|---:|
-| **Dioxus Native** | **4.20 ms** | **4.99 ms** | **35.7 MB** | **27.9 MB** |
+| **Dioxus Native** | **4.20–5.46 ms** | **4.99–5.52 ms** | **35.7 MB** | **27.9 MB** |
 | Tardis | 6.99 ms | 8.67 ms | ~102 MB | ~83 MB |
 | Electron 45 | 4.72 ms | 5.77 ms | not measured | not measured |
 
 Tardis typing RSS was sampled separately on the same app and display; it is
-not part of the Electron typing harness. Dioxus typing is slightly faster than
-Electron and about **1.7× faster than Tardis**, with **2.9× less RSS**.
+not part of the Electron typing harness. Typing medians are noisy by about
+±1 ms: the first Dioxus session measured 4.20 ms, a later side-by-side session
+measured 5.46 ms. Treat the range, not a single run, as the result. Dioxus is
+about **1.3–1.7× faster than the runtime React host** and within about 0.4–1 ms
+of Electron, with **2.9× less RSS**.
 
 ## Size
 
@@ -68,7 +71,7 @@ and Vello in one binary. Tardis is smaller on disk but needs system Node.
 
 - The renderer is not the memory problem. Replacing Node/React with a Rust host
   on the same Blitz/Vello stack cuts the 1k page from 122 MB to 48 MB and typing
-  from 7.0 ms to 4.2 ms.
+  from 7.0 ms to about 5.5 ms (4.2 ms on a quieter run).
 - Dioxus Native is also slightly faster than Electron on typing while using
   about one tenth of Electron's desktop RSS.
 - If React and npm compatibility are required, the remaining lever is a lighter

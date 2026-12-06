@@ -34,6 +34,22 @@ resize and wheel scroll.
 `dom-spike` is a smaller hand-built reference with its own tag/class rules,
 Taffy 0.5 and tiny-skia paint; it keeps the original 8/8 comparator green.
 
+## Tardis Compiler (alpha)
+
+The Track 3C prototype compiles a **React TSX subset** to a native Rust binary
+with no Node and no JavaScript engine:
+
+```sh
+cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
+cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
+```
+
+On the 1k-row page it uses **41.5 MB RSS**, is within ~0.4 ms of Dioxus Native
+on typing, and produces a **23 MB** binary. It is a subset — one component,
+`useState`, JSX, setter events and `Array.from` lists — not full React
+compatibility. See [`docs/COMPILER.md`](docs/COMPILER.md) and
+[`docs/BENCH-COMPILER.md`](docs/BENCH-COMPILER.md).
+
 ## Run it
 
 Requires Rust 1.96+ and OpenSSL 3 (`openssl-libs` on Fedora) for HTTPS
@@ -219,6 +235,8 @@ npm run example:gallery
 native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vello
   src/lib.rs                shared renderer + napi addon entry points
 node/                       generated tardis.node + Node/React/window tests
+compiler/                   TSX subset → Rust → native binary
+native/crates/tardis-runtime/  Element tree, signals, patcher, window
 packages/react/             @tardis/react reconciler + mount()
 packages/create-tardis-desktop/  scaffold CLI
 bin/tardis.mjs              desktop runner: node app.mjs
@@ -257,7 +275,7 @@ same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
 Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
 [`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). A Dioxus Native port on the
 same Blitz + Vello CPU renderer runs the same 1k page at **48 MB desktop
-RSS / 4.2 ms typing**, isolating the Node/React host as the remaining cost
+RSS / 4–5.5 ms typing**, isolating the Node/React host as the remaining cost
 ([`docs/BENCH-DIOXUS.md`](docs/BENCH-DIOXUS.md)). Typing latency is **6.99 ms**
 on Tardis and **4.72 ms** on Electron in the external X11 harness
 ([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). The same editor UI on both
@@ -273,7 +291,7 @@ with the Node host as designed.
 2. **System package and true cold boot** for M4; the AppImage is done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB. Dioxus Native on the same
-   renderer is 48 MB / 4.2 ms typing, so the host is the remaining cost.
+   renderer is 48 MB / 4–5.5 ms typing, so the host is the remaining cost.
 4. **M1**: 1k-row list at 60 fps; file/data/HTTP images render.
 5. **M3 compatibility**.
 6. **M5**: many examples, including a VS Code-like editor replacing Electron,

@@ -51,6 +51,8 @@ fixture facts and next work.
 - M1: a real IME engine host pass; input/selection/clipboard, file/data/HTTP
   images, placeholders and synthetic preedit/commit work.
 - Dioxus Desktop/WebKit variant; the native variant is done.
+- Compiler parity: components/props, `useEffect`, runtime `map`, fine-grained
+  updates, diagnostics and source maps.
 - M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -103,6 +105,9 @@ fixture facts and next work.
 - Dioxus Native — done — same Blitz + Vello CPU 1k page at 48 MB RSS / 4.2 ms
   typing, compared with Tardis 121.7 MB / 6.99 ms and Electron 497 MB / 4.72 ms;
   see `docs/BENCH-DIOXUS.md`.
+- Tardis Compiler — alpha — TSX subset → Rust → native binary; no Node. 1k page
+  is **41.5 MB / 23 MB binary**; typing **5.8–6.0 ms**. Counter, input, typing
+  and 1k-list fixtures verified. See `docs/COMPILER.md`.
 
 ## Next three steps
 

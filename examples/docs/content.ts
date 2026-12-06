@@ -191,6 +191,11 @@ export const PAGES: Page[] = [
         title: 'Read the caveats',
         text: 'Xvfb, CPU rendering, warm caches and a deliberately small app. *Dioxus uses an external X11 capture and prints READY at 48 ms. Tardis is the least compatible host. These numbers are not a general web-platform win.',
       },
+      {
+        kind: 'note',
+        title: 'Compiled TSX prototype',
+        text: 'A TSX subset now compiles to a native binary with no Node: 41.5 MB RSS on the 1k page, 5.8–6.0 ms typing, 23 MB binary. It is a subset, not full React.',
+      },
       { kind: 'h2', text: 'What is slow' },
       {
         kind: 'list',

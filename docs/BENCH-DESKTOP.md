@@ -141,7 +141,7 @@ varied by roughly ±5–10%, so treat deltas as directional. A true cold boot ne
 - **PNG size is not quality.** Different rasterizers encode different bytes; a
   smaller PNG does not mean a better frame.
 - **Dioxus Native is the renderer-only control.** On the same Blitz + Vello CPU
-  stack it runs the 1k page at 48 MB RSS and 4.2 ms typing; see
+  stack it runs the 1k page at 48 MB RSS and 4.2–5.5 ms typing; see
   [`BENCH-DIOXUS.md`](BENCH-DIOXUS.md). That isolates the Node/React host cost.
 
 ## Still missing for M4

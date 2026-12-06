@@ -49,7 +49,7 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 - **Desktop runner done:** `bin/tardis.mjs` imports `.mjs`; `--dev` loads TSX via
   Vite and re-renders on change; `--screenshot` gives a smoke path.
 - Next: verify real IME/pointer drag; the Node host remains the performance
-  floor (Tardis 6.99 ms / ~102 MB vs Dioxus Native 4.20 ms / 35.7 MB).
+  floor (Tardis 6.99 ms / ~102 MB vs Dioxus Native 4.2–5.5 ms / 35.7 MB).
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   Current baseline: scroll 8.21 ms (pass), full React update 47.03 ms and
   131.9 MB RSS (fail). **Node alone is 51 MB**, so the 60 MB gate cannot be met
@@ -85,6 +85,18 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   were re-measured (10.9 MB tarball/AppImage, 8.3 MB RPM); re-run
   `BENCH_RUNS=5 npm run bench:desktop` on a clean X11 display for fresh
   startup/RSS numbers when the host is free.
+
+## Compiler (Track 3C)
+
+- Done: TSX subset → Rust, `useState`, JSX, setter events, static styles,
+  `Array.from` lists, counter/input/typing/1k fixtures, native window.
+- Next: components and props; `useEffect`; runtime array `map` and keyed diffing;
+  fine-grained updates for large lists; compiler errors with source spans;
+  source maps; integrate `tardis build` with packaging.
+- Not supported: npm, arbitrary JS, context/refs/Suspense/portals, template
+  literals, dynamic style values.
+- The generated Cargo project references `tardis-runtime` by absolute path; this
+  is a development prototype.
 
 ## M5 — examples and sites
 
