@@ -9,6 +9,10 @@ cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.ts
 cargo install --path compiler       # binary name: tardis
 ```
 
+The generated Cargo project points at this repo's
+`native/crates/tardis-runtime`; install and run from the repo until the runtime
+is published as a crate.
+
 The generated app uses `native/crates/tardis-runtime` (Blitz + Vello CPU) and is
 built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
