@@ -24,3 +24,7 @@ bench/desktop/*.AppImage
 __pycache__/
 bench/desktop/*.rpm
 examples/editor/pack/
+
+bench/desktop/dioxus/target/
+
+bench/typing/dioxus/target/

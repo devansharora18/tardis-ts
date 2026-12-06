@@ -1,0 +1,11 @@
+[package]
+name = "tardis-bench-dioxus"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+dioxus = { version = "=0.8.0-alpha.4", default-features = false, features = ["macro", "html", "signals", "hooks"] }
+dioxus-native = { version = "=0.8.0-alpha.4", default-features = false, features = ["vello-cpu-softbuffer", "html", "svg", "system-fonts"] }
+
+[profile.release]
+strip = true
