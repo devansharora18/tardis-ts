@@ -55,6 +55,7 @@ session.
 | Artifact | Size | Runtime |
 |---|---:|---|
 | Compiled Tardis binary | **23 MB** | none |
+| Compiled Tardis tarball | **9.5 MB** | none |
 | Dioxus Native binary | 23 MB | none |
 | Tardis runtime React tarball | 10.9 MB | Node 20+, OpenSSL 3 |
 | Electron runtime | 275 MB | none (bundles Chromium) |
@@ -69,6 +70,8 @@ session.
   component `useState` and `useEffect` work for static instances,
   conditional elements, string-array `.map`, spread/length/filter work,
   other hooks and npm are out.
+- The compiled tarball is **9.5 MB** versus the runtime React tarball's 10.9 MB,
+  and neither needs Electron's 275 MB browser runtime.
 - Fine-grained codegen is the next step for large reactive updates; the initial
   render already matches the Rust control.
 - Reactive updates on the 1k list are not benchmarked here; the initial

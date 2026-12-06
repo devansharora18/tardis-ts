@@ -38,7 +38,8 @@ The runtime is deliberately small:
 - Dynamic style expressions (for example striped row backgrounds) compile to
   `format!` style strings.
 - `examples/compiled-tasks` combines components, children, effects, state
-  arrays, `.map`, spread and conditional text in one compiled app.
+  arrays, `.map`, spread, filter and conditional text in one compiled app.
+- `tardis pack` writes a standalone binary and a **9.5 MB** tarball; no Node.
 - Stateless components with props expand into the parent tree.
 - Conditional JSX (`&&`, ternary) adds/removes elements.
 
