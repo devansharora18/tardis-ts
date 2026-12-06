@@ -13,6 +13,7 @@
     "build:node": "node scripts/build-node.mjs",
     "test:render": "cargo test --manifest-path native/Cargo.toml --workspace",
     "test:node": "node --test node/test/addon.test.mjs node/test/react.test.mjs node/test/workspace.test.mjs",
+    "test:editor": "bash scripts/editor-smoke.sh",
     "test": "npm run test:render && npm run build:node && npm run test:node",
     "fixtures:chrome": "node scripts/e2e/css-fixtures.mjs",
     "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs",
