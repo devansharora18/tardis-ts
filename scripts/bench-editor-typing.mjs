@@ -1,6 +1,6 @@
-// Editor-specific typing latency. The generic typing app is measured on both
-// hosts; this runs the real editor and samples the text area, because the
-// editor's status counter is not yet a stable external signal.
+// Compare editor-specific typing latency on the same React UI under Tardis and
+// Electron. Keys are injected by the external X11 harness; the sampled region is
+// the code textarea around the caret.
 import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -17,39 +17,62 @@ if (!display) {
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+const electronEnv = {
+  ...process.env,
+  XDG_SESSION_TYPE: 'x11',
+  XDG_SESSION_DESKTOP: 'x11',
+  DESKTOP_SESSION: 'x11',
+  ELECTRON_OZONE_PLATFORM_HINT: 'x11',
+  TARDIS_EDITOR_EDIT: '1',
+}
+delete electronEnv.WAYLAND_DISPLAY
+delete electronEnv.WAYLAND_SOCKET
+delete electronEnv.XAUTHORITY
+
+const hosts = {
+  tardis: {
+    command: path.join(root, 'examples/editor/pack/tardis'),
+    args: [],
+    title: 'Tardis',
+    wait: 2800,
+  },
+  electron: {
+    command: path.join(root, 'node_modules/electron/dist/electron'),
+    args: ['examples/editor/electron/main.mjs'],
+    title: 'Tardis Code',
+    wait: 3500,
+  },
+}
+
 function stop(child) {
   try {
     process.kill(-child.pid, 'SIGKILL')
   } catch {
-    try {
-      child.kill('SIGKILL')
-    } catch {
-      // already gone
-    }
+    try { child.kill('SIGKILL') } catch {}
   }
 }
 
-const samples = []
-for (let round = 1; round <= rounds; round++) {
-  const workspace = mkdtempSync(path.join(tmpdir(), 'tardis-editor-bench-'))
+async function runRound(host) {
+  const workspace = mkdtempSync(path.join(tmpdir(), 'tardis-editor-typing-'))
   cpSync(path.join(root, 'examples/editor/workspace'), workspace, { recursive: true })
-  const child = spawn(process.execPath, ['bin/tardis.mjs', 'examples/editor/app.tsx', '--dev', '--watch-ignore', 'examples/editor/workspace'], {
+  const env = {
+    ...process.env,
+    ...(host === 'electron' ? electronEnv : { WINIT_UNIX_BACKEND: 'x11' }),
+    TARDIS_EDITOR_ROOT: workspace,
+    TARDIS_EDITOR_EDIT: '1',
+  }
+  const child = spawn(hosts[host].command, hosts[host].args, {
     cwd: root,
-    env: {
-      ...process.env,
-      WINIT_UNIX_BACKEND: 'x11',
-      TARDIS_EDITOR_EDIT: '1',
-      TARDIS_EDITOR_ROOT: workspace,
-    },
+    env,
     stdio: ['ignore', 'ignore', 'pipe'],
     detached: true,
   })
   let stderr = ''
   child.stderr.on('data', (chunk) => { stderr += chunk })
-  await sleep(3200)
+  await sleep(hosts[host].wait)
   const result = spawnSync('python3', [
     path.join(root, 'scripts/x11-typing.py'),
-    '--title', 'Tardis',
+    '--title', hosts[host].title,
     '--click-x', '600',
     '--click-y', '300',
     '--sample-x', '560',
@@ -63,23 +86,36 @@ for (let round = 1; round <= rounds; round++) {
   await sleep(700)
   rmSync(workspace, { recursive: true, force: true })
   if (result.status !== 0) {
-    console.error(`round ${round} failed: ${result.stderr || result.stdout}`)
+    console.error(`${host}: ${result.stderr || result.stdout}`)
     if (stderr.trim()) console.error(stderr.trim().split('\n').slice(-3).join('\n'))
-    setTimeout(() => {}, 0)
-    continue
+    return null
   }
   const parsed = JSON.parse(result.stdout)
-  samples.push(parsed)
-  console.error(`round ${round}: median ${parsed.median_ms} ms (${parsed.samples}/${keys})`)
+  console.error(`${host}: ${parsed.samples}/${keys} samples, median ${parsed.median_ms} ms`)
+  return parsed
 }
 
-const all = samples.flatMap((sample) => sample.latencies_ms).sort((a, b) => a - b)
-const summary = {
-  host: 'tardis-editor',
-  rounds: samples.length,
-  samples: all.length,
-  median_ms: all.length ? Number(all[Math.floor(all.length / 2)].toFixed(2)) : null,
-  p95_ms: all.length ? Number(all[Math.min(all.length - 1, Math.floor(all.length * 0.95))].toFixed(2)) : null,
-  per_round: samples,
+const samples = {}
+for (const host of Object.keys(hosts)) {
+  samples[host] = []
+  for (let round = 1; round <= rounds; round++) {
+    const result = await runRound(host)
+    if (result) samples[host].push(result)
+  }
+}
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b)
+  return sorted[Math.floor(sorted.length / 2)]
+}
+const summary = {}
+for (const [host, values] of Object.entries(samples)) {
+  const all = values.flatMap((value) => value.latencies_ms).sort((a, b) => a - b)
+  summary[host] = {
+    rounds: values.length,
+    samples: all.length,
+    median_ms: all.length ? Number(median(all).toFixed(2)) : null,
+    p95_ms: all.length ? Number(all[Math.min(all.length - 1, Math.floor(all.length * 0.95))].toFixed(2)) : null,
+    per_round: values.map((value) => ({ median_ms: value.median_ms, samples: value.samples })),
+  }
 }
 console.log(JSON.stringify(summary, null, 2))
