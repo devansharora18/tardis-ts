@@ -7,8 +7,8 @@ with React planned on top and **no webview**. Target stack: html5ever → Stylo 
 Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milestone
 **M0 is complete on the Vello CPU path**, the GPU headless path works, the
 napi-rs host plus `@tardis/react` run in a native `NativeWindow` with controlled
-input, and `bin/tardis.mjs` opens a React app. The TSX framework is frozen in
-`archive/`.
+input, and `bin/tardis.mjs` opens a React app (TSX via Vite). The TSX framework
+is frozen in `archive/`.
 
 ## 2. ARCHITECTURE
 
@@ -108,8 +108,8 @@ native/crates/blitz-spike/   primary M0 + napi host
   src/main.rs                fixture CLI, windows, tests
 node/                        generated tardis.node + Node/React/window tests
 packages/react/              @tardis/react reconciler + mount()
-bin/tardis.mjs               desktop runner: node app.mjs
-examples/native-react/       first React desktop example
+bin/tardis.mjs               desktop runner: node app.tsx, --dev via Vite
+examples/native-react/       first React desktop example (mjs + tsx)
 native/crates/dom-spike/     hand-built reference + original comparator
 native/assets/               bundled Liberation Sans regular/bold
 fixtures/css/                8 real acceptance fixtures + interactive form
@@ -141,6 +141,7 @@ cd native && cargo run -q -p blitz-spike -- --interactive interactive
 
 # desktop runner (Linux, needs DISPLAY)
 node bin/tardis.mjs examples/native-react/app.mjs
+node bin/tardis.mjs examples/native-react/app.tsx --dev
 # screenshot without a long-lived window:
 node bin/tardis.mjs examples/native-react/app.mjs --screenshot /tmp/app.png --frames 5
 
@@ -208,9 +209,10 @@ state and a controlled `<input>` accepts typed text, caret and input events.
 Remaining: IME, selection, images, 1k performance. **Risk:** 1k-row scroll is
 8.21 ms (pass), but a full React update is 47.03 ms and RSS is 131.9 MB (fail
 the 60 MB gate).
-**M2 — app shell.** The first runner is `bin/tardis.mjs` (`npm run desktop`);
-it imports a `.mjs` React app, mounts it in `NativeWindow`, polls events and can
-capture a smoke PNG. Remaining: Vite dev loop, `create-tardis-desktop`, packaging.
+**M2 — app shell.** `bin/tardis.mjs` (`npm run desktop`) imports a `.mjs` React
+app; `--dev` serves TSX through Vite and re-renders on change. It mounts in
+`NativeWindow`, polls events and captures smoke PNGs. Remaining:
+`create-tardis-desktop` and packaging.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
@@ -224,8 +226,9 @@ HTML/CSS claim for v1.
 ### done
 - Native React window: `NativeWindow` with a winit thread, Node DOM commands,
   polled click/input events and `renderPng` capture; 1 window test.
-- Desktop runner: `bin/tardis.mjs` imports a React `.mjs`, mounts it with
-  `mount()`, polls events, and supports `--screenshot`/`--frames`; 1 smoke test.
+- Desktop runner: `bin/tardis.mjs` imports a React `.mjs` or TSX via Vite
+  (`--dev`), mounts it with `mount()`, polls events and supports
+  `--screenshot`/`--frames`; 2 smoke tests.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
@@ -240,7 +243,7 @@ HTML/CSS claim for v1.
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
   Decide the revised RSS gate (Node alone is 51 MB).
-- **M2**: the runner exists; add Vite dev loop, `create-tardis-desktop` and
+- **M2**: runner + Vite dev loop exist; add `create-tardis-desktop` and
   packaging. Acceptance: `npx create-tardis-desktop` → dev window in < 60 s.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
 - **M4**: Electron/Tauri benchmark with honest numbers.
@@ -252,8 +255,8 @@ Primary stack: `blitz-dom`, `blitz-html`, `blitz-paint`, `blitz-traits`
 0.3.0-beta.6; `anyrender_vello_cpu` 0.19.0; `vello_cpu` 0.4; `taffy` **0.16.0**
 pinned without default features; `parley` **0.13**; `winit` 0.29;
 `softbuffer` 0.4; `napi`/`napi-derive` 3 for the addon. JS: `react` 19.3,
-`react-reconciler` 0.34. The reference crate uses `taffy` 0.5, `parley` 0.13,
-`swash` 0.1, `tiny-skia` 0.11.
+`react-reconciler` 0.34, `vite` 8.4. The reference crate uses `taffy` 0.5,
+`parley` 0.13, `swash` 0.1, `tiny-skia` 0.11.
 
 Crates.io is reachable in this session (a test `cargo fetch` succeeded). The
 Vello GPU backend (`anyrender_vello`, wgpu) is not a dependency yet. On a

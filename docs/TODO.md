@@ -46,9 +46,9 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 - **Native React window done:** `NativeWindow` runs a winit thread, Node sends
   DOM commands, clicks/input are polled, controlled `<input>` works and capture
   returns PNG; Linux only, one window/process.
-- **Desktop runner done:** `bin/tardis.mjs` imports a `.mjs` React app, mounts it,
-  polls events and supports `--screenshot`/`--frames`.
-- Next: IME/selection; Vite dev loop and `create-tardis-desktop`; performance.
+- **Desktop runner done:** `bin/tardis.mjs` imports `.mjs`; `--dev` loads TSX via
+  Vite and re-renders on change; `--screenshot` gives a smoke path.
+- Next: `create-tardis-desktop` and packaging; IME/selection; performance.
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   Current baseline: scroll 8.21 ms (pass), full React update 47.03 ms and
   131.9 MB RSS (fail). **Node alone is 51 MB**, so the 60 MB gate cannot be met

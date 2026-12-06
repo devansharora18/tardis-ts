@@ -18,11 +18,12 @@
 10. Native React window: `NativeWindow` winit-thread bridge; React renders,
     clicks update state, controlled inputs accept typing, capture returns PNG;
     1 Node window test.
-11. Desktop runner: `bin/tardis.mjs` + `mount()`, smoke capture test.
+11. Desktop runner: `bin/tardis.mjs` + `mount()`, Vite `--dev` TSX loop, smoke
+    capture tests.
 
 ## Next (ordered)
 
-1. **IME/selection** over `NativeWindow`.
+1. **`create-tardis-desktop` + packaging**.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at

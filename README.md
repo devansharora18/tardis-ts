@@ -4,10 +4,11 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer complete; M1 interactive, M2 runner started.** React runs in
-a native window with controlled input, and `npm run desktop` opens a React app
-from a `.mjs` file. IME/selection, Vite/packaging and the benchmark are ahead.
-The old TSX framework is frozen in [`archive/`](archive/README.md).
+Status: **M0 renderer complete; M1 interactive, M2 dev loop started.** React runs
+in a native window with controlled input, `npm run desktop` opens a `.mjs` app,
+and `npm run desktop:dev` serves a TSX app through Vite. IME/selection,
+packaging and the benchmark are ahead. The old TSX framework is frozen in
+[`archive/`](archive/README.md).
 
 ## What works now
 
@@ -57,6 +58,8 @@ node --test node/test/window.test.mjs
 
 # Run the demo React app in a native window
 npm run desktop:demo
+# TSX through the Vite dev loop
+npm run desktop:dev
 
 # Run all renderer tests
 npm run test:render
@@ -116,8 +119,8 @@ with the Node host as designed.
 ## What is next
 
 1. **IME and selection** over the native bridge.
-2. **M2 shell**: Vite dev loop, `create-tardis-desktop`, packaging. The runner
-   (`bin/tardis.mjs`, `npm run desktop`) is the first shell slice.
+2. **M2 shell**: `create-tardis-desktop` and packaging. The runner and Vite dev
+   loop are in place.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
 4. **M1**: images; 1k-row list at 60 fps.
