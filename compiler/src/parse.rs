@@ -69,8 +69,9 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         in_list: false,
         in_conditional: false,
     };
-    let effects = parse_effects(&body.statements, &lower)?;
+    parse_effects(&body.statements, &lower)?;
     let root = parse_return(&body.statements, &lower)?;
+    let effects = shared.effects.borrow().clone();
     let states = shared.states.into_inner();
     Ok(AppModel {
         states,
@@ -82,6 +83,7 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
 #[derive(Default)]
 struct Shared {
     states: RefCell<Vec<StateModel>>,
+    effects: RefCell<Vec<EffectModel>>,
     instances: Cell<usize>,
 }
 
@@ -170,8 +172,7 @@ fn binding_name(pattern: Option<&BindingPattern>) -> Result<String, String> {
     Ok(identifier.name.to_string())
 }
 
-fn parse_effects(statements: &[Statement], lower: &Lower) -> Result<Vec<EffectModel>, String> {
-    let mut effects = Vec::new();
+fn parse_effects(statements: &[Statement], lower: &Lower) -> Result<(), String> {
     for statement in statements {
         let Statement::ExpressionStatement(statement) = statement else {
             continue;
@@ -201,12 +202,12 @@ fn parse_effects(statements: &[Statement], lower: &Lower) -> Result<Vec<EffectMo
                 .ok_or("unsupported useEffect dependency")?;
             dependencies.push(lower_expression(expression, lower, None)?);
         }
-        effects.push(EffectModel {
+        lower.shared.effects.borrow_mut().push(EffectModel {
             deps: dependencies,
             handler: lower_effect_handler(arrow, lower)?,
         });
     }
-    Ok(effects)
+    Ok(())
 }
 
 fn lower_effect_handler(
@@ -406,15 +407,11 @@ fn expand_component(
 
     let mut stack = lower.stack.to_vec();
     stack.push(name.to_string());
-    if contains_effect_call(&body.statements) {
-        return Err(format!(
-            "<{name}> uses useEffect; effects in components are not supported yet"
-        ));
-    }
+    let has_effect = contains_effect_call(&body.statements);
     if contains_state_call(&body.statements) {
         if lower.in_list || lower.in_conditional {
             return Err(format!(
-                "<{name}> uses useState and cannot be rendered inside a list or conditional yet"
+                "<{name}> uses hooks and cannot be rendered inside a list or conditional yet"
             ));
         }
         let instance = lower.shared.instances.get();
@@ -455,8 +452,14 @@ fn expand_component(
             in_list: false,
             in_conditional: false,
         };
+        parse_effects(&body.statements, &nested)?;
         parse_return(&body.statements, &nested)
     } else {
+        if has_effect && (lower.in_list || lower.in_conditional) {
+            return Err(format!(
+                "<{name}> uses useEffect and cannot be rendered inside a list or conditional yet"
+            ));
+        }
         let nested = Lower {
             shared: lower.shared,
             setters: lower.setters,
@@ -471,6 +474,7 @@ fn expand_component(
             in_list: false,
             in_conditional: false,
         };
+        parse_effects(&body.statements, &nested)?;
         parse_return(&body.statements, &nested)
     }
 }

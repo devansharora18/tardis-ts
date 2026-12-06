@@ -87,3 +87,13 @@ fn effect_dependencies_capture_referenced_state() {
     assert!(rust.contains("__count"));
     assert!(rust.contains("__last"));
 }
+
+#[test]
+fn component_effects_get_their_own_slots() {
+    let source = include_str!("../fixtures/component-effect.tsx");
+    let app = parse::compile(source).expect("parse component effects");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("counter0_ready"));
+    assert!(rust.contains("counter1_ready"));
+    assert_eq!(rust.matches("use_effect(").count(), 2);
+}

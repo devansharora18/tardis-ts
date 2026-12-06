@@ -17,7 +17,7 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - Function components with destructured props and `children`, inlined at build time.
 - Component `useState` with unique state slots for static instances.
 - `useState` with number, string or boolean literals.
-- App-level `useEffect` with a dependency array and setter-based bodies.
+- `useEffect` with dependency arrays and setter-based bodies, in App and components.
 - JSX intrinsic elements and fragments.
 - Text interpolation, conditional and binary expressions.
 - `onClick` / `onChange` / `onInput` handlers that call a state setter.
@@ -28,8 +28,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
 ## Not supported yet
 
-- Stateful components inside lists or conditionals, effects inside components,
-  `useMemo`, context, refs, portals.
+- Stateful components or effects inside lists or conditionals, `useMemo`,
+  context, refs, portals.
 - `map` over runtime arrays, template literals, async code, npm imports.
 - Dynamic style values, rich event objects, conditional fragments with multiple
   children.
