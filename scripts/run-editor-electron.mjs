@@ -12,18 +12,38 @@ cpSync(path.join(root, 'examples/editor/workspace'), workspace, { recursive: tru
 const env = {
   ...process.env,
   TARDIS_EDITOR_ROOT: workspace,
-  XDG_SESSION_TYPE: 'x11',
-  XDG_SESSION_DESKTOP: 'x11',
-  DESKTOP_SESSION: 'x11',
-  ELECTRON_OZONE_PLATFORM_HINT: 'x11',
 }
-delete env.WAYLAND_DISPLAY
-delete env.WAYLAND_SOCKET
-delete env.XAUTHORITY
+
+if (process.env.TARDIS_FORCE_X11 === '1') {
+  Object.assign(env, {
+    XDG_SESSION_TYPE: 'x11',
+    XDG_SESSION_DESKTOP: 'x11',
+    DESKTOP_SESSION: 'x11',
+    ELECTRON_OZONE_PLATFORM_HINT: 'x11',
+  })
+  delete env.WAYLAND_DISPLAY
+  delete env.WAYLAND_SOCKET
+} else if (env.WAYLAND_DISPLAY) {
+  env.ELECTRON_OZONE_PLATFORM_HINT = 'wayland'
+} else {
+  env.ELECTRON_OZONE_PLATFORM_HINT = 'auto'
+}
+
+if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {
+  console.error('No DISPLAY or WAYLAND_DISPLAY. Start a desktop session or set TARDIS_FORCE_X11=1 with DISPLAY.')
+  process.exit(1)
+}
+
+const args = ['examples/editor/electron/main.mjs']
+if (process.env.TARDIS_FORCE_X11 === '1') {
+  args.unshift('--ozone-platform=x11')
+} else if (env.WAYLAND_DISPLAY) {
+  args.unshift('--ozone-platform=wayland')
+}
 
 const child = spawn(
   path.join(root, 'node_modules/electron/dist/electron'),
-  ['examples/editor/electron/main.mjs'],
+  args,
   { cwd: root, env, stdio: 'inherit' },
 )
 child.on('exit', (code) => {

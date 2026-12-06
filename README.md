@@ -173,6 +173,14 @@ The same UI also runs under Electron for shell parity:
 npm run example:editor:electron
 ```
 
+The launcher follows the current Wayland/X11 session. On Wayland it forces
+Electron's Wayland backend; on X11 it uses the existing `DISPLAY` and
+`XAUTHORITY`. For Xvfb benchmarks:
+
+```sh
+TARDIS_FORCE_X11=1 DISPLAY=:67 npm run example:editor:electron
+```
+
 Tardis uses the native window and Node `fs` directly; Electron uses React DOM
 and an IPC file bridge. Both render the same `examples/editor/ui.tsx`.
 
