@@ -66,8 +66,8 @@ session.
 - The compiler prototype matches or beats the Dioxus Native renderer on this
   workload: 42.1 MB vs 48 MB, 29.6 ms vs 48.2 ms ready, 4.78 ms vs 4.2–5.5 ms
   typing. It is **not** full React compatibility: components and children are inlined,
-  component `useState` works for static instances, conditional elements work,
-  hooks beyond `useState` are missing, and npm is out.
+  component `useState` works for static instances, app-level `useEffect` works,
+  conditional elements work, other hooks and npm are out.
 - Fine-grained codegen is the next step for large reactive updates; the initial
   render already matches the Rust control.
 - Reactive updates on the 1k list are not benchmarked here; the initial
