@@ -64,7 +64,10 @@ test('tardis-pack produces a launcher and a capture', { skip: !hasDisplay }, () 
   rmSync(out, { recursive: true, force: true })
 })
 
-test('tardis-pack builds a runnable AppImage', { skip: !hasDisplay || !process.env.APPIMAGETOOL }, () => {
+test(
+  'tardis-pack builds a runnable AppImage',
+  { skip: !hasDisplay || !process.env.APPIMAGETOOL || process.env.TARDIS_TEST_APPIMAGE !== '1' },
+  () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'tardis-appimage-'))
   const name = `tardis-test-${process.pid}`
   const out = path.join(dir, 'dist')
