@@ -1,0 +1,3 @@
+01 - native window
+02 - one process
+03 - no webview

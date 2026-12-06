@@ -37,7 +37,8 @@
     "bench:editor:build": "node bin/tardis-pack.mjs examples/editor/app.tsx --out examples/editor/pack --no-tar && vite build examples/editor/electron --base ./",
     "bench:editor:shell": "node scripts/bench-editor-shell.mjs",
     "bench:editor:typing": "node scripts/bench-editor-typing.mjs",
-    "example:terminal": "node bin/tardis.mjs examples/terminal/app.tsx --dev"
+    "example:terminal": "node bin/tardis.mjs examples/terminal/app.tsx --dev",
+    "example:files": "node bin/tardis.mjs examples/file-manager/app.tsx --dev"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,0 +1,5 @@
+Tardis notes
+
+- Native window, no webview.
+- File system reads happen in the same process.
+- The details pane is read-only.
