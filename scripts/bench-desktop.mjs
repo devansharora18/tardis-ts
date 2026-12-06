@@ -37,7 +37,13 @@ const hosts = {
   electron: {
     command: path.join(root, 'node_modules/electron/dist/electron'),
     args: ['bench/desktop/electron/main.cjs'],
-    env: { ELECTRON_DISABLE_SECURITY_WARNINGS: '1' },
+    env: {
+      ELECTRON_DISABLE_SECURITY_WARNINGS: '1',
+      XDG_SESSION_TYPE: 'x11',
+      XDG_SESSION_DESKTOP: 'x11',
+      DESKTOP_SESSION: 'x11',
+      ELECTRON_OZONE_PLATFORM_HINT: 'x11',
+    },
     paths: ['node_modules/electron/dist'],
     png: true,
   },

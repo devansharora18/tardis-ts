@@ -11,6 +11,7 @@ if (!out) {
 }
 
 app.commandLine.appendSwitch('no-sandbox')
+app.commandLine.appendSwitch('ozone-platform', 'x11')
 // Xvfb has no usable GPU; the Vello window path is CPU as well, so compare CPU.
 app.disableHardwareAcceleration()
 
@@ -19,11 +20,13 @@ app.whenReady().then(async () => {
     width: 1280,
     height: 800,
     show: true,
+    autoHideMenuBar: true,
     webPreferences: { backgroundThrottling: false },
   })
 
   try {
     await window.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
+    window.setMenuBarVisibility(false)
     const deadline = Date.now() + 10000
     let rows = 0
     let ready = false
