@@ -289,3 +289,20 @@ fn syntax_errors_include_source_lines() {
     assert!(error.contains("parse error:"), "{error}");
     assert!(error.contains("line 5:"), "{error}");
 }
+
+#[test]
+fn keyed_rows_emit_dom_keys() {
+    let source = include_str!("../fixtures/keyed-rows.tsx");
+    let app = parse::compile(source).expect("parse keyed dom");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains(".key("));
+    assert!(rust.contains("to_string()"));
+}
+
+#[test]
+fn index_keys_keep_positional_patching() {
+    let source = include_str!("../fixtures/list.tsx");
+    let app = parse::compile(source).expect("parse index keys");
+    let rust = codegen::generate(&app);
+    assert!(!rust.contains(".key("));
+}

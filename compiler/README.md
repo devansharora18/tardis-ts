@@ -26,6 +26,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - Function components with destructured props and `children`, inlined at build time.
 - Component `useState` with unique slots for static instances, plus per-row
   keyed state inside `.map` when the row has a `key` or an index parameter.
+- Explicit row `key`s also move DOM nodes when the list reorders; index keys
+  stay positional.
 - `useEffect` with dependency arrays and setter-based bodies, in App, components
   and stateful keyed rows.
 - `useState` with number, string, boolean, string-array or object-array literals.

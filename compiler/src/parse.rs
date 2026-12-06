@@ -440,8 +440,13 @@ fn lower_element(element: &JSXElement, lower: &Lower) -> Result<ElementModel, St
 
 fn lower_element_inner(element: &JSXElement, lower: &Lower) -> Result<ElementModel, String> {
     let tag = jsx_name(&element.opening_element.name)?;
+    let key = lower_key(element, lower)?;
     if tag.chars().next().is_some_and(|ch| ch.is_ascii_uppercase()) {
-        return expand_component(&tag, element, lower);
+        let mut root = expand_component(&tag, element, lower)?;
+        if key.is_some() {
+            root.key = key;
+        }
+        return Ok(root);
     }
 
     let mut attrs = Vec::new();
@@ -504,6 +509,7 @@ fn lower_element_inner(element: &JSXElement, lower: &Lower) -> Result<ElementMod
     let children = lower_children(&element.children, lower)?;
     Ok(ElementModel {
         tag,
+        key,
         attrs,
         style,
         children,
@@ -513,6 +519,30 @@ fn lower_element_inner(element: &JSXElement, lower: &Lower) -> Result<ElementMod
         keyed_states: Vec::new(),
         keyed_effects: Vec::new(),
     })
+}
+
+fn lower_key(element: &JSXElement, lower: &Lower) -> Result<Option<AttrValue>, String> {
+    for item in &element.opening_element.attributes {
+        let JSXAttributeItem::Attribute(attribute) = item else {
+            return Err("spread attributes are not supported yet".into());
+        };
+        if attribute_name(&attribute.name)? != "key" {
+            continue;
+        }
+        return match attribute.value.as_ref() {
+            None => Err("key needs a value".into()),
+            Some(JSXAttributeValue::StringLiteral(text)) => {
+                Ok(Some(AttrValue::Static(text.value.to_string())))
+            }
+            Some(JSXAttributeValue::ExpressionContainer(container)) => Ok(Some(AttrValue::Expr(
+                lower_jsx_expression(&container.expression, lower)?,
+            ))),
+            Some(JSXAttributeValue::Element(_)) | Some(JSXAttributeValue::Fragment(_)) => {
+                Err("key must be a string or expression".into())
+            }
+        };
+    }
+    Ok(None)
 }
 
 fn expand_component(
@@ -806,8 +836,19 @@ fn lower_array_from(
     let Expression::JSXElement(element) = unwrap(body) else {
         return Ok(None);
     };
-    let mut nested = with_flags(lower, true, false);
-    nested.instance_key = Some(Expr::Index(index.name.to_string()));
+    let mut bindings = lower.bindings.clone();
+    bindings.insert(index.name.to_string(), Expr::Index(index.name.to_string()));
+    let nested = Lower {
+        shared: lower.shared,
+        setters: lower.setters,
+        functions: lower.functions,
+        bindings: &bindings,
+        stack: lower.stack,
+        children: lower.children,
+        in_list: true,
+        in_conditional: false,
+        instance_key: Some(Expr::Index(index.name.to_string())),
+    };
     Ok(Some((
         count,
         index.name.to_string(),

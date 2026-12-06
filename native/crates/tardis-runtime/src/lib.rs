@@ -184,6 +184,7 @@ pub struct Element {
     pub(crate) tag: String,
     pub(crate) attrs: Vec<(String, String)>,
     pub(crate) style: Option<String>,
+    pub(crate) key: Option<String>,
     pub(crate) children: Vec<Child>,
     pub(crate) on_click: Option<Rc<dyn Fn()>>,
     pub(crate) on_input: Option<Rc<dyn Fn(String)>>,
@@ -195,6 +196,7 @@ impl Element {
             tag: tag.into(),
             attrs: Vec::new(),
             style: None,
+            key: None,
             children: Vec::new(),
             on_click: None,
             on_input: None,
@@ -208,6 +210,11 @@ impl Element {
 
     pub fn attr(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
         self.attrs.push((name.into(), value.into()));
+        self
+    }
+
+    pub fn key(mut self, key: impl Into<String>) -> Self {
+        self.key = Some(key.into());
         self
     }
 
@@ -264,6 +271,7 @@ impl Element {
             return false;
         }
         self.tag == other.tag
+            && self.key == other.key
             && self.attrs == other.attrs
             && self.style == other.style
             && self.children.len() == other.children.len()
@@ -355,6 +363,15 @@ fn create_child(
     }
 }
 
+fn remove_handlers(doc: &BaseDocument, node: NodeId, handlers: &mut HashMap<NodeId, Handler>) {
+    handlers.remove(&node);
+    if let Some(current) = doc.get_node(node) {
+        for child in current.children.clone() {
+            remove_handlers(doc, child, handlers);
+        }
+    }
+}
+
 fn replace_child(
     doc: &mut BaseDocument,
     old: NodeId,
@@ -374,9 +391,119 @@ fn replace_child(
     } else {
         doc.mutate().append_children(parent, &[new]);
     }
-    handlers.remove(&old);
+    remove_handlers(doc, old, handlers);
     doc.mutate().remove_node(old);
     new
+}
+
+fn patch_keyed_children(
+    doc: &mut BaseDocument,
+    old: &Element,
+    new: &Element,
+    node: NodeId,
+    old_children: &[NodeId],
+    handlers: &mut HashMap<NodeId, Handler>,
+) -> bool {
+    if old.children.is_empty() || new.children.is_empty() {
+        return false;
+    }
+    let mut old_keys: Vec<(&str, &Element, NodeId)> = Vec::with_capacity(old.children.len());
+    for (child, node_id) in old.children.iter().zip(old_children) {
+        let Child::Element(element) = child else {
+            return false;
+        };
+        let Some(key) = element.key.as_deref() else {
+            return false;
+        };
+        old_keys.push((key, element, *node_id));
+    }
+    let mut new_keys: Vec<(&str, &Element)> = Vec::with_capacity(new.children.len());
+    for child in &new.children {
+        let Child::Element(element) = child else {
+            return false;
+        };
+        let Some(key) = element.key.as_deref() else {
+            return false;
+        };
+        new_keys.push((key, element));
+    }
+
+    let same_order = old_keys.len() == new_keys.len()
+        && old_keys
+            .iter()
+            .zip(&new_keys)
+            .all(|((old_key, _, _), (new_key, _))| old_key == new_key);
+    if same_order {
+        for ((_, old_element, node_id), (_, new_element)) in old_keys.iter().zip(&new_keys) {
+            if old_element.tag == new_element.tag {
+                patch_element(doc, old_element, new_element, *node_id, handlers);
+            } else {
+                replace_child(
+                    doc,
+                    *node_id,
+                    &Child::Element((*new_element).clone()),
+                    handlers,
+                );
+            }
+        }
+        return true;
+    }
+
+    let mut old_by_key: HashMap<&str, (&Element, NodeId)> = HashMap::new();
+    for (key, element, node_id) in old_keys {
+        if old_by_key.insert(key, (element, node_id)).is_some() {
+            return false;
+        }
+    }
+    let mut desired = Vec::with_capacity(new_keys.len());
+    let mut created = Vec::new();
+    let mut used = HashSet::new();
+    for (key, element) in new_keys {
+        if let Some((old_element, old_id)) = old_by_key.get(key).copied() {
+            if old_element.tag == element.tag && used.insert(key) {
+                patch_element(doc, old_element, element, old_id, handlers);
+                desired.push(old_id);
+                continue;
+            }
+        }
+        let id = create_node(doc, element.clone(), handlers);
+        created.push(id);
+        desired.push(id);
+    }
+
+    for (key, (_, node_id)) in &old_by_key {
+        if !used.contains(key) {
+            remove_handlers(doc, *node_id, handlers);
+            doc.mutate().remove_node(*node_id);
+        }
+    }
+    if !created.is_empty() {
+        doc.mutate().append_children(node, &created);
+    }
+    let mut current = doc
+        .get_node(node)
+        .map(|node| node.children.clone())
+        .unwrap_or_default();
+    for (index, desired_id) in desired.iter().enumerate() {
+        if current.get(index) == Some(desired_id) {
+            continue;
+        }
+        let Some(position) = current.iter().position(|id| id == desired_id) else {
+            doc.mutate().append_children(node, &[*desired_id]);
+            current.push(*desired_id);
+            continue;
+        };
+        current.remove(position);
+        if index < current.len() {
+            let anchor = current[index];
+            doc.mutate().insert_nodes_before(anchor, &[*desired_id]);
+            current.insert(index, *desired_id);
+        } else {
+            doc.mutate().append_children(node, &[*desired_id]);
+            current.push(*desired_id);
+        }
+    }
+    true
 }
 
 fn patch_element(
@@ -423,6 +550,9 @@ fn patch_element(
         .get_node(node)
         .map(|node| node.children.clone())
         .unwrap_or_default();
+    if patch_keyed_children(doc, old, new, node, &old_children, handlers) {
+        return;
+    }
     let common = old_children.len().min(new.children.len());
     for index in 0..common {
         match (&old.children[index], &new.children[index]) {
@@ -443,7 +573,7 @@ fn patch_element(
         }
     }
     for index in common..old_children.len() {
-        handlers.remove(&old_children[index]);
+        remove_handlers(doc, old_children[index], handlers);
         doc.mutate().remove_node(old_children[index]);
     }
     for index in common..new.children.len() {
@@ -463,7 +593,7 @@ pub(crate) fn patch_tree(
     if old.tag != new.tag {
         let replacement = create_node(doc, new.clone(), handlers);
         doc.mutate().append_children(body, &[replacement]);
-        handlers.remove(&root);
+        remove_handlers(doc, root, handlers);
         doc.mutate().remove_node(root);
         return replacement;
     }
@@ -696,6 +826,42 @@ mod tests {
         let _ = context.use_state(0i64);
         context.use_effect(vec![], || {});
         assert!(!context.run_effects());
+    }
+
+    #[test]
+    fn removing_a_keyed_row_drops_descendant_handlers() {
+        let mut doc = document("<style></style>", 400, 200);
+        let body = body_node(&doc).expect("body");
+        let mut handlers = HashMap::new();
+        let old = Element::new("div").child(Element::new("button").key("a").on_click(|| {}));
+        let root = render(&mut doc, body, old.clone(), &mut handlers);
+        let button = doc.get_node(root).unwrap().children[0];
+        assert!(handlers.contains_key(&button));
+
+        let new = Element::new("div").child(Element::new("span").key("b"));
+        patch_tree(&mut doc, body, &old, &new, root, &mut handlers);
+        assert!(!handlers.contains_key(&button));
+    }
+
+    #[test]
+    fn keyed_children_keep_dom_identity_when_reordered() {
+        let mut doc = document("<style></style>", 400, 200);
+        let body = body_node(&doc).expect("body");
+        let mut handlers = HashMap::new();
+        let alpha = Element::new("span").key("a").text("A");
+        let beta = Element::new("span").key("b").text("B");
+        let old = Element::new("div").child(alpha.clone()).child(beta.clone());
+        let root = render(&mut doc, body, old.clone(), &mut handlers);
+        let children = doc.get_node(root).unwrap().children.clone();
+        let alpha_id = children[0];
+        let beta_id = children[1];
+
+        let new = Element::new("div").child(beta).child(alpha);
+        let root = patch_tree(&mut doc, body, &old, &new, root, &mut handlers);
+        let children = doc.get_node(root).unwrap().children.clone();
+        assert_eq!(children, vec![beta_id, alpha_id]);
+        assert_eq!(text_of(&doc, children[0]), "B");
+        assert_eq!(text_of(&doc, children[1]), "A");
     }
 
     #[test]

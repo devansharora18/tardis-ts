@@ -27,6 +27,7 @@ export default function App() {
       <button onClick={() => setItems([...items, { id: 'c', label: 'Gamma' }])}>Add</button>
       <button onClick={() => setItems(items.slice(1))}>Drop</button>
       <button onClick={() => setItems([{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }, { id: 'c', label: 'Gamma' }])}>Reset</button>
+      <button onClick={() => setItems([{ id: 'b', label: 'Beta' }, { id: 'a', label: 'Alpha' }])}>Flip</button>
       <div>{items.map((item) => <Row key={item.id} label={item.label} />)}</div>
     </main>
   )

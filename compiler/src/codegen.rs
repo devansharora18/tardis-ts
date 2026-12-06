@@ -112,6 +112,16 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
 
 fn element_body_rust(element: &ElementModel, states: &[StateModel]) -> String {
     let mut output = format!("Element::new({:?})", element.tag);
+    if let Some(key) = &element.key {
+        match key {
+            AttrValue::Static(value) => output.push_str(&format!(".key({value:?})")),
+            AttrValue::Expr(Expr::Index(_) | Expr::Int(_)) => {}
+            AttrValue::Expr(expr) => output.push_str(&format!(
+                ".key(({}).to_string())",
+                expr_rust(expr, states, None)
+            )),
+        }
+    }
     if let Some(style) = &element.style {
         output.push_str(&format!(".style({})", style_rust(style, states)));
     }

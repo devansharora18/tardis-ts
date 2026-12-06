@@ -115,6 +115,7 @@ pub struct ElementModel {
     pub tag: String,
     pub attrs: Vec<(String, AttrValue)>,
     pub style: Option<StyleModel>,
+    pub key: Option<AttrValue>,
     pub children: Vec<ChildModel>,
     pub click: Option<HandlerModel>,
     pub input: Option<HandlerModel>,
