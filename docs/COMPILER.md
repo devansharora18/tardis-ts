@@ -41,8 +41,8 @@ The runtime is deliberately small:
 - Conditional state: a stateful component inside `&&` or `?:` keeps its own
   state while visible; hiding the branch drops the state, so re-showing starts
   fresh.
-- Diagnostics: compile errors from JSX, hooks and effects carry `line:column`
-  (`tardis check` also prefixes the file path).
+- Diagnostics: TSX parse errors and compile errors from JSX, hooks and effects
+  carry `line:column` (`tardis check` also prefixes the file path).
 - Controlled input: typing updates `value {text}`.
 - Typing: a controlled textarea updates its status line.
 - 1k rows: `Array.from` compiles to a native list and renders.

@@ -85,8 +85,9 @@ fixture facts and next work.
   prunes with the row; verified by a per-row `seen` flag.
 - Conditional hooks — done — conditional children are built lazily; stateful
   components get a call-site key, so hiding a branch drops its state.
-- Located diagnostics — done — JSX, hook and effect errors report `line:column`
-  through `Shared::error_at`; `tardis check` prefixes the file.
+- Located diagnostics — done — TSX parse errors plus JSX, hook and effect errors
+  report `line:column` through `Shared::error_at`; `tardis check` prefixes the
+  file.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron
