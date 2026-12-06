@@ -22,7 +22,8 @@
     "desktop": "node bin/tardis.mjs",
     "desktop:demo": "node bin/tardis.mjs examples/native-react/app.mjs",
     "test:desktop": "node --test node/test/desktop.test.mjs",
-    "desktop:dev": "node bin/tardis.mjs examples/native-react/app.tsx --dev"
+    "desktop:dev": "node bin/tardis.mjs examples/native-react/app.tsx --dev",
+    "bench:desktop": "node scripts/bench-desktop.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
