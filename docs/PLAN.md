@@ -12,12 +12,13 @@
    (Stylo/Taffy/Parley), Vello CPU paint, winit; 10 tests, sticky patched.
 7. Vello GPU headless render via `anyrender_vello` (`--gpu-image`).
 8. napi host + `@tardis/react` reconciler: React renders, updates, dispatches
-   programmatic clicks and scrolls through the native DOM; 7 Node tests.
+   programmatic clicks and scrolls; 7 Node tests.
+9. Native interactive window: `blitz-shell` + Vello CPU handles real
+   pointer/keyboard/focus/scroll/IME on `fixtures/css/interactive.html`.
 
 ## Next (ordered)
 
-1. **Pointer/keyboard loop** from winit into `dispatchClick`/React and a native
-   focus/key path.
+1. **Connect React to the native event loop**.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at

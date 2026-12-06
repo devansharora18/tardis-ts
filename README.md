@@ -4,12 +4,12 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer complete; M1 host and React reconciler started.** The
-actual `fixtures/css/*.html` files parse, cascade, lay out, paint and present in
-a real window, a napi-rs addon exposes `renderHtml`, and `@tardis/react` renders,
-updates, and dispatches programmatic clicks through the native DOM. Real
-pointer/keyboard events, IME and packaging are still ahead. The old TSX
-framework is frozen in [`archive/`](archive/README.md).
+Status: **M0 renderer complete; M1 interactivity started.** The real fixtures
+render in a native window, a napi-rs addon exposes `renderHtml`, `@tardis/react`
+renders/updates/dispatches programmatic clicks, and a native Blitz shell window
+handles real pointer/keyboard events for HTML forms. Connecting React to that
+window and IME are still ahead. The old TSX framework is frozen in
+[`archive/`](archive/README.md).
 
 ## What works now
 
@@ -51,6 +51,9 @@ cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --gpu-image gri
 # Open a real window (X11/Wayland); close it to exit
 cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-basic
 
+# Native interactive HTML (pointer/keyboard/focus via Blitz shell)
+cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --interactive interactive
+
 # Run all renderer tests
 npm run test:render
 
@@ -89,7 +92,7 @@ node/                       generated tardis.node + Node/React tests
 packages/react/             @tardis/react reconciler over NativeDocument
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
-fixtures/css/               eight Chrome acceptance pages
+fixtures/css/               eight Chrome acceptance pages + interactive form
 scripts/e2e/                Chrome oracle + reference comparator
 docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO, BENCH-RENDER
 archive/                    frozen TSX framework — graveyard, not built
@@ -106,9 +109,10 @@ with the Node host as designed.
 
 ## What is next
 
-1. **Fix the 1k-row update and RSS** before the external benchmark: scroll is
+1. **Connect React to the native event loop** (the Blitz shell window is
+   interactive; the React host is still programmatic).
+2. **Fix the 1k-row update and RSS** before the external benchmark: scroll is
    122 fps, but a full React update is 47.03 ms and RSS is 131.9 MB.
-2. **Real pointer/keyboard event loop** over the window and React host.
 3. **M1**: IME, focused input, selection, scroll, images; 1k-row list at 60 fps.
 4. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
 5. **M5**: many examples, including a VS Code-like editor replacing Electron,

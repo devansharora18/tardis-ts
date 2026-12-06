@@ -22,6 +22,8 @@ fixture facts and next work.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
   resize relayouts and the wheel scrolls the viewport.
+- `--interactive interactive` opens the native Blitz shell window with real
+  pointer/keyboard/focus; verified on Xvfb with input/button/checkbox.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
@@ -53,12 +55,13 @@ fixture facts and next work.
 - napi host — done — `renderHtml`/`renderHtmlGpu`, `NativeDocument` DOM ops.
 - React reconciler — done — `@tardis/react` renders, commits updates and
   dispatches programmatic clicks through the native DOM; 3 Node tests.
+- Native interactive window — done — `blitz-shell` + Vello CPU, real input.
 
 ## Next three steps
 
-1. Event dispatch + `<input>`/IME over the React host.
+1. Connect React to the native Blitz shell event loop.
 2. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
-3. `create-tardis-desktop` and packaging.
+3. IME/focused input, then `create-tardis-desktop`.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.

@@ -5,9 +5,10 @@
 `tardis` is a **desktop runtime**: a Rust window that renders HTML/CSS natively,
 with React planned on top and **no webview**. Target stack: html5ever → Stylo →
 Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milestone
-**M0 is complete on the Vello CPU path**, the GPU headless path works, and the
-napi-rs host plus `@tardis/react` render and update components. The TSX framework
-is frozen in `archive/`.
+**M0 is complete on the Vello CPU path**, the GPU headless path works, the
+napi-rs host plus `@tardis/react` render/update/click, and a native Blitz shell
+window handles real pointer/keyboard events. The TSX framework is frozen in
+`archive/`.
 
 ## 2. ARCHITECTURE
 
@@ -59,6 +60,10 @@ fixtures/css/<name>.html
   → softbuffer (CPU window) or VelloWindowRenderer (GPU window; needs DRI3)
   → JSON client rects for the element classes
 
+Native interactive path:
+  BlitzApplication + VelloCpuWindowRenderer → winit events → Blitz DOM
+  (pointer/key/focus/scroll/IME; no React bridge yet)
+
 Node path:
   require('./node/tardis.node').renderHtml(html, w, h) → PNG Buffer
   NativeDocument: createElement/setAttribute/setText/appendChild/renderPng
@@ -98,7 +103,7 @@ node/                        generated tardis.node + Node/React tests
 packages/react/              @tardis/react reconciler over NativeDocument
 native/crates/dom-spike/     hand-built reference + original comparator
 native/assets/               bundled Liberation Sans regular/bold
-fixtures/css/                8 real acceptance fixtures
+fixtures/css/                8 real acceptance fixtures + interactive form
 scripts/e2e/css-fixtures.mjs Chrome oracle (PNG + report.json)
 scripts/e2e/spike-fixtures.mjs reference spike vs Chrome facts (8/8)
 docs/                        PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO
@@ -121,6 +126,9 @@ cd native && cargo run -q -p blitz-spike -- all
 
 # primary: real window
 cd native && cargo run -q -p blitz-spike -- --window grid-basic
+
+# native interactive HTML (real pointer/keyboard/focus via Blitz shell)
+cd native && cargo run -q -p blitz-spike -- --interactive interactive
 
 # reference: hand-written pipeline, 8/8 Chrome comparator
 cd native && cargo run -q -p dom-spike -- all
@@ -180,10 +188,11 @@ HTML/CSS through html5ever + Stylo + Taffy + Parley, Vello CPU paint and Vello
 GPU headless render, winit window; eight fixtures. Remaining M0 polish: a Vello
 GPU **window surface** — Xvfb has no DRI3 for presentation.
 **M1 — interactive DOM.** The React reconciler renders and updates through the
-native DOM; event props are not dispatched yet. Remaining: `<input>` + IME,
-focus, selection, scroll inside the window, images; a React todo list at 60 fps;
-1k-row list. **Risk:** the 1k-row paint is 6.91 ms (pass), but a full React update
-is 41.91 ms and RSS is 132.2 MB (fail the 60 MB gate).
+native DOM; event props are not dispatched yet. A native **Blitz shell** window
+now handles real pointer/keyboard/focus/scroll events for HTML forms. Remaining:
+connect React to that event loop, `<input>` + IME, selection, images; a React
+todo list at 60 fps; 1k-row list. **Risk:** the 1k-row scroll is 8.21 ms (pass),
+but a full React update is 47.03 ms and RSS is 131.9 MB (fail the 60 MB gate).
 **M2 — app shell.** `create-tardis-desktop`, Vite dev loop,
 packaging. Not started. The napi host itself is already in place.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
@@ -197,6 +206,9 @@ HTML/CSS claim for v1.
 ## 7. IN-FLIGHT WORK
 
 ### done
+- Native interactive window (`--interactive`): `blitz-shell` + Vello CPU
+  softbuffer handles pointer/keyboard/focus/scroll/IME; verified on Xvfb with an
+  input/button/checkbox page.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
 - Sticky patch (`apply_sticky`) and scroll wiring for both sticky fixtures.
@@ -207,7 +219,8 @@ HTML/CSS claim for v1.
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 host**: the napi `renderHtml` bridge and `@tardis/react` reconciler are
-  done; next is event dispatch, `<input>`/IME, scroll and images.
+  done; the native Blitz shell window handles real input. Next: connect React to
+  that event loop and add IME/focused input.
 - **M2**: `create-tardis-desktop`, Vite loop, packaging.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
 - **M4**: Electron/Tauri benchmark with honest numbers.
@@ -283,5 +296,5 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
    look like Chrome.
 2. Read docs/HANDOFF.md. The next M0 polish is the **Vello GPU** window path;
    the CPU path is the fallback.
-3. If GPU is unavailable, start M1 events: dispatch pointer/keyboard into the
-   native DOM and wire `<input>`/IME. Do not touch `archive/`.
+3. If GPU is unavailable, connect React to the native Blitz shell event loop (or
+   start IME/focused input). Do not touch `archive/`.
