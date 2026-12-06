@@ -1,6 +1,15 @@
 import '@devansharora18/tardis-ts/web'
 import { render, TextField, useMemo, useState } from '@devansharora18/tardis-ts/scene'
-import { TermButton, TermCheck, TermFrame, TermLabel, TermPanel, TermRule, term } from '../shared/terminal'
+import {
+  TermButton,
+  TermCheck,
+  TermFrame,
+  TermIconButton,
+  TermLabel,
+  TermPanel,
+  TermRule,
+  term,
+} from '../shared/terminal'
 
 interface Todo {
   id: number
@@ -163,14 +172,11 @@ function App() {
                   <span style={{ fontSize: 10, color: todo.done ? term.accent : term.dim }}>
                     {todo.done ? 'done' : 'open'}
                   </span>
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <TermIconButton
+                    label={`Delete ${todo.text}`}
+                    glyph="×"
                     onClick={() => remove(todo.id)}
-                    style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}
-                  >
-                    <span style={{ fontSize: 14, color: term.dim }}>x</span>
-                  </div>
+                  />
                 </div>
                 <TermRule />
               </div>

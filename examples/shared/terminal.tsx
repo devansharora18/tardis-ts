@@ -1,15 +1,15 @@
 import { jsx } from '@devansharora18/tardis-ts/scene'
 
 export const term = {
-  paper: '#070d0a',
-  paper2: '#0c1510',
-  paper3: '#121e17',
-  ink: '#d7f5df',
-  muted: '#7f9c89',
-  dim: '#4f6b59',
-  rule: '#1d3327',
-  accent: '#7cf7a6',
-  accentInk: '#051009',
+  paper: '#000000',
+  paper2: '#0a0a0a',
+  paper3: '#111111',
+  ink: '#ededed',
+  muted: '#a1a1a1',
+  dim: '#666666',
+  rule: '#262626',
+  accent: '#ffffff',
+  accentInk: '#0a0a0a',
 }
 
 function flag(value: unknown): boolean {
@@ -23,7 +23,11 @@ export function TermRule() {
 }
 
 export function TermLabel({ children }: { children: unknown }) {
-  return <span style={{ fontSize: 10, color: term.dim }}>{children}</span>
+  return (
+    <span style={{ fontSize: 10, color: term.dim, fontFamily: '"Liberation Mono", monospace' }}>
+      {children}
+    </span>
+  )
 }
 
 export function TermButton(props: {
@@ -51,6 +55,7 @@ export function TermButton(props: {
         backgroundColor: primary ? term.accent : active ? term.paper3 : term.paper2,
         borderWidth: 1,
         borderColor: primary ? term.accent : active ? term.accent : term.rule,
+        borderRadius: 6,
       }}
     >
       <span
@@ -61,6 +66,41 @@ export function TermButton(props: {
         }}
       >
         {props.label}
+      </span>
+    </div>
+  )
+}
+
+export function TermIconButton(props: {
+  label: string
+  glyph: string
+  onClick?: () => void
+}) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={props.label}
+      onClick={() => props.onClick?.()}
+      style={{
+        width: 24,
+        height: 24,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 4,
+      }}
+    >
+      <span
+        style={{
+          width: 24,
+          fontSize: 16,
+          lineHeight: 20,
+          textAlign: 'center',
+          color: term.muted,
+        }}
+      >
+        {props.glyph}
       </span>
     </div>
   )
@@ -87,10 +127,20 @@ export function TermCheck(props: {
         borderWidth: 1,
         borderColor: done ? term.accent : term.rule,
         backgroundColor: done ? term.accent : term.paper2,
+        borderRadius: 4,
       }}
     >
-      <span style={{ fontSize: 11, fontWeight: 700, color: term.accentInk }}>
-        {done ? 'x' : ''}
+      <span
+        style={{
+          width: 18,
+          fontSize: 11,
+          fontWeight: 700,
+          color: term.accentInk,
+          textAlign: 'center',
+          lineHeight: '16px',
+        }}
+      >
+        {done ? '✓' : ''}
       </span>
     </div>
   )
@@ -109,6 +159,9 @@ export function TermPanel(props: {
         flexGrow: props.flexGrow,
         minHeight: 0,
         backgroundColor: term.paper2,
+        borderWidth: 1,
+        borderColor: term.rule,
+        borderRadius: 8,
       }}
     >
       <div
@@ -120,6 +173,7 @@ export function TermPanel(props: {
           paddingLeft: 12,
           paddingRight: 12,
           backgroundColor: term.paper3,
+          borderRadius: 8,
         }}
       >
         <span style={{ fontSize: 10, fontWeight: 600, color: term.muted }}>{props.title}</span>
@@ -145,8 +199,8 @@ export function TermFrame(props: {
         height: 600,
         backgroundColor: term.paper,
         color: term.ink,
-        fontFamily: '"Liberation Mono", monospace',
-        fontSize: 12,
+        fontFamily: 'Liberation Sans, sans-serif',
+        fontSize: 13,
         flexDirection: 'column',
       }}
     >

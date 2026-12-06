@@ -130,6 +130,22 @@ describe('office and utility examples', () => {
     expect(app.textContent).toContain('1 of 3')
   }, 120_000)
 
+  it('adds and deletes a todo through the field and icon button', async () => {
+    const { dom, app } = await mount('examples/react-todo/app.tsx')
+    const field = app.querySelector<HTMLElement>('div[role="textbox"]')!
+    click(dom, field)
+    dom.window.dispatchEvent(
+      new dom.window.KeyboardEvent('keydown', { key: 'X', bubbles: true })
+    )
+    click(dom, leaf(dom, 'Add'))
+    expect(app.textContent).toContain('4 tasks')
+    const remove = app.querySelector<HTMLElement>('[aria-label="Delete X"]')
+    expect(remove).not.toBeNull()
+    click(dom, remove!)
+    expect(app.textContent).toContain('3 tasks')
+    expect(app.textContent).not.toContain('Delete X')
+  }, 120_000)
+
   it('increments the useState counter', async () => {
     const { dom, app } = await mount('examples/native-counter/app.tsx')
     click(dom, leaf(dom, 'increment'))

@@ -34,8 +34,8 @@ node dist/bin/tardis-ts.js screenshot examples/spreadsheet/app.tsx -o sheet.png
 
 Most office-style apps share `examples/shared/office.tsx`, an original
 Fluent-class shell with no vendor artwork. The counter and todo use
-`examples/shared/terminal.tsx` instead: a green-black terminal material with
-mono type, square panels and one phosphor accent. Screenshots:
+`examples/shared/terminal.tsx` instead: a black-and-white material with mono
+labels, rounded panels and one white accent. Screenshots:
 
 ![Tardis Todo](screenshots/react-todo.png)
 
