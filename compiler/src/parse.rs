@@ -17,23 +17,50 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         return Err(format!("parse error: {error:?}"));
     }
 
-    let function = find_app(&parsed.program)?;
+    let mut functions = HashMap::new();
+    let mut app = None;
+    for statement in &parsed.program.body {
+        match statement {
+            Statement::FunctionDeclaration(function) => {
+                if let Some(id) = &function.id {
+                    functions.insert(id.name.to_string(), function.as_ref());
+                }
+            }
+            Statement::ExportDefaultDeclaration(export) => {
+                if let ExportDefaultDeclarationKind::FunctionDeclaration(function) =
+                    &export.declaration
+                {
+                    if let Some(id) = &function.id {
+                        functions.insert(id.name.to_string(), function.as_ref());
+                        app = Some(function.as_ref());
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let function = app.ok_or("expected `export default function App()`")?;
     let body = function.body.as_ref().ok_or("App has no body")?;
     let (states, setters) = parse_states(&body.statements)?;
-    let root = parse_return(&body.statements, &states, &setters)?;
+    let bindings = HashMap::new();
+    let stack = Vec::new();
+    let lower = Lower {
+        states: &states,
+        setters: &setters,
+        functions: &functions,
+        bindings: &bindings,
+        stack: &stack,
+    };
+    let root = parse_return(&body.statements, &lower)?;
     Ok(AppModel { states, root })
 }
 
-fn find_app<'a>(program: &'a Program<'a>) -> Result<&'a Function<'a>, String> {
-    for statement in &program.body {
-        if let Statement::ExportDefaultDeclaration(export) = statement {
-            if let ExportDefaultDeclarationKind::FunctionDeclaration(function) = &export.declaration
-            {
-                return Ok(function);
-            }
-        }
-    }
-    Err("expected `export default function App()`".into())
+struct Lower<'a, 'b> {
+    states: &'b [StateModel],
+    setters: &'b HashMap<String, String>,
+    functions: &'b HashMap<String, &'a Function<'a>>,
+    bindings: &'b HashMap<String, Expr>,
+    stack: &'b [String],
 }
 
 fn parse_states(
@@ -90,18 +117,14 @@ fn binding_name(pattern: Option<&BindingPattern>) -> Result<String, String> {
     Ok(identifier.name.to_string())
 }
 
-fn parse_return(
-    statements: &[Statement],
-    states: &[StateModel],
-    setters: &HashMap<String, String>,
-) -> Result<ElementModel, String> {
+fn parse_return(statements: &[Statement], lower: &Lower) -> Result<ElementModel, String> {
     for statement in statements {
         if let Statement::ReturnStatement(return_statement) = statement {
             let expression = return_statement.argument.as_ref().ok_or("empty return")?;
             let Expression::JSXElement(element) = unwrap(expression) else {
                 return Err("App must return a JSX element".into());
             };
-            return lower_element(element, states, setters);
+            return lower_element(element, lower);
         }
     }
     Err("App must return JSX".into())
@@ -115,14 +138,10 @@ fn unwrap<'a>(expression: &'a Expression<'a>) -> &'a Expression<'a> {
     }
 }
 
-fn lower_element(
-    element: &JSXElement,
-    states: &[StateModel],
-    setters: &HashMap<String, String>,
-) -> Result<ElementModel, String> {
+fn lower_element(element: &JSXElement, lower: &Lower) -> Result<ElementModel, String> {
     let tag = jsx_name(&element.opening_element.name)?;
-    if !tag.chars().next().is_some_and(|ch| ch.is_ascii_lowercase()) {
-        return Err(format!("component <{tag}> is not supported yet"));
+    if tag.chars().next().is_some_and(|ch| ch.is_ascii_uppercase()) {
+        return expand_component(&tag, element, lower);
     }
 
     let mut attrs = Vec::new();
@@ -135,6 +154,9 @@ fn lower_element(
             return Err("spread attributes are not supported yet".into());
         };
         let name = attribute_name(&attribute.name)?;
+        if name == "key" {
+            continue;
+        }
         let value = attribute.value.as_ref();
 
         if name == "style" {
@@ -150,12 +172,12 @@ fn lower_element(
 
         if name == "onClick" {
             let handler = attr_expression(value, "onClick")?;
-            click = Some(lower_handler(handler, states, setters, false)?);
+            click = Some(lower_handler(handler, lower, false)?);
             continue;
         }
         if name == "onChange" || name == "onInput" {
             let handler = attr_expression(value, &name)?;
-            input = Some(lower_handler(handler, states, setters, true)?);
+            input = Some(lower_handler(handler, lower, true)?);
             continue;
         }
 
@@ -170,7 +192,7 @@ fn lower_element(
                 AttrValue::Static(text.value.to_string()),
             )),
             Some(JSXAttributeValue::ExpressionContainer(container)) => {
-                let expression = lower_jsx_expression(&container.expression, states)?;
+                let expression = lower_jsx_expression(&container.expression, lower)?;
                 attrs.push((attr_name.to_string(), AttrValue::Expr(expression)));
             }
             Some(JSXAttributeValue::Element(_)) | Some(JSXAttributeValue::Fragment(_)) => {
@@ -179,7 +201,7 @@ fn lower_element(
         }
     }
 
-    let children = lower_children(&element.children, states, setters)?;
+    let children = lower_children(&element.children, lower)?;
     Ok(ElementModel {
         tag,
         attrs,
@@ -190,10 +212,103 @@ fn lower_element(
     })
 }
 
+fn expand_component(
+    name: &str,
+    element: &JSXElement,
+    lower: &Lower,
+) -> Result<ElementModel, String> {
+    if lower.stack.iter().any(|item| item == name) {
+        return Err(format!("recursive component <{name}> is not supported"));
+    }
+    let function = lower
+        .functions
+        .get(name)
+        .ok_or_else(|| format!("unknown component <{name}>"))?;
+    if lower_children(&element.children, lower)?
+        .iter()
+        .any(|child| !matches!(child, ChildModel::Text(text) if text.trim().is_empty()))
+    {
+        return Err(format!("<{name}> children are not supported yet"));
+    }
+    let body = function
+        .body
+        .as_ref()
+        .ok_or_else(|| format!("<{name}> has no body"))?;
+    if contains_state_call(&body.statements) {
+        return Err(format!(
+            "<{name}> uses useState; stateful components are not supported yet"
+        ));
+    }
+    let mut props = HashMap::new();
+    for item in &element.opening_element.attributes {
+        let JSXAttributeItem::Attribute(attribute) = item else {
+            return Err("spread props are not supported yet".into());
+        };
+        let prop = attribute_name(&attribute.name)?;
+        if prop == "key" {
+            continue;
+        }
+        let value = match attribute.value.as_ref() {
+            None => Expr::Bool(true),
+            Some(JSXAttributeValue::StringLiteral(text)) => Expr::Str(text.value.to_string()),
+            Some(JSXAttributeValue::ExpressionContainer(container)) => {
+                lower_jsx_expression(&container.expression, lower)?
+            }
+            Some(JSXAttributeValue::Element(_)) | Some(JSXAttributeValue::Fragment(_)) => {
+                return Err(format!("prop {prop} cannot be a JSX value"));
+            }
+        };
+        props.insert(prop, value);
+    }
+
+    let mut bindings = HashMap::new();
+    if let Some(parameter) = function.params.items.first() {
+        let BindingPatternKind::ObjectPattern(object) = &parameter.pattern.kind else {
+            return Err(format!(
+                "<{name}> props must be destructured, e.g. `function {name}({{ value }})`"
+            ));
+        };
+        for property in &object.properties {
+            let key = property_name(&property.key)?;
+            let BindingPatternKind::BindingIdentifier(local) = &property.value.kind else {
+                return Err(format!("<{name}> prop {key} must bind to an identifier"));
+            };
+            let value = props
+                .remove(&key)
+                .ok_or_else(|| format!("<{name}> is missing required prop `{key}`"))?;
+            bindings.insert(local.name.to_string(), value);
+        }
+    } else if !props.is_empty() {
+        return Err(format!("<{name}> does not declare props"));
+    }
+    if let Some(extra) = props.keys().next() {
+        return Err(format!("<{name}> does not declare prop `{extra}`"));
+    }
+
+    let mut stack = lower.stack.to_vec();
+    stack.push(name.to_string());
+    let nested = Lower {
+        states: lower.states,
+        setters: lower.setters,
+        functions: lower.functions,
+        bindings: &bindings,
+        stack: &stack,
+    };
+    parse_return(&body.statements, &nested)
+}
+
+fn contains_state_call(statements: &[Statement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        Statement::VariableDeclaration(declaration) => declaration.declarations.iter().any(|declarator| {
+            declarator.init.as_ref().is_some_and(|init| matches!(init, Expression::CallExpression(call) if matches!(&call.callee, Expression::Identifier(id) if id.name == "useState")))
+        }),
+        _ => false,
+    })
+}
+
 fn lower_array_from(
     call: &CallExpression,
-    states: &[StateModel],
-    setters: &HashMap<String, String>,
+    lower: &Lower,
 ) -> Result<Option<(u64, String, ElementModel)>, String> {
     let Some(member) = call.callee.as_member_expression() else {
         return Ok(None);
@@ -244,15 +359,11 @@ fn lower_array_from(
     Ok(Some((
         count,
         index.name.to_string(),
-        lower_element(element, states, setters)?,
+        lower_element(element, lower)?,
     )))
 }
 
-fn lower_children(
-    children: &[JSXChild],
-    states: &[StateModel],
-    setters: &HashMap<String, String>,
-) -> Result<Vec<ChildModel>, String> {
+fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel>, String> {
     let mut output = Vec::new();
     for child in children {
         match child {
@@ -264,25 +375,24 @@ fn lower_children(
             }
             JSXChild::Element(element) => {
                 output.push(ChildModel::Element(Box::new(lower_element(
-                    element, states, setters,
+                    element, lower,
                 )?)));
             }
             JSXChild::Fragment(fragment) => {
-                output.extend(lower_children(&fragment.children, states, setters)?);
+                output.extend(lower_children(&fragment.children, lower)?);
             }
             JSXChild::ExpressionContainer(container) => match &container.expression {
                 JSXExpression::JSXElement(element) => {
                     output.push(ChildModel::Element(Box::new(lower_element(
-                        element, states, setters,
+                        element, lower,
                     )?)));
                 }
                 JSXExpression::JSXFragment(fragment) => {
-                    output.extend(lower_children(&fragment.children, states, setters)?);
+                    output.extend(lower_children(&fragment.children, lower)?);
                 }
                 JSXExpression::EmptyExpression(_) => {}
                 JSXExpression::CallExpression(call) => {
-                    if let Some((count, index, element)) = lower_array_from(call, states, setters)?
-                    {
+                    if let Some((count, index, element)) = lower_array_from(call, lower)? {
                         output.push(ChildModel::List {
                             count,
                             index,
@@ -296,7 +406,7 @@ fn lower_children(
                     }
                 }
                 expression => {
-                    output.push(ChildModel::Expr(lower_jsx_expression(expression, states)?));
+                    output.push(ChildModel::Expr(lower_jsx_expression(expression, lower)?));
                 }
             },
             JSXChild::Spread(_) => return Err("JSX spread children are not supported yet".into()),
@@ -337,8 +447,7 @@ fn attr_expression<'a>(
 
 fn lower_handler(
     expression: &JSXExpression,
-    states: &[StateModel],
-    setters: &HashMap<String, String>,
+    lower: &Lower,
     input: bool,
 ) -> Result<HandlerModel, String> {
     let JSXExpression::ArrowFunctionExpression(arrow) = expression else {
@@ -351,7 +460,8 @@ fn lower_handler(
     let Expression::Identifier(callee) = &call.callee else {
         return Err("event handler setter must be an identifier".into());
     };
-    let signal = setters
+    let signal = lower
+        .setters
         .get(callee.name.as_str())
         .ok_or_else(|| format!("{} is not a useState setter", callee.name))?
         .clone();
@@ -359,7 +469,7 @@ fn lower_handler(
 
     if let Argument::ArrowFunctionExpression(updater) = argument {
         let parameter = first_parameter(updater)?;
-        let value = lower_expression(arrow_body(updater)?, states, Some(&parameter))?;
+        let value = lower_expression(arrow_body(updater)?, lower, Some(&parameter))?;
         return Ok(HandlerModel {
             signal,
             value,
@@ -367,7 +477,8 @@ fn lower_handler(
         });
     }
 
-    let value = lower_argument(argument)?;
+    let expression = value_expression(argument)?;
+    let value = lower_expression(expression, lower, None)?;
     if input && matches!(value, Expr::EventValue) {
         return Ok(HandlerModel {
             signal,
@@ -377,7 +488,7 @@ fn lower_handler(
     }
     Ok(HandlerModel {
         signal,
-        value: lower_expression(value_expression(argument)?, states, None)?,
+        value,
         parameter: None,
     })
 }
@@ -390,7 +501,17 @@ fn value_expression<'a>(argument: &'a Argument<'a>) -> Result<&'a Expression<'a>
 }
 
 fn lower_argument(argument: &Argument) -> Result<Expr, String> {
-    lower_expression(value_expression(argument)?, &[], None)
+    lower_expression(
+        value_expression(argument)?,
+        &Lower {
+            states: &[],
+            setters: &HashMap::new(),
+            functions: &HashMap::new(),
+            bindings: &HashMap::new(),
+            stack: &[],
+        },
+        None,
+    )
 }
 
 fn arrow_body<'a>(arrow: &'a ArrowFunctionExpression<'a>) -> Result<&'a Expression<'a>, String> {
@@ -416,17 +537,17 @@ fn first_parameter(arrow: &ArrowFunctionExpression) -> Result<String, String> {
     Ok(identifier.name.to_string())
 }
 
-fn lower_jsx_expression(expression: &JSXExpression, states: &[StateModel]) -> Result<Expr, String> {
+fn lower_jsx_expression(expression: &JSXExpression, lower: &Lower) -> Result<Expr, String> {
     let expression = match expression {
         JSXExpression::EmptyExpression(_) => return Err("empty JSX expression".into()),
         expression => expression.as_expression().ok_or("expected an expression")?,
     };
-    lower_expression(expression, states, None)
+    lower_expression(expression, lower, None)
 }
 
 fn lower_expression(
     expression: &Expression,
-    states: &[StateModel],
+    lower: &Lower,
     local: Option<&str>,
 ) -> Result<Expr, String> {
     match expression {
@@ -440,12 +561,16 @@ fn lower_expression(
         Expression::StringLiteral(text) => Ok(Expr::Str(text.value.to_string())),
         Expression::BooleanLiteral(boolean) => Ok(Expr::Bool(boolean.value)),
         Expression::Identifier(identifier) => {
+            if let Some(binding) = lower.bindings.get(identifier.name.as_str()) {
+                return Ok(binding.clone());
+            }
             if let Some(local) = local {
                 if identifier.name == local {
                     return Ok(Expr::Local(local.to_string()));
                 }
             }
-            if states
+            if lower
+                .states
                 .iter()
                 .any(|state| state.name == identifier.name.as_str())
             {
@@ -455,41 +580,41 @@ fn lower_expression(
             }
         }
         Expression::BinaryExpression(binary) => Ok(Expr::Binary {
-            left: Box::new(lower_expression(&binary.left, states, local)?),
+            left: Box::new(lower_expression(&binary.left, lower, local)?),
             op: binary_op(binary.operator)?,
-            right: Box::new(lower_expression(&binary.right, states, local)?),
+            right: Box::new(lower_expression(&binary.right, lower, local)?),
         }),
         Expression::LogicalExpression(logical) => Ok(Expr::Binary {
-            left: Box::new(lower_expression(&logical.left, states, local)?),
+            left: Box::new(lower_expression(&logical.left, lower, local)?),
             op: match logical.operator {
                 LogicalOperator::And => BinOp::And,
                 LogicalOperator::Or => BinOp::Or,
                 LogicalOperator::Coalesce => return Err("?? is not supported yet".into()),
             },
-            right: Box::new(lower_expression(&logical.right, states, local)?),
+            right: Box::new(lower_expression(&logical.right, lower, local)?),
         }),
         Expression::UnaryExpression(unary) => match unary.operator {
             UnaryOperator::LogicalNot => Ok(Expr::Not(Box::new(lower_expression(
                 &unary.argument,
-                states,
+                lower,
                 local,
             )?))),
             UnaryOperator::UnaryNegation => Ok(Expr::Neg(Box::new(lower_expression(
                 &unary.argument,
-                states,
+                lower,
                 local,
             )?))),
             _ => Err("unsupported unary operator".into()),
         },
         Expression::ConditionalExpression(conditional) => Ok(Expr::Conditional {
-            test: Box::new(lower_expression(&conditional.test, states, local)?),
-            then: Box::new(lower_expression(&conditional.consequent, states, local)?),
-            else_: Box::new(lower_expression(&conditional.alternate, states, local)?),
+            test: Box::new(lower_expression(&conditional.test, lower, local)?),
+            then: Box::new(lower_expression(&conditional.consequent, lower, local)?),
+            else_: Box::new(lower_expression(&conditional.alternate, lower, local)?),
         }),
         Expression::ParenthesizedExpression(parenthesized) => {
-            lower_expression(&parenthesized.expression, states, local)
+            lower_expression(&parenthesized.expression, lower, local)
         }
-        Expression::TSAsExpression(cast) => lower_expression(&cast.expression, states, local),
+        Expression::TSAsExpression(cast) => lower_expression(&cast.expression, lower, local),
         Expression::StaticMemberExpression(_)
         | Expression::ComputedMemberExpression(_)
         | Expression::PrivateFieldExpression(_) => {
@@ -506,7 +631,7 @@ fn lower_expression(
             if let Expression::Identifier(callee) = &call.callee {
                 if callee.name == "String" {
                     if let Some(argument) = call.arguments.first() {
-                        return lower_expression(value_expression(argument)?, states, local);
+                        return lower_expression(value_expression(argument)?, lower, local);
                     }
                 }
             }
@@ -566,7 +691,7 @@ fn style_object(object: &ObjectExpression) -> Result<String, String> {
                 output.push_str(&format!("{css_name}:{value};"));
             }
             Expression::StringLiteral(text) => {
-                output.push_str(&format!("{css_name}:{};", text.value));
+                output.push_str(&format!("{css_name}:{};", text.value))
             }
             Expression::BooleanLiteral(boolean) => {
                 if boolean.value {

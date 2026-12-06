@@ -14,6 +14,7 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 ## Supported today
 
 - `export default function App()` with no props.
+- Stateless function components with destructured props, inlined at build time.
 - `useState` with number, string or boolean literals.
 - JSX intrinsic elements and fragments.
 - Text interpolation, conditional and binary expressions.
@@ -23,7 +24,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
 ## Not supported yet
 
-- Components, props, `useEffect`, `useMemo`, context, refs, portals.
+- Stateful components, component `children`, `useEffect`, `useMemo`, context,
+  refs, portals.
 - `map` over runtime arrays, template literals, async code, npm imports.
 - Dynamic style values, conditional JSX trees, rich event objects.
 - Source maps, hot reload, compiler diagnostics beyond parse/codegen errors.

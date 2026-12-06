@@ -29,3 +29,14 @@ fn array_from_generates_a_list() {
     assert!(rust.contains("extend((0..1000)"));
     assert!(rust.contains("row"));
 }
+
+#[test]
+fn components_are_inlined_with_props() {
+    let source = include_str!("../fixtures/components.tsx");
+    let app = parse::compile(source).expect("parse components");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("Tardis benchmark"));
+    assert!(rust.contains("count"));
+    assert!(!rust.contains("fn Header"));
+    assert!(!rust.contains("fn Row"));
+}
