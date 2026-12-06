@@ -1,248 +1,761 @@
-import { useState } from 'react'
+import '@devansharora18/tardis-ts/web'
+import {
+  createSignal,
+  dynamic,
+  jsx,
+  render,
+  ScrollView,
+  TextField,
+  type SceneEvent,
+} from '@devansharora18/tardis-ts/scene'
+import { complete, type ChatConfig, type ChatMessage } from './api'
+import {
+  accents,
+  DesktopApp,
+  office,
+  Toolbar,
+  ToolbarButton,
+  type Accent,
+} from '../shared/office'
 
-type Message = {
-  from: string
-  text: string
-  time: string
-  own?: boolean
+const ACCENT: Accent = accents.outlook
+const STORAGE_KEY = 'tardis-ts.chat.v2'
+const INTRO: ChatMessage = {
+  role: 'assistant',
+  content:
+    'Configure an OpenAI-compatible endpoint and send a message. Ollama works locally; any /v1/chat/completions server should work.',
+}
+const SUGGESTIONS = [
+  'Summarize the Q4 report',
+  'Draft a release note',
+  'Explain the benchmark loss',
+]
+
+const [config, setConfig] = createSignal<ChatConfig>({
+  endpoint: 'http://localhost:11434/v1/chat/completions',
+  model: 'llama3.2',
+  apiKey: '',
+})
+const [messages, setMessages] = createSignal<ChatMessage[]>([INTRO])
+const [draft, setDraft] = createSignal('')
+const [loading, setLoading] = createSignal(false)
+const [error, setError] = createSignal('')
+const [settingsOpen, setSettingsOpen] = createSignal(true)
+const [status, setStatus] = createSignal('Ready')
+const [scrollTop, setScrollTop] = createSignal(0)
+const [viewportH, setViewportH] = createSignal(
+  typeof window !== 'undefined' ? window.innerHeight : 800
+)
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => setViewportH(window.innerHeight))
 }
 
-type Conversation = {
-  id: string
-  name: string
-  subtitle: string
-  initials: string
-  color: string
-  unread?: number
-  messages: Message[]
-}
-
-const INITIAL: Record<string, Conversation> = {
-  design: {
-    id: 'design',
-    name: 'Design crew',
-    subtitle: '8 members · 3 online',
-    initials: 'DC',
-    color: '#0f766e',
-    messages: [
-      { from: 'Ada', text: 'The editor parity numbers are in. Tardis starts in 374 ms, Electron in 530 ms.', time: '09:12' },
-      { from: 'Grace', text: 'And memory?', time: '09:13' },
-      { from: 'Ada', text: '116 MB RSS for Tardis, 481 MB for Electron. PSS is 85 vs 210.', time: '09:13' },
-      { from: 'You', text: 'Typing still favors Electron — 6.68 vs 9.50 ms.', time: '09:15', own: true },
-      { from: 'Linus', text: 'Under a frame, though. The shell win is the one that matters for launch.', time: '09:16' },
-      { from: 'Grace', text: 'Agreed. Let’s put the parity table on the docs page and keep the losses visible.', time: '09:18' },
-    ],
-  },
-  bench: {
-    id: 'bench',
-    name: 'Bench club',
-    subtitle: '5 members · 2 online',
-    initials: 'BC',
-    color: '#a16207',
-    unread: 2,
-    messages: [
-      { from: 'Alan', text: 'The RPM is 8.1 MB compressed. AppImage is 10.5. Tauri binary is 11.1.', time: '08:40' },
-      { from: 'You', text: 'Electron runtime dir is still 275 MB.', time: '08:41', own: true },
-      { from: 'Alan', text: 'Cold boot remains blocked without drop_caches. Keep the caveat in the table.', time: '08:43' },
-      { from: 'Barbara', text: 'The editor typing harness misses 2–3 keys per round; use sample counts, not 30/30.', time: '08:44' },
-    ],
-  },
-  ada: {
-    id: 'ada',
-    name: 'Ada Lovelace',
-    subtitle: 'online',
-    initials: 'AL',
-    color: '#1d4ed8',
-    messages: [
-      { from: 'Ada', text: 'Can you check the file manager breadcrumb on Projects/tardis?', time: 'Yesterday' },
-      { from: 'You', text: 'Already did. The details pane shows the full relative path.', time: 'Yesterday', own: true },
-      { from: 'Ada', text: 'Perfect. Ship it.', time: 'Yesterday' },
-    ],
-  },
-  linus: {
-    id: 'linus',
-    name: 'Linus Torvalds',
-    subtitle: 'last seen 20m ago',
-    initials: 'LT',
-    color: '#7c3aed',
-    messages: [
-      { from: 'Linus', text: 'The terminal is fake, right?', time: '07:02' },
-      { from: 'You', text: 'Yes — simulated commands, real React state. A PTY is a separate native problem.', time: '07:04', own: true },
-      { from: 'Linus', text: 'Fine. Don’t call it a shell in the docs.', time: '07:05' },
-    ],
-  },
-}
-
-export default function Chat() {
-  const [conversations, setConversations] = useState(INITIAL)
-  const [active, setActive] = useState('design')
-  const [query, setQuery] = useState('')
-  const [draft, setDraft] = useState('')
-  const conversation = conversations[active]
-  const visible = Object.values(conversations).filter((item) => `${item.name} ${item.subtitle}`.toLowerCase().includes(query.toLowerCase()))
-
-  const select = (id: string) => {
-    setActive(id)
-    setDraft('')
-    setConversations((current) => ({
-      ...current,
-      [id]: { ...current[id], unread: undefined },
-    }))
+try {
+  const stored = localStorage?.getItem(STORAGE_KEY)
+  if (stored) {
+    const parsed = JSON.parse(stored) as {
+      config?: Partial<ChatConfig>
+      messages?: ChatMessage[]
+    }
+    if (parsed.config) {
+      setConfig((current) => ({
+        ...current,
+        ...parsed.config,
+        apiKey: '',
+      }))
+    }
+    if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
+      setMessages(parsed.messages)
+    }
   }
+} catch {
+  // defaults remain
+}
 
-  const send = () => {
-    const text = draft.trim()
-    if (!text) return
-    const now = new Date()
-    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-    setConversations((current) => ({
-      ...current,
-      [active]: {
-        ...current[active],
-        messages: [...current[active].messages, { from: 'You', text, time, own: true }],
-      },
-    }))
-    setDraft('')
+function persist(nextMessages: ChatMessage[], message: string): void {
+  setMessages(nextMessages)
+  setStatus(message)
+  try {
+    const { apiKey: _apiKey, ...safe } = config()
+    localStorage?.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ config: safe, messages: nextMessages })
+    )
+  } catch {
+    setStatus('Memory only')
   }
+}
 
-  return (
-    <main style={{ height: 800, display: 'flex', background: '#f7f6f1', color: '#1f1f1c', font: '13px/1.45 sans-serif' }}>
-      <aside style={{ width: 300, flexShrink: 0, background: '#15171a', color: '#e8e8e4', display: 'flex', flexDirection: 'column', padding: '18px 12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '0 8px 18px' }}>
-          <div style={{ width: 30, height: 30, borderRadius: 8, background: '#6ee7b7', color: '#07110d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>R</div>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.02em' }}>Relay</div>
-            <div style={{ fontSize: 9.5, color: '#7d8590', letterSpacing: '0.1em' }}>NATIVE MESSENGER</div>
-          </div>
-        </div>
+function updateConfig(patch: Partial<ChatConfig>): void {
+  setConfig((current) => ({ ...current, ...patch }))
+  try {
+    const { apiKey: _apiKey, ...safe } = { ...config(), ...patch }
+    localStorage?.setItem(STORAGE_KEY, JSON.stringify({ config: safe, messages: messages() }))
+    setStatus('Connection saved')
+  } catch {
+    setStatus('Memory only')
+  }
+}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #2c3036', background: '#1d2025', borderRadius: 7, padding: '7px 9px', margin: '0 2px 14px' }}>
-          <span style={{ fontSize: 10.5, color: '#7d8590' }}>Search</span>
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', font: '12px sans-serif', color: '#e8e8e4' }}
-          />
-        </div>
+function scrollToBottom(): void {
+  const go = (): void => setScrollTop(contentHeight())
+  // Two frames so the new bubble is laid out and measured before scrolling.
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => requestAnimationFrame(go))
+  } else {
+    go()
+  }
+}
 
-        <div style={{ fontSize: 9.5, letterSpacing: '0.12em', color: '#6b7280', padding: '0 9px 7px' }}>CONVERSATIONS</div>
-        {visible.map((item) => {
-          const selected = item.id === active
-          return (
-            <div
-              key={item.id}
-              onClick={() => select(item.id)}
-              style={{
-                display: 'flex',
-                gap: 10,
-                padding: '9px 9px',
-                borderRadius: 8,
-                background: selected ? '#252b33' : 'transparent',
-                borderLeft: `2px solid ${selected ? '#6ee7b7' : 'transparent'}`,
-              }}
-            >
-              <div style={{ width: 32, height: 32, borderRadius: 99, background: item.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{item.initials}</div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <span style={{ fontSize: 12.5, fontWeight: selected ? 700 : 600, color: selected ? '#fff' : '#d4d4d4', whiteSpace: 'nowrap' }}>{item.name}</span>
-                  {item.unread ? <span style={{ marginLeft: 'auto', background: '#6ee7b7', color: '#07110d', borderRadius: 99, fontSize: 9, fontWeight: 700, padding: '1px 5px' }}>{item.unread}</span> : null}
-                </div>
-                <div style={{ fontSize: 10.5, color: '#7d8590', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.messages[item.messages.length - 1]?.text}</div>
-              </div>
-            </div>
-          )
-        })}
+async function send(): Promise<void> {
+  const text = draft().trim()
+  if (text === '' || loading()) return
+  const next: ChatMessage[] = [...messages(), { role: 'user', content: text }]
+  setMessages(next)
+  setDraft('')
+  setLoading(true)
+  setError('')
+  setStatus('Waiting for the model…')
+  scrollToBottom()
+  try {
+    const reply = await complete(config(), next)
+    persist([...next, { role: 'assistant', content: reply }], 'Reply received')
+  } catch (reason) {
+    setError(reason instanceof Error ? reason.message : String(reason))
+    setStatus('Request failed')
+    persist(next, 'Request failed')
+  } finally {
+    setLoading(false)
+    scrollToBottom()
+  }
+}
 
-        <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid #2c3036', padding: '12px 8px 0' }}>
-          <div style={{ width: 26, height: 26, borderRadius: 99, background: '#0f766e', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700 }}>YO</div>
-          <div style={{ fontSize: 11, color: '#a9adb3' }}>You</div>
-          <div style={{ marginLeft: 'auto', width: 7, height: 7, borderRadius: 99, background: '#6ee7b7' }} />
-        </div>
-      </aside>
+function demoReply(): void {
+  const last = [...messages()].reverse().find((message) => message.role === 'user')
+  const reply: ChatMessage = {
+    role: 'assistant',
+    content: last
+      ? `Demo reply (no API call): you said "${last.content}". Configure an endpoint to get a model response.`
+      : 'Demo reply (no API call). Configure an endpoint to get a model response.',
+  }
+  persist([...messages(), reply], 'Demo reply added')
+  scrollToBottom()
+}
 
-      <section style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <header style={{ height: 66, flexShrink: 0, background: '#fff', borderBottom: '1px solid #e6e1d6', display: 'flex', alignItems: 'center', gap: 12, padding: '0 22px' }}>
-          <div style={{ width: 36, height: 36, borderRadius: 99, background: conversation.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{conversation.initials}</div>
-          <div>
-            <div style={{ fontSize: 14.5, fontWeight: 700 }}>{conversation.name}</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10.5, color: '#8a8377' }}>
-              <span style={{ width: 5, height: 5, borderRadius: 99, background: '#0f766e' }} />
-              {conversation.subtitle}
-            </div>
-          </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-            {['Search', 'Members', 'Info'].map((item) => (
-              <div key={item} style={{ border: '1px solid #e0dbcf', borderRadius: 6, padding: '5px 9px', fontSize: 10.5, color: '#6f6a5f', background: '#fbfaf7' }}>{item}</div>
-            ))}
-          </div>
-        </header>
+function newChat(): void {
+  persist([INTRO], 'New chat')
+  setError('')
+  setDraft('')
+  setScrollTop(0)
+}
 
-        <div key={conversation.id} style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '20px 26px 12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '2px 0 18px' }}>
-            <div style={{ flex: 1, height: 1, background: '#e6e1d6' }} />
-            <span style={{ fontSize: 9.5, color: '#9a9285', letterSpacing: '0.08em' }}>TODAY</span>
-            <div style={{ flex: 1, height: 1, background: '#e6e1d6' }} />
-          </div>
-
-          {conversation.messages.map((message, index) => {
-            const own = message.own
-            return (
-              <div key={index} style={{ display: 'flex', justifyContent: own ? 'flex-end' : 'flex-start', gap: 9, marginBottom: 14 }}>
-                {!own ? (
-                  <div style={{ width: 30, height: 30, borderRadius: 99, background: conversation.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9.5, fontWeight: 700, flexShrink: 0, marginTop: 2 }}>{message.from.slice(0, 2).toUpperCase()}</div>
-                ) : null}
-                <div style={{ maxWidth: 520, display: 'flex', flexDirection: 'column', alignItems: own ? 'flex-end' : 'flex-start' }}>
-                  <div style={{ display: 'flex', gap: 7, alignItems: 'baseline', marginBottom: 3 }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 700, color: own ? '#0b5b4b' : '#4f4a40' }}>{message.from}</span>
-                    <span style={{ fontSize: 9.5, color: '#9a9285' }}>{message.time}</span>
-                  </div>
-                  <div
-                    style={{
-                      background: own ? '#0f766e' : '#fff',
-                      color: own ? '#ffffff' : '#3f3a32',
-                      border: own ? '1px solid #0f766e' : '1px solid #e6e1d6',
-                      borderRadius: own ? '10px 10px 3px 10px' : '10px 10px 10px 3px',
-                      padding: '9px 12px',
-                      fontSize: 12.5,
-                      lineHeight: 1.55,
-                    }}
-                  >
-                    {message.text}
-                  </div>
-                  {own ? <div style={{ fontSize: 9, color: '#9a9285', marginTop: 3 }}>Sent · read</div> : null}
-                </div>
-              </div>
-            )
-          })}
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '4px 0 0 39px', fontSize: 10.5, color: '#9a9285' }}>
-            <span style={{ display: 'flex', gap: 2 }}>
-              <span style={{ width: 4, height: 4, borderRadius: 99, background: '#0f766e' }} />
-              <span style={{ width: 4, height: 4, borderRadius: 99, background: '#0f766e' }} />
-              <span style={{ width: 4, height: 4, borderRadius: 99, background: '#0f766e' }} />
-            </span>
-            {conversation.id === 'design' ? 'Grace is typing' : 'online'}
-          </div>
-        </div>
-
-        <div style={{ flexShrink: 0, background: '#fff', borderTop: '1px solid #e6e1d6', padding: '12px 22px 14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #e0dbcf', background: '#fbfaf7', borderRadius: 8, padding: '7px 10px' }}>
-            <span style={{ fontSize: 11, color: '#8a8377' }}>Message</span>
-            <input
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', font: '12.5px sans-serif', color: '#1f1f1c' }}
-            />
-            <div onClick={send} style={{ background: '#0f766e', color: '#fff', borderRadius: 5, padding: '4px 11px', fontSize: 11, fontWeight: 700 }}>Send</div>
-          </div>
-          <div style={{ display: 'flex', gap: 12, marginTop: 7, fontSize: 10, color: '#9a9285' }}>
-            <span>{conversation.messages.length} messages</span>
-            <span>·</span>
-            <span>local state · no backend</span>
-            <span style={{ marginLeft: 'auto' }}>native · one process</span>
-          </div>
-        </div>
-      </section>
-    </main>
+function estimatedContentHeight(): number {
+  return Math.max(
+    260,
+    messages().reduce(
+      (sum, message) =>
+        sum + 46 + Math.max(1, Math.ceil(message.content.length / 72)) * 18,
+      40
+    )
   )
 }
+
+// The transcript is wrapped text, so only a host can measure it exactly. The
+// character estimate remains the fallback for native.
+const [measuredTranscript, setMeasuredTranscript] = createSignal(0)
+
+function contentHeight(): number {
+  return Math.max(260, measuredTranscript() || estimatedContentHeight())
+}
+
+function measureTranscript(): void {
+  if (typeof document === 'undefined') return
+  queueMicrotask(() => {
+    const transcript = document.querySelector('[aria-label="Transcript"]')
+    if (transcript instanceof HTMLElement) {
+      setMeasuredTranscript(transcript.offsetHeight + 32)
+    }
+  })
+}
+
+function Sidebar(): ReturnType<typeof jsx> {
+  return jsx(
+    'div',
+    {
+      style: {
+        width: 212,
+        minWidth: 212,
+        flexDirection: 'column',
+        backgroundColor: office.chrome,
+        borderColor: office.borderSoft,
+        borderWidth: 1,
+      },
+    },
+    jsx(
+      'div',
+      { style: { padding: 10, gap: 6 } },
+      jsx(
+        'span',
+        { style: { fontSize: 13, fontWeight: 600, color: office.ink } },
+        'Tardis Chat'
+      ),
+      jsx(
+        'div',
+        {
+          role: 'button',
+          tabIndex: 0,
+          onClick: newChat,
+          style: {
+            height: 28,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: ACCENT.main,
+            borderRadius: 2,
+          },
+        },
+        jsx(
+          'span',
+          { style: { fontSize: 11, color: '#ffffff', fontWeight: 600 } },
+          '+ New chat'
+        )
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 9.5, color: office.muted, marginTop: 6 } },
+        'TODAY'
+      ),
+      jsx(
+        'div',
+        {
+          style: {
+            padding: 7,
+            gap: 2,
+            backgroundColor: ACCENT.tint,
+            borderWidth: 1,
+            borderColor: ACCENT.main,
+            borderRadius: 2,
+          },
+        },
+        jsx(
+          'span',
+          { style: { fontSize: 11, color: ACCENT.dark, fontWeight: 600 } },
+          'Local model'
+        ),
+        jsx(
+          'span',
+          { style: { fontSize: 9, color: office.muted } },
+          dynamic(() => `${messages().length} message${messages().length === 1 ? '' : 's'}`)
+        )
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 9.5, color: office.muted, marginTop: 8 } },
+        'SUGGESTIONS'
+      ),
+      ...SUGGESTIONS.map((suggestion) =>
+        jsx(
+          'div',
+          {
+            key: suggestion,
+            role: 'button',
+            tabIndex: 0,
+            onClick: () => {
+              setDraft(suggestion)
+              setStatus('Suggestion added to the composer')
+            },
+            style: {
+              paddingTop: 5,
+              paddingBottom: 5,
+              paddingLeft: 6,
+              paddingRight: 6,
+              borderBottomWidth: 1,
+              borderColor: office.borderSoft,
+            },
+          },
+          jsx(
+            'span',
+            { style: { fontSize: 10.5, color: office.ink } },
+            suggestion
+          )
+        )
+      )
+    ),
+    jsx('div', { style: { flexGrow: 1 } }),
+    jsx(
+      'div',
+      {
+        style: {
+          padding: 10,
+          borderColor: office.borderSoft,
+          borderWidth: 1,
+          gap: 4,
+        },
+      },
+      jsx(
+        'span',
+        { style: { fontSize: 9.5, color: office.muted } },
+        'Connection'
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 10, color: office.ink } },
+        dynamic(() => config().model)
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 9, color: office.dim, lineHeight: 13 } },
+        'API key stays in memory only.'
+      )
+    )
+  )
+}
+
+function MessageBubble(props: { message: ChatMessage; index: number }): ReturnType<typeof jsx> {
+  const own = props.message.role === 'user'
+  return jsx(
+    'div',
+    {
+      style: {
+        flexDirection: 'row',
+        gap: 8,
+        alignItems: 'flex-start',
+        justifyContent: own ? 'flex-end' : 'flex-start',
+      },
+    },
+    own
+      ? null
+      : jsx(
+          'div',
+          {
+            style: {
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: ACCENT.main,
+            },
+          },
+          jsx(
+            'span',
+            { style: { fontSize: 8, fontWeight: 700, color: '#ffffff' } },
+            'AI'
+          )
+        ),
+    jsx(
+      'div',
+      {
+        style: {
+          maxWidth: 560,
+          paddingTop: 8,
+          paddingBottom: 8,
+          paddingLeft: 11,
+          paddingRight: 11,
+          gap: 3,
+          backgroundColor: own ? ACCENT.main : office.surface,
+          borderWidth: 1,
+          borderColor: own ? ACCENT.main : office.borderSoft,
+          borderRadius: 4,
+        },
+      },
+      jsx(
+        'span',
+        {
+          style: {
+            fontSize: 12,
+            lineHeight: 18,
+            color: own ? '#ffffff' : office.ink,
+          },
+        },
+        props.message.content
+      )
+    ),
+    own
+      ? jsx(
+          'div',
+          {
+            style: {
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: '#d9e7f7',
+            },
+          },
+          jsx(
+            'span',
+            { style: { fontSize: 8, fontWeight: 700, color: '#185abd' } },
+            'DA'
+          )
+        )
+      : null
+  )
+}
+
+function Conversation(): ReturnType<typeof jsx> {
+  return jsx(
+    'div',
+    {
+      style: {
+        flexGrow: 1,
+        flexDirection: 'column',
+        minWidth: 0,
+        backgroundColor: '#f7f8fa',
+      },
+    },
+    jsx(
+      'div',
+      {
+        style: {
+          height: 46,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingLeft: 16,
+          paddingRight: 16,
+          backgroundColor: office.surface,
+          borderColor: office.borderSoft,
+          borderWidth: 1,
+        },
+      },
+      jsx('div', {
+        style: {
+          width: 8,
+          height: 8,
+          borderRadius: 4,
+          backgroundColor: '#107c41',
+        },
+      }),
+      jsx(
+        'span',
+        { style: { fontSize: 12.5, fontWeight: 600, color: office.ink } },
+        'Local model'
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 10, color: office.muted } },
+        dynamic(() => config().model)
+      ),
+      jsx('div', { style: { flexGrow: 1 } }),
+      jsx(
+        'span',
+        { style: { fontSize: 9.5, color: office.dim } },
+        'Non-streaming'
+      )
+    ),
+    jsx(ScrollView, {
+      height: () => Math.max(260, viewportH() - 260),
+      contentHeight: () => contentHeight(),
+      scrollTop: () => scrollTop(),
+      onScroll: setScrollTop,
+      showScrollbar: true,
+      children: [
+        // Keep the transcript in its own scope. Reading messages here would
+        // subscribe the pane around it and remount the composer on every send,
+        // which drops focus mid-conversation.
+        dynamic(() => {
+          const transcript = jsx(
+            'div',
+            {
+              role: 'log',
+              'aria-label': 'Transcript',
+              style: { padding: 16, gap: 10 },
+            },
+            ...messages().map((message, index) =>
+              jsx(MessageBubble, { key: index, message, index })
+            ),
+            loading()
+              ? jsx(
+                  'span',
+                  { style: { fontSize: 10, color: office.muted, paddingLeft: 34 } },
+                  'Waiting for the model…'
+                )
+              : null,
+            error()
+              ? jsx(
+                  'div',
+                  {
+                    style: {
+                      padding: 8,
+                      backgroundColor: '#fde7e9',
+                      borderWidth: 1,
+                      borderColor: office.danger,
+                      borderRadius: 2,
+                    },
+                  },
+                  jsx(
+                    'span',
+                    { style: { fontSize: 10.5, color: office.danger } },
+                    error()
+                  )
+                )
+              : null
+          )
+          measureTranscript()
+          return transcript
+        }),
+      ],
+    }),
+    jsx(
+      'div',
+      {
+        style: {
+          padding: 10,
+          gap: 5,
+          backgroundColor: office.chrome,
+          borderColor: office.borderSoft,
+          borderWidth: 1,
+        },
+      },
+      jsx(
+        'div',
+        { style: { flexDirection: 'row', gap: 6, alignItems: 'center' } },
+        jsx(TextField, {
+          value: () => draft(),
+          onChange: setDraft,
+          onSubmit: () => void send(),
+          onKeyDown: (event: SceneEvent) => {
+            if (event.key === 'Enter' && !event.mods?.shift) {
+              event.preventDefault?.()
+              void send()
+            }
+          },
+          ariaLabel: 'Message',
+          width: Math.max(320, 620),
+          height: 34,
+          padding: 6,
+          lineHeight: 18,
+          fontSize: 12,
+          backgroundColor: office.surface,
+          color: office.ink,
+          placeholderColor: office.dim,
+          selectionColor: ACCENT.tint,
+          caretColor: ACCENT.main,
+          borderWidth: 1,
+          borderColor: office.border,
+          borderRadius: 3,
+          placeholder: 'Message the model, press Enter to send',
+        }),
+        jsx(
+          'div',
+          {
+            role: 'button',
+            tabIndex: 0,
+            onClick: () => void send(),
+            style: () => ({
+              width: 82,
+              height: 34,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: loading() ? office.muted : ACCENT.main,
+              borderRadius: 3,
+            }),
+          },
+          jsx(
+            'span',
+            { style: { fontSize: 11.5, color: '#ffffff', fontWeight: 600 } },
+            dynamic(() => (loading() ? 'Sending…' : 'Send'))
+          )
+        )
+      ),
+      jsx(
+        'span',
+        { style: { fontSize: 9, color: office.dim } },
+        'Enter sends · API key is never written to storage'
+      )
+    )
+  )
+}
+
+function Settings(): ReturnType<typeof jsx> {
+  return jsx(
+    'div',
+    {
+      style: {
+        width: 262,
+        minWidth: 262,
+        padding: 10,
+        gap: 6,
+        backgroundColor: office.chrome,
+        borderColor: office.borderSoft,
+        borderWidth: 1,
+      },
+    },
+    jsx(
+      'span',
+      { style: { fontSize: 10, fontWeight: 600, color: office.muted } },
+      'CONNECTION'
+    ),
+    jsx(TextField, {
+      value: () => config().endpoint,
+      onChange: (endpoint) => updateConfig({ endpoint }),
+      ariaLabel: 'Endpoint',
+      width: 238,
+      height: 26,
+      padding: 4,
+      lineHeight: 16,
+      fontSize: 10.5,
+      backgroundColor: office.surface,
+      color: office.ink,
+      placeholderColor: office.dim,
+      selectionColor: ACCENT.tint,
+      caretColor: ACCENT.main,
+      borderWidth: 1,
+      borderColor: office.border,
+      borderRadius: 2,
+      placeholder: 'http://localhost:11434/v1/chat/completions',
+    }),
+    jsx(TextField, {
+      value: () => config().model,
+      onChange: (model) => updateConfig({ model }),
+      ariaLabel: 'Model',
+      width: 160,
+      height: 26,
+      padding: 4,
+      lineHeight: 16,
+      fontSize: 10.5,
+      backgroundColor: office.surface,
+      color: office.ink,
+      placeholderColor: office.dim,
+      selectionColor: ACCENT.tint,
+      caretColor: ACCENT.main,
+      borderWidth: 1,
+      borderColor: office.border,
+      borderRadius: 2,
+      placeholder: 'llama3.2',
+    }),
+    jsx(TextField, {
+      value: () => config().apiKey,
+      onChange: (apiKey) => setConfig((current) => ({ ...current, apiKey })),
+      ariaLabel: 'API key',
+      width: 238,
+      height: 26,
+      padding: 4,
+      lineHeight: 16,
+      fontSize: 10.5,
+      backgroundColor: office.surface,
+      color: office.ink,
+      placeholderColor: office.dim,
+      selectionColor: ACCENT.tint,
+      caretColor: ACCENT.main,
+      borderWidth: 1,
+      borderColor: office.border,
+      borderRadius: 2,
+      placeholder: 'API key (memory only)',
+    }),
+    jsx(
+      'span',
+      {
+        style: { fontSize: 9.5, color: office.muted, lineHeight: 14 },
+      },
+      'Browser requests still need CORS on the endpoint. The API key is kept only in this session.'
+    ),
+    jsx('div', { style: { height: 1, backgroundColor: office.borderSoft, marginTop: 6 } }),
+    jsx(
+      'span',
+      { style: { fontSize: 10, fontWeight: 600, color: office.muted, marginTop: 4 } },
+      'CONVERSATION'
+    ),
+    jsx(
+      'span',
+      { style: { fontSize: 11, color: office.ink } },
+      dynamic(() => `${messages().filter((m) => m.role === 'user').length} prompt${messages().filter((m) => m.role === 'user').length === 1 ? '' : 's'}`)
+    ),
+    jsx(
+      'div',
+      { style: { flexDirection: 'row', gap: 4 } },
+      jsx(ToolbarButton, {
+        icon: 'plus',
+        label: 'New chat',
+        accent: ACCENT,
+        onClick: newChat,
+        width: 108,
+      }),
+      jsx(ToolbarButton, {
+        icon: 'comment',
+        label: 'Demo',
+        accent: ACCENT,
+        onClick: demoReply,
+        width: 84,
+      })
+    ),
+    jsx('div', { style: { flexGrow: 1 } }),
+    jsx(
+      'span',
+      { style: { fontSize: 9, color: office.dim, lineHeight: 13 } },
+      'Non-streaming. The host drains the QuickJS job queue after the request resolves.'
+    )
+  )
+}
+
+function App(): ReturnType<typeof jsx> {
+  return jsx(DesktopApp, {
+    app: 'Tardis Chat',
+    initial: 'C',
+    file: 'Local model.chat',
+    accent: ACCENT,
+    toolbar: dynamic(() =>
+      jsx(Toolbar, {
+        accent: ACCENT,
+        children: [
+          jsx(ToolbarButton, {
+            icon: 'plus',
+            label: 'New chat',
+            accent: ACCENT,
+            onClick: newChat,
+          }),
+          jsx(ToolbarButton, {
+            icon: 'comment',
+            label: 'Demo reply',
+            accent: ACCENT,
+            onClick: demoReply,
+          }),
+          jsx('div', {
+            style: { width: 1, height: 20, backgroundColor: office.borderSoft, marginLeft: 4, marginRight: 4 },
+          }),
+          jsx(ToolbarButton, {
+            icon: 'settings',
+            label: 'Settings',
+            accent: ACCENT,
+            active: () => settingsOpen(),
+            onClick: () => setSettingsOpen((value) => !value),
+          }),
+          jsx('div', { style: { flexGrow: 1 } }),
+          jsx(
+            'span',
+            { style: { fontSize: 10.5, color: office.muted } },
+            dynamic(() => config().model)
+          ),
+        ],
+      })
+    ),
+    statusLeft: jsx(
+      'span',
+      { style: { color: '#ffffff', fontSize: 10.5 } },
+      dynamic(() => status())
+    ),
+    statusCenter: jsx(
+      'span',
+      { style: { color: '#ffffff', fontSize: 10.5 } },
+      dynamic(() => `${messages().length} message${messages().length === 1 ? '' : 's'}`)
+    ),
+    statusRight: jsx(
+      'span',
+      { style: { color: '#ffffff', fontSize: 10.5 } },
+      'OpenAI-compatible'
+    ),
+    children: [
+      jsx(
+        'div',
+        { style: { flexGrow: 1, flexDirection: 'row', minHeight: 0 } },
+        dynamic(() => jsx(Sidebar, {})),
+        dynamic(() => jsx(Conversation, {})),
+        dynamic(() => (settingsOpen() ? jsx(Settings, {}) : null))
+      ),
+    ],
+  })
+}
+
+render(() => jsx(App))

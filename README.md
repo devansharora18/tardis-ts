@@ -1,344 +1,365 @@
-# Tardis
+# Tardis TS
 
-**A desktop runtime that renders HTML/CSS natively, with React on top and no
-webview.** Electron's developer experience, Tauri's footprint, browser-grade
-CSS.
+[![ci](https://github.com/devansharora18/tardis-ts/actions/workflows/ci.yml/badge.svg)](https://github.com/devansharora18/tardis-ts/actions/workflows/ci.yml)
 
-Status: **M0 renderer complete; M1 interactive, M2 scaffold and packaging
-started.** React runs in a native window with controlled input, selection,
-clipboard and winit IME. `npm run desktop` opens an app, and
-`create-tardis-desktop` writes a project that can be packed into a 10.9 MB
-tarball, a 10.9 MB AppImage or an 8.3 MB RPM and run on system Node. Real-IME
-testing and a true cold boot are ahead. The old TSX framework is frozen in
-[`archive/`](archive/README.md).
+**TSX-native UI framework for Linux, macOS, Windows, and the web.**
 
-## What works now
+Pre-alpha. One TSX entry runs in a native window (Rust renderer, embedded
+QuickJS) or in a browser (DOM host). Mobile is deferred.
 
-| Stage | Implementation |
+## Targets
+
+| Target | Status |
 |---|---|
-| Parse | **html5ever 0.39** |
-| Cascade | **Stylo 0.24** through `blitz-dom` 0.3 |
-| Layout | **Taffy 0.16** — flexbox + grid |
-| Text | **Parley 0.13** |
-| Paint | **Vello GPU** headless + **Vello CPU** window |
-| Window | winit 0.29 + softbuffer, resizable 1280×800 |
-| Host | **napi-rs 3** + `@tardis/react` + native `NativeWindow` (input, selection, clipboard, IME) |
-| A11y | not wired yet |
+| Linux (X11/Wayland) | Verified here: window, headless PNG, click e2e |
+| macOS | CI build/test path; GUI smoke is a host check |
+| Windows | CI build/test path; GUI smoke is a host check |
+| Web | Verified in Chrome and jsdom; `dev`/`build`/`preview` |
+| Mobile | Deferred |
 
-`blitz-spike` renders the real fixture files, including their `<style>` blocks.
-Fifteen tests cover grid positions, span, fixed insets, both sticky cases,
-viewport resize relayout, pixel checks for translate, nested scale, rotation,
-the fixed overlay, file/HTTP/data-URI images and placeholder paint. The HTTPS
-test is ignored by default because it needs network access. The window handles
-resize and wheel scroll.
-`dom-spike` is a smaller hand-built reference with its own tag/class rules,
-Taffy 0.5 and tiny-skia paint; it keeps the original 8/8 comparator green.
-
-## Tardis Compiler (alpha)
-
-The Track 3C prototype compiles a **React TSX subset** to a native Rust binary
-with no Node and no JavaScript engine:
+## Quick start
 
 ```sh
-cargo install --path compiler
-tardis new my-app
-tardis check my-app/app.tsx
-tardis run my-app/app.tsx
-cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
-cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
+npx @devansharora18/tardis-ts create
 ```
 
-![Compiled Tardis list](docs/screenshots/compiled-list.png)
-
-![Compiled tasks](docs/screenshots/compiled-tasks.png)
-
-On the 1k-row page it uses **42.5 MB RSS**, matches Dioxus Native on typing
-(4.81 ms, inside its 4.2–5.5 ms band) and produces a **23 MB** binary and a
-**9.5 MB** standalone tarball. In the latest run it also started faster than
-Dioxus Native (29.9 ms vs 48.2 ms ready), and a click that changes state paints
-in **8.93 ms** median. It is a subset — components, props and
-children, `useState` and `useEffect` with cleanup (including per-row keyed
-state and effects in lists and conditional branches), keyed DOM row identity,
-JSX, conditional elements, setter events, `Array.from` lists, string/object-array
-`.map` with index, spread/length/negative slice, nested field access, `.filter` and
-derived locals in App and components — not full React compatibility. See
-[`docs/COMPILER.md`](docs/COMPILER.md) and
-[`docs/BENCH-COMPILER.md`](docs/BENCH-COMPILER.md).
-
-## Run it
-
-Requires Rust 1.96+ and OpenSSL 3 (`openssl-libs` on Fedora) for HTTPS
-images. Packaged apps need the same OpenSSL runtime.
+The scaffolder asks for platforms (native, web, or both), styling (Tardis style
+objects or Tailwind on web), a template (counter, form, or 100k-row sheet), the
+package manager, dependency install, and git initialization. Every prompt has
+a non-interactive flag:
 
 ```sh
-# Render one real fixture to /tmp/blitz.png (transform-translate,
-# fixed-overlay, grid-basic, grid-span, sticky-top, sticky-in-transform,
-# transform-nested, transform-rotate-hit)
-cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- grid-basic
-
-# Render every fixture to /tmp/blitz-<name>.png
-cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- all
-
-# Render one fixture through the GPU path (needs a Vulkan device)
-cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --gpu-image grid-basic
-# → /tmp/blitz-gpu-grid-basic.png
-
-# Open a real window (X11/Wayland); close it to exit
-cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-basic
-
-# Native interactive HTML (pointer/keyboard/focus via Blitz shell)
-cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --interactive interactive
-
-# React in a native window (Linux; needs DISPLAY)
-node --test node/test/window.test.mjs
-
-# Run the demo React app in a native window
-npm run desktop:demo
-# TSX through the Vite dev loop
-npm run desktop:dev
-
-# Scaffold a new app (uses the local runtime path until it is published)
-node packages/create-tardis-desktop/index.mjs /tmp/my-app
-cd /tmp/my-app && npm install && npm run dev
-
-# Package an app: dist/ + dist.tar.gz, runs with system Node 20+
-cd /tmp/my-app && npm run build && ./dist/tardis
-
-# AppImage (needs appimagetool on PATH)
-APPIMAGETOOL=/path/to/appimagetool npm run appimage && ./my-app.AppImage
-
-# Fedora RPM (needs rpmbuild; installs to /opt, requires Node 20+)
-npm run rpm && sudo rpm -i my-app-0.0.0-1.x86_64.rpm
-
-# Run all renderer tests
-npm run test:render
-
-# Build and test the Node addon
-npm run build:node
-npm run test:node
-node -e "const t=require('./node/tardis.node'); require('fs').writeFileSync('/tmp/n.png', t.renderHtml('<h1>hi</h1>'))"
-node -e "const t=require('./node/tardis.node'); const d=new t.NativeDocument('',400,200); const v=d.createElement('div'); d.setAttribute(v,'style','width:100px;height:50px;background:red'); d.setText(v,'hi'); d.appendChild(d.body(),v); require('fs').writeFileSync('/tmp/dom.png', d.renderPng())"
-
-# React over the native DOM (static render + commit updates)
-npm run test:react
-
-# Chrome oracle for the hand-built reference
-node scripts/e2e/css-fixtures.mjs
-node scripts/e2e/spike-fixtures.mjs
+npx @devansharora18/tardis-ts create my-app \
+  --platform both --styling default --template sheet --pm npm --yes
 ```
 
-`npm run render -- grid-basic`, `npm run render:all` and
-`npm run render:window -- grid-basic` are aliases for the same commands.
-The hand-built reference is still available as `npm run spike -- grid`.
-
-On a headless Linux host, run the window on Xvfb and force X11:
+Then:
 
 ```sh
-Xvfb :65 -screen 0 1400x900x24 &
-DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
-  cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-basic
+cd my-app
+npm install
+npm run dev        # native, if selected
+npm run dev:web    # browser, if selected
 ```
 
-## Examples
+No Rust is needed for the web target. `tardis-ts build --target web` writes
+`dist/web/app.js` plus a generated `index.html`; `tardis-ts preview` serves it.
+npm installs a prebuilt native runtime through optional platform packages; if
+your platform is missing, build from source with
+`cargo build --release --manifest-path node_modules/@devansharora18/tardis-ts/native/Cargo.toml`.
+See [docs/PACKAGING.md](docs/PACKAGING.md).
 
-### Dashboard
-
-![Tardis dashboard](docs/screenshots/dashboard.png)
-
-A light workspace with a dark sidebar, grid cards, a filterable project table,
-an activity feed, and controlled state. Rendered in a native window.
+### From this repository
 
 ```sh
-npm run example:dashboard
+npm install
+npm run build
+cargo build --manifest-path native/Cargo.toml
+node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx
+node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx --target web
 ```
 
-### Editor shell
+## One app, two hosts
 
-![Tardis editor](docs/screenshots/editor.png)
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { createSignal, render } from '@devansharora18/tardis-ts/scene'
 
-A VS Code-like editor with a real file tree, tabs, syntax-colored code, a
-minimap, terminal prompt and status bar. Files are read from
-`examples/editor/workspace`; **EDIT** switches to a multiline textarea and
-**SAVE** writes the buffer back to disk. The Explorer toolbar creates folders
-and files, renames and deletes them with inline forms. Selection, Shift+arrows
-and Ctrl+A/C/V work in the textarea. Monospace text is bundled with the runtime.
+const [count, setCount] = createSignal(0)
+
+function App() {
+  return (
+    <div style={{ padding: 32, gap: 12 }}>
+      <h1>Tardis</h1>
+      <p>Count: {count()}</p>
+      <button style={{ width: 200 }} onClick={() => setCount((n) => n + 1)}>
+        Increment
+      </button>
+    </div>
+  )
+}
+
+render(() => <App />)
+```
+
+`@devansharora18/tardis-ts/web` boots the DOM host in a browser. In QuickJS there
+is no `document`, so the import is a no-op and the native host receives the
+same scene patches.
+
+## Example applications
+
+Sixteen apps share one original light desktop system
+(`examples/shared/office.tsx`): title bar, ribbon or toolbar, status bar, drawn
+icons, and a per-app accent. No vendor icons or artwork are copied. The editor
+keeps its own dark VS Code-like shell.
+
+- **Tardis Sheet** (`examples/spreadsheet`) — Excel-class ribbon, 100,000 × 10
+  virtualized grid, range selection, number formats, fill, undo/redo, sorting,
+  multiple sheets, save/open, and CSV export. Compared with a Dioxus grid in
+  [docs/SHEETS.md](docs/SHEETS.md).
+- **Tardis Word** (`examples/word`) — Word-class page canvas with ruler,
+  navigation pane, tables, lists, quotes, links, margins/spacing, and a live
+  markdown source pane.
+- **Tardis Slides** (`examples/slides`) — PowerPoint-class thumbnails, four
+  themes, title/content layouts, speaker notes, and presentation mode.
+- **Tardis Paint** (`examples/paint`) — paint toolbar, brush/eraser sizes,
+  undo/redo, and PNG export from a pure-TS encoder.
+- **Tardis PDF** (`examples/pdf-editor`, web only) — page thumbnails, reorder,
+  rotate, delete, zoom, annotation, and pdf-lib export.
+- **Tardis Calendar** (`examples/calendar`) — Outlook-style month/agenda views,
+  calendar filters, event inspector, and persistence.
+- **Tardis Contacts** (`examples/contacts`) — People list, contact card, inline
+  editor, search, and CSV export.
+- **Tardis Board** (`examples/kanban`) — Planner-style columns, priorities,
+  owner chips, card inspector, and local persistence.
+- **Tardis Chat** (`examples/chat`) — conversation sidebar, message bubbles,
+  suggestions, connection inspector, OpenAI-compatible endpoint, and a local
+  demo reply.
+- **Tardis Calculator** (`examples/calculator`) — standard keypad, memory keys,
+  expression parser, history, and keyboard input.
+- **Tardis Weather** (`examples/weather`) — live Open-Meteo current conditions,
+  seven-day forecast, saved places, and °C/°F units.
+- **Tardis Photos** (`examples/image-viewer`) — filmstrip, zoom, fit/fill,
+  metadata inspector, and generated PNG samples.
+- **Tardis Forms** (`examples/forms`) — createForm validation, plan selection,
+  checkboxes, async submit, progress steps, and a success state.
+- **Tardis Directory** (`examples/virtual-10k`) — 10,000-row virtualized table
+  with search, row inspector, and only the visible window mounted.
+- **Tardis Counter** (`examples/native-counter`) — minimal signal starter with
+  the same shell, commands, and both-host note.
+- **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
+  tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with
+  Zed in [docs/EDITORS.md](docs/EDITORS.md).
+
+## How it works
+
+```
+                         ┌─ native: QuickJS ─ taffy ─ cosmic-text ─ tiny-skia
+app.tsx ─ compiler ─ bundle
+                         └─ web: DOM host ─ CSS flex ─ browser text
+```
+
+- The compiler turns TSX into a retained scene tree; signals update nodes in
+  place. There is no virtual DOM.
+- Native: a small Rust core owns flexbox, text, and raster; the app runs in
+  embedded QuickJS.
+- Web: the same patch stream is applied to DOM elements; CSS flex replaces
+  taffy, and the browser text engine replaces cosmic-text.
+- The patch protocol is identical; only the host differs.
+
+## Production surface
+
+- **Virtualized lists** — `VirtualList` mounts only the visible window plus
+  overscan. A 10,000-row app holds a few hundred scene nodes, not 20,000.
+- **Router** — `createRouter`, `Router`, `Link`, and `matchPath` work natively
+  (memory history) and in the browser (`history` + `popstate`).
+- **Keyboard and focus** — pointer handlers resolve before focus moves, so a
+  focus-triggered rebuild cannot swallow the press; `onKeyDown`/`onKeyUp`
+  bubble; Enter/Space activates the nearest clickable ancestor; `focusNode(id)`
+  sets focus explicitly.
+- **Wheel scrolling** — native winit and DOM wheel events reach `onWheel`.
+- **Images** — native decodes PNGs with a cached raster; web uses `<img>`.
+- **Clipping** — `overflow: hidden` clips children in the native renderer, so
+  virtual lists and nested content do not bleed.
+- **Borders** — `borderWidth`, `borderColor`, and `borderRadius` draw inset
+  rounded borders; the web base sets `border-style: solid` and a zero default
+  width, so a width is always visible.
+- **Accessible forms** — `TextField` and `Checkbox` with caret editing,
+  selection, multiline, word/vertical navigation, IME composition, focus/blur,
+  Tab/Shift+Tab traversal, `role`/`aria-*`, copy/cut/paste, and native
+  `arboard`/web `navigator.clipboard` bridges.
+- **Form state** — `createForm` (values, touched, errors, async validation,
+  submitting, submit errors, reset) and `FormField` for labels/errors.
+- **Inputs** — `Select` (combobox/listbox) and `RadioGroup` (roving focus) in
+  addition to `TextField` and `Checkbox`.
+- **Dialog** — modal overlay with `aria-modal`, a Tab focus trap, Escape close,
+  and focus restoration.
+- **Async data** — `createResource` (loading/error/refetch, `AbortSignal`,
+  last-request-wins) and `createMutation` (mutate/loading/error/data, latest call
+  wins, abort on dispose).
+- **wgpu backend** — `tardis-ts run --backend wgpu` presents native frames through a
+  wgpu surface (vsync, resize, HiDPI) with automatic fallback to softbuffer.
+  Rasterization is still CPU; a GPU geometry pipeline is not implemented.
+- **Native accessibility** — the scene maps to an AccessKit tree with roles,
+  names, values, bounds, focus, and focus/click/set-value actions. Web renders
+  semantic DOM elements with ARIA attributes.
+- **SSR + hydration** — `renderToString`/`renderDocument` serialize the same
+  scene tree without a DOM; `hydrate` takes over server markup on the client.
+- **ScrollView** — wheel scrolling with a scrollbar for arbitrary content.
+- **Boundary** — render errors and effect errors from the subtree show a
+  fallback with reset instead of a blank screen.
+- **Devtools** — `installDevtools()` from `tardis-ts/devtools` overlays the live
+  scene tree and the patch stream.
+- **HiDPI** — native layout stays logical; raster, text, surfaces, and input use
+  the window scale factor. `tardis-ts-native --scale` covers headless images.
+- **Semantic web output** — `button`, `h1`, `p`, `ul`, `li`, `label`, `strong`,
+  and `em` render as real elements instead of generic divs.
+
+## Measured performance
+
+Release build, AMD Ryzen AI 7 350, core harness (patch + layout + paint):
+
+| Workload | Before | Now |
+|---|---:|---:|
+| 1k rows, one text update | 50.1 ms | 1.97 ms |
+| 10k rows fully mounted, update | 594.6 ms | 23.0 ms |
+| 10k rows, virtualized window update | — | 0.55 ms |
+| 10k rows, paint | 150.0 ms | 1.87 ms |
+
+A fully mounted 10k-node scene is a stress case and still misses 60 fps on a
+single update. The virtualized path is the production shape and passes with
+headroom.
+
+Same-machine startup/size baseline against Dioxus 0.6.3 desktop (first paint,
+Xvfb, release): **Tardis 451 ms / 7.3 MB vs Dioxus 625 ms / 8.7 MB**.
+
+Browser frame-time head-to-head (10k mounted rows, every row updated per frame,
+Chrome): **Tardis 143.1 ms/frame (7.0 fps) vs Dioxus 93.2 ms/frame (10.7 fps)**.
+Dioxus is ~1.54x faster on that stress workload; both miss 60 fps. Tardis wins
+startup/size and native paint, and virtualized lists update in 0.55 ms. See
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md) for method and the optimization plan.
+
+Virtualized spreadsheet scrolling with 100,000 rows is a tie: **Tardis 60.2 fps
+(p95 17.5 ms) vs Dioxus 60.3 fps (p95 17.0 ms)**. The editor comparison with Zed
+1.30.2: **410 ms / 45.5 MiB startup+RSS vs 624 ms / 363 MiB**. On the same
+fully-mounted 10k browser update: Tardis 8.3 fps, Dioxus 12.3, React 6.0, and
+React in Electron 4.1 fps. Zed wins on features; Tardis wins startup, memory,
+size, and web support. See [docs/SHEETS.md](docs/SHEETS.md),
+[docs/EDITORS.md](docs/EDITORS.md), and [docs/ELECTRON.md](docs/ELECTRON.md).
+
+## Server rendering
+
+Export the component and guard the client render:
+
+```tsx
+export function App() {
+  const [name] = createSignal('Ada')
+  return <h1>Hello {name()}</h1>
+}
+
+if (typeof document !== 'undefined') render(() => <App />)
+```
+
+On the server:
+
+```ts
+import { renderToString, renderDocument } from '@devansharora18/tardis-ts/ssr'
+import { App } from './app'
+
+const body = renderToString(App)
+const html = renderDocument(body, { title: 'My app', script: '/app.js' })
+```
+
+On the client:
+
+```ts
+import { hydrate } from '@devansharora18/tardis-ts/ssr'
+hydrate(App, document.getElementById('app')!)
+```
+
+`renderToString` restores the host global and needs no DOM. `hydrate` renders
+into a staging host, compares text content, warns on mismatch, then replaces the
+server nodes with the live client tree. It is not node adoption and there is no
+streaming yet.
+
+## Docs site
+
+Build the landing page and documentation site into `site/dist`:
 
 ```sh
-npm run example:editor
+npm run build
+node scripts/build-site.mjs
+npx http-server site/dist   # any static server
 ```
 
-The same UI also runs under Electron for shell parity:
+The landing page and docs site are Tardis TS apps; the docs content is generated
+from `docs/*.md` by `scripts/build-docs-content.mjs`.
+
+The landing page is ported pixel-for-pixel from a Next.js reference in
+`site/landing-next/`. Both sides share `site/landing/content.ts`,
+`site/landing/highlight.ts` and the stylesheet in
+`site/landing-next/app/globals.css` (the site build copies it out), and
+`scripts/e2e/parity.mjs` screenshots both at 1440, 1280 and 390 and fails on
+any differing pixel:
 
 ```sh
-npm run example:editor:electron
+(cd site/landing-next && npm install && npx next build)
+npm run build && node scripts/build-site.mjs
+node scripts/e2e/parity.mjs
 ```
 
-The launcher follows the current Wayland/X11 session. On Wayland it forces
-Electron's Wayland backend; on X11 it uses the existing `DISPLAY` and
-`XAUTHORITY`. For Xvfb benchmarks:
+Change the design in `site/landing-next/app/page.tsx`, copy it into
+`site/landing/app.tsx`, and let the parity check prove the two agree.
 
-```sh
-TARDIS_FORCE_X11=1 DISPLAY=:67 npm run example:editor:electron
-```
+## Commands
 
-Tardis uses the native window and Node `fs` directly; Electron uses React DOM
-and an IPC file bridge. Both render the same `examples/editor/ui.tsx`.
+| Command | What it does |
+|---|---|
+| `tardis-ts create [dir]` | Interactive scaffolder (platforms, styling, template, pm, install, git) |
+| `tardis-ts init` | Create a starter app in the current directory |
+| `tardis-ts build [entry]` | Bundle native (`dist/app.js`) or `--target web` (`dist/web/app.js` + shell) |
+| `tardis-ts run [entry]` | Build and open the native window |
+| `tardis-ts dev [entry]` | Native: restart on change. `--target web`: serve + reload |
+| `tardis-ts screenshot [entry]` | Native headless PNG; `--dump` writes scene JSON |
+| `tardis-ts preview` | Serve a built web app |
 
-### Docs site
+Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
+`--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.
+`npm run site` builds the landing page + docs site into `site/dist`.
 
-![Tardis docs site](docs/screenshots/docs.png)
+Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
 
-A searchable documentation site rendered by Tardis itself: grouped sidebar,
-scrollable content, code blocks, callouts, benchmark tables, an on-this-page
-column and previous/next navigation.
+## Known limits
 
-```sh
-npm run example:docs
-```
+- Native props are reactive getters: use `props.title()`.
+- Styles are objects, not CSS. Web maps them to CSS; native maps them to taffy.
+- Web layout is DOM/CSS, native is taffy; font metrics and line breaks can differ.
+- Dynamic arrays rebuild; keyed reuse is not implemented.
+- Text input has selection, multiline, and IME commit/preview; pointer caret
+  placement is not implemented.
+- Clipboard is system-backed on web and native when a display is available.
+- Native text clipping clips rectangles; `textOverflow: 'ellipsis'` truncates
+  the first line and appends an ellipsis.
+- Native accessibility trees use AccessKit; screen-reader behavior still needs
+  host testing on macOS/Windows/Linux.
+- Native HiDPI is handled with the window scale factor; verify on Retina hosts.
+- Hydration adopts server DOM nodes in place (matching by structure, then
+  updating styles/text/ARIA); the content comparison still warns on mismatch.
+- No streaming SSR or data prefetch; no server bundle CLI yet.
+- Boundary catches render and subtree effect errors; native core panics still
+  keep the last frame.
+- ScrollView needs an explicit content height; its scrollbar is draggable.
+- Ellipsis is opt-in with `textOverflow: 'ellipsis'` (single line).
+- The wgpu backend presents CPU-rasterized frames; it does not yet rasterize
+  geometry/text on the GPU.
+- Mobile is not started.
+- Browser full-list updates are slower than Dioxus (see benchmarks);
+  virtualized lists are the supported large-list shape.
+- The editor has a basic per-line syntax highlighter, but no LSP, find/replace,
+  multi-cursor, undo, Git, or terminal yet.
+- The spreadsheet edits through the formula bar; there is no horizontal scroll,
+  clipboard range, CSV import/export, or direct cell typing.
+- Tailwind classes apply on web only; native uses the inline style objects.
+- Scaffolding defaults install dependencies; the alpha package is not published
+  yet, so pass `--yes` or answer "no" to install locally.
 
-### Landing page
+## Docs
 
-![Tardis landing page](docs/screenshots/landing.png)
-
-The public pitch, rendered by Tardis: hero, native-window mockup, benchmark
-bars, code sample, example cards and footer. Captured at 1280×2350.
-
-```sh
-npm run example:landing
-```
-
-### Terminal
-
-![Tardis terminal](docs/screenshots/terminal.png)
-
-A simulated shell with tabs, ANSI-style colored spans, command input, status bar
-and a dark/light theme command. It is a UI demo, not a real PTY.
-
-```sh
-npm run example:terminal
-```
-
-### File manager
-
-![Tardis file manager](docs/screenshots/file-manager.png)
-
-A real folder tree under `examples/file-manager/files`: places sidebar,
-breadcrumbs, list/grid views, search, selection, size/modified metadata and a
-details pane.
-
-```sh
-npm run example:files
-```
-
-### Chat
-
-![Tardis chat](docs/screenshots/chat.png)
-
-A native messenger with conversation switching, unread badges, avatars, message
-bubbles and a composer. Messages are local React state; no server or persistence.
-
-```sh
-npm run example:chat
-```
-
-### Gallery
-
-![Tardis gallery](docs/screenshots/gallery.png)
-
-A real image gallery using the new local `file://` provider. It renders eight
-1280×800 project captures with filters, search cards and a lightbox.
-
-```sh
-npm run example:gallery
-```
-
-### Compiled tasks
-
-![Compiled tasks](docs/screenshots/compiled-tasks.png)
-
-The same React authoring model, compiled to a **native binary with no Node
-runtime**: components, children, effects, state arrays, `.map`, spread and
-conditional text. This is the Track 3C compiler example.
-
-```sh
-npm run example:compiled
-```
-
-## Repository map
-
-```
-native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vello
-  src/lib.rs                shared renderer + napi addon entry points
-node/                       generated tardis.node + Node/React/window tests
-compiler/                   TSX subset → Rust → native binary
-native/crates/tardis-runtime/  Element tree, signals, patcher, window
-packages/react/             @tardis/react reconciler + mount()
-packages/create-tardis-desktop/  scaffold CLI
-bin/tardis.mjs              desktop runner: node app.mjs
-bin/tardis-pack.mjs         packaged app builder (system Node)
-bench/desktop/              shared app + Vite/Electron/Tauri/packaged hosts
-bench/desktop/dioxus/       same 1k page in Dioxus Native (Rust host)
-bench/typing/               typing-latency app + Electron host
-bench/typing/dioxus/        typing page in Dioxus Native
-examples/editor/electron/   Electron host for the shared editor UI
-examples/native-react/      first React desktop example
-examples/dashboard/         dashboard example (grid, table, state)
-examples/editor/            shared VS Code-like UI, Tardis + Electron hosts
-examples/docs/              documentation site (content + nav + tables)
-examples/landing/           landing page (hero, benchmark, examples)
-examples/terminal/          simulated shell (tabs, spans, command state)
-examples/file-manager/      real folder tree, list/grid, details
-examples/chat/              conversations, messages, composer
-examples/gallery/           real screenshots, filters, lightbox
-examples/compiled-tasks/    React TSX compiled to a native task app
-docs/screenshots/           committed example captures
-native/crates/dom-spike/    hand-built reference renderer and comparator
-native/assets/              bundled Liberation Sans + Mono regular/bold
-fixtures/css/               eight Chrome acceptance pages + interactive form
-scripts/e2e/                Chrome oracle + reference comparator
-docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO, BENCH-*
-archive/                    frozen TSX framework — graveyard, not built
-```
-
-Measured in release on this host: **0.01 s / 31.2 MB** for the full-stack CPU
-fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
-(llvmpipe), above the 60 MB gate — measure it on a real GPU before claiming it.
-The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
-full React update**, and **131.9 MB RSS**; see
-[`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The desktop comparison on the
-same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
-**10.9 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
-Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
-[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). A Dioxus Native port on the
-same Blitz + Vello CPU renderer runs the same 1k page at **48 MB desktop
-RSS / 4–5.5 ms typing**, isolating the Node/React host as the remaining cost
-([`docs/BENCH-DIOXUS.md`](docs/BENCH-DIOXUS.md)). Typing latency is **6.99 ms**
-on Tardis and **4.72 ms** on Electron in the external X11 harness
-([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). The same editor UI on both
-shells: Tardis **374 ms / 116 MB RSS**, Electron **530 ms / 481 MB**; editor
-typing is **9.50 ms** vs **6.68 ms** ([`docs/BENCH-EDITOR.md`](docs/BENCH-EDITOR.md)).
-Scroll meets the gate; full
-updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
-with the Node host as designed.
-
-## What is next
-
-1. **Verify IME composition** on a real input method.
-2. **System package and true cold boot** for M4; the AppImage is done.
-3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
-   47.03 ms and RSS is 131.9 MB; Node alone is 51 MB. Dioxus Native on the same
-   renderer is 48 MB / 4–5.5 ms typing, so the host is the remaining cost.
-4. **M1**: 1k-row list at 60 fps; file/data/HTTP images render.
-5. **M3 compatibility**.
-6. **M5**: many examples, including a VS Code-like editor replacing Electron,
-   plus a landing page and docs site built with Tardis.
-
-Networking is required for new crates. The exact work and host commands are in
-[`docs/TODO.md`](docs/TODO.md). The stop rule is still honest: 60 fps on a
-1k-row list and under 60 MB RSS, or the HTML/CSS claim comes out of the v1
-pitch. Dioxus Native clears the RSS target on the same renderer; the Node host
-does not.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+- [TSX guide](docs/TSX.md)
+- [API reference](docs/API.md)
+- [Examples catalog](docs/EXAMPLES.md)
+- [Architecture](docs/native/architecture.md)
+- [Frame protocol](docs/native/protocol.md)
+- [Decisions](docs/DECISIONS.md)
+- [TODO](docs/TODO.md)
+- [Benchmarks](docs/BENCHMARKS.md)
+- [Editor vs Zed](docs/EDITORS.md)
+- [100k spreadsheet comparison](docs/SHEETS.md)
+- [Packaging and signing](docs/PACKAGING.md)
+- [Electron/React comparison](docs/ELECTRON.md)
+- [Docs site source](site/docs/app.tsx), [landing source](site/landing/app.tsx) and its [Next.js reference](site/landing-next/app/page.tsx)
+- [Routing](docs/ROUTING.md): filesystem pages and the in-app router
+- [Pivot proposal](docs/PIVOT.md): a desktop runtime with HTML/CSS, no webview
+- [ADR 0003 — TSX-only v2](docs/adr/0003-tsx-only-v2.md)
+- [ADR 0004 — web DOM adapter](docs/adr/0004-web-dom-adapter.md)
+- [ADR 0005 — engine and performance strategy](docs/adr/0005-runtime-engine-and-performance.md)

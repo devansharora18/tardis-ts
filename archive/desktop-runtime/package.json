@@ -1,0 +1,76 @@
+{
+  "name": "tardis-desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A desktop runtime that renders HTML/CSS natively with React on top and no webview",
+  "scripts": {
+    "render": "cargo run -q --manifest-path native/Cargo.toml -p blitz-spike --",
+    "render:all": "cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- all",
+    "render:window": "cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window",
+    "spike": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike --",
+    "spike:all": "cargo run -q --manifest-path native/Cargo.toml -p dom-spike -- all",
+    "build:node": "node scripts/build-node.mjs",
+    "test:render": "cargo test --manifest-path native/Cargo.toml --workspace",
+    "test:node": "node --test node/test/addon.test.mjs node/test/react.test.mjs node/test/workspace.test.mjs",
+    "test:editor": "bash scripts/editor-smoke.sh",
+    "test": "npm run test:render && npm run build:node && npm run test:node",
+    "fixtures:chrome": "node scripts/e2e/css-fixtures.mjs",
+    "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs",
+    "test:react": "node --test node/test/react.test.mjs",
+    "bench:render": "node scripts/bench-render.mjs",
+    "test:window": "node --test node/test/window.test.mjs",
+    "desktop": "node bin/tardis.mjs",
+    "desktop:demo": "node bin/tardis.mjs examples/native-react/app.mjs",
+    "test:desktop": "node --test node/test/desktop.test.mjs node/test/pack.test.mjs",
+    "desktop:dev": "node bin/tardis.mjs examples/native-react/app.tsx --dev",
+    "bench:desktop": "vite build bench/desktop --base ./ && node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar && node scripts/bench-desktop.mjs",
+    "bench:tauri:build": "vite build bench/desktop --base ./ && cargo build --release --manifest-path bench/desktop/tauri/src-tauri/Cargo.toml",
+    "bench:pack": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack",
+    "bench:appimage": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --appimage --name tardis-bench",
+    "example:dashboard": "node bin/tardis.mjs examples/dashboard/app.tsx --dev",
+    "example:editor": "TARDIS_WATCH_IGNORE=examples/editor/workspace node bin/tardis.mjs examples/editor/app.tsx --dev",
+    "example:docs": "node bin/tardis.mjs examples/docs/app.tsx --dev",
+    "example:landing": "node bin/tardis.mjs examples/landing/app.tsx --dev",
+    "bench:typing": "vite build bench/typing --base ./ && node scripts/bench-typing.mjs",
+    "bench:rpm": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --rpm --name tardis-bench",
+    "example:editor:electron": "vite build examples/editor/electron --base ./ && node scripts/run-editor-electron.mjs",
+    "bench:editor:build": "node bin/tardis-pack.mjs examples/editor/app.tsx --out examples/editor/pack --no-tar && vite build examples/editor/electron --base ./",
+    "bench:editor:shell": "node scripts/bench-editor-shell.mjs",
+    "bench:editor:typing": "node scripts/bench-editor-typing.mjs",
+    "example:terminal": "node bin/tardis.mjs examples/terminal/app.tsx --dev",
+    "example:files": "node bin/tardis.mjs examples/file-manager/app.tsx --dev",
+    "example:chat": "node bin/tardis.mjs examples/chat/app.tsx --dev",
+    "example:gallery": "node bin/tardis.mjs examples/gallery/app.tsx --dev",
+    "bench:dioxus:build": "cargo build --release --manifest-path bench/desktop/dioxus/Cargo.toml && cargo build --release --manifest-path bench/typing/dioxus/Cargo.toml",
+    "bench:dioxus": "node scripts/bench-dioxus.mjs",
+    "compiler:test": "cargo test --manifest-path compiler/Cargo.toml",
+    "compiler:build": "cargo build --release --manifest-path compiler/Cargo.toml",
+    "compiler:counter": "cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx",
+    "bench:compiler": "node scripts/bench-compiler.mjs",
+    "example:compiled": "cargo run --manifest-path compiler/Cargo.toml -- run examples/compiled-tasks/app.tsx",
+    "compiler:pack": "cargo run --manifest-path compiler/Cargo.toml -- pack examples/compiled-tasks/app.tsx --out dist --name compiled-tasks"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-reconciler": "^0.34.0",
+    "vite": "^8.4.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  },
+  "bin": {
+    "tardis": "bin/tardis.mjs",
+    "tardis-pack": "bin/tardis-pack.mjs"
+  },
+  "files": [
+    "assets/tardis-icon.png",
+    "bin",
+    "packages/react",
+    "node/tardis.node"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
