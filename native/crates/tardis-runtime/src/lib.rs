@@ -16,6 +16,9 @@ pub(crate) mod window;
 pub struct Context {
     states: Vec<Box<dyn Any>>,
     next: usize,
+    effect_deps: Vec<Option<Vec<String>>>,
+    effects: Vec<Box<dyn FnOnce()>>,
+    next_effect: usize,
     dirty: Rc<Cell<bool>>,
 }
 
@@ -30,13 +33,37 @@ impl Context {
         Self {
             states: Vec::new(),
             next: 0,
+            effect_deps: Vec::new(),
+            effects: Vec::new(),
+            next_effect: 0,
             dirty: Rc::new(Cell::new(false)),
         }
     }
 
     pub fn begin_render(&mut self) {
         self.next = 0;
+        self.next_effect = 0;
         self.dirty.set(false);
+    }
+
+    pub fn use_effect(&mut self, deps: Vec<String>, callback: impl FnOnce() + 'static) {
+        let index = self.next_effect;
+        self.next_effect += 1;
+        if self.effect_deps.len() <= index {
+            self.effect_deps.resize_with(index + 1, || None);
+        }
+        if self.effect_deps[index].as_ref() != Some(&deps) {
+            self.effect_deps[index] = Some(deps);
+            self.effects.push(Box::new(callback));
+        }
+    }
+
+    pub fn run_effects(&mut self) -> bool {
+        let effects = std::mem::take(&mut self.effects);
+        for effect in effects {
+            effect();
+        }
+        self.dirty.get()
     }
 
     pub(crate) fn dirty(&self) -> bool {
@@ -496,6 +523,26 @@ fn options() -> Options {
     parsed
 }
 
+pub(crate) fn settle(
+    app: fn(&mut Context) -> Element,
+    context: &mut Context,
+    doc: &mut BaseDocument,
+    body: NodeId,
+    tree: &mut Element,
+    root: &mut NodeId,
+    handlers: &mut HashMap<NodeId, Handler>,
+) {
+    for _ in 0..8 {
+        if !context.run_effects() {
+            break;
+        }
+        context.begin_render();
+        let next = app(context);
+        *root = patch_tree(doc, body, tree, &next, *root, handlers);
+        *tree = next;
+    }
+}
+
 pub fn run(app: fn(&mut Context) -> Element) {
     let options = options();
     if options.window {
@@ -512,21 +559,50 @@ pub fn run(app: fn(&mut Context) -> Element) {
     let mut handlers = HashMap::new();
 
     context.begin_render();
-    let tree = app(&mut context);
-    render(&mut doc, body, tree, &mut handlers);
+    let mut tree = app(&mut context);
+    let mut root = render(&mut doc, body, tree.clone(), &mut handlers);
+    settle(
+        app,
+        &mut context,
+        &mut doc,
+        body,
+        &mut tree,
+        &mut root,
+        &mut handlers,
+    );
 
     if let Some(needle) = &options.click_text {
         if click_text(&doc, &handlers, needle) && context.dirty.get() {
             context.begin_render();
-            let tree = app(&mut context);
-            render(&mut doc, body, tree, &mut handlers);
+            let next = app(&mut context);
+            root = patch_tree(&mut doc, body, &tree, &next, root, &mut handlers);
+            tree = next;
+            settle(
+                app,
+                &mut context,
+                &mut doc,
+                body,
+                &mut tree,
+                &mut root,
+                &mut handlers,
+            );
         }
     }
     if let Some(value) = &options.input_text {
         if input_text(&handlers, value) && context.dirty.get() {
             context.begin_render();
-            let tree = app(&mut context);
-            render(&mut doc, body, tree, &mut handlers);
+            let next = app(&mut context);
+            root = patch_tree(&mut doc, body, &tree, &next, root, &mut handlers);
+            tree = next;
+            settle(
+                app,
+                &mut context,
+                &mut doc,
+                body,
+                &mut tree,
+                &mut root,
+                &mut handlers,
+            );
         }
     }
 
@@ -545,6 +621,22 @@ pub fn run(app: fn(&mut Context) -> Element) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn effects_run_once_per_dependency_change() {
+        let mut context = Context::new();
+        context.begin_render();
+        let signal = context.use_state(0i64);
+        let update = signal.clone();
+        context.use_effect(vec![], move || update.set(1));
+        assert!(context.run_effects());
+        assert_eq!(signal.get(), 1);
+
+        context.begin_render();
+        let _ = context.use_state(0i64);
+        context.use_effect(vec![], || {});
+        assert!(!context.run_effects());
+    }
 
     #[test]
     fn state_slots_persist_and_mark_dirty() {

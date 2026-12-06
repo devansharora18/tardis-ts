@@ -68,3 +68,22 @@ fn children_are_inlined_into_the_component_slot() {
     assert!(rust.contains("Counter"));
     assert!(!rust.contains("children"));
 }
+
+#[test]
+fn effects_generate_use_effect() {
+    let source = include_str!("../fixtures/effect.tsx");
+    let app = parse::compile(source).expect("parse effect");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("use_effect(vec![]"));
+    assert!(rust.contains("ready.set"));
+}
+
+#[test]
+fn effect_dependencies_capture_referenced_state() {
+    let source = include_str!("../fixtures/effect-deps.tsx");
+    let app = parse::compile(source).expect("parse effect deps");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("use_effect(vec![format!"));
+    assert!(rust.contains("__count"));
+    assert!(rust.contains("__last"));
+}

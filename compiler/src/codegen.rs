@@ -15,6 +15,23 @@ pub fn generate(app: &AppModel) -> String {
             initial_rust(state)
         ));
     }
+    for effect in &app.effects {
+        let deps = effect
+            .deps
+            .iter()
+            .map(|dependency| {
+                format!(
+                    "format!(\"{{:?}}\", {})",
+                    expr_rust(dependency, &app.states, None)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        output.push_str(&format!(
+            "    cx.use_effect(vec![{deps}], {});\n",
+            handler_rust(&effect.handler, &app.states, false)
+        ));
+    }
     output.push_str("    ");
     output.push_str(&element_rust(&app.root, &app.states));
     output.push_str("\n}\n");
@@ -27,6 +44,7 @@ fn initial_rust(state: &StateModel) -> String {
         Expr::Float(value) => format!("{value}f64"),
         Expr::Str(value) => format!("String::from({value:?})"),
         Expr::Bool(value) => value.to_string(),
+        Expr::Neg(inner) => format!("-{}", expr_rust(inner, &[], None)),
         other => expr_rust(other, &[], None),
     }
 }
@@ -201,7 +219,37 @@ fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> S
     } else {
         format!("move || __{signal}.set({value})")
     };
-    format!("{{ let __{signal} = {signal}.clone(); {setter} }}")
+    let mut captured = Vec::new();
+    collect_states(&handler.value, &mut captured);
+    if !captured.iter().any(|name| name == signal) {
+        captured.push(signal.clone());
+    }
+    let lets = captured
+        .iter()
+        .map(|name| format!("let __{name} = {name}.clone(); "))
+        .collect::<String>();
+    format!("{{ {lets}{setter} }}")
+}
+
+fn collect_states(expr: &Expr, output: &mut Vec<String>) {
+    match expr {
+        Expr::State(name) => {
+            if !output.iter().any(|item| item == name) {
+                output.push(name.clone());
+            }
+        }
+        Expr::Binary { left, right, .. } => {
+            collect_states(left, output);
+            collect_states(right, output);
+        }
+        Expr::Not(inner) | Expr::Neg(inner) => collect_states(inner, output),
+        Expr::Conditional { test, then, else_ } => {
+            collect_states(test, output);
+            collect_states(then, output);
+            collect_states(else_, output);
+        }
+        _ => {}
+    }
 }
 
 fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> String {

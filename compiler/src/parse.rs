@@ -8,7 +8,8 @@ use oxc_span::SourceType;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::model::{
-    AppModel, AttrValue, BinOp, ChildModel, ElementModel, Expr, HandlerModel, StateModel, ValueType,
+    AppModel, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr, HandlerModel,
+    StateModel, ValueType,
 };
 
 pub fn compile(source: &str) -> Result<AppModel, String> {
@@ -68,9 +69,14 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         in_list: false,
         in_conditional: false,
     };
+    let effects = parse_effects(&body.statements, &lower)?;
     let root = parse_return(&body.statements, &lower)?;
     let states = shared.states.into_inner();
-    Ok(AppModel { states, root })
+    Ok(AppModel {
+        states,
+        effects,
+        root,
+    })
 }
 
 #[derive(Default)]
@@ -162,6 +168,70 @@ fn binding_name(pattern: Option<&BindingPattern>) -> Result<String, String> {
         return Err("useState bindings must be identifiers".into());
     };
     Ok(identifier.name.to_string())
+}
+
+fn parse_effects(statements: &[Statement], lower: &Lower) -> Result<Vec<EffectModel>, String> {
+    let mut effects = Vec::new();
+    for statement in statements {
+        let Statement::ExpressionStatement(statement) = statement else {
+            continue;
+        };
+        let Expression::CallExpression(call) = &statement.expression else {
+            continue;
+        };
+        let Expression::Identifier(callee) = &call.callee else {
+            continue;
+        };
+        if callee.name != "useEffect" {
+            continue;
+        }
+        let Some(Argument::ArrowFunctionExpression(arrow)) = call.arguments.first() else {
+            return Err("useEffect needs an arrow function".into());
+        };
+        let Some(Argument::ArrayExpression(deps)) = call.arguments.get(1) else {
+            return Err("useEffect needs a dependency array".into());
+        };
+        let mut dependencies = Vec::new();
+        for element in &deps.elements {
+            if matches!(element, ArrayExpressionElement::Elision(_)) {
+                return Err("empty useEffect dependency slots are not supported".into());
+            }
+            let expression = element
+                .as_expression()
+                .ok_or("unsupported useEffect dependency")?;
+            dependencies.push(lower_expression(expression, lower, None)?);
+        }
+        effects.push(EffectModel {
+            deps: dependencies,
+            handler: lower_effect_handler(arrow, lower)?,
+        });
+    }
+    Ok(effects)
+}
+
+fn lower_effect_handler(
+    arrow: &ArrowFunctionExpression,
+    lower: &Lower,
+) -> Result<HandlerModel, String> {
+    let body = arrow_body(arrow)?;
+    let Expression::CallExpression(call) = body else {
+        return Err("useEffect body must call a setter".into());
+    };
+    let Expression::Identifier(callee) = &call.callee else {
+        return Err("useEffect setter must be an identifier".into());
+    };
+    let signal = lower
+        .setters
+        .get(callee.name.as_str())
+        .ok_or_else(|| format!("{} is not a useState setter", callee.name))?
+        .clone();
+    let argument = call.arguments.first().ok_or("setter needs a value")?;
+    let value = lower_expression(value_expression(argument)?, lower, None)?;
+    Ok(HandlerModel {
+        signal,
+        value,
+        parameter: None,
+    })
 }
 
 fn parse_return(statements: &[Statement], lower: &Lower) -> Result<ElementModel, String> {
@@ -336,6 +406,11 @@ fn expand_component(
 
     let mut stack = lower.stack.to_vec();
     stack.push(name.to_string());
+    if contains_effect_call(&body.statements) {
+        return Err(format!(
+            "<{name}> uses useEffect; effects in components are not supported yet"
+        ));
+    }
     if contains_state_call(&body.statements) {
         if lower.in_list || lower.in_conditional {
             return Err(format!(
@@ -398,6 +473,15 @@ fn expand_component(
         };
         parse_return(&body.statements, &nested)
     }
+}
+
+fn contains_effect_call(statements: &[Statement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        Statement::ExpressionStatement(statement) => {
+            matches!(&statement.expression, Expression::CallExpression(call) if matches!(&call.callee, Expression::Identifier(id) if id.name == "useEffect"))
+        }
+        _ => false,
+    })
 }
 
 fn contains_state_call(statements: &[Statement]) -> bool {

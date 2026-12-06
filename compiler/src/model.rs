@@ -93,8 +93,15 @@ pub enum ChildModel {
 }
 
 #[derive(Clone, Debug)]
+pub struct EffectModel {
+    pub deps: Vec<Expr>,
+    pub handler: HandlerModel,
+}
+
+#[derive(Clone, Debug)]
 pub struct AppModel {
     pub states: Vec<StateModel>,
+    pub effects: Vec<EffectModel>,
     pub root: ElementModel,
 }
 

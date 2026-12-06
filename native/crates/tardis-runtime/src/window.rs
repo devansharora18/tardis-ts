@@ -15,7 +15,7 @@ use winit::event_loop::{ControlFlow, EventLoopBuilder};
 use winit::keyboard::{Key as WinitKey, ModifiersState, NamedKey as WinitNamedKey};
 use winit::window::{Window, WindowBuilder};
 
-use crate::{body_node, patch_tree, render, Context, Element, Handler};
+use crate::{body_node, patch_tree, render, settle, Context, Element, Handler};
 
 struct SharedWindow(Arc<Window>);
 
@@ -189,6 +189,15 @@ pub(crate) fn open(app: fn(&mut Context) -> Element, width: u32, height: u32) {
     context.begin_render();
     let mut tree = app(&mut context);
     let mut root = render(&mut doc, body, tree.clone(), &mut handlers);
+    settle(
+        app,
+        &mut context,
+        &mut doc,
+        body,
+        &mut tree,
+        &mut root,
+        &mut handlers,
+    );
     let mut modifiers = ModifiersState::default();
     let mut cursor = (0.0_f64, 0.0_f64);
 
