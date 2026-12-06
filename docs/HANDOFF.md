@@ -108,8 +108,8 @@ fixture facts and next work.
 - Compiled task app — done — `examples/compiled-tasks` runs React TSX as a
   native binary with components, children, effects and state arrays.
 - Tardis Compiler — alpha — TSX subset → Rust → native binary; no Node. 1k page
-  is **43.2 MB / 23 MB binary**; typing **4.51 ms**; ready **29.5 ms**. Counter, input, typing, components, children, conditional JSX/text, effects, state-array `.map`/spread/length and 1k-list
-  fixtures verified. See `docs/COMPILER.md`.
+  is **43.2 MB / 23 MB binary**; typing **4.51 ms**; ready **29.5 ms**. Counter, input, typing, components, children, conditional JSX/text, effects, state-array `.map`/spread/length/filter and
+  1k-list fixtures verified. See `docs/COMPILER.md`.
 
 ## Next three steps
 

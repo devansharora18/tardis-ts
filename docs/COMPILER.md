@@ -52,7 +52,7 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
   components.
 - No `useMemo`, context, refs, Suspense or portals.
 - Lists work through `Array.from`, literal `.map` and state string-array `.map`.
-  `.length` and `[...items, value]` work; filter, pop and object arrays do not.
+  `.length`, `[...items, value]` and `.filter` work; pop and object arrays do not.
 - Conditional JSX and text work; multi-child conditional fragments do not.
 - No npm or arbitrary JavaScript at runtime.
 - No source maps, incremental compilation or hot reload.

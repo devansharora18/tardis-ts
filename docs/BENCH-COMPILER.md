@@ -67,7 +67,7 @@ session.
   workload: 43.2 MB vs 48 MB, 29.5 ms vs 48.2 ms ready, 4.51 ms vs 4.2–5.5 ms
   typing. It is **not** full React compatibility: components and children are inlined,
   component `useState` and `useEffect` work for static instances,
-  conditional elements, string-array `.map`, array spread and `.length` work,
+  conditional elements, string-array `.map`, spread/length/filter work,
   other hooks and npm are out.
 - Fine-grained codegen is the next step for large reactive updates; the initial
   render already matches the Rust control.
