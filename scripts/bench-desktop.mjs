@@ -1,54 +1,187 @@
-// Spawn the Tardis desktop runner on the shared benchmark app and record
-// startup-to-exit time and peak RSS. This is the Tardis side only; Electron and
-// Tauri runs are added by the external benchmark harness.
+// Compare desktop hosts on one React app: Tardis imports the app module and
+// renders it through NativeWindow, Electron loads a Vite browser bundle of the
+// same module. Both write a PNG of the 1k-row page and exit.
 import { spawn } from 'node:child_process'
-import { readFileSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
-const out = `/tmp/tardis-bench-${process.pid}.png`
-const start = performance.now()
-const child = spawn(
-  process.execPath,
-  [path.join(root, 'bin/tardis.mjs'), 'bench/desktop/app.mjs', '--screenshot', out, '--frames', '10'],
-  { cwd: root, env: { ...process.env, WINIT_UNIX_BACKEND: 'x11' }, stdio: ['ignore', 'pipe', 'pipe'] },
-)
+const runs = Number(process.env.BENCH_RUNS ?? 3)
+const only = process.env.BENCH_HOST?.split(',').filter(Boolean)
 
-let peakKb = 0
-const sample = setInterval(() => {
+const hosts = {
+  tardis: {
+    command: process.execPath,
+    args: ['bin/tardis.mjs', 'bench/desktop/app.mjs', '--screenshot', '', '--frames', '1'],
+    env: { NODE_ENV: 'production', WINIT_UNIX_BACKEND: 'x11' },
+    png: true,
+  },
+  electron: {
+    command: path.join(root, 'node_modules/electron/dist/electron'),
+    args: ['bench/desktop/electron/main.cjs'],
+    env: { ELECTRON_DISABLE_SECURITY_WARNINGS: '1' },
+    png: true,
+  },
+}
+
+function childrenOf(pid) {
   try {
-    const status = readFileSync(`/proc/${child.pid}/status`, 'utf8')
-    const match = status.match(/^VmRSS:\s+(\d+) kB/m)
-    if (match) peakKb = Math.max(peakKb, Number(match[1]))
+    const text = readFileSync(`/proc/${pid}/task/${pid}/children`, 'utf8').trim()
+    return text ? text.split(/\s+/).map(Number) : []
   } catch {
-    // process exited
+    return []
   }
-}, 10)
+}
 
-let stderr = ''
-child.stderr.on('data', (chunk) => {
-  stderr += chunk
-})
+function processTree(pid) {
+  const seen = new Set()
+  const queue = [pid]
+  while (queue.length) {
+    const current = queue.pop()
+    if (!current || seen.has(current)) continue
+    seen.add(current)
+    queue.push(...childrenOf(current))
+  }
+  return [...seen]
+}
 
-const code = await new Promise((resolve) => child.on('exit', resolve))
-clearInterval(sample)
-const elapsed = performance.now() - start
-const png = readFileSync(out)
-rmSync(out, { force: true })
-console.log(
-  JSON.stringify(
-    {
-      app: 'bench/desktop/app.mjs',
-      rows: 1000,
-      exit_code: code,
-      startup_ms: Number(elapsed.toFixed(1)),
-      peak_rss_mb: Number((peakKb / 1024).toFixed(1)),
-      png_bytes: png.length,
-      stderr: stderr.trim(),
-    },
-    null,
-    2,
-  ),
+function memoryKb(pid) {
+  let rss = 0
+  let pss = 0
+  try {
+    const status = readFileSync(`/proc/${pid}/status`, 'utf8')
+    rss = Number(status.match(/^VmRSS:\s+(\d+) kB/m)?.[1] ?? 0)
+  } catch {
+    return null
+  }
+  try {
+    const rollup = readFileSync(`/proc/${pid}/smaps_rollup`, 'utf8')
+    pss = Number(rollup.match(/^Pss:\s+(\d+) kB/m)?.[1] ?? 0)
+  } catch {
+    // PSS is optional; RSS is always available for a live process.
+  }
+  return { rss, pss }
+}
+
+function runHost(name, host) {
+  return new Promise((resolve) => {
+    const out = `/tmp/tardis-bench-${name}-${process.pid}-${Date.now()}.png`
+    const args = host.args.map((arg) => (arg === '' ? out : arg))
+    const env = { ...process.env, ...host.env, ...(host.png ? { BENCH_OUT: out } : {}) }
+    rmSync(out, { force: true })
+    const started = performance.now()
+    const startedEpoch = Date.now()
+    const child = spawn(host.command, args, {
+      cwd: root,
+      env,
+      stdio: ['ignore', 'ignore', 'pipe'],
+    })
+
+    let peakRss = 0
+    let peakPss = 0
+    let peakProcesses = 0
+    let stderr = ''
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk
+    })
+
+    const sample = setInterval(() => {
+      const tree = processTree(child.pid)
+      let rss = 0
+      let pss = 0
+      for (const pid of tree) {
+        const memory = memoryKb(pid)
+        if (!memory) continue
+        rss += memory.rss
+        pss += memory.pss
+      }
+      peakRss = Math.max(peakRss, rss)
+      peakPss = Math.max(peakPss, pss)
+      peakProcesses = Math.max(peakProcesses, tree.length)
+    }, 5)
+
+    child.on('error', (error) => {
+      clearInterval(sample)
+      resolve({ host: name, error: String(error), stderr: stderr.trim() })
+    })
+
+    child.on('exit', (code, signal) => {
+      clearInterval(sample)
+      const exitMs = performance.now() - started
+      let pngBytes = 0
+      let captureMs = null
+      try {
+        const stat = statSync(out)
+        pngBytes = stat.size
+        captureMs = stat.mtimeMs - startedEpoch
+      } catch {
+        // The run failed before writing a capture.
+      }
+      rmSync(out, { force: true })
+      resolve({
+        host: name,
+        exit_code: code,
+        signal,
+        capture_ms: captureMs === null ? null : Number(captureMs.toFixed(1)),
+        exit_ms: Number(exitMs.toFixed(1)),
+        peak_rss_mb: Number((peakRss / 1024).toFixed(1)),
+        peak_pss_mb: Number((peakPss / 1024).toFixed(1)),
+        peak_processes: peakProcesses,
+        png_bytes: pngBytes,
+        stderr: stderr.trim(),
+      })
+    })
+  })
+}
+
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+const selected = Object.keys(hosts).filter((name) => !only || only.includes(name))
+const results = {}
+for (const name of selected) {
+  const host = hosts[name]
+  if (!host.png) host.args = host.args.filter((arg) => arg !== '')
+  if (name === 'electron' && !exists(host.command)) {
+    console.error(`skip ${name}: ${host.command} is missing (npm install)`)
+    continue
+  }
+  const samples = []
+  for (let index = 0; index < runs; index++) samples.push(await runHost(name, host))
+  results[name] = samples
+}
+
+function exists(file) {
+  try {
+    statSync(file)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const summary = Object.fromEntries(
+  Object.entries(results).map(([name, samples]) => {
+    const ok = samples.filter((sample) => sample.exit_code === 0)
+    return [
+      name,
+      {
+        runs: samples.length,
+        ok: ok.length,
+        capture_ms: ok.length ? Number(median(ok.map((sample) => sample.capture_ms)).toFixed(1)) : null,
+        exit_ms: ok.length ? Number(median(ok.map((sample) => sample.exit_ms)).toFixed(1)) : null,
+        peak_rss_mb: ok.length ? Number(median(ok.map((sample) => sample.peak_rss_mb)).toFixed(1)) : null,
+        peak_pss_mb: ok.length ? Number(median(ok.map((sample) => sample.peak_pss_mb)).toFixed(1)) : null,
+        peak_processes: ok.length ? median(ok.map((sample) => sample.peak_processes)) : null,
+        png_bytes: ok.length ? median(ok.map((sample) => sample.png_bytes)) : null,
+      },
+    ]
+  }),
 )
-if (code !== 0) process.exit(1)
+
+console.log(JSON.stringify({ runs, summary, samples: results }, null, 2))
+if (Object.values(summary).some((entry) => entry.ok !== entry.runs)) process.exit(1)

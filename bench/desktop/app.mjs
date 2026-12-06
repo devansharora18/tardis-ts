@@ -23,6 +23,7 @@ export default function App() {
           'div',
           {
             key: index,
+            'data-row': index,
             style: {
               height: 24,
               lineHeight: '24px',
