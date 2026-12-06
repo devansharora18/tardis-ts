@@ -85,3 +85,32 @@ test('the dashboard example renders', { skip: !hasDisplay }, () => {
   assert.ok(png.length > 20000, `dashboard capture was only ${png.length} bytes`)
   rmSync(out, { force: true })
 })
+
+test('the editor example renders', { skip: !hasDisplay }, () => {
+  const out = `/tmp/tardis-editor-${process.pid}.png`
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'bin/tardis.mjs'),
+      'examples/editor/app.tsx',
+      '--dev',
+      '--screenshot',
+      out,
+      '--frames',
+      '6',
+    ],
+    {
+      cwd: root,
+      env: { ...process.env, WINIT_UNIX_BACKEND: 'x11' },
+      encoding: 'utf8',
+      timeout: 30000,
+    },
+  )
+  assert.equal(result.status, 0, result.stderr || result.stdout)
+  const png = readFileSync(out)
+  assert.ok(png.subarray(0, 8).equals(PNG_SIGNATURE))
+  assert.equal(png.readUInt32BE(16), 1280)
+  assert.equal(png.readUInt32BE(20), 800)
+  assert.ok(png.length > 50000, `editor capture was only ${png.length} bytes`)
+  rmSync(out, { force: true })
+})

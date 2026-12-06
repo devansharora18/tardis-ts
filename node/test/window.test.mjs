@@ -55,5 +55,26 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   assert.ok(root.pollEvents() > 0, 'typing should emit an input event')
   const afterTyping = win.renderPng()
   assert.ok(!beforeTyping.equals(afterTyping), 'typing should repaint the input')
+
+  const Area = () => {
+    const [value, setValue] = React.useState('line one\nline two')
+    return h(
+      'textarea',
+      {
+        onChange: (event) => setValue(event.target.value),
+        style: { width: 240, height: 80, fontSize: 16 },
+      },
+      value,
+    )
+  }
+  root.render(h(Area))
+  const beforeArea = win.renderPng()
+  win.dispatchClick(20, 20)
+  root.pollEvents()
+  win.insertText('X')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.ok(root.pollEvents() > 0, 'typing should emit an input event from a textarea')
+  const afterArea = win.renderPng()
+  assert.ok(!beforeArea.equals(afterArea), 'typing should repaint the textarea')
   win.close()
 })

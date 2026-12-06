@@ -24,6 +24,8 @@ pub use window::NativeWindow;
 
 const REGULAR: &[u8] = include_bytes!("../../../assets/LiberationSans-Regular.ttf");
 const BOLD: &[u8] = include_bytes!("../../../assets/LiberationSans-Bold.ttf");
+const MONO_REGULAR: &[u8] = include_bytes!("../../../assets/LiberationMono-Regular.ttf");
+const MONO_BOLD: &[u8] = include_bytes!("../../../assets/LiberationMono-Bold.ttf");
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Scroll {
@@ -37,6 +39,11 @@ fn font_context() -> FontContext {
     collection.register_fonts(Blob::from(BOLD.to_vec()), None);
     if let Some((family, _)) = families.first() {
         collection.set_generic_families(GenericFamily::SansSerif, std::iter::once(*family));
+    }
+    let mono_families = collection.register_fonts(Blob::from(MONO_REGULAR.to_vec()), None);
+    collection.register_fonts(Blob::from(MONO_BOLD.to_vec()), None);
+    if let Some((family, _)) = mono_families.first() {
+        collection.set_generic_families(GenericFamily::Monospace, std::iter::once(*family));
     }
     FontContext { collection, source_cache: SourceCache::default() }
 }
