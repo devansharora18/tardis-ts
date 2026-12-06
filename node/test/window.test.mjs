@@ -33,7 +33,12 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   assert.equal(first.readUInt32BE(16), 320)
   assert.equal(first.readUInt32BE(20), 200)
   win.dispatchClick(50, 40)
-  assert.equal(root.pollEvents(), 1)
+  let clicked = 0
+  for (let attempt = 0; attempt < 20 && clicked === 0; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    clicked = root.pollEvents()
+  }
+  assert.equal(clicked, 1)
   await new Promise((resolve) => setTimeout(resolve, 50))
   const second = win.renderPng()
   assert.ok(!first.equals(second), 'the click should repaint the native window')
