@@ -72,6 +72,8 @@ fixture facts and next work.
 - Scaffold + pack — done — `create-tardis-desktop` and `tardis-pack`; a 10.1 MB
   tarball and a 10.2 MB AppImage run with system Node 20+.
 - Cold artifact test — done — app files evicted; true cold boot still blocked.
+- M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
+  capture in `docs/screenshots/dashboard.png`.
 
 ## Next three steps
 

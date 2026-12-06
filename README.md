@@ -101,6 +101,19 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-basic
 ```
 
+## Examples
+
+### Dashboard
+
+![Tardis dashboard](docs/screenshots/dashboard.png)
+
+A light workspace with a dark sidebar, grid cards, a filterable project table,
+an activity feed, and controlled state. Rendered in a native window.
+
+```sh
+npm run example:dashboard
+```
+
 ## Repository map
 
 ```
@@ -113,6 +126,8 @@ bin/tardis.mjs              desktop runner: node app.mjs
 bin/tardis-pack.mjs         packaged app builder (system Node)
 bench/desktop/              shared app + Vite/Electron/Tauri/packaged hosts
 examples/native-react/      first React desktop example
+examples/dashboard/         dashboard example (grid, table, state)
+docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
 fixtures/css/               eight Chrome acceptance pages + interactive form

@@ -243,7 +243,10 @@ HTML/CSS claim for v1.
   (`--dev`), mounts it with `mount()`, polls events and supports
   `--screenshot`/`--frames`; 2 smoke tests.
 - Scaffold + pack: `create-tardis-desktop` writes a TSX project;
-  `tardis-pack` builds `dist/` + `dist.tar.gz` (10.1 MB) that runs with Node.
+  `tardis-pack` builds `dist/` + `dist.tar.gz` (10.1 MB) and an AppImage
+  (10.2 MB) that run with Node.
+- M5 started: `examples/dashboard` renders a dark sidebar, grid cards, a
+  filterable table, pills and an activity feed; capture in `docs/screenshots/`.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
