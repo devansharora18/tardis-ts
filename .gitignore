@@ -21,3 +21,4 @@ bench/desktop/tauri/src-tauri/gen/
 bench/desktop/pack/
 bench/desktop/pack.tar.gz
 bench/desktop/*.AppImage
+__pycache__/

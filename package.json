@@ -30,7 +30,8 @@
     "example:dashboard": "node bin/tardis.mjs examples/dashboard/app.tsx --dev",
     "example:editor": "TARDIS_WATCH_IGNORE=examples/editor/workspace node bin/tardis.mjs examples/editor/app.tsx --dev",
     "example:docs": "node bin/tardis.mjs examples/docs/app.tsx --dev",
-    "example:landing": "node bin/tardis.mjs examples/landing/app.tsx --dev"
+    "example:landing": "node bin/tardis.mjs examples/landing/app.tsx --dev",
+    "bench:typing": "vite build bench/typing --base ./ && node scripts/bench-typing.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
