@@ -98,6 +98,7 @@ native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vell
 node/                       generated tardis.node + Node/React/window tests
 packages/react/             @tardis/react reconciler + mount()
 bin/tardis.mjs              desktop runner: node app.mjs
+bench/desktop/              shared 1k-row React app + Vite bundle + Electron host
 examples/native-react/      first React desktop example
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
@@ -112,11 +113,12 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 (llvmpipe), above the 60 MB gate — measure it on a real GPU before claiming it.
 The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
 full React update**, and **131.9 MB RSS**; see
-[`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The desktop app baseline is
-**526 ms startup / 125.3 MB RSS**; see
-[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Scroll meets the gate; full
-updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
-with the Node host as designed.
+[`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The first desktop comparison is
+**365 ms / 119.4 MB RSS** for Tardis versus **761 ms / 622.0 MB RSS** for
+Electron on the same 1k-row React app; see
+[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Tauri is next. Scroll meets the
+gate; full updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate
+cannot be met with the Node host as designed.
 
 ## What is next
 
@@ -126,7 +128,8 @@ with the Node host as designed.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
 4. **M1**: images; 1k-row list at 60 fps.
-5. **M3 compatibility**, **M4 Electron/Tauri benchmark**.
+5. **M3 compatibility**; finish **M4** with Tauri and packaging (the Electron
+   comparison already lands at 365 ms vs 761 ms).
 6. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.
 

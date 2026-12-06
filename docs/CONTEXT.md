@@ -163,10 +163,12 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 0.01 s / 19.5 MB. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
-React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). The desktop app
-baseline is **526 ms startup / 125.3 MB RSS** (`docs/BENCH-DESKTOP.md`). Scroll
-meets the 60 fps gate; full updates and RSS do not yet. **Node alone is 51 MB**,
-so the 60 MB gate is impossible with the Node host; this needs a product decision.
+React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). First desktop
+comparison on the same 1k-row React app: Tardis **365 ms / 119.4 MB RSS**
+(86.3 MB PSS) versus Electron **761 ms / 622.0 MB RSS** (297.7 MB PSS); see
+`docs/BENCH-DESKTOP.md`. Tauri is not measured yet. Scroll meets the 60 fps
+gate; full updates and RSS do not yet. **Node alone is 51 MB**, so the 60 MB
+gate is impossible with the Node host; this needs a product decision.
 
 Headless window proof (Wayland session needs Xvfb + forced X11):
 
@@ -217,7 +219,8 @@ app; `--dev` serves TSX through Vite and re-renders on change. It mounts in
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
-cold start, installer size, losses included. Not started.
+cold start, installer size, losses included. The Electron comparison is done
+(365 ms vs 761 ms, 119.4 MB vs 622.0 MB RSS); Tauri and packaging remain.
 
 **Stop rule:** if M1 misses 60 fps on the 1k list or RSS exceeds 60 MB, drop the
 HTML/CSS claim for v1.
