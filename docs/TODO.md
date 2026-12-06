@@ -82,9 +82,9 @@ After the benchmark, build a library of real apps on the runtime, not toy
 fixtures:
 
 - Dashboard example done (`examples/dashboard`, capture committed).
-- A **VS Code-like editor** using the existing web/React editor UI, replacing
-  only the Electron shell with Tardis. Preserve the renderer/editor code and
-  measure startup, RSS, installer size and typing latency against Electron.
+- **VS Code-like editor**: shell done at `examples/editor` (file tree, tabs,
+  syntax colors, minimap, textarea edit mode). Remaining: real file IO, IME and
+  selection, then typing-latency measurements against Electron.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - A **landing page** and a **docs website** built with Tardis itself, not as
   static HTML, so the public surface dogfoods the runtime.

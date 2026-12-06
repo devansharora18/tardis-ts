@@ -91,7 +91,7 @@ rect API; pixel tests cover those.
 ### Key invariants
 
 - **Bundled fonts only.** `CollectionOptions { system_fonts: false }`, register
-  Liberation Sans regular/bold, map `sans-serif` to that family.
+  Liberation Sans + Mono regular/bold, map `sans-serif` and `monospace`.
 - **Taffy 0.16.0 is pinned exactly** in `blitz-spike`. Taffy 0.16.1 added
   `float`/`clear` behind `float_layout`, which `stylo_taffy 0.3-beta` does not
   initialise; enabling default features breaks the build.
@@ -113,7 +113,7 @@ packages/react/              @tardis/react reconciler + mount()
 bin/tardis.mjs               desktop runner: node app.tsx, --dev via Vite
 examples/native-react/       first React desktop example (mjs + tsx)
 native/crates/dom-spike/     hand-built reference + original comparator
-native/assets/               bundled Liberation Sans regular/bold
+native/assets/               bundled Liberation Sans + Mono regular/bold
 fixtures/css/                8 real acceptance fixtures + interactive form
 scripts/e2e/css-fixtures.mjs Chrome oracle (PNG + report.json)
 scripts/e2e/spike-fixtures.mjs reference spike vs Chrome facts (8/8)
@@ -247,6 +247,9 @@ HTML/CSS claim for v1.
   (10.2 MB) that run with Node.
 - M5 started: `examples/dashboard` renders a dark sidebar, grid cards, a
   filterable table, pills and an activity feed; capture in `docs/screenshots/`.
+- M5 editor shell: `examples/editor` has a file tree, tabs, syntax-colored code,
+  a minimap, terminal prompt and status bar; EDIT swaps in a real textarea.
+  Selection/IME, file IO and a benchmark remain.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.

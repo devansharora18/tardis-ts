@@ -74,12 +74,14 @@ fixture facts and next work.
 - Cold artifact test — done — app files evicted; true cold boot still blocked.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
+- M5 editor shell — done — `examples/editor` with file tree, tabs, syntax
+  colors, minimap and textarea edit mode; capture in `docs/screenshots/editor.png`.
 
 ## Next three steps
 
-1. System package (`.deb`/RPM), publish the scaffold, and run a true cold boot.
-2. IME/selection and the 1k performance/RSS decision.
-3. A second, heavier benchmark app and a GPU-host run.
+1. IME/selection, then wire the editor to real files and measure typing latency.
+2. System package (`.deb`/RPM), publish the scaffold, true cold boot.
+3. The 1k performance/RSS decision and a GPU-host run.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.
