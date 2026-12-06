@@ -26,12 +26,13 @@ export interface RenderHandle {
   root: SceneNode
 }
 
-export function render(factory: () => unknown): RenderHandle {
+export function render(input: (() => unknown) | unknown): RenderHandle {
   installEventHook()
   let disposeRoot: (() => void) | null = null
   createRoot((dispose) => {
     disposeRoot = dispose
-    mountAttached(rootNode, factory())
+    const value = typeof input === 'function' ? (input as () => unknown)() : input
+    mountAttached(rootNode, value)
   })
   flushNow()
   return {

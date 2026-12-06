@@ -13,7 +13,7 @@ import {
   setImage,
   setText,
 } from './tree'
-import { isDynamic, isPrimitive, mountChildren } from './mount'
+import { isDynamic, isPrimitive, mountChildren, resolveReactive } from './mount'
 import type {
   DynamicValue,
   EventHandler,
@@ -283,7 +283,7 @@ function bindText(node: SceneNode, children: readonly unknown[]): void {
     let text = ''
     for (const child of children) {
       if (isDynamic(child)) {
-        const value = child.fn()
+        const value = resolveReactive(child.fn())
         if (isPrimitive(value)) text += String(value)
       } else if (isPrimitive(child)) {
         text += String(child)
@@ -299,7 +299,11 @@ function bindStyle(
   defaults: Style
 ): void {
   const apply = (value: unknown): void => {
-    const user = value && typeof value === 'object' ? (value as Style) : {}
+    const object = value && typeof value === 'object' ? (value as Style) : {}
+    const user: Style = {}
+    for (const [key, entry] of Object.entries(object)) {
+      ;(user as Record<string, unknown>)[key] = resolveReactive(entry)
+    }
     replaceStyle(node, { ...defaults, ...user })
   }
   if (typeof styleValue === 'function') {
@@ -313,7 +317,7 @@ function bindImage(node: SceneNode, props: Record<string, unknown>): void {
   const src = props['src']
   const fit = typeof props['fit'] === 'string' ? props['fit'] : 'cover'
   if (typeof src === 'function') {
-    createEffect(() => setImage(node, String((src as () => unknown)() ?? ''), fit))
+    createEffect(() => setImage(node, String(resolveReactive(src) ?? ''), fit))
   } else if (typeof src === 'string') {
     setImage(node, src, fit)
   }
@@ -343,7 +347,7 @@ function applyA11y(node: SceneNode, props: Record<string, unknown>): void {
   for (const [name, value] of Object.entries(props)) {
     if (!isA11yKey(name)) continue
     if (typeof value === 'function') {
-      createEffect(() => setA11y(node, name, (value as () => unknown)() as A11yValue))
+      createEffect(() => setA11y(node, name, resolveReactive(value) as A11yValue))
     } else {
       setA11y(node, name, value as A11yValue)
     }

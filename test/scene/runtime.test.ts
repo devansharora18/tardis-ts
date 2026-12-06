@@ -8,7 +8,9 @@ import {
   dispatchEvent,
   flushNow,
   createSignal,
+  dynamic,
   jsx,
+  useState,
   type HostOp,
   type Patch,
   type RenderHandle,
@@ -261,4 +263,16 @@ describe('scene runtime', () => {
     setN(2)
     expect(n()).toBe(2)
   })
+
+  it('binds useState reads in JSX', () => {
+    const [count, setCount] = useState(0)
+    handle = render(() =>
+      jsx('h1', {}, 'Count: ', dynamic(() => count))
+    )
+    expect(opsOf('text').at(-1)?.value).toBe('Count: 0')
+    setCount(1)
+    flushNow()
+    expect(opsOf('text').at(-1)?.value).toBe('Count: 1')
+  })
+
 })

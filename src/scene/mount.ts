@@ -35,6 +35,21 @@ export function isEmpty(value: unknown): boolean {
   return value === null || value === undefined || typeof value === 'boolean'
 }
 
+/**
+ * Unwrap a reactive getter (including a getter returning another getter).
+ * Used at binding time so `{count}` and `{props.title}` work like React reads
+ * while `count()` and `props.title()` still work.
+ */
+export function resolveReactive(value: unknown): unknown {
+  let current = value
+  let depth = 0
+  while (typeof current === 'function' && depth < 8) {
+    current = (current as () => unknown)()
+    depth += 1
+  }
+  return current
+}
+
 export function dynamicNode(value: DynamicValue): SceneNode {
   const node = createNode('fragment')
   node.pending = value
@@ -116,7 +131,7 @@ function reconcileDynamic(region: SceneNode, fn: () => unknown): void {
   const owner = createOwner()
   let value: unknown
   try {
-    value = runWithOwner(owner, fn)
+    value = resolveReactive(runWithOwner(owner, fn))
   } catch (err) {
     disposeOwner(owner)
     throw err
