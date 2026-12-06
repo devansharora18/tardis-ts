@@ -30,6 +30,7 @@ fn run() -> Result<(), String> {
             println!("{}", path.display());
             Ok(())
         }
+        "new" => new_project(&args),
         "pack" => pack(&args),
         "run" => {
             let path = build_project(&args)?;
@@ -50,6 +51,27 @@ fn run() -> Result<(), String> {
         }
         _ => usage(),
     }
+}
+
+fn new_project(args: &[String]) -> Result<(), String> {
+    let directory = Path::new(args.get(1).ok_or("new needs a directory")?);
+    if directory.exists() {
+        return Err(format!("{} already exists", directory.display()));
+    }
+    fs::create_dir_all(directory).map_err(|error| error.to_string())?;
+    fs::write(
+        directory.join("app.tsx"),
+        include_str!("../templates/app.tsx"),
+    )
+    .map_err(|error| error.to_string())?;
+    fs::write(
+        directory.join("README.md"),
+        include_str!("../templates/README.md"),
+    )
+    .map_err(|error| error.to_string())?;
+    println!("{}", directory.display());
+    println!("next: tardis run {}/app.tsx", directory.display());
+    Ok(())
 }
 
 fn pack(args: &[String]) -> Result<(), String> {
@@ -161,5 +183,5 @@ fn build_app(source: &Path, out: &Path) -> Result<PathBuf, String> {
 }
 
 fn usage() -> Result<(), String> {
-    Err("usage: tardis compile <app.tsx> --out <main.rs> | build <app.tsx> [--out <dir>] | run <app.tsx> [-- <args>] | pack <app.tsx> [--out <dir>] [--name <name>] [--no-tar]".into())
+    Err("usage: tardis new <dir> | compile <app.tsx> --out <main.rs> | build <app.tsx> [--out <dir>] | run <app.tsx> [-- <args>] | pack <app.tsx> [--out <dir>] [--name <name>] [--no-tar]".into())
 }

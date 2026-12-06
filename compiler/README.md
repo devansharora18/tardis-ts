@@ -4,6 +4,8 @@ Write React TSX; compile it to a native binary with **no Node and no JavaScript
 runtime**.
 
 ```sh
+tardis new my-app                 # after: cargo install --path compiler
+tardis run my-app/app.tsx
 cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
 cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
 cargo run --manifest-path compiler/Cargo.toml -- pack examples/compiled-tasks/app.tsx --out dist --name compiled-tasks
