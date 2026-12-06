@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/dom-spike", "crates/blitz-spike"]
+members = ["crates/dom-spike", "crates/blitz-spike", "crates/tardis-runtime"]
 resolver = "2"
 
 [profile.release]

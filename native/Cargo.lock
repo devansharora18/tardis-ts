@@ -4266,6 +4266,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tardis-runtime"
+version = "0.0.0"
+dependencies = [
+ "blitz-dom",
+ "blitz-spike",
+ "blitz-traits",
+ "keyboard-types",
+ "raw-window-handle",
+ "softbuffer",
+ "vello_cpu",
+ "winit 0.29.15",
+]
+
+[[package]]
 name = "tempfile"
 version = "3.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,549 @@
+//! Native runtime for compiled TSX apps. It owns a Blitz document, a small
+//! reactive state store and a VDOM-like element tree. There is no JavaScript
+//! engine in this path.
+
+use std::any::Any;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::fs;
+use std::rc::Rc;
+
+use blitz_dom::{ns, BaseDocument, LocalName, NodeId, QualName};
+use blitz_spike::{document, encode_png, paint_cpu};
+
+pub(crate) mod window;
+
+pub struct Context {
+    states: Vec<Box<dyn Any>>,
+    next: usize,
+    dirty: Rc<Cell<bool>>,
+}
+
+impl Default for Context {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Context {
+    pub fn new() -> Self {
+        Self {
+            states: Vec::new(),
+            next: 0,
+            dirty: Rc::new(Cell::new(false)),
+        }
+    }
+
+    pub fn begin_render(&mut self) {
+        self.next = 0;
+        self.dirty.set(false);
+    }
+
+    pub(crate) fn dirty(&self) -> bool {
+        self.dirty.get()
+    }
+
+    pub fn use_state<T: Clone + 'static>(&mut self, initial: T) -> Signal<T> {
+        let index = self.next;
+        self.next += 1;
+        if let Some(slot) = self.states.get(index) {
+            if let Some(signal) = slot.downcast_ref::<Signal<T>>() {
+                return signal.clone();
+            }
+            panic!("state type changed at slot {index}");
+        }
+        let signal = Signal::new(initial, self.dirty.clone());
+        self.states.push(Box::new(signal.clone()));
+        signal
+    }
+}
+
+pub struct Signal<T> {
+    value: Rc<RefCell<T>>,
+    dirty: Rc<Cell<bool>>,
+}
+
+impl<T> Clone for Signal<T> {
+    fn clone(&self) -> Self {
+        Self {
+            value: self.value.clone(),
+            dirty: self.dirty.clone(),
+        }
+    }
+}
+
+impl<T> Signal<T> {
+    fn new(value: T, dirty: Rc<Cell<bool>>) -> Self {
+        Self {
+            value: Rc::new(RefCell::new(value)),
+            dirty,
+        }
+    }
+
+    pub fn set(&self, value: T) {
+        *self.value.borrow_mut() = value;
+        self.dirty.set(true);
+    }
+}
+
+impl<T: Clone> Signal<T> {
+    pub fn get(&self) -> T {
+        self.value.borrow().clone()
+    }
+}
+
+#[derive(Clone)]
+pub enum Child {
+    Text(String),
+    Element(Element),
+}
+
+pub(crate) enum Handler {
+    Click(Rc<dyn Fn()>),
+    Input(Rc<dyn Fn(String)>),
+}
+
+#[derive(Clone)]
+pub struct Element {
+    pub(crate) tag: String,
+    pub(crate) attrs: Vec<(String, String)>,
+    pub(crate) style: Option<String>,
+    pub(crate) children: Vec<Child>,
+    pub(crate) on_click: Option<Rc<dyn Fn()>>,
+    pub(crate) on_input: Option<Rc<dyn Fn(String)>>,
+}
+
+impl Element {
+    pub fn new(tag: impl Into<String>) -> Self {
+        Self {
+            tag: tag.into(),
+            attrs: Vec::new(),
+            style: None,
+            children: Vec::new(),
+            on_click: None,
+            on_input: None,
+        }
+    }
+
+    pub fn style(mut self, style: impl Into<String>) -> Self {
+        self.style = Some(style.into());
+        self
+    }
+
+    pub fn attr(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+        self.attrs.push((name.into(), value.into()));
+        self
+    }
+
+    pub fn text(mut self, text: impl Into<String>) -> Self {
+        self.children.push(Child::Text(text.into()));
+        self
+    }
+
+    pub fn child(mut self, child: Element) -> Self {
+        self.children.push(Child::Element(child));
+        self
+    }
+
+    pub fn extend(mut self, children: impl IntoIterator<Item = Element>) -> Self {
+        self.children
+            .extend(children.into_iter().map(Child::Element));
+        self
+    }
+
+    pub fn on_click(mut self, handler: impl Fn() + 'static) -> Self {
+        self.on_click = Some(Rc::new(handler));
+        self
+    }
+
+    pub fn on_input(mut self, handler: impl Fn(String) + 'static) -> Self {
+        self.on_input = Some(Rc::new(handler));
+        self
+    }
+
+    fn same_visual(&self, other: &Element) -> bool {
+        if self.on_click.is_some()
+            || self.on_input.is_some()
+            || other.on_click.is_some()
+            || other.on_input.is_some()
+        {
+            return false;
+        }
+        self.tag == other.tag
+            && self.attrs == other.attrs
+            && self.style == other.style
+            && self.children.len() == other.children.len()
+            && self
+                .children
+                .iter()
+                .zip(&other.children)
+                .all(|(left, right)| match (left, right) {
+                    (Child::Text(left), Child::Text(right)) => left == right,
+                    (Child::Element(left), Child::Element(right)) => left.same_visual(right),
+                    _ => false,
+                })
+    }
+}
+
+pub(crate) fn body_node(doc: &BaseDocument) -> Option<NodeId> {
+    doc.tree()
+        .iter()
+        .find(|(_, node)| {
+            node.element_data().is_some_and(|element| {
+                let local: &str = element.name.local.as_ref();
+                local == "body"
+            })
+        })
+        .map(|(id, _)| id)
+}
+
+fn set_attr(doc: &mut BaseDocument, node: NodeId, name: &str, value: &str) {
+    let name = QualName::new(None, ns!(), LocalName::from(name));
+    doc.mutate().set_attribute(node, name, value);
+}
+
+fn create_node(
+    doc: &mut BaseDocument,
+    element: Element,
+    handlers: &mut HashMap<NodeId, Handler>,
+) -> NodeId {
+    let tag = element.tag;
+    let name = QualName::new(None, ns!(html), LocalName::from(tag.as_str()));
+    let node = doc.mutate().create_element(name, Vec::new());
+    if let Some(style) = element.style {
+        set_attr(doc, node, "style", &style);
+    }
+    for (name, value) in element.attrs {
+        set_attr(doc, node, &name, &value);
+    }
+    if let Some(handler) = element.on_click {
+        handlers.insert(node, Handler::Click(handler));
+    }
+    if let Some(handler) = element.on_input {
+        handlers.insert(node, Handler::Input(handler));
+    }
+    for child in element.children {
+        match child {
+            Child::Text(text) => {
+                let text_node = doc.mutate().create_text_node(&text);
+                doc.mutate().append_children(node, &[text_node]);
+            }
+            Child::Element(child) => {
+                let child_node = create_node(doc, child, handlers);
+                doc.mutate().append_children(node, &[child_node]);
+            }
+        }
+    }
+    node
+}
+
+pub(crate) fn render(
+    doc: &mut BaseDocument,
+    body: NodeId,
+    tree: Element,
+    handlers: &mut HashMap<NodeId, Handler>,
+) -> NodeId {
+    handlers.clear();
+    doc.mutate().remove_and_drop_all_children(body);
+    let root = create_node(doc, tree, handlers);
+    doc.mutate().append_children(body, &[root]);
+    root
+}
+
+fn create_child(
+    doc: &mut BaseDocument,
+    child: &Child,
+    handlers: &mut HashMap<NodeId, Handler>,
+) -> NodeId {
+    match child {
+        Child::Text(text) => doc.mutate().create_text_node(text),
+        Child::Element(element) => create_node(doc, element.clone(), handlers),
+    }
+}
+
+fn replace_child(
+    doc: &mut BaseDocument,
+    old: NodeId,
+    child: &Child,
+    handlers: &mut HashMap<NodeId, Handler>,
+) -> NodeId {
+    let Some(parent) = doc.get_node(old).and_then(|node| node.parent) else {
+        return old;
+    };
+    let next = doc.get_node(parent).and_then(|node| {
+        let index = node.children.iter().position(|id| *id == old)?;
+        node.children.get(index + 1).copied()
+    });
+    let new = create_child(doc, child, handlers);
+    if let Some(next) = next {
+        doc.mutate().insert_nodes_before(next, &[new]);
+    } else {
+        doc.mutate().append_children(parent, &[new]);
+    }
+    handlers.remove(&old);
+    doc.mutate().remove_node(old);
+    new
+}
+
+fn patch_element(
+    doc: &mut BaseDocument,
+    old: &Element,
+    new: &Element,
+    node: NodeId,
+    handlers: &mut HashMap<NodeId, Handler>,
+) {
+    for (name, _) in &old.attrs {
+        if !new.attrs.iter().any(|(candidate, _)| candidate == name) {
+            let name = QualName::new(None, ns!(), LocalName::from(name.as_str()));
+            doc.mutate().clear_attribute(node, name);
+        }
+    }
+    for (name, value) in &new.attrs {
+        let unchanged = old
+            .attrs
+            .iter()
+            .any(|(old_name, old_value)| old_name == name && old_value == value);
+        if !unchanged {
+            set_attr(doc, node, name, value);
+        }
+    }
+    if old.style != new.style {
+        match &new.style {
+            Some(style) => set_attr(doc, node, "style", style),
+            None => {
+                let name = QualName::new(None, ns!(), LocalName::from("style"));
+                doc.mutate().clear_attribute(node, name);
+            }
+        }
+    }
+
+    handlers.remove(&node);
+    if let Some(handler) = &new.on_click {
+        handlers.insert(node, Handler::Click(handler.clone()));
+    }
+    if let Some(handler) = &new.on_input {
+        handlers.insert(node, Handler::Input(handler.clone()));
+    }
+
+    let old_children = doc
+        .get_node(node)
+        .map(|node| node.children.clone())
+        .unwrap_or_default();
+    let common = old_children.len().min(new.children.len());
+    for index in 0..common {
+        match (&old.children[index], &new.children[index]) {
+            (Child::Text(old_text), Child::Text(text)) if old_text != text => {
+                doc.mutate().set_node_text(old_children[index], text);
+            }
+            (Child::Text(_), Child::Text(_)) => {}
+            (Child::Element(old_element), Child::Element(new_element))
+                if old_element.tag == new_element.tag && old_element.same_visual(new_element) => {}
+            (Child::Element(old_element), Child::Element(new_element))
+                if old_element.tag == new_element.tag =>
+            {
+                patch_element(doc, old_element, new_element, old_children[index], handlers);
+            }
+            _ => {
+                replace_child(doc, old_children[index], &new.children[index], handlers);
+            }
+        }
+    }
+    for index in common..old_children.len() {
+        handlers.remove(&old_children[index]);
+        doc.mutate().remove_node(old_children[index]);
+    }
+    for index in common..new.children.len() {
+        let child = create_child(doc, &new.children[index], handlers);
+        doc.mutate().append_children(node, &[child]);
+    }
+}
+
+pub(crate) fn patch_tree(
+    doc: &mut BaseDocument,
+    body: NodeId,
+    old: &Element,
+    new: &Element,
+    root: NodeId,
+    handlers: &mut HashMap<NodeId, Handler>,
+) -> NodeId {
+    if old.tag != new.tag {
+        let replacement = create_node(doc, new.clone(), handlers);
+        doc.mutate().append_children(body, &[replacement]);
+        handlers.remove(&root);
+        doc.mutate().remove_node(root);
+        return replacement;
+    }
+    patch_element(doc, old, new, root, handlers);
+    root
+}
+
+fn collect_text(doc: &BaseDocument, node: NodeId, output: &mut Vec<String>) {
+    let Some(current) = doc.get_node(node) else {
+        return;
+    };
+    if let Some(text) = current.text_data() {
+        output.push(text.content.clone());
+    }
+    for child in current.children.iter().copied() {
+        collect_text(doc, child, output);
+    }
+}
+
+fn text_of(doc: &BaseDocument, node: NodeId) -> String {
+    let mut output = Vec::new();
+    collect_text(doc, node, &mut output);
+    output.join(" ")
+}
+
+fn input_text(handlers: &HashMap<NodeId, Handler>, value: &str) -> bool {
+    for handler in handlers.values() {
+        if let Handler::Input(callback) = handler {
+            callback(value.to_string());
+            return true;
+        }
+    }
+    false
+}
+
+fn click_text(doc: &BaseDocument, handlers: &HashMap<NodeId, Handler>, needle: &str) -> bool {
+    for (node, handler) in handlers {
+        if let Handler::Click(callback) = handler {
+            if text_of(doc, *node).contains(needle) {
+                callback();
+                return true;
+            }
+        }
+    }
+    false
+}
+
+struct Options {
+    dump_text: bool,
+    click_text: Option<String>,
+    input_text: Option<String>,
+    screenshot: Option<String>,
+    window: bool,
+    width: u32,
+    height: u32,
+}
+
+fn options() -> Options {
+    let mut parsed = Options {
+        dump_text: false,
+        click_text: None,
+        input_text: None,
+        screenshot: None,
+        window: true,
+        width: 1280,
+        height: 800,
+    };
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut index = 0;
+    while index < args.len() {
+        match args[index].as_str() {
+            "--dump-text" => parsed.dump_text = true,
+            "--click-text" => {
+                index += 1;
+                parsed.click_text = args.get(index).cloned();
+            }
+            "--input-text" => {
+                index += 1;
+                parsed.input_text = args.get(index).cloned();
+            }
+            "--screenshot" => {
+                index += 1;
+                parsed.screenshot = args.get(index).cloned();
+            }
+            "--width" => {
+                index += 1;
+                parsed.width = args
+                    .get(index)
+                    .and_then(|value| value.parse().ok())
+                    .unwrap_or(1280);
+            }
+            "--height" => {
+                index += 1;
+                parsed.height = args
+                    .get(index)
+                    .and_then(|value| value.parse().ok())
+                    .unwrap_or(800);
+            }
+            "--window" => parsed.window = true,
+            _ => {}
+        }
+        index += 1;
+    }
+    if parsed.dump_text
+        || parsed.screenshot.is_some()
+        || parsed.click_text.is_some()
+        || parsed.input_text.is_some()
+    {
+        parsed.window = false;
+    }
+    parsed
+}
+
+pub fn run(app: fn(&mut Context) -> Element) {
+    let options = options();
+    if options.window {
+        window::open(app, options.width, options.height);
+        return;
+    }
+    let mut doc = document(
+        "<style>html,body{margin:0;background:#ffffff}</style>",
+        options.width,
+        options.height,
+    );
+    let body = body_node(&doc).expect("document body");
+    let mut context = Context::new();
+    let mut handlers = HashMap::new();
+
+    context.begin_render();
+    let tree = app(&mut context);
+    render(&mut doc, body, tree, &mut handlers);
+
+    if let Some(needle) = &options.click_text {
+        if click_text(&doc, &handlers, needle) && context.dirty.get() {
+            context.begin_render();
+            let tree = app(&mut context);
+            render(&mut doc, body, tree, &mut handlers);
+        }
+    }
+    if let Some(value) = &options.input_text {
+        if input_text(&handlers, value) && context.dirty.get() {
+            context.begin_render();
+            let tree = app(&mut context);
+            render(&mut doc, body, tree, &mut handlers);
+        }
+    }
+
+    if options.dump_text || options.screenshot.is_none() {
+        println!("{}", text_of(&doc, body));
+    }
+
+    if let Some(path) = options.screenshot {
+        doc.resolve(0.0);
+        let pixmap = paint_cpu(&mut doc, options.width as u16, options.height as u16);
+        let png = encode_png(&pixmap).expect("png");
+        fs::write(path, png).expect("write screenshot");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn state_slots_persist_and_mark_dirty() {
+        let mut context = Context::new();
+        context.begin_render();
+        let signal = context.use_state(1i64);
+        signal.set(2);
+        assert!(context.dirty());
+
+        context.begin_render();
+        let same = context.use_state(99i64);
+        assert_eq!(same.get(), 2);
+        assert!(!context.dirty());
+    }
+}
