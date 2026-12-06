@@ -51,8 +51,8 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 - Components, props and `children` are inlined. Component `useState` works for
   static instances, but not inside lists or conditionals.
 - `useEffect` works with dependency arrays and setter bodies in App and
-  components. Derived `const` locals are typed, rendered and capturable by
-  handlers.
+  components. Derived `const` locals in App and component bodies are typed, scoped,
+  rendered and capturable by handlers.
 - No `useMemo`, context, refs, Suspense or portals.
 - Lists work through `Array.from`, literal `.map` and state `.map` with
   `(item, index)`. `.length`, `[...items, value]`, `.filter` and `.slice` work. Object arrays support field access, nested

@@ -69,7 +69,7 @@ session.
   typing. It is **not** full React compatibility: components and children are inlined,
   component `useState` and `useEffect` work for static instances,
   conditional elements, string/object-array `.map` with index, spread/length/slice/filter, nested object
-  fields and derived locals work,
+  fields, derived locals and component-scoped locals work,
   other hooks and npm are out.
 - The compiled tarball is **9.5 MB** versus the runtime React tarball's 10.9 MB,
   and neither needs Electron's 275 MB browser runtime.
