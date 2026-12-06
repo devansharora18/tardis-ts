@@ -382,6 +382,11 @@ export function watchEffect(fn: () => void | (() => void)): () => void {
   return effect(fn)
 }
 
+/** Mark a callable getter as a signal so host bindings can recognise it. */
+export function markSignal<T extends object>(value: T): T {
+  return brand(value)
+}
+
 export function isSignal(v: unknown): boolean {
   if (v === null) return false
   if (typeof v !== 'object' && typeof v !== 'function') return false

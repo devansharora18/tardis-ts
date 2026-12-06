@@ -56,6 +56,14 @@ export {
 } from './render'
 export { flushNow } from './tree'
 export {
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+  useRef,
+} from './hooks'
+export type { StateGetter, StateValue } from './hooks'
+export {
   createSignal,
   createMemo,
   createEffect,
@@ -70,6 +78,7 @@ export {
   effect,
   watch,
   isSignal,
+  markSignal,
 } from './signals'
 export type {
   SceneNode,
