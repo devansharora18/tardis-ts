@@ -6,9 +6,9 @@
 with React planned on top and **no webview**. Target stack: html5ever → Stylo →
 Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milestone
 **M0 is complete on the Vello CPU path**, the GPU headless path works, the
-napi-rs host plus `@tardis/react` run in a native `NativeWindow` with click
-state, and a native Blitz shell window handles real HTML input. The TSX framework
-is frozen in `archive/`.
+napi-rs host plus `@tardis/react` run in a native `NativeWindow` with controlled
+input, and `bin/tardis.mjs` opens a React app. The TSX framework is frozen in
+`archive/`.
 
 ## 2. ARCHITECTURE
 
@@ -106,8 +106,10 @@ rect API; pixel tests cover those.
 native/crates/blitz-spike/   primary M0 + napi host
   src/lib.rs                 shared renderer + renderHtml/renderHtmlGpu
   src/main.rs                fixture CLI, windows, tests
-node/                        generated tardis.node + Node/React tests
-packages/react/              @tardis/react reconciler over NativeDocument
+node/                        generated tardis.node + Node/React/window tests
+packages/react/              @tardis/react reconciler + mount()
+bin/tardis.mjs               desktop runner: node app.mjs
+examples/native-react/       first React desktop example
 native/crates/dom-spike/     hand-built reference + original comparator
 native/assets/               bundled Liberation Sans regular/bold
 fixtures/css/                8 real acceptance fixtures + interactive form
@@ -136,6 +138,11 @@ cd native && cargo run -q -p blitz-spike -- --window grid-basic
 
 # native interactive HTML (real pointer/keyboard/focus via Blitz shell)
 cd native && cargo run -q -p blitz-spike -- --interactive interactive
+
+# desktop runner (Linux, needs DISPLAY)
+node bin/tardis.mjs examples/native-react/app.mjs
+# screenshot without a long-lived window:
+node bin/tardis.mjs examples/native-react/app.mjs --screenshot /tmp/app.png --frames 5
 
 # reference: hand-written pipeline, 8/8 Chrome comparator
 cd native && cargo run -q -p dom-spike -- all
@@ -201,8 +208,9 @@ state and a controlled `<input>` accepts typed text, caret and input events.
 Remaining: IME, selection, images, 1k performance. **Risk:** 1k-row scroll is
 8.21 ms (pass), but a full React update is 47.03 ms and RSS is 131.9 MB (fail
 the 60 MB gate).
-**M2 — app shell.** `create-tardis-desktop`, Vite dev loop,
-packaging. Not started. The napi host itself is already in place.
+**M2 — app shell.** The first runner is `bin/tardis.mjs` (`npm run desktop`);
+it imports a `.mjs` React app, mounts it in `NativeWindow`, polls events and can
+capture a smoke PNG. Remaining: Vite dev loop, `create-tardis-desktop`, packaging.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
@@ -215,7 +223,9 @@ HTML/CSS claim for v1.
 
 ### done
 - Native React window: `NativeWindow` with a winit thread, Node DOM commands,
-  polled click events and `renderPng` capture; 1 window test.
+  polled click/input events and `renderPng` capture; 1 window test.
+- Desktop runner: `bin/tardis.mjs` imports a React `.mjs`, mounts it with
+  `mount()`, polls events, and supports `--screenshot`/`--frames`; 1 smoke test.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
@@ -230,9 +240,11 @@ HTML/CSS claim for v1.
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
   Decide the revised RSS gate (Node alone is 51 MB).
-- **M2**: `create-tardis-desktop`, Vite loop, packaging.
+- **M2**: the runner exists; add Vite dev loop, `create-tardis-desktop` and
+  packaging. Acceptance: `npx create-tardis-desktop` → dev window in < 60 s.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
 - **M4**: Electron/Tauri benchmark with honest numbers.
+- **M5**: examples, VS Code-like editor, landing/docs sites built with Tardis.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT
 

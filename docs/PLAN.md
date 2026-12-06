@@ -18,6 +18,7 @@
 10. Native React window: `NativeWindow` winit-thread bridge; React renders,
     clicks update state, controlled inputs accept typing, capture returns PNG;
     1 Node window test.
+11. Desktop runner: `bin/tardis.mjs` + `mount()`, smoke capture test.
 
 ## Next (ordered)
 

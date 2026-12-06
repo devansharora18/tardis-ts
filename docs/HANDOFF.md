@@ -20,6 +20,8 @@ fixture facts and next work.
 - `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
   React renders in a native window, clicks update state, a controlled input
   accepts typing, capture returns PNG.
+- `node --test node/test/desktop.test.mjs` (with DISPLAY): **1 passed** — the
+  `bin/tardis.mjs` runner opens the demo app and captures 1280×800.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
@@ -61,12 +63,13 @@ fixture facts and next work.
 - Native interactive window — done — `blitz-shell` + Vello CPU, real input.
 - Native React window — done — `NativeWindow` thread bridge, click-driven state,
   controlled input and capture; Linux-only.
+- Desktop runner — done — `bin/tardis.mjs`, `mount()`, screenshot smoke test.
 
 ## Next three steps
 
 1. IME and selection over `NativeWindow`.
-2. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
-3. 1k performance/RSS decision, then `create-tardis-desktop`.
+2. Vite dev loop + `create-tardis-desktop` packaging.
+3. Wire **Vello GPU window** on a host with DRI3; 1k performance/RSS decision.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.

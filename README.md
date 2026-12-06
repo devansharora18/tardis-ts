@@ -4,10 +4,10 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer complete; M1 interactivity works on Linux.** React runs in a
-native window, clicks update state, and a controlled `<input>` accepts typed
-text and caret movement. IME, selection, images, packaging and the benchmark are
-ahead. The old TSX framework is frozen in [`archive/`](archive/README.md).
+Status: **M0 renderer complete; M1 interactive, M2 runner started.** React runs in
+a native window with controlled input, and `npm run desktop` opens a React app
+from a `.mjs` file. IME/selection, Vite/packaging and the benchmark are ahead.
+The old TSX framework is frozen in [`archive/`](archive/README.md).
 
 ## What works now
 
@@ -55,6 +55,9 @@ cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --interactive i
 # React in a native window (Linux; needs DISPLAY)
 node --test node/test/window.test.mjs
 
+# Run the demo React app in a native window
+npm run desktop:demo
+
 # Run all renderer tests
 npm run test:render
 
@@ -89,8 +92,10 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ```
 native/crates/blitz-spike/  M0 full stack: Blitz DOM (Stylo/Taffy/Parley) + Vello
   src/lib.rs                shared renderer + napi addon entry points
-node/                       generated tardis.node + Node/React tests
-packages/react/             @tardis/react reconciler over NativeDocument
+node/                       generated tardis.node + Node/React/window tests
+packages/react/             @tardis/react reconciler + mount()
+bin/tardis.mjs              desktop runner: node app.mjs
+examples/native-react/      first React desktop example
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
 fixtures/css/               eight Chrome acceptance pages + interactive form
@@ -111,11 +116,13 @@ with the Node host as designed.
 ## What is next
 
 1. **IME and selection** over the native bridge.
-2. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
+2. **M2 shell**: Vite dev loop, `create-tardis-desktop`, packaging. The runner
+   (`bin/tardis.mjs`, `npm run desktop`) is the first shell slice.
+3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
-3. **M1**: images; 1k-row list at 60 fps; then M2 shell/packaging.
-4. **M3 compatibility**, **M4 Electron/Tauri benchmark**.
-5. **M5**: many examples, including a VS Code-like editor replacing Electron,
+4. **M1**: images; 1k-row list at 60 fps.
+5. **M3 compatibility**, **M4 Electron/Tauri benchmark**.
+6. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.
 
 Networking is required for new crates. The exact work and host commands are in
