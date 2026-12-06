@@ -1,3 +1,4 @@
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use oxc_allocator::Allocator;
@@ -41,33 +42,70 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
     }
     let function = app.ok_or("expected `export default function App()`")?;
     let body = function.body.as_ref().ok_or("App has no body")?;
-    let (states, setters) = parse_states(&body.statements)?;
+    let shared = Shared::default();
     let bindings = HashMap::new();
+    let empty_setters = HashMap::new();
     let stack = Vec::new();
+    let initial = Lower {
+        shared: &shared,
+        setters: &empty_setters,
+        functions: &functions,
+        bindings: &bindings,
+        stack: &stack,
+        in_list: false,
+        in_conditional: false,
+    };
+    let mut setters = HashMap::new();
+    parse_state_declarations(&body.statements, &initial, None, &mut setters)?;
     let lower = Lower {
-        states: &states,
+        shared: &shared,
         setters: &setters,
         functions: &functions,
         bindings: &bindings,
         stack: &stack,
+        in_list: false,
+        in_conditional: false,
     };
     let root = parse_return(&body.statements, &lower)?;
+    let states = shared.states.into_inner();
     Ok(AppModel { states, root })
 }
 
+#[derive(Default)]
+struct Shared {
+    states: RefCell<Vec<StateModel>>,
+    instances: Cell<usize>,
+}
+
 struct Lower<'a, 'b> {
-    states: &'b [StateModel],
+    shared: &'b Shared,
     setters: &'b HashMap<String, String>,
     functions: &'b HashMap<String, &'a Function<'a>>,
     bindings: &'b HashMap<String, Expr>,
     stack: &'b [String],
+    in_list: bool,
+    in_conditional: bool,
 }
 
-fn parse_states(
+fn with_flags<'a, 'b>(lower: &Lower<'a, 'b>, in_list: bool, in_conditional: bool) -> Lower<'a, 'b> {
+    Lower {
+        shared: lower.shared,
+        setters: lower.setters,
+        functions: lower.functions,
+        bindings: lower.bindings,
+        stack: lower.stack,
+        in_list,
+        in_conditional,
+    }
+}
+
+fn parse_state_declarations(
     statements: &[Statement],
-) -> Result<(Vec<StateModel>, HashMap<String, String>), String> {
-    let mut states = Vec::new();
-    let mut setters = HashMap::new();
+    lower: &Lower,
+    prefix: Option<&str>,
+    setters: &mut HashMap<String, String>,
+) -> Result<Vec<(String, String)>, String> {
+    let mut added = Vec::new();
     for statement in statements {
         let Statement::VariableDeclaration(declaration) = statement else {
             continue;
@@ -94,17 +132,22 @@ fn parse_states(
                 .arguments
                 .first()
                 .ok_or("useState needs an initial value")?;
-            let initial = lower_argument(initial)?;
+            let initial = lower_expression(value_expression(initial)?, lower, None)?;
             let value_type = value_type_of(&initial);
-            states.push(StateModel {
-                name: value_name.clone(),
+            let signal = match prefix {
+                Some(prefix) => format!("{prefix}_{value_name}"),
+                None => value_name.clone(),
+            };
+            lower.shared.states.borrow_mut().push(StateModel {
+                name: signal.clone(),
                 value_type,
                 initial,
             });
-            setters.insert(setter_name, value_name);
+            setters.insert(setter_name, signal.clone());
+            added.push((value_name, signal));
         }
     }
-    Ok((states, setters))
+    Ok(added)
 }
 
 fn binding_name(pattern: Option<&BindingPattern>) -> Result<String, String> {
@@ -234,11 +277,6 @@ fn expand_component(
         .body
         .as_ref()
         .ok_or_else(|| format!("<{name}> has no body"))?;
-    if contains_state_call(&body.statements) {
-        return Err(format!(
-            "<{name}> uses useState; stateful components are not supported yet"
-        ));
-    }
     let mut props = HashMap::new();
     for item in &element.opening_element.attributes {
         let JSXAttributeItem::Attribute(attribute) = item else {
@@ -287,14 +325,57 @@ fn expand_component(
 
     let mut stack = lower.stack.to_vec();
     stack.push(name.to_string());
-    let nested = Lower {
-        states: lower.states,
-        setters: lower.setters,
-        functions: lower.functions,
-        bindings: &bindings,
-        stack: &stack,
-    };
-    parse_return(&body.statements, &nested)
+    if contains_state_call(&body.statements) {
+        if lower.in_list || lower.in_conditional {
+            return Err(format!(
+                "<{name}> uses useState and cannot be rendered inside a list or conditional yet"
+            ));
+        }
+        let instance = lower.shared.instances.get();
+        lower.shared.instances.set(instance + 1);
+        let prefix = format!("{}{instance}", name.to_ascii_lowercase());
+        let prop_lower = Lower {
+            shared: lower.shared,
+            setters: lower.setters,
+            functions: lower.functions,
+            bindings: &bindings,
+            stack: &stack,
+            in_list: false,
+            in_conditional: false,
+        };
+        let mut component_setters = lower.setters.clone();
+        let added = parse_state_declarations(
+            &body.statements,
+            &prop_lower,
+            Some(&prefix),
+            &mut component_setters,
+        )?;
+        let mut component_bindings = bindings;
+        for (raw, signal) in added {
+            component_bindings.insert(raw, Expr::State(signal));
+        }
+        let nested = Lower {
+            shared: lower.shared,
+            setters: &component_setters,
+            functions: lower.functions,
+            bindings: &component_bindings,
+            stack: &stack,
+            in_list: false,
+            in_conditional: false,
+        };
+        parse_return(&body.statements, &nested)
+    } else {
+        let nested = Lower {
+            shared: lower.shared,
+            setters: lower.setters,
+            functions: lower.functions,
+            bindings: &bindings,
+            stack: &stack,
+            in_list: false,
+            in_conditional: false,
+        };
+        parse_return(&body.statements, &nested)
+    }
 }
 
 fn contains_state_call(statements: &[Statement]) -> bool {
@@ -376,7 +457,7 @@ fn lower_array_from(
     Ok(Some((
         count,
         index.name.to_string(),
-        lower_element(element, lower)?,
+        lower_element(element, &with_flags(lower, true, false))?,
     )))
 }
 
@@ -542,20 +623,6 @@ fn value_expression<'a>(argument: &'a Argument<'a>) -> Result<&'a Expression<'a>
     }
 }
 
-fn lower_argument(argument: &Argument) -> Result<Expr, String> {
-    lower_expression(
-        value_expression(argument)?,
-        &Lower {
-            states: &[],
-            setters: &HashMap::new(),
-            functions: &HashMap::new(),
-            bindings: &HashMap::new(),
-            stack: &[],
-        },
-        None,
-    )
-}
-
 fn arrow_body<'a>(arrow: &'a ArrowFunctionExpression<'a>) -> Result<&'a Expression<'a>, String> {
     if let Some(Statement::ExpressionStatement(statement)) = arrow.body.statements.first() {
         return Ok(&statement.expression);
@@ -612,7 +679,9 @@ fn lower_expression(
                 }
             }
             if lower
+                .shared
                 .states
+                .borrow()
                 .iter()
                 .any(|state| state.name == identifier.name.as_str())
             {

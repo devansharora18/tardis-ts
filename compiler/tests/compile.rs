@@ -49,3 +49,13 @@ fn conditional_jsx_generates_child_if() {
     assert!(rust.contains("child_if("));
     assert!(rust.contains("child_if_else("));
 }
+
+#[test]
+fn stateful_components_get_unique_state_slots() {
+    let source = include_str!("../fixtures/stateful-components.tsx");
+    let app = parse::compile(source).expect("parse stateful components");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("counter0_count"));
+    assert!(rust.contains("counter1_count"));
+    assert!(rust.contains("use_state(0i64)"));
+}

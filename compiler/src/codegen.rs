@@ -188,7 +188,7 @@ fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> S
     let mut value = expr_rust(&handler.value, states, Some(""));
     if matches!(
         handler.value,
-        Expr::Binary { .. } | Expr::Conditional { .. }
+        Expr::Binary { .. } | Expr::Conditional { .. } | Expr::Not(_) | Expr::Neg(_)
     ) && value.starts_with('(')
         && value.ends_with(')')
     {
