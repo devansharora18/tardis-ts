@@ -29,17 +29,6 @@ pub struct RenderOptions {
     pub background: Color,
 }
 
-struct ResolvedText {
-    size: f32,
-    line_height: f32,
-    weight: u16,
-    family: Option<String>,
-    color: Color,
-    align: TextAlign,
-    overflow: TextOverflow,
-    white_space: WhiteSpace,
-}
-
 #[derive(Debug, Clone, Copy)]
 struct Clip {
     x0: f32,
@@ -392,7 +381,7 @@ fn draw_text(
     if content.is_empty() || rect.width <= 0.0 || rect.height <= 0.0 || !clip.intersects(rect) {
         return;
     }
-    let style = resolve_text_style(scene, node_id);
+    let style = scene.resolved_text(node_id);
     let color = style.color.with_opacity(opacity);
     if let Some(background) = scene
         .nodes
@@ -465,52 +454,6 @@ fn draw_text(
             }
         }
     }
-}
-
-fn resolve_text_style(scene: &Scene, node_id: u32) -> ResolvedText {
-    let mut chain = Vec::new();
-    let mut current = Some(node_id);
-    while let Some(id) = current {
-        chain.push(id);
-        current = scene.nodes.get(&id).and_then(|node| node.parent);
-    }
-    chain.reverse();
-
-    let mut style = ResolvedText {
-        size: 16.0,
-        line_height: 16.0 * 1.4,
-        weight: 400,
-        family: None,
-        color: Color::rgb(0xed, 0xed, 0xed),
-        align: TextAlign::Left,
-        overflow: TextOverflow::Clip,
-        white_space: WhiteSpace::Normal,
-    };
-    for id in chain {
-        let Some(node) = scene.nodes.get(&id) else {
-            continue;
-        };
-        if let Some(size) = node.style.font_size {
-            style.size = size;
-            style.line_height = node.style.line_height.unwrap_or(size * 1.4);
-        }
-        if let Some(line_height) = node.style.line_height {
-            style.line_height = line_height;
-        }
-        if let Some(weight) = node.style.font_weight {
-            style.weight = weight;
-        }
-        if let Some(family) = &node.style.font_family {
-            style.family = Some(family.clone());
-        }
-        if let Some(color) = node.style.color {
-            style.color = color;
-        }
-        style.overflow = node.style.text_overflow;
-        style.white_space = node.style.white_space;
-        style.align = node.style.text_align;
-    }
-    style
 }
 
 fn draw_glyph(pixmap: &mut Pixmap, image: &SwashImage, x: i32, y: i32, color: Color, clip: Clip) {

@@ -188,8 +188,9 @@ impl LayoutEngine {
                         AvailableSpace::Definite(value) => Some(value),
                         _ => None,
                     });
+                    let resolved = scene.resolved_text(scene_id);
                     let (measured_width, measured_height) =
-                        text.measure(&node.text, &node.style, max_width);
+                        text.measure(&node.text, &resolved, max_width);
                     Size {
                         width: known.width.unwrap_or(measured_width),
                         height: known.height.unwrap_or(measured_height),

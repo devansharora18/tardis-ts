@@ -82,6 +82,33 @@ fn fragments_are_transparent_to_layout() {
 }
 
 #[test]
+fn text_measure_inherits_font_size_from_its_parent() {
+    let mut engine = Engine::new(500.0, 200.0);
+    apply(
+        &mut engine,
+        r##"[
+          {"op":"create","id":1,"kind":"view","parent":0,"index":0},
+          {"op":"style","id":1,"props":{"flexDirection":"row","gap":10,"fontSize":12}},
+          {"op":"create","id":2,"kind":"text","parent":1,"index":0},
+          {"op":"text","id":2,"value":"abcdefghijklmnopqrstuvwxyz"},
+          {"op":"create","id":3,"kind":"text","parent":1,"index":1},
+          {"op":"text","id":3,"value":"abcdefghijklmnopqrstuvwxyz"},
+          {"op":"style","id":3,"props":{"fontSize":12}}
+        ]"##,
+    );
+    let dump = engine.dump().unwrap();
+    let inherited = dump.nodes.iter().find(|node| node.id == 2).unwrap();
+    let explicit = dump.nodes.iter().find(|node| node.id == 3).unwrap();
+    assert!(
+        (inherited.width - explicit.width).abs() < 2.0,
+        "inherited {} vs explicit {}",
+        inherited.width,
+        explicit.width
+    );
+    assert!(inherited.width < 180.0, "measured at the default 16px");
+}
+
+#[test]
 fn fragments_do_not_block_hits_on_their_children() {
     let mut engine = Engine::new(300.0, 200.0);
     apply(

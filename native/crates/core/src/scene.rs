@@ -475,6 +475,21 @@ pub struct Scene {
     pub focused: Option<u32>,
 }
 
+/// Text properties after walking the ancestor chain. Layout measures and paint
+/// shapes from the same resolved values, so a caret placed after a span matches
+/// the glyphs drawn inside it.
+#[derive(Debug, Clone)]
+pub struct ResolvedText {
+    pub size: f32,
+    pub line_height: f32,
+    pub weight: u16,
+    pub family: Option<String>,
+    pub color: Color,
+    pub align: TextAlign,
+    pub overflow: TextOverflow,
+    pub white_space: WhiteSpace,
+}
+
 impl Default for Scene {
     fn default() -> Self {
         Self::new()
@@ -495,6 +510,52 @@ impl Scene {
 
     pub fn node(&self, id: u32) -> Option<&Node> {
         self.nodes.get(&id)
+    }
+
+    pub fn resolved_text(&self, id: u32) -> ResolvedText {
+        let mut chain = Vec::new();
+        let mut current = Some(id);
+        while let Some(id) = current {
+            chain.push(id);
+            current = self.nodes.get(&id).and_then(|node| node.parent);
+        }
+        chain.reverse();
+
+        let mut style = ResolvedText {
+            size: 16.0,
+            line_height: 16.0 * 1.4,
+            weight: 400,
+            family: None,
+            color: Color::rgb(0xed, 0xed, 0xed),
+            align: TextAlign::Left,
+            overflow: TextOverflow::Clip,
+            white_space: WhiteSpace::Normal,
+        };
+        for id in chain {
+            let Some(node) = self.nodes.get(&id) else {
+                continue;
+            };
+            if let Some(size) = node.style.font_size {
+                style.size = size;
+                style.line_height = node.style.line_height.unwrap_or(size * 1.4);
+            }
+            if let Some(line_height) = node.style.line_height {
+                style.line_height = line_height;
+            }
+            if let Some(weight) = node.style.font_weight {
+                style.weight = weight;
+            }
+            if let Some(family) = &node.style.font_family {
+                style.family = Some(family.clone());
+            }
+            if let Some(color) = node.style.color {
+                style.color = color;
+            }
+            style.overflow = node.style.text_overflow;
+            style.white_space = node.style.white_space;
+            style.align = node.style.text_align;
+        }
+        style
     }
 
     pub fn node_mut(&mut self, id: u32) -> Option<&mut Node> {

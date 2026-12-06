@@ -3,7 +3,7 @@
 
 use cosmic_text::{Attrs, Buffer, Family, FontSystem, Metrics, Shaping, SwashCache, Weight};
 
-use crate::scene::Style;
+use crate::scene::ResolvedText;
 
 const REGULAR: &[u8] = include_bytes!("../assets/LiberationSans-Regular.ttf");
 const BOLD: &[u8] = include_bytes!("../assets/LiberationSans-Bold.ttf");
@@ -35,11 +35,11 @@ impl TextEngine {
         }
     }
 
-    pub fn measure(&mut self, text: &str, style: &Style, max_width: Option<f32>) -> (f32, f32) {
-        let size = style.font_size.unwrap_or(16.0);
-        let line_height = style.line_height.unwrap_or(size * 1.4);
-        let weight = style.font_weight.unwrap_or(400);
-        let family = style.font_family.as_deref();
+    pub fn measure(&mut self, text: &str, style: &ResolvedText, max_width: Option<f32>) -> (f32, f32) {
+        let size = style.size;
+        let line_height = style.line_height;
+        let weight = style.weight;
+        let family = style.family.as_deref();
         let mut buffer = Buffer::new(&mut self.font_system, Metrics::new(size, line_height));
         let limit = match style.white_space {
             crate::scene::WhiteSpace::NoWrap => None,
