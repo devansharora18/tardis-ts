@@ -270,6 +270,9 @@ HTML/CSS claim for v1.
   local `file://` NetProvider, with filters and a lightbox.
 - Forms: input and textarea placeholders paint through a clipped Parley
   overlay while the editor is empty.
+- Compiled task app: `examples/compiled-tasks` exercises components, children,
+  effects, state arrays, `.map`, spread and conditional text; capture in
+  `docs/screenshots/compiled-tasks.png`.
 - Network images: `file://`, `data:` and HTTP(S) URLs load through one
   `NetProvider`; HTTP(S) runs on a worker thread and the winit shell requests a
   redraw when bytes arrive. HTTPS needs system OpenSSL 3.

@@ -46,6 +46,8 @@ cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.ts
 
 ![Compiled Tardis list](docs/screenshots/compiled-list.png)
 
+![Compiled tasks](docs/screenshots/compiled-tasks.png)
+
 On the 1k-row page it uses **43.2 MB RSS**, matches Dioxus Native on typing
 (4.51 ms) and produces a **23 MB** binary. In the latest run it also started
 faster than Dioxus Native (29.5 ms vs 48.2 ms ready). It is a subset — components, props and children, `useState`, `useEffect`, JSX,
@@ -231,6 +233,18 @@ A real image gallery using the new local `file://` provider. It renders eight
 npm run example:gallery
 ```
 
+### Compiled tasks
+
+![Compiled tasks](docs/screenshots/compiled-tasks.png)
+
+The same React authoring model, compiled to a **native binary with no Node
+runtime**: components, children, effects, state arrays, `.map`, spread and
+conditional text. This is the Track 3C compiler example.
+
+```sh
+npm run example:compiled
+```
+
 ## Repository map
 
 ```
@@ -257,6 +271,7 @@ examples/terminal/          simulated shell (tabs, spans, command state)
 examples/file-manager/      real folder tree, list/grid, details
 examples/chat/              conversations, messages, composer
 examples/gallery/           real screenshots, filters, lightbox
+examples/compiled-tasks/    React TSX compiled to a native task app
 docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans + Mono regular/bold

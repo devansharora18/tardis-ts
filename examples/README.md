@@ -11,5 +11,6 @@
 | `file-manager/` | `npm run example:files` | real fs tree, breadcrumbs, list/grid, selection, details |
 | `chat/` | `npm run example:chat` | conversations, unread state, message bubbles, composer |
 | `gallery/` | `npm run example:gallery` | real images, filters, grid, lightbox |
+| `compiled-tasks/` | `npm run example:compiled` | React TSX compiled to a native task app, no Node |
 
 Captures live in [`docs/screenshots/`](../docs/screenshots/).

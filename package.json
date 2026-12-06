@@ -46,7 +46,8 @@
     "compiler:test": "cargo test --manifest-path compiler/Cargo.toml",
     "compiler:build": "cargo build --release --manifest-path compiler/Cargo.toml",
     "compiler:counter": "cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx",
-    "bench:compiler": "node scripts/bench-compiler.mjs"
+    "bench:compiler": "node scripts/bench-compiler.mjs",
+    "example:compiled": "cargo run --manifest-path compiler/Cargo.toml -- run examples/compiled-tasks/app.tsx"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -37,6 +37,8 @@ The runtime is deliberately small:
 - 1k rows: `Array.from` compiles to a native list and renders.
 - Dynamic style expressions (for example striped row backgrounds) compile to
   `format!` style strings.
+- `examples/compiled-tasks` combines components, children, effects, state
+  arrays, `.map`, spread and conditional text in one compiled app.
 - Stateless components with props expand into the parent tree.
 - Conditional JSX (`&&`, ternary) adds/removes elements.
 
