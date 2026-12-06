@@ -18,7 +18,8 @@
 
 ## Next (ordered)
 
-1. **Connect React to the native event loop**.
+1. **Connect React to the native event loop**; see
+   [`REACT-BRIDGE.md`](REACT-BRIDGE.md) for the napi window-thread design.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at
