@@ -35,6 +35,8 @@ The runtime is deliberately small:
 - Controlled input: typing updates `value {text}`.
 - Typing: a controlled textarea updates its status line.
 - 1k rows: `Array.from` compiles to a native list and renders.
+- Stateless components with props expand into the parent tree.
+- Conditional JSX (`&&`, ternary) adds/removes elements.
 
 See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 

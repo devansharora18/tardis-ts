@@ -181,6 +181,7 @@ export const PAGES: Page[] = [
         rows: [
           ['Tardis (packaged)', '369 ms', '89 MB', '10.9 MB'],
           ['Tardis AppImage', '460 ms', '90 MB', '10.9 MB'],
+          ['Tardis compiled', '329 ms*', '37 MB', '23 MB'],
           ['Dioxus Native 0.8 alpha', '356 ms*', '40 MB', '23 MB'],
           ['Tauri 2.13', '516 ms', '213 MB', '11.1 MB'],
           ['Electron 45', '450 ms', '225 MB', '275 MB'],

@@ -55,6 +55,14 @@ measured 5.46 ms. Treat the range, not a single run, as the result. Dioxus is
 about **1.3–1.7× faster than the runtime React host** and within about 0.4–1 ms
 of Electron, with **2.9× less RSS**.
 
+## Compiled Tardis comparison
+
+`docs/BENCH-COMPILER.md` now has the compiled-TSX result on the same workload:
+**42.7 MB RSS**, **30.6 ms ready**, **329 ms capture*** and **4.48 ms typing**.
+That path removes Node and beats Dioxus Native on these desktop metrics while
+matching its typing range. The Dioxus result below remains the renderer-only
+control for the runtime React host.
+
 ## Size
 
 | Artifact | Size | External runtime |
