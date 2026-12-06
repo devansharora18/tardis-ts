@@ -191,3 +191,12 @@ fn nested_object_fields_compile() {
     assert!(rust.contains("user."));
     assert!(rust.contains(".filter("));
 }
+
+#[test]
+fn component_locals_compile_into_scoped_blocks() {
+    let source = include_str!("../fixtures/component-locals.tsx");
+    let app = parse::compile(source).expect("parse component locals");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("let status ="));
+    assert!(rust.contains("{ let status"));
+}

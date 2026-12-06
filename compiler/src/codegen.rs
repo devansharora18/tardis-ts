@@ -67,6 +67,26 @@ fn initial_rust(state: &StateModel) -> String {
 }
 
 fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
+    let body = element_body_rust(element, states);
+    if element.locals.is_empty() {
+        body
+    } else {
+        let lets = element
+            .locals
+            .iter()
+            .map(|local| {
+                format!(
+                    "let {} = {}; ",
+                    local.name,
+                    strip_parens(&local.expr, expr_rust(&local.expr, states, None))
+                )
+            })
+            .collect::<String>();
+        format!("{{ {lets}{body} }}")
+    }
+}
+
+fn element_body_rust(element: &ElementModel, states: &[StateModel]) -> String {
     let mut output = format!("Element::new({:?})", element.tag);
     if let Some(style) = &element.style {
         output.push_str(&format!(".style({})", style_rust(style, states)));

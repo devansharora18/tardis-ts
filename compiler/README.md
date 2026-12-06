@@ -29,8 +29,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
   native list; supports `(item, index)` and `.field` access, plus filtering.
 - `items.length`, `[...items, value]`, `items.filter(predicate)` and
   `items.slice(start, end)` updates.
-- Derived locals such as `const done = tasks.filter(...)`; local lists can be
-  mapped and used in handlers.
+- Derived locals such as `const done = tasks.filter(...)` in App and components;
+  local lists can be mapped and used in handlers.
 - `useEffect` with dependency arrays and setter-based bodies, in App and components.
 - JSX intrinsic elements and fragments.
 - Text interpolation, conditional and binary expressions.

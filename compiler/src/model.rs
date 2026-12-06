@@ -102,6 +102,7 @@ pub struct ElementModel {
     pub children: Vec<ChildModel>,
     pub click: Option<HandlerModel>,
     pub input: Option<HandlerModel>,
+    pub locals: Vec<LocalModel>,
 }
 
 #[derive(Clone, Debug)]

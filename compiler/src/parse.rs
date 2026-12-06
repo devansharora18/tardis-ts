@@ -59,7 +59,7 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
     };
     let mut setters = HashMap::new();
     parse_state_declarations(&body.statements, &initial, None, &mut setters)?;
-    let (locals, bindings) = parse_locals(&body.statements, &shared, &functions, &setters)?;
+    let (locals, bindings) = parse_locals_with(&body.statements, &initial, bindings.clone())?;
     let lower = Lower {
         shared: &shared,
         setters: &setters,
@@ -82,14 +82,12 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
     })
 }
 
-fn parse_locals(
+fn parse_locals_with(
     statements: &[Statement],
-    shared: &Shared,
-    functions: &HashMap<String, &Function>,
-    setters: &HashMap<String, String>,
+    lower: &Lower,
+    mut bindings: HashMap<String, Expr>,
 ) -> Result<(Vec<LocalModel>, HashMap<String, Expr>), String> {
     let mut locals = Vec::new();
-    let mut bindings = HashMap::new();
     for statement in statements {
         let Statement::VariableDeclaration(declaration) = statement else {
             continue;
@@ -105,18 +103,18 @@ fn parse_locals(
             let BindingPatternKind::BindingIdentifier(name) = &declarator.id.kind else {
                 continue;
             };
-            let lower = Lower {
-                shared,
-                setters,
-                functions,
+            let scoped = Lower {
+                shared: lower.shared,
+                setters: lower.setters,
+                functions: lower.functions,
                 bindings: &bindings,
-                stack: &[],
-                children: None,
-                in_list: false,
-                in_conditional: false,
+                stack: lower.stack,
+                children: lower.children,
+                in_list: lower.in_list,
+                in_conditional: lower.in_conditional,
             };
-            let expr = lower_expression(init, &lower, None)?;
-            let value_type = expr_type(&expr, &shared.states.borrow());
+            let expr = lower_expression(init, &scoped, None)?;
+            let value_type = expr_type(&expr, &lower.shared.states.borrow());
             locals.push(LocalModel {
                 name: name.name.to_string(),
                 value_type: value_type.clone(),
@@ -378,6 +376,7 @@ fn lower_element(element: &JSXElement, lower: &Lower) -> Result<ElementModel, St
         children,
         click,
         input,
+        locals: Vec::new(),
     })
 }
 
@@ -503,8 +502,26 @@ fn expand_component(
             in_list: false,
             in_conditional: false,
         };
+        let (locals, component_bindings) =
+            parse_locals_with(&body.statements, &nested, component_bindings.clone())?;
+        let nested = Lower {
+            shared: lower.shared,
+            setters: &component_setters,
+            functions: lower.functions,
+            bindings: &component_bindings,
+            stack: &stack,
+            children: if declares_children {
+                Some(&caller_children)
+            } else {
+                None
+            },
+            in_list: false,
+            in_conditional: false,
+        };
         parse_effects(&body.statements, &nested)?;
-        parse_return(&body.statements, &nested)
+        let mut root = parse_return(&body.statements, &nested)?;
+        root.locals = locals;
+        Ok(root)
     } else {
         if has_effect && (lower.in_list || lower.in_conditional) {
             return Err(format!(
@@ -525,8 +542,25 @@ fn expand_component(
             in_list: false,
             in_conditional: false,
         };
+        let (locals, bindings) = parse_locals_with(&body.statements, &nested, bindings.clone())?;
+        let nested = Lower {
+            shared: lower.shared,
+            setters: lower.setters,
+            functions: lower.functions,
+            bindings: &bindings,
+            stack: &stack,
+            children: if declares_children {
+                Some(&caller_children)
+            } else {
+                None
+            },
+            in_list: false,
+            in_conditional: false,
+        };
         parse_effects(&body.statements, &nested)?;
-        parse_return(&body.statements, &nested)
+        let mut root = parse_return(&body.statements, &nested)?;
+        root.locals = locals;
+        Ok(root)
     }
 }
 
