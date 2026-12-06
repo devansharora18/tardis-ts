@@ -103,7 +103,7 @@ native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans regular/bold
 fixtures/css/               eight Chrome acceptance pages + interactive form
 scripts/e2e/                Chrome oracle + reference comparator
-docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO, BENCH-RENDER
+docs/                       PIVOT, CONTEXT, HANDOFF, DECISIONS, TODO, BENCH-*
 archive/                    frozen TSX framework — graveyard, not built
 ```
 
@@ -112,7 +112,9 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 (llvmpipe), above the 60 MB gate — measure it on a real GPU before claiming it.
 The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
 full React update**, and **131.9 MB RSS**; see
-[`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). Scroll meets the gate; full
+[`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The desktop app baseline is
+**526 ms startup / 125.3 MB RSS**; see
+[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Scroll meets the gate; full
 updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
 with the Node host as designed.
 

@@ -44,8 +44,9 @@
 - Fixture parity: every rect within **0.5 px** of Chrome at 1280×800.
 - Full-stack fixture: **0.01 s / 31.2 MB**; reference: 19.5 MB (bundled fonts).
 - React 1k-row: **8.21 ms scroll (122 fps)**, 47.03 ms full update, 131.9 MB
-  RSS. Scroll passes 60 fps; full update and RSS do not yet. Node alone is
-  51 MB, so the 60 MB gate is impossible with the Node host.
+  RSS. Desktop app: **526 ms startup / 125.3 MB RSS** (`BENCH-DESKTOP.md`).
+  Scroll passes 60 fps; full update and RSS do not yet. Node alone is 51 MB, so
+  the 60 MB gate is impossible with the Node host.
 - M1 stop rule: **60 fps** on a 1k-row list and **RSS < 60 MB**, or the HTML/CSS
   claim leaves the v1 pitch.
 - One commit per logical change; `cargo test`, clippy, and

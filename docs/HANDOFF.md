@@ -32,9 +32,10 @@ fixture facts and next work.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
-  **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Scroll passes 60 fps; full update
-  and RSS fail the stop rule. Node alone is 51 MB, so the 60 MB gate cannot be
-  met with the Node host; this is an open product decision.
+  **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop app baseline: **526 ms
+  startup / 125.3 MB RSS** (`docs/BENCH-DESKTOP.md`). Scroll passes 60 fps; full
+  update and RSS fail the stop rule. Node alone is 51 MB, so the 60 MB gate
+  cannot be met with the Node host; this is an open product decision.
 - GPU headless render (`--gpu-image grid-basic`): **0.59 s / 136 MB** with
   llvmpipe; GPU window presentation needs DRI3 and is still host-only.
 

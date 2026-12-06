@@ -163,9 +163,10 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 0.01 s / 19.5 MB. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
-React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Scroll meets the
-60 fps gate; full updates and RSS do not yet. **Node alone is 51 MB**, so the
-60 MB gate is impossible with the Node host; this needs a product decision.
+React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). The desktop app
+baseline is **526 ms startup / 125.3 MB RSS** (`docs/BENCH-DESKTOP.md`). Scroll
+meets the 60 fps gate; full updates and RSS do not yet. **Node alone is 51 MB**,
+so the 60 MB gate is impossible with the Node host; this needs a product decision.
 
 Headless window proof (Wayland session needs Xvfb + forced X11):
 

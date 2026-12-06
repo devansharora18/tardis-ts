@@ -68,6 +68,8 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## M4 — benchmark
 
 - One identical app on Electron, Tauri and Tardis.
+- Tardis-side baseline: **526 ms startup / 125.3 MB RSS** for the 1k-row app
+  (`node scripts/bench-desktop.mjs`; `docs/BENCH-DESKTOP.md`).
 - Publish RSS, cold start, installer size and losses included.
 
 ## M5 — examples and sites
