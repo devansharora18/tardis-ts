@@ -86,7 +86,7 @@ describe('native end to end', () => {
     const dump = readDump(initialDump)
     const countNode = dump.nodes.find((node) => node.text === 'count = 0')
     expect(countNode).toBeDefined()
-    const buttonText = dump.nodes.find((node) => node.text === 'Increment')
+    const buttonText = dump.nodes.find((node) => node.text === 'increment')
     expect(buttonText).toBeDefined()
     const button = dump.nodes.find((node) => node.children.includes(buttonText!.id))
     expect(button).toBeDefined()

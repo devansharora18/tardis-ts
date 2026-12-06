@@ -123,7 +123,7 @@ describe('office and utility examples', () => {
   it('filters and toggles a useState todo list', async () => {
     const { dom, app } = await mount('examples/react-todo/app.tsx')
     expect(app.textContent).toContain('3 of 3')
-    click(dom, leaf(dom, 'Open'))
+    click(dom, leaf(dom, 'open'))
     expect(app.textContent).toContain('2 of 3')
     const boxes = app.querySelectorAll<HTMLElement>('[role="checkbox"]')
     click(dom, boxes[0]!)
@@ -132,7 +132,7 @@ describe('office and utility examples', () => {
 
   it('increments the useState counter', async () => {
     const { dom, app } = await mount('examples/native-counter/app.tsx')
-    click(dom, leaf(dom, '+'))
+    click(dom, leaf(dom, 'increment'))
     expect(app.textContent).toContain('count = 1')
   }, 120_000)
 

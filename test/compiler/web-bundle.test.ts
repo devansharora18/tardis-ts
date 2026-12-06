@@ -46,7 +46,7 @@ describe('web bundle', () => {
 
     const increment = Array.from(
       app.querySelectorAll<HTMLElement>('[data-tardis-ts]')
-    ).find((element) => element.textContent === 'Increment' && element.children.length === 0)
+    ).find((element) => element.textContent === 'increment' && element.children.length === 0)
     expect(increment).toBeDefined()
     increment!.dispatchEvent(
       new dom.window.MouseEvent('pointerdown', { bubbles: true })

@@ -1,12 +1,6 @@
 import '@devansharora18/tardis-ts/web'
-import {
-  Checkbox,
-  render,
-  TextField,
-  useMemo,
-  useState,
-} from '@devansharora18/tardis-ts/scene'
-import { accents, DesktopApp, office, Toolbar, ToolbarButton } from '../shared/office'
+import { render, TextField, useMemo, useState } from '@devansharora18/tardis-ts/scene'
+import { TermButton, TermCheck, TermFrame, TermLabel, TermPanel, TermRule, term } from '../shared/terminal'
 
 interface Todo {
   id: number
@@ -14,17 +8,18 @@ interface Todo {
   done: boolean
 }
 
-const ACCENT = accents.word
 const START: Todo[] = [
   { id: 1, text: 'Read the TSX guide', done: true },
   { id: 2, text: 'Build a hook-based app', done: false },
   { id: 3, text: 'Ship it to the web host', done: false },
 ]
 
+type Filter = 'all' | 'open' | 'done'
+
 function App() {
   const [todos, setTodos] = useState<Todo[]>(START)
   const [draft, setDraft] = useState('')
-  const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all')
+  const [filter, setFilter] = useState<Filter>('all')
 
   const visible = useMemo(() => {
     const current = todos()
@@ -32,6 +27,14 @@ function App() {
     if (filter() === 'done') return current.filter((todo) => todo.done)
     return current
   }, [todos, filter])
+
+  const done = useMemo(() => todos().filter((todo) => todo.done).length, [todos])
+  const total = useMemo(() => todos().length, [todos])
+  const next = useMemo(() => todos().find((todo) => !todo.done)?.text ?? 'all clear', [todos])
+  const percent = useMemo(
+    () => (total() === 0 ? 0 : Math.round((done() / total()) * 100)),
+    [done, total]
+  )
 
   const add = () => {
     const text = draft.trim()
@@ -49,140 +52,184 @@ function App() {
   }
 
   return (
-    <DesktopApp
-      app="Tardis Todo"
-      initial="T"
-      file="Today.tsx"
-      accent={ACCENT}
-      toolbar={
-        <Toolbar accent={ACCENT}>
-          <ToolbarButton icon="plus" label="Add" accent={ACCENT} onClick={add} />
-          <ToolbarButton
-            icon="list"
-            label="Open"
-            accent={ACCENT}
-            active={filter() === 'open'}
-            onClick={() => setFilter('open')}
-          />
-          <ToolbarButton
-            icon="check"
-            label="Done"
-            accent={ACCENT}
-            active={filter() === 'done'}
-            onClick={() => setFilter('done')}
-          />
-          <ToolbarButton
-            icon="undo"
-            label="All"
-            accent={ACCENT}
-            active={filter() === 'all'}
-            onClick={() => setFilter('all')}
-          />
-          <div style={{ flexGrow: 1 }} />
-          <span style={{ fontSize: 10.5, color: office.muted }}>
-            {visible.length} of {todos.length}
-          </span>
-        </Toolbar>
-      }
-      statusLeft={<span style={{ color: '#ffffff', fontSize: 10.5 }}>Ready</span>}
-      statusCenter={<span style={{ color: '#ffffff', fontSize: 10.5 }}>useState + useMemo</span>}
-      statusRight={<span style={{ color: '#ffffff', fontSize: 10.5 }}>TSX · Rust speed</span>}
+    <TermFrame
+      title="tardis://todo"
+      meta="examples/react-todo"
+      footer={[
+        <span key="hooks">useState · useMemo</span>,
+        <span key="count">{done} / {total} done</span>,
+        <div key="grow" style={{ flexGrow: 1 }} />,
+        <span key="host">native + web</span>,
+      ]}
     >
-      <div style={{ flexGrow: 1, alignItems: 'center', padding: 32, backgroundColor: '#e8e8e6' }}>
-        <div
-          style={{
-            width: 620,
-            padding: 26,
-            gap: 16,
-            backgroundColor: office.surface,
-            borderWidth: 1,
-            borderColor: office.border,
-            borderRadius: 8,
-          }}
-        >
-          <div style={{ gap: 4 }}>
-            <span style={{ fontSize: 24, fontWeight: 600, color: office.ink }}>Today</span>
-            <span style={{ fontSize: 12, color: office.muted }}>
-              A small React-shaped app: hooks, JSX, a controlled field and a derived list.
-            </span>
-          </div>
-
-          <div style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-            <TextField
-              value={draft}
-              onChange={setDraft}
-              placeholder="What needs doing?"
-              ariaLabel="New task"
-              width={400}
-              height={34}
-              padding={8}
-              fontSize={13}
-              backgroundColor="#ffffff"
-              color="#1a1a19"
-              borderColor="#c9c9c6"
-              caretColor={ACCENT.main}
-            />
+      <TermPanel title="views" width={166}>
+        {(['all', 'open', 'done'] as Filter[]).map((name) => {
+          const active = filter() === name
+          const count = name === 'all' ? total : name === 'open' ? total - done : done
+          return (
             <div
+              key={name}
               role="button"
               tabIndex={0}
-              onClick={add}
+              onClick={() => setFilter(name)}
               style={{
-                width: 90,
-                height: 34,
+                height: 30,
+                flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: ACCENT.main,
-                borderRadius: 4,
+                paddingLeft: 8,
+                paddingRight: 8,
+                backgroundColor: active ? term.paper3 : 'transparent',
               }}
             >
-              <span style={{ fontSize: 12, fontWeight: 600, color: '#ffffff' }}>Add</span>
+              <span style={{ fontSize: 11, color: active ? term.accent : term.muted }}>{name}</span>
+              <div style={{ flexGrow: 1 }} />
+              <span style={{ fontSize: 10, color: active ? term.accent : term.dim }}>
+                {String(count).padStart(2, '0')}
+              </span>
             </div>
-          </div>
+          )
+        })}
+        <TermRule />
+        <div style={{ gap: 4, paddingTop: 2 }}>
+          <TermLabel>queue</TermLabel>
+          <span style={{ fontSize: 11, color: term.ink }}>{total} tasks</span>
+          <span style={{ fontSize: 11, color: term.muted }}>{total - done} open</span>
+        </div>
+        <div style={{ flexGrow: 1 }} />
+        <span style={{ fontSize: 10, color: term.dim }}>local state only</span>
+      </TermPanel>
 
-          <div style={{ gap: 6 }}>
-            {visible.map((todo) => (
-              <div
-                key={todo.id}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: 8,
-                  borderWidth: 1,
-                  borderColor: office.borderSoft,
-                  borderRadius: 4,
-                  backgroundColor: todo.done ? '#f4f4f2' : '#ffffff',
-                }}
-              >
-                <Checkbox checked={todo.done} onChange={() => toggle(todo.id)} ariaLabel={todo.text} />
-                <span
+      <TermPanel title="queue" flexGrow={1}>
+        <div style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+          <span style={{ fontSize: 28, fontWeight: 700, color: term.ink }}>Tardis Todo</span>
+          <span style={{ fontSize: 11, color: term.dim }}>Today</span>
+          <div style={{ flexGrow: 1 }} />
+          <span style={{ fontSize: 10, color: term.accent }}>{visible.length} shown</span>
+        </div>
+        <div style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <TextField
+            value={draft}
+            onChange={setDraft}
+            placeholder="add a task, press Add"
+            ariaLabel="New task"
+            width={280}
+            height={32}
+            padding={8}
+            fontSize={12}
+            borderWidth={1}
+            borderRadius={0}
+            backgroundColor={term.paper2}
+            color={term.ink}
+            borderColor={term.rule}
+            placeholderColor={term.dim}
+            caretColor={term.accent}
+            selectionColor={term.paper3}
+          />
+          <TermButton label="Add" onClick={add} primary width={70} height={32} />
+          <div style={{ flexGrow: 1 }} />
+          <span style={{ fontSize: 10, color: term.dim }}>{percent}%</span>
+        </div>
+        <TermRule />
+        <div style={{ flexGrow: 1, minHeight: 0 }}>
+          {visible.length === 0 ? (
+            <div style={{ padding: 12 }}>
+              <span style={{ fontSize: 11, color: term.muted }}>
+                no tasks in this view. add one above or switch the filter.
+              </span>
+            </div>
+          ) : (
+            visible.map((todo) => (
+              <div key={todo.id}>
+                <div
                   style={{
-                    flexGrow: 1,
-                    fontSize: 13,
-                    color: todo.done ? office.muted : office.ink,
-                    textDecoration: todo.done ? 'line-through' : 'none',
+                    height: 40,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 10,
+                    paddingLeft: 4,
+                    paddingRight: 4,
                   }}
                 >
-                  {todo.text}
-                </span>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => remove(todo.id)}
-                  style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center' }}
-                >
-                  <span style={{ fontSize: 16, color: office.muted }}>×</span>
+                  <TermCheck done={todo.done} onClick={() => toggle(todo.id)} label={todo.text} />
+                  <span
+                    style={{
+                      flexGrow: 1,
+                      fontSize: 12,
+                      color: todo.done ? term.dim : term.ink,
+                    }}
+                  >
+                    {todo.text}
+                  </span>
+                  <span style={{ fontSize: 10, color: todo.done ? term.accent : term.dim }}>
+                    {todo.done ? 'done' : 'open'}
+                  </span>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => remove(todo.id)}
+                    style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <span style={{ fontSize: 14, color: term.dim }}>x</span>
+                  </div>
                 </div>
+                <TermRule />
               </div>
-            ))}
-          </div>
+            ))
+          )}
+        </div>
+        <div style={{ flexGrow: 1 }} />
+        <TermRule />
+        <div style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 10, color: term.accent }}>next</span>
+          <span style={{ fontSize: 11, color: term.ink }}>{next}</span>
+          <div style={{ flexGrow: 1 }} />
+          <span style={{ fontSize: 10, color: term.dim }}>{visible.length} of {total} tasks</span>
+        </div>
+      </TermPanel>
 
-          <span style={{ fontSize: 11, color: office.dim }}>
-            {visible.length === 0 ? 'Nothing here. Add a task or switch the filter.' : `${visible.length} task(s)`}
+      <TermPanel title="session" width={186}>
+        <div style={{ gap: 4 }}>
+          <TermLabel>completion</TermLabel>
+          <span style={{ fontSize: 34, fontWeight: 700, color: term.accent }}>{percent}%</span>
+        </div>
+        <div style={{ height: 6, backgroundColor: term.paper3 }}>
+          <div
+            style={() => ({
+              height: 6,
+              width: Math.round(150 * (percent() / 100)),
+              backgroundColor: term.accent,
+            })}
+          />
+        </div>
+        <TermRule />
+        <div style={{ gap: 6 }}>
+          <div style={{ flexDirection: 'row' }}>
+            <span style={{ fontSize: 11, color: term.muted }}>done</span>
+            <div style={{ flexGrow: 1 }} />
+            <span style={{ fontSize: 11, color: term.ink }}>{done}</span>
+          </div>
+          <div style={{ flexDirection: 'row' }}>
+            <span style={{ fontSize: 11, color: term.muted }}>open</span>
+            <div style={{ flexGrow: 1 }} />
+            <span style={{ fontSize: 11, color: term.ink }}>{total - done}</span>
+          </div>
+          <div style={{ flexDirection: 'row' }}>
+            <span style={{ fontSize: 11, color: term.muted }}>total</span>
+            <div style={{ flexGrow: 1 }} />
+            <span style={{ fontSize: 11, color: term.ink }}>{total}</span>
+          </div>
+        </div>
+        <TermRule />
+        <div style={{ gap: 4 }}>
+          <TermLabel>note</TermLabel>
+          <span style={{ fontSize: 10, color: term.muted, lineHeight: 15 }}>
+            the list is derived with useMemo and patched in place.
           </span>
         </div>
-      </div>
-    </DesktopApp>
+        <div style={{ flexGrow: 1 }} />
+        <span style={{ fontSize: 10, color: term.dim }}>3 of 3 in view</span>
+      </TermPanel>
+    </TermFrame>
   )
 }
 

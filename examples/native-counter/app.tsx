@@ -1,187 +1,98 @@
 import '@devansharora18/tardis-ts/web'
 import { render, useState } from '@devansharora18/tardis-ts/scene'
-import { accents, DesktopApp, office, Toolbar, ToolbarButton } from '../shared/office'
+import { TermButton, TermFrame, TermLabel, TermPanel, TermRule, term } from '../shared/terminal'
 
-const ACCENT = accents.excel
 const HOST =
-  typeof document === 'undefined' ? 'Native window · QuickJS' : 'Web browser · DOM host'
-const FEATURES = [
-  'useState hooks',
-  'event handlers',
-  'automatic text binding',
-  'one TSX entry for both hosts',
-]
+  typeof document === 'undefined' ? 'native · quickjs' : 'web · dom host'
 
 function App() {
   const [count, setCount] = useState(0)
-  const [status, setStatus] = useState('Ready')
+  const [status, setStatus] = useState('ready')
 
   const reset = () => {
     setCount(0)
-    setStatus('Reset to zero')
+    setStatus('reset')
   }
 
   return (
-    <DesktopApp
-      app="Tardis Counter"
-      initial="C"
-      file="Starter.tsx"
-      accent={ACCENT}
-      toolbar={
-        <Toolbar accent={ACCENT}>
-          <ToolbarButton icon="plus" label="Increment" accent={ACCENT} onClick={() => setCount(count + 1)} />
-          <ToolbarButton icon="minus" label="Decrement" accent={ACCENT} onClick={() => setCount(count - 1)} />
-          <ToolbarButton icon="undo" label="Reset" accent={ACCENT} onClick={reset} />
-          <div style={{ flexGrow: 1 }} />
-          <ToolbarButton
-            icon="copy"
-            label="Copy value"
-            accent={ACCENT}
-            onClick={() => {
-              setStatus(`Copied ${count}`)
-            }}
-          />
-        </Toolbar>
-      }
-      statusLeft={<span style={{ color: '#ffffff', fontSize: 10.5 }}>{status}</span>}
-      statusCenter={<span style={{ color: '#ffffff', fontSize: 10.5 }}>count = {count}</span>}
-      statusRight={<span style={{ color: '#ffffff', fontSize: 10.5 }}>{HOST}</span>}
+    <TermFrame
+      title="tardis://counter"
+      meta="examples/native-counter"
+      footer={[
+        <span key="state">useState · no vdom</span>,
+        <span key="count">count = {count}</span>,
+        <div key="grow" style={{ flexGrow: 1 }} />,
+        <span key="host">native + web</span>,
+      ]}
     >
-      <div
-        style={{
-          flexGrow: 1,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 16,
-          padding: 20,
-          backgroundColor: '#e6e6e6',
-          minHeight: 0,
-        }}
-      >
-        <div
-          style={{
-            width: 470,
-            padding: 30,
-            gap: 14,
-            backgroundColor: office.surface,
-            borderWidth: 1,
-            borderColor: office.border,
-            borderRadius: 6,
-          }}
-        >
-          <span style={{ fontSize: 10, fontWeight: 600, color: ACCENT.main }}>TARDIS TS STARTER</span>
-          <span style={{ fontSize: 27, fontWeight: 600, color: office.ink }}>One hook. Two hosts.</span>
-          <span style={{ fontSize: 12, color: office.muted, lineHeight: 18 }}>
-            This is ordinary React-shaped TSX: a component, useState, JSX and event handlers.
-            The compiler turns it into a retained scene tree, so only the changed text is patched.
-          </span>
-          <div
-            style={{
-              alignItems: 'center',
-              gap: 8,
-              paddingTop: 8,
-              paddingBottom: 8,
-              backgroundColor: office.chromeAlt,
-              borderWidth: 1,
-              borderColor: office.borderSoft,
-              borderRadius: 4,
-            }}
-          >
-            <span style={{ fontSize: 72, fontWeight: 600, color: office.ink, lineHeight: 80 }}>{count}</span>
-            <span style={{ fontSize: 10, color: office.muted }}>useState value</span>
-          </div>
-          <div style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => setCount(count - 1)}
-              style={{
-                width: 64,
-                height: 40,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: office.surface,
-                borderWidth: 1,
-                borderColor: office.borderStrong,
-                borderRadius: 3,
-              }}
-            >
-              <span style={{ fontSize: 20, color: office.ink }}>−</span>
-            </div>
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={reset}
-              style={{
-                width: 120,
-                height: 40,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: office.chromeAlt,
-                borderWidth: 1,
-                borderColor: office.borderStrong,
-                borderRadius: 3,
-              }}
-            >
-              <span style={{ fontSize: 11, color: office.ink }}>Reset</span>
-            </div>
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => setCount(count + 1)}
-              style={{
-                width: 64,
-                height: 40,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: ACCENT.main,
-                borderWidth: 1,
-                borderColor: ACCENT.main,
-                borderRadius: 3,
-              }}
-            >
-              <span style={{ fontSize: 20, color: '#ffffff' }}>+</span>
-            </div>
-          </div>
-          <span style={{ fontSize: 9.5, color: office.dim, textAlign: 'center' }}>
-            Click the buttons or run the same file with --target web.
-          </span>
+      <TermPanel title="state" width={190}>
+        <div style={{ gap: 8 }}>
+          <TermLabel>count</TermLabel>
+          <span style={{ fontSize: 28, fontWeight: 700, color: term.accent }}>{count}</span>
         </div>
+        <TermRule />
+        <div style={{ gap: 4 }}>
+          <TermLabel>status</TermLabel>
+          <span style={{ fontSize: 12, color: term.ink }}>{status}</span>
+        </div>
+        <div style={{ gap: 4 }}>
+          <TermLabel>host</TermLabel>
+          <span style={{ fontSize: 11, color: term.muted }}>{HOST}</span>
+        </div>
+        <div style={{ flexGrow: 1 }} />
+        <TermButton label="reset" onClick={reset} width={166} />
+      </TermPanel>
 
+      <TermPanel title="counter" flexGrow={1}>
+        <div style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: term.ink }}>Tardis Counter</span>
+          <span style={{ fontSize: 11, color: term.dim }}>One hook. Two hosts.</span>
+          <div style={{ flexGrow: 1 }} />
+          <span style={{ fontSize: 10, color: term.accent }}>live</span>
+        </div>
         <div
           style={{
-            width: 300,
-            padding: 16,
-            gap: 8,
-            backgroundColor: office.chrome,
-            borderColor: office.borderSoft,
-            borderWidth: 1,
+            flexGrow: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
           }}
         >
-          <span style={{ fontSize: 10, fontWeight: 600, color: office.muted }}>RUN IT</span>
-          <span style={{ fontFamily: 'monospace', fontSize: 10.5, color: office.ink, lineHeight: 17 }}>
-            npx @devansharora18/tardis-ts create
+          <span style={{ fontSize: 10, color: term.dim }}>current value</span>
+          <span style={{ fontSize: 112, fontWeight: 700, lineHeight: 118, color: term.ink }}>
+            {count}
           </span>
-          <span style={{ fontFamily: 'monospace', fontSize: 10.5, color: office.ink, lineHeight: 17 }}>
-            npx tardis-ts dev app.tsx
+          <span style={{ fontSize: 11, color: term.muted }}>
+            {count() === 0 ? 'start counting' : count() === 1 ? 'one step' : `${count} steps`}
           </span>
-          <span style={{ fontFamily: 'monospace', fontSize: 10.5, color: office.ink, lineHeight: 17 }}>
-            npx tardis-ts dev app.tsx --target web
-          </span>
-          <div style={{ height: 1, backgroundColor: office.borderSoft }} />
-          <span style={{ fontSize: 10, fontWeight: 600, color: office.muted }}>THIS FILE SHOWS</span>
-          {FEATURES.map((feature) => (
-            <div key={feature} style={{ flexDirection: 'row', gap: 6 }}>
-              <span style={{ fontSize: 10, color: ACCENT.main }}>•</span>
-              <span style={{ fontSize: 10.5, color: office.ink }}>{feature}</span>
-            </div>
-          ))}
-          <div style={{ flexGrow: 1 }} />
-          <span style={{ fontSize: 9, color: office.dim, lineHeight: 13 }}>{HOST}</span>
         </div>
-      </div>
-    </DesktopApp>
+        <div style={{ flexDirection: 'row', gap: 8 }}>
+          <TermButton label="decrement" onClick={() => setCount(count - 1)} width={120} height={34} />
+          <div style={{ flexGrow: 1 }} />
+          <TermButton label="copy" onClick={() => setStatus(`copied ${count}`)} width={90} height={34} />
+          <TermButton label="increment" onClick={() => setCount(count + 1)} primary width={120} height={34} />
+        </div>
+      </TermPanel>
+
+      <TermPanel title="source" width={216}>
+        <div style={{ gap: 2 }}>
+          <span style={{ fontSize: 10, color: term.dim }}>app.tsx</span>
+          <span style={{ fontSize: 11, color: term.muted }}>const [count, setCount]</span>
+          <span style={{ fontSize: 11, color: term.muted }}>  = useState(0)</span>
+          <span style={{ fontSize: 11, color: term.muted }}>{'onClick={() =>'}</span>
+          <span style={{ fontSize: 11, color: term.accent }}>{'  setCount(count + 1)}'}</span>
+        </div>
+        <TermRule />
+        <div style={{ gap: 4 }}>
+          <TermLabel>one file</TermLabel>
+          <span style={{ fontSize: 11, color: term.ink }}>compiles to a retained</span>
+          <span style={{ fontSize: 11, color: term.ink }}>scene tree; only the</span>
+          <span style={{ fontSize: 11, color: term.ink }}>changed text is patched.</span>
+        </div>
+        <div style={{ flexGrow: 1 }} />
+        <span style={{ fontSize: 10, color: term.dim }}>no react runtime</span>
+      </TermPanel>
+    </TermFrame>
   )
 }
 
