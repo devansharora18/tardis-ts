@@ -13,7 +13,9 @@ type MaybeGetter<T> = T | (() => T)
 
 function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   if (value === undefined) return fallback
-  return typeof value === 'function' ? (value as () => T)() : value
+  let current: unknown = value
+  while (typeof current === 'function') current = (current as () => unknown)()
+  return current as T
 }
 
 const LINE_HEIGHT = 22

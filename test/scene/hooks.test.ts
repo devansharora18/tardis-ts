@@ -22,6 +22,20 @@ describe('react-style hooks', () => {
     expect(count()).toBe(5)
   })
 
+  it('forwards object and array properties to the current value', () => {
+    const [items, setItems] = useState(['a', 'b'])
+    expect(items.length).toBe(2)
+    expect([...items]).toEqual(['a', 'b'])
+    expect(items.map((item) => item.toUpperCase())).toEqual(['A', 'B'])
+    setItems(['c'])
+    expect(items.length).toBe(1)
+
+    const [user, setUser] = useState({ name: 'Ada', age: 36 })
+    expect(user.name).toBe('Ada')
+    setUser({ name: 'Grace', age: 40 })
+    expect(user.name).toBe('Grace')
+  })
+
   it('memoizes derived state and updates when its source changes', () => {
     const [count, setCount] = useState(2)
     const double = useMemo(() => count() * 2)

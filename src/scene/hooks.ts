@@ -36,7 +36,29 @@ function getter<T>(read: () => T): StateValue<T> {
     if (hint === 'number') return Number(current)
     return current
   }
-  return markSignal(value) as StateValue<T>
+  markSignal(value)
+  return new Proxy(value, {
+    get(target, property, receiver) {
+      if (
+        property === 'get' ||
+        property === 'peek' ||
+        property === 'valueOf' ||
+        property === 'toString' ||
+        property === Symbol.toPrimitive ||
+        property === 'call' ||
+        property === 'apply' ||
+        property === 'bind'
+      ) {
+        return Reflect.get(target, property, receiver)
+      }
+      const current = read()
+      if (current !== null && current !== undefined && property in Object(current)) {
+        const member = (current as Record<PropertyKey, unknown>)[property]
+        return typeof member === 'function' ? member.bind(current) : member
+      }
+      return Reflect.get(target, property, receiver)
+    },
+  }) as StateValue<T>
 }
 
 /**
