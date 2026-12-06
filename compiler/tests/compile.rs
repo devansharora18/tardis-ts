@@ -97,3 +97,12 @@ fn component_effects_get_their_own_slots() {
     assert!(rust.contains("counter1_ready"));
     assert_eq!(rust.matches("use_effect(").count(), 2);
 }
+
+#[test]
+fn dynamic_style_values_generate_format_strings() {
+    let source = include_str!("../fixtures/dynamic-style.tsx");
+    let app = parse::compile(source).expect("parse dynamic style");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("background:{}"));
+    assert!(rust.contains("format!"));
+}

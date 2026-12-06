@@ -1,6 +1,6 @@
 use crate::model::{
     expr_type, AppModel, AttrValue, ChildModel, ElementModel, Expr, HandlerModel, StateModel,
-    ValueType,
+    StyleModel, StylePart, ValueType,
 };
 
 pub fn generate(app: &AppModel) -> String {
@@ -52,7 +52,7 @@ fn initial_rust(state: &StateModel) -> String {
 fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
     let mut output = format!("Element::new({:?})", element.tag);
     if let Some(style) = &element.style {
-        output.push_str(&format!(".style({style:?})"));
+        output.push_str(&format!(".style({})", style_rust(style, states)));
     }
     for (name, value) in &element.attrs {
         if name == "key" || (element.tag == "textarea" && name == "value") {
@@ -128,6 +128,54 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
 enum TextPart {
     Static(String),
     Dynamic(Expr),
+}
+
+fn style_rust(style: &StyleModel, states: &[StateModel]) -> String {
+    if style
+        .parts
+        .iter()
+        .all(|part| matches!(part, StylePart::Text(_)))
+    {
+        let text = style
+            .parts
+            .iter()
+            .map(|part| match part {
+                StylePart::Text(text) => text.as_str(),
+                StylePart::Expr(_) => "",
+            })
+            .collect::<String>();
+        return format!("{text:?}");
+    }
+    let mut format_string = String::new();
+    let mut args = Vec::new();
+    for part in &style.parts {
+        match part {
+            StylePart::Text(text) => {
+                format_string.push_str(&text.replace('{', "{{").replace('}', "}}"));
+            }
+            StylePart::Expr(expr) => {
+                format_string.push_str("{}");
+                let mut rendered = expr_rust(expr, states, None);
+                if matches!(
+                    expr,
+                    Expr::Binary { .. } | Expr::Conditional { .. } | Expr::Not(_) | Expr::Neg(_)
+                ) && rendered.starts_with('(')
+                    && rendered.ends_with(')')
+                {
+                    rendered = rendered[1..rendered.len() - 1].to_string();
+                }
+                args.push(rendered);
+            }
+        }
+    }
+    format!(
+        "format!({format_string:?}{})",
+        if args.is_empty() {
+            String::new()
+        } else {
+            format!(", {}", args.join(", "))
+        }
+    )
 }
 
 fn condition_rust(expr: &Expr, states: &[StateModel]) -> String {
@@ -277,6 +325,7 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
                 crate::model::BinOp::Sub => "-",
                 crate::model::BinOp::Mul => "*",
                 crate::model::BinOp::Div => "/",
+                crate::model::BinOp::Rem => "%",
                 crate::model::BinOp::Eq => "==",
                 crate::model::BinOp::Ne => "!=",
                 crate::model::BinOp::Lt => "<",
@@ -294,11 +343,21 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
         }
         Expr::Not(inner) => format!("(!{})", expr_rust(inner, states, state_prefix)),
         Expr::Neg(inner) => format!("(-{})", expr_rust(inner, states, state_prefix)),
-        Expr::Conditional { test, then, else_ } => format!(
-            "(if {} {{ {} }} else {{ {} }})",
-            expr_rust(test, states, state_prefix),
-            expr_rust(then, states, state_prefix),
-            expr_rust(else_, states, state_prefix)
-        ),
+        Expr::Conditional { test, then, else_ } => {
+            let mut rendered_test = expr_rust(test, states, state_prefix);
+            if matches!(
+                test.as_ref(),
+                Expr::Binary { .. } | Expr::Conditional { .. } | Expr::Not(_) | Expr::Neg(_)
+            ) && rendered_test.starts_with('(')
+                && rendered_test.ends_with(')')
+            {
+                rendered_test = rendered_test[1..rendered_test.len() - 1].to_string();
+            }
+            format!(
+                "(if {rendered_test} {{ {} }} else {{ {} }})",
+                expr_rust(then, states, state_prefix),
+                expr_rust(else_, states, state_prefix)
+            )
+        }
     }
 }

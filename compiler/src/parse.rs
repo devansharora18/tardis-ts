@@ -8,8 +8,8 @@ use oxc_span::SourceType;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::model::{
-    AppModel, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr, HandlerModel,
-    StateModel, ValueType,
+    expr_type, AppModel, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr,
+    HandlerModel, StateModel, StyleModel, StylePart, ValueType,
 };
 
 pub fn compile(source: &str) -> Result<AppModel, String> {
@@ -284,7 +284,7 @@ fn lower_element(element: &JSXElement, lower: &Lower) -> Result<ElementModel, St
             let JSXExpression::ObjectExpression(object) = &container.expression else {
                 return Err("style must be an object expression".into());
             };
-            style = Some(style_object(object)?);
+            style = Some(style_object(object, lower)?);
             continue;
         }
 
@@ -874,6 +874,7 @@ fn binary_op(operator: BinaryOperator) -> Result<BinOp, String> {
         BinaryOperator::Subtraction => BinOp::Sub,
         BinaryOperator::Multiplication => BinOp::Mul,
         BinaryOperator::Division => BinOp::Div,
+        BinaryOperator::Remainder => BinOp::Rem,
         BinaryOperator::StrictEquality | BinaryOperator::Equality => BinOp::Eq,
         BinaryOperator::StrictInequality | BinaryOperator::Inequality => BinOp::Ne,
         BinaryOperator::LessThan => BinOp::Lt,
@@ -900,8 +901,8 @@ fn is_event_value(member: &MemberExpression) -> bool {
     inner_member.static_property_name() == Some("target")
 }
 
-fn style_object(object: &ObjectExpression) -> Result<String, String> {
-    let mut output = String::new();
+fn style_object(object: &ObjectExpression, lower: &Lower) -> Result<StyleModel, String> {
+    let mut parts = Vec::new();
     for property in &object.properties {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return Err("style spread is not supported yet".into());
@@ -915,20 +916,29 @@ fn style_object(object: &ObjectExpression) -> Result<String, String> {
                 } else {
                     format!("{}px", number.value)
                 };
-                output.push_str(&format!("{css_name}:{value};"));
+                parts.push(StylePart::Text(format!("{css_name}:{value};")));
             }
             Expression::StringLiteral(text) => {
-                output.push_str(&format!("{css_name}:{};", text.value))
+                parts.push(StylePart::Text(format!("{css_name}:{};", text.value)))
             }
             Expression::BooleanLiteral(boolean) => {
                 if boolean.value {
-                    output.push_str(&format!("{css_name}:true;"));
+                    parts.push(StylePart::Text(format!("{css_name}:true;")));
                 }
             }
-            _ => return Err(format!("style value for {name} must be a literal")),
+            _ => {
+                let expression = lower_expression(&property.value, lower, None)?;
+                parts.push(StylePart::Text(format!("{css_name}:")));
+                let value_type = expr_type(&expression, &lower.shared.states.borrow());
+                parts.push(StylePart::Expr(expression));
+                if !unitless(&name) && matches!(value_type, ValueType::Int | ValueType::Float) {
+                    parts.push(StylePart::Text("px".into()));
+                }
+                parts.push(StylePart::Text(";".into()));
+            }
         }
     }
-    Ok(output)
+    Ok(StyleModel { parts })
 }
 
 fn property_name(key: &PropertyKey) -> Result<String, String> {

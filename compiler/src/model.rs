@@ -35,6 +35,7 @@ pub enum BinOp {
     Sub,
     Mul,
     Div,
+    Rem,
     Eq,
     Ne,
     Lt,
@@ -60,10 +61,21 @@ pub struct HandlerModel {
 }
 
 #[derive(Clone, Debug)]
+pub enum StylePart {
+    Text(String),
+    Expr(Expr),
+}
+
+#[derive(Clone, Debug)]
+pub struct StyleModel {
+    pub parts: Vec<StylePart>,
+}
+
+#[derive(Clone, Debug)]
 pub struct ElementModel {
     pub tag: String,
     pub attrs: Vec<(String, AttrValue)>,
-    pub style: Option<String>,
+    pub style: Option<StyleModel>,
     pub children: Vec<ChildModel>,
     pub click: Option<HandlerModel>,
     pub input: Option<HandlerModel>,
@@ -131,7 +143,7 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
                     ValueType::Int
                 }
             }
-            BinOp::Sub | BinOp::Mul | BinOp::Div => {
+            BinOp::Sub | BinOp::Mul | BinOp::Div | BinOp::Rem => {
                 if expr_type(left, states) == ValueType::Float
                     || expr_type(right, states) == ValueType::Float
                 {

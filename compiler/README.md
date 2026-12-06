@@ -21,7 +21,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - JSX intrinsic elements and fragments.
 - Text interpolation, conditional and binary expressions.
 - `onClick` / `onChange` / `onInput` handlers that call a state setter.
-- Static `style={{ ... }}` objects (camelCase → kebab-case, px units).
+- `style={{ ... }}` objects with literal or expression values (camelCase →
+  kebab-case, px units).
 - `Array.from({ length: N }, (_, index) => <JSX />)` lists.
 - Conditional JSX: `{condition && <Element />}` and
   `{condition ? <A /> : <B />}`.

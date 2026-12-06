@@ -11,7 +11,12 @@ export default function App() {
       </header>
       <div style={{ padding: '0 16px' }}>
         {Array.from({ length: 1000 }, (_, index) => (
-          <div key={index} style={{ height: 24, lineHeight: '24px', padding: '0 8px', background: '#ffffff' }}>
+          <div key={index} style={{
+            height: 24,
+            lineHeight: '24px',
+            padding: '0 8px',
+            background: index % 2 === 0 ? '#ffffff' : '#f4f4f2',
+          }}>
             row {index} — the quick brown fox jumps over the lazy dog
           </div>
         ))}
