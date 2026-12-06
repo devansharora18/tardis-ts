@@ -200,3 +200,12 @@ fn component_locals_compile_into_scoped_blocks() {
     assert!(rust.contains("let status ="));
     assert!(rust.contains("{ let status"));
 }
+
+#[test]
+fn usememo_lowers_to_a_local() {
+    let source = include_str!("../fixtures/use-memo.tsx");
+    let app = parse::compile(source).expect("parse useMemo");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("let total ="));
+    assert!(!rust.contains("use_memo"));
+}

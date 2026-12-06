@@ -6,6 +6,7 @@ runtime**.
 ```sh
 tardis new my-app                 # after: cargo install --path compiler
 tardis run my-app/app.tsx
+tardis check my-app/app.tsx
 cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
 cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
 cargo run --manifest-path compiler/Cargo.toml -- pack examples/compiled-tasks/app.tsx --out dist --name compiled-tasks
@@ -32,6 +33,7 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - Derived locals such as `const done = tasks.filter(...)` in App and components;
   local lists can be mapped and used in handlers.
 - `useEffect` with dependency arrays and setter-based bodies, in App and components.
+- `useMemo` as a pure derived local (recomputed each render; no cache).
 - JSX intrinsic elements and fragments.
 - Text interpolation, conditional and binary expressions.
 - `onClick` / `onChange` / `onInput` handlers that call a state setter.

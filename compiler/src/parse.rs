@@ -113,7 +113,19 @@ fn parse_locals_with(
                 in_list: lower.in_list,
                 in_conditional: lower.in_conditional,
             };
-            let expr = lower_expression(init, &scoped, None)?;
+            let expr = if let Expression::CallExpression(call) = init {
+                if matches!(&call.callee, Expression::Identifier(id) if id.name == "useMemo") {
+                    let Some(Argument::ArrowFunctionExpression(arrow)) = call.arguments.first()
+                    else {
+                        return Err("useMemo needs an arrow function".into());
+                    };
+                    lower_expression(arrow_body(arrow)?, &scoped, None)?
+                } else {
+                    lower_expression(init, &scoped, None)?
+                }
+            } else {
+                lower_expression(init, &scoped, None)?
+            };
             let value_type = expr_type(&expr, &lower.shared.states.borrow());
             locals.push(LocalModel {
                 name: name.name.to_string(),

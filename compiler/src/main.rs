@@ -30,6 +30,7 @@ fn run() -> Result<(), String> {
             println!("{}", path.display());
             Ok(())
         }
+        "check" => check(&args),
         "new" => new_project(&args),
         "pack" => pack(&args),
         "run" => {
@@ -51,6 +52,15 @@ fn run() -> Result<(), String> {
         }
         _ => usage(),
     }
+}
+
+fn check(args: &[String]) -> Result<(), String> {
+    let source = args.get(1).ok_or("check needs a TSX file")?;
+    let source = Path::new(source);
+    let text = fs::read_to_string(source).map_err(|error| error.to_string())?;
+    parse::compile(&text).map_err(|error| format!("{}: {error}", source.display()))?;
+    println!("ok");
+    Ok(())
 }
 
 fn new_project(args: &[String]) -> Result<(), String> {
@@ -158,7 +168,8 @@ fn build_project(args: &[String]) -> Result<PathBuf, String> {
 
 fn build_app(source: &Path, out: &Path) -> Result<PathBuf, String> {
     let source_text = fs::read_to_string(source).map_err(|error| error.to_string())?;
-    let app = parse::compile(&source_text)?;
+    let app =
+        parse::compile(&source_text).map_err(|error| format!("{}: {error}", source.display()))?;
     let rust = codegen::generate(&app);
 
     fs::create_dir_all(out.join("src")).map_err(|error| error.to_string())?;
@@ -183,5 +194,5 @@ fn build_app(source: &Path, out: &Path) -> Result<PathBuf, String> {
 }
 
 fn usage() -> Result<(), String> {
-    Err("usage: tardis new <dir> | compile <app.tsx> --out <main.rs> | build <app.tsx> [--out <dir>] | run <app.tsx> [-- <args>] | pack <app.tsx> [--out <dir>] [--name <name>] [--no-tar]".into())
+    Err("usage: tardis new <dir> | check <app.tsx> | compile <app.tsx> --out <main.rs> | build <app.tsx> [--out <dir>] | run <app.tsx> [-- <args>] | pack <app.tsx> [--out <dir>] [--name <name>] [--no-tar]".into())
 }
