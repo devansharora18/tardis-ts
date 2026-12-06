@@ -367,6 +367,19 @@ mod tests {
         pixel[0] > 200 && pixel[1] < 100 && pixel[2] < 100
     }
 
+    fn count_gray(pixmap: &vello_cpu::Pixmap, x0: usize, y0: usize, x1: usize, y1: usize) -> usize {
+        let mut count = 0;
+        for y in y0..y1 {
+            for x in x0..x1 {
+                let [r, g, b, a] = pixel(pixmap, x, y);
+                if a > 200 && r < 200 && r.abs_diff(g) < 12 && g.abs_diff(b) < 12 {
+                    count += 1;
+                }
+            }
+        }
+        count
+    }
+
     #[test]
     fn grid_basic_matches_chrome() {
         let (_, boxes) = rects(FIXTURES[2]);
@@ -435,6 +448,22 @@ mod tests {
         doc.resolve(0.0);
         let pixmap = paint_doc(&mut doc);
         assert!(is_red(pixel(&pixmap, 32, 32)));
+    }
+
+    #[test]
+    fn placeholder_paints_only_when_empty() {
+        let style = "width:200px;height:40px;font-size:16px;background:#fff;border:0;color:transparent";
+        let empty = format!(r#"<input placeholder="XXXXXXXX" style="{style}">"#);
+        let mut doc = document(&empty, 240, 80);
+        doc.resolve(0.0);
+        let pixmap = paint_doc(&mut doc);
+        assert!(count_gray(&pixmap, 0, 0, 240, 80) > 20, "placeholder should paint");
+
+        let filled = format!(r#"<input value="x" placeholder="XXXXXXXX" style="{style}">"#);
+        let mut doc = document(&filled, 240, 80);
+        doc.resolve(0.0);
+        let pixmap = paint_doc(&mut doc);
+        assert_eq!(count_gray(&pixmap, 0, 0, 240, 80), 0, "filled input should not paint a placeholder");
     }
 
     #[test]

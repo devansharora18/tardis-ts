@@ -4,14 +4,17 @@
 
 use std::sync::Arc;
 
-use anyrender::ImageRenderer;
+use anyrender::{AntiAliasing, Glyph, ImageRenderer, PaintScene};
 use anyrender_vello_cpu::VelloCpuScenePainter;
-use blitz_dom::{BaseDocument, DocumentConfig, NodeId, Point};
+use blitz_dom::{BaseDocument, DocumentConfig, LocalName, NodeId, Point};
 use blitz_html::HtmlDocument;
 use blitz_traits::net::{Bytes, NetHandler, NetProvider, Request};
 use blitz_traits::shell::{ColorScheme, Viewport};
+use kurbo::Affine;
 use parley::fontique::{Blob, Collection, CollectionOptions, GenericFamily, SourceCache};
-use parley::FontContext;
+use parley::style::StyleProperty;
+use parley::{FontContext, LayoutContext, PositionedLayoutItem};
+use peniko::{Color, Fill};
 use taffy::style::{CoreStyle, Position};
 
 #[cfg(feature = "node")]
@@ -19,7 +22,7 @@ use napi::bindgen_prelude::Buffer;
 #[cfg(feature = "node")]
 use napi_derive::napi;
 #[cfg(feature = "node")]
-use blitz_dom::{ns, LocalName, QualName};
+use blitz_dom::{ns, QualName};
 #[cfg(feature = "node")]
 mod window;
 #[cfg(feature = "node")]
@@ -150,9 +153,90 @@ pub fn apply_sticky(doc: &mut BaseDocument) {
     }
 }
 
+fn paint_placeholders(doc: &BaseDocument, painter: &mut VelloCpuScenePainter) {
+    let mut targets = Vec::new();
+    for (id, node) in doc.tree().iter() {
+        let Some(element) = node.element_data() else {
+            continue;
+        };
+        let tag: &str = element.name.local.as_ref();
+        if tag != "input" && tag != "textarea" {
+            continue;
+        }
+        let Some(input) = element.text_input_data() else {
+            continue;
+        };
+        if !input.editor.raw_text().is_empty() {
+            continue;
+        }
+        let Some(text) = element.attr(LocalName::from("placeholder")) else {
+            continue;
+        };
+        if text.is_empty() {
+            continue;
+        }
+        let Some(rect) = doc.get_client_bounding_rect(id) else {
+            continue;
+        };
+        targets.push((rect, text.to_string()));
+    }
+
+    for (rect, text) in targets {
+        let mut font_ctx = font_context();
+        let mut layout_ctx: LayoutContext<()> = LayoutContext::new();
+        let mut builder = layout_ctx.ranged_builder(&mut font_ctx, &text, 1.0, true);
+        builder.push_default(StyleProperty::FontSize(13.0));
+        let mut layout = builder.build(&text);
+        layout.break_all_lines(None);
+
+        let color = Color::from_rgba8(120, 120, 120, 255);
+        let base_x = rect.x + 8.0;
+        let base_y = rect.y + (rect.height - 13.0) / 2.0 + 11.0;
+        let clip = kurbo::Rect::new(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height);
+        painter.push_layer(
+            Fill::NonZero,
+            peniko::BlendMode::default(),
+            1.0,
+            Affine::IDENTITY,
+            &clip,
+            None,
+            None,
+        );
+        for line in layout.lines() {
+            for item in line.items() {
+                let PositionedLayoutItem::GlyphRun(glyph_run) = item else {
+                    continue;
+                };
+                let run = glyph_run.run();
+                let normalized: Vec<i16> = run.normalized_coords().iter().map(|coord| coord.to_bits()).collect();
+                painter.draw_glyphs(
+                    run.font(),
+                    run.font_size(),
+                    true,
+                    &normalized,
+                    kurbo::Vec2::ZERO,
+                    Fill::NonZero,
+                    anyrender::Paint::from(color),
+                    1.0,
+                    Affine::translate((base_x, base_y)),
+                    None,
+                    glyph_run.positioned_glyphs().map(|glyph| Glyph {
+                        id: glyph.id as _,
+                        x: glyph.x,
+                        y: glyph.y,
+                    }),
+                    AntiAliasing::Enabled,
+                );
+            }
+        }
+        painter.pop_layer();
+    }
+}
+
 pub fn paint_cpu(doc: &mut BaseDocument, width: u16, height: u16) -> vello_cpu::Pixmap {
     let mut painter = VelloCpuScenePainter::new(width, height);
     blitz_paint::paint_scene(&mut painter, doc, 1.0, width as u32, height as u32, 0, 0);
+    paint_placeholders(doc, &mut painter);
     painter.finish()
 }
 
