@@ -91,6 +91,8 @@ fixture facts and next work.
   details; capture in `docs/screenshots/file-manager.png`.
 - M5 chat — done — conversation switching, unread state, bubbles and composer;
   capture in `docs/screenshots/chat.png`.
+- M5 gallery — done — real images via file://, filters, grid and lightbox;
+  capture in `docs/screenshots/gallery.png`.
 
 ## Next three steps
 

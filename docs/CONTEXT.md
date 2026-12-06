@@ -265,6 +265,8 @@ HTML/CSS claim for v1.
   breadcrumbs, list/grid views, search, selection and a details pane.
 - M5 chat: `examples/chat` has conversation switching, unread state, message
   bubbles and a local composer.
+- M5 gallery: `examples/gallery` loads the real project screenshots through a
+  local `file://` NetProvider, with filters and a lightbox.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.

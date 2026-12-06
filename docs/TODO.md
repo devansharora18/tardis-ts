@@ -88,7 +88,7 @@ fixtures:
   8.60 vs 4.68 ms. Shell parity: Tardis 374 ms/116 MB vs Electron 530 ms/481 MB;
   editor typing 9.50 vs 6.68 ms (`docs/BENCH-EDITOR.md`). Synthetic
   preedit/commit is tested; a real IBus/XIM engine is still a host gap.
-- A broader examples set (file manager, terminal, chat, media browser); terminal, file manager and chat are done; media browser remains.
+- A broader examples set (file manager, terminal, chat, gallery); all four are done.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).
 - **Landing page**: done at `examples/landing` (hero, window mockup, benchmark

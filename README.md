@@ -199,6 +199,17 @@ bubbles and a composer. Messages are local React state; no server or persistence
 npm run example:chat
 ```
 
+### Gallery
+
+![Tardis gallery](docs/screenshots/gallery.png)
+
+A real image gallery using the new local `file://` provider. It renders eight
+1280×800 project captures with filters, search cards and a lightbox.
+
+```sh
+npm run example:gallery
+```
+
 ## Repository map
 
 ```
@@ -220,6 +231,7 @@ examples/landing/           landing page (hero, benchmark, examples)
 examples/terminal/          simulated shell (tabs, spans, command state)
 examples/file-manager/      real folder tree, list/grid, details
 examples/chat/              conversations, messages, composer
+examples/gallery/           real screenshots, filters, lightbox
 docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans + Mono regular/bold
