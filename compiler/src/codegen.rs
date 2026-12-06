@@ -293,6 +293,7 @@ fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> S
             | Expr::Not(_)
             | Expr::Neg(_)
             | Expr::Array(_)
+            | Expr::ListLength(_)
     ) && value.starts_with('(')
         && value.ends_with(')')
     {
