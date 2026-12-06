@@ -50,6 +50,7 @@ def main():
     parser.add_argument('--sample-w', type=int, default=220)
     parser.add_argument('--sample-h', type=int, default=30)
     parser.add_argument('--keys', type=int, default=30)
+    parser.add_argument('--clicks', type=int, default=0)
     parser.add_argument('--min-diff', type=int, default=4)
     args = parser.parse_args()
 
@@ -97,6 +98,51 @@ def main():
         xtest.fake_input(dpy, X.KeyRelease, keycode)
         dpy.sync()
 
+    def fast_click():
+        xtest.fake_input(dpy, X.MotionNotify, x=ox + args.click_x, y=oy + args.click_y)
+        xtest.fake_input(dpy, X.ButtonPress, 1)
+        xtest.fake_input(dpy, X.ButtonRelease, 1)
+        dpy.sync()
+
+    def wait_for_change(baseline, started):
+        stop = started + 0.5
+        while time.perf_counter() < stop:
+            current = pixels(root, sx, sy, args.sample_w, args.sample_h)
+            if current != baseline:
+                diff = sum(1 for a, b in zip(current, baseline) if a != b)
+                if diff > args.min_diff:
+                    return (time.perf_counter() - started) * 1000
+        return None
+
+    if args.clicks > 0:
+        latencies = []
+        missed = 0
+        for _ in range(args.clicks):
+            baseline = pixels(root, sx, sy, args.sample_w, args.sample_h)
+            started = time.perf_counter()
+            fast_click()
+            found = wait_for_change(baseline, started)
+            if found is None:
+                missed += 1
+            else:
+                latencies.append(found)
+            time.sleep(0.12)
+        latencies.sort()
+        summary = {
+            'title': args.title,
+            'mode': 'click',
+            'clicks': args.clicks,
+            'samples': len(latencies),
+            'missed': missed,
+            'median_ms': round(statistics.median(latencies), 2) if latencies else None,
+            'p95_ms': round(latencies[min(len(latencies) - 1, int(len(latencies) * 0.95))], 2) if latencies else None,
+            'min_ms': round(min(latencies), 2) if latencies else None,
+            'max_ms': round(max(latencies), 2) if latencies else None,
+            'latencies_ms': [round(value, 2) for value in latencies],
+        }
+        print(json.dumps(summary))
+        return 0
+
     for index in range(3):
         key(chr(ord('a') + index))
         time.sleep(0.12)
@@ -109,15 +155,7 @@ def main():
         char = chr(ord('a') + (index % 26))
         started = time.perf_counter()
         key(char)
-        found = None
-        stop = started + 0.5
-        while time.perf_counter() < stop:
-            current = pixels(root, sx, sy, args.sample_w, args.sample_h)
-            if current != baseline:
-                diff = sum(1 for a, b in zip(current, baseline) if a != b)
-                if diff > args.min_diff:
-                    found = (time.perf_counter() - started) * 1000
-                    break
+        found = wait_for_change(baseline, started)
         if found is None:
             missed += 1
         else:

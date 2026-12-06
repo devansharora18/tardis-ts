@@ -9,6 +9,7 @@ const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const runs = Number(process.env.BENCH_RUNS ?? 5)
 const rounds = Number(process.env.BENCH_ROUNDS ?? 3)
 const keys = Number(process.env.BENCH_KEYS ?? 30)
+const clicks = Number(process.env.BENCH_CLICKS ?? 8)
 const display = process.env.DISPLAY
 if (!display) {
   console.error('DISPLAY is required')
@@ -202,6 +203,51 @@ for (let index = 0; index < runs; index++) {
   )
 }
 
+async function clickRun(binary) {
+  const child = spawn(binary, [], {
+    cwd: root,
+    env,
+    stdio: ['ignore', 'ignore', 'pipe'],
+    detached: true,
+  })
+  let stderr = ''
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk
+  })
+  const sample = sampler(child.pid)
+  await sleep(1500)
+  const result = spawnSync(
+    'python3',
+    [
+      path.join(root, 'scripts/x11-typing.py'),
+      '--title', 'Tardis',
+      '--clicks', String(clicks),
+      '--click-x', '210',
+      '--click-y', '28',
+      '--sample-x', '170',
+      '--sample-y', '16',
+      '--sample-w', '90',
+      '--sample-h', '24',
+    ],
+    { cwd: root, env, encoding: 'utf8', timeout: 60000 },
+  )
+  const memory = sample.stop()
+  kill(child)
+  await sleep(250)
+  let parsed = null
+  try {
+    parsed = JSON.parse(result.stdout)
+  } catch {
+    // leave null
+  }
+  return {
+    ...parsed,
+    peak_rss_mb: Number((memory.rss / 1024).toFixed(1)),
+    peak_pss_mb: Number((memory.pss / 1024).toFixed(1)),
+    stderr: (stderr + (result.stderr ?? '')).trim(),
+  }
+}
+
 const typing = []
 for (let index = 0; index < rounds; index++) {
   const sample = await typingRun(typingBinary)
@@ -211,8 +257,19 @@ for (let index = 0; index < rounds; index++) {
   )
 }
 
+const click = []
+for (let index = 0; clicks > 0 && index < rounds; index++) {
+  const sample = await clickRun(listBinary)
+  click.push(sample)
+  console.error(
+    `compiled click ${index + 1}/${rounds}: ${sample.median_ms} ms, ${sample.peak_rss_mb} MB RSS`,
+  )
+}
+
 const okDesktop = desktop.filter((sample) => sample.exit_code === 0 && sample.png_bytes > 0)
 const okTyping = typing.filter((sample) => sample.median_ms != null)
+const okClick = click.filter((sample) => sample.median_ms != null)
+const allClickLatencies = okClick.flatMap((sample) => sample.latencies_ms ?? []).sort((a, b) => a - b)
 const allLatencies = okTyping.flatMap((sample) => sample.latencies_ms ?? []).sort((a, b) => a - b)
 
 console.log(
@@ -233,6 +290,17 @@ console.log(
         png_bytes: okDesktop.length ? median(okDesktop.map((sample) => sample.png_bytes)) : null,
         samples: desktop,
       },
+      click: {
+        rounds: click.length,
+        ok: okClick.length,
+        median_ms: allClickLatencies.length ? Number(median(allClickLatencies).toFixed(2)) : null,
+        p95_ms: allClickLatencies.length
+          ? Number(allClickLatencies[Math.min(allClickLatencies.length - 1, Math.floor(allClickLatencies.length * 0.95))].toFixed(2))
+          : null,
+        peak_rss_mb: okClick.length ? Number(median(okClick.map((sample) => sample.peak_rss_mb)).toFixed(1)) : null,
+        peak_pss_mb: okClick.length ? Number(median(okClick.map((sample) => sample.peak_pss_mb)).toFixed(1)) : null,
+        samples: click,
+      },
       typing: {
         rounds: typing.length,
         ok: okTyping.length,
@@ -249,4 +317,8 @@ console.log(
     2,
   ),
 )
-if (okDesktop.length !== desktop.length || okTyping.length !== typing.length) process.exit(1)
+if (
+  okDesktop.length !== desktop.length ||
+  okTyping.length !== typing.length ||
+  (clicks > 0 && okClick.length !== click.length)
+) process.exit(1)
