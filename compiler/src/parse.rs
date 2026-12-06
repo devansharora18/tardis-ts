@@ -633,13 +633,19 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
             else {
                 return Ok(None);
             };
-            if !matches!(&state.value_type, ValueType::List(item_type) if **item_type == ValueType::Str)
-            {
-                return Err("state .map currently supports string arrays only".into());
+            let ValueType::List(item_type) = &state.value_type else {
+                return Ok(None);
+            };
+            if !matches!(**item_type, ValueType::Str | ValueType::Object(_)) {
+                return Err("state .map supports string or object arrays only".into());
             }
+            let item_type = (**item_type).clone();
             drop(states);
             let mut bindings = lower.bindings.clone();
-            bindings.insert(item_name.clone(), Expr::Local(item_name.clone()));
+            bindings.insert(
+                item_name.clone(),
+                Expr::TypedLocal(item_name.clone(), item_type),
+            );
             let nested = Lower {
                 shared: lower.shared,
                 setters: lower.setters,
@@ -923,6 +929,19 @@ fn lower_expression(
             }
             Ok(Expr::Array(items))
         }
+        Expression::ObjectExpression(object) => {
+            let mut fields = Vec::new();
+            for property in &object.properties {
+                let ObjectPropertyKind::ObjectProperty(property) = property else {
+                    return Err("object spread is not supported yet".into());
+                };
+                let name = property_name(&property.key)?;
+                let value = lower_expression(&property.value, lower, local)?;
+                fields.push((name, value));
+            }
+            fields.sort_by(|left, right| left.0.cmp(&right.0));
+            Ok(Expr::Object(fields))
+        }
         Expression::Identifier(identifier) => {
             if let Some(binding) = lower.bindings.get(identifier.name.as_str()) {
                 return Ok(binding.clone());
@@ -998,10 +1017,30 @@ fn lower_expression(
                 }
             }
             if is_event_value(member) {
-                Ok(Expr::EventValue)
-            } else {
-                Err("only event.target.value and list.length are supported in expressions".into())
+                return Ok(Expr::EventValue);
             }
+            if let MemberExpression::StaticMemberExpression(inner) = member {
+                let object = lower_expression(&inner.object, lower, local)?;
+                let object_type = expr_type(&object, &lower.shared.states.borrow());
+                if let ValueType::Object(fields) = object_type {
+                    let property = inner.property.name.to_string();
+                    if let Some((index, (_, field_type))) = fields
+                        .iter()
+                        .enumerate()
+                        .find(|(_, (name, _))| name == &property)
+                    {
+                        return Ok(Expr::Field {
+                            object: Box::new(object),
+                            index,
+                            field_type: field_type.clone(),
+                        });
+                    }
+                }
+            }
+            Err(format!(
+                "unsupported member {} expression; only event.target.value, list.length and object fields are supported",
+                member.static_property_name().unwrap_or("?")
+            ))
         }
         Expression::CallExpression(call) => {
             if let Expression::Identifier(callee) = &call.callee {
@@ -1033,8 +1072,26 @@ fn lower_expression(
                         else {
                             return Err("filter parameter must be an identifier".into());
                         };
-                        let predicate =
-                            lower_expression(arrow_body(arrow)?, lower, Some(&parameter.name))?;
+                        let item_type = match expr_type(&list, &lower.shared.states.borrow()) {
+                            ValueType::List(item_type) => *item_type,
+                            _ => return Err("filter needs an array value".into()),
+                        };
+                        let mut bindings = lower.bindings.clone();
+                        bindings.insert(
+                            parameter.name.to_string(),
+                            Expr::TypedLocal(parameter.name.to_string(), item_type),
+                        );
+                        let nested = Lower {
+                            shared: lower.shared,
+                            setters: lower.setters,
+                            functions: lower.functions,
+                            bindings: &bindings,
+                            stack: lower.stack,
+                            children: lower.children,
+                            in_list: lower.in_list,
+                            in_conditional: lower.in_conditional,
+                        };
+                        let predicate = lower_expression(arrow_body(arrow)?, &nested, None)?;
                         return Ok(Expr::Filter {
                             list: Box::new(list),
                             parameter: parameter.name.to_string(),
@@ -1185,7 +1242,11 @@ fn value_type_of(expr: &Expr) -> ValueType {
         Expr::Float(_) => ValueType::Float,
         Expr::Str(_) => ValueType::Str,
         Expr::Bool(_) => ValueType::Bool,
-        Expr::Array(_) | Expr::ListLength(_) => expr_type(expr, &[]),
+        Expr::Array(_)
+        | Expr::ListLength(_)
+        | Expr::Object(_)
+        | Expr::Field { .. }
+        | Expr::TypedLocal(_, _) => expr_type(expr, &[]),
         _ => ValueType::Int,
     }
 }

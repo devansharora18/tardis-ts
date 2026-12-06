@@ -144,3 +144,12 @@ fn state_array_filter_compiles() {
     assert!(rust.contains(".filter("));
     assert!(rust.contains("collect::<Vec<_>>"));
 }
+
+#[test]
+fn object_arrays_compile_fields_and_filters() {
+    let source = include_str!("../fixtures/state-objects.tsx");
+    let app = parse::compile(source).expect("parse object array");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains(".filter("));
+    assert!(rust.contains("task."));
+}

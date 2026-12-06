@@ -416,6 +416,12 @@ fn collect_states(expr: &Expr, output: &mut Vec<String>) {
             collect_states(list, output);
             collect_states(predicate, output);
         }
+        Expr::Object(fields) => {
+            for (_, value) in fields {
+                collect_states(value, output);
+            }
+        }
+        Expr::Field { object, .. } => collect_states(object, output),
         _ => {}
     }
 }
@@ -441,6 +447,21 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
                 expr_rust(list, states, state_prefix)
             )
         }
+        Expr::Object(fields) => {
+            let values = fields
+                .iter()
+                .map(|(_, value)| expr_rust(value, states, state_prefix))
+                .collect::<Vec<_>>();
+            if values.len() == 1 {
+                format!("({},)", values[0])
+            } else {
+                format!("({})", values.join(", "))
+            }
+        }
+        Expr::Field { object, index, .. } => {
+            format!("({}).{index}", expr_rust(object, states, state_prefix))
+        }
+        Expr::TypedLocal(name, _) => name.clone(),
         Expr::State(name) => match state_prefix {
             Some(prefix) => format!("__{prefix}{name}.get()"),
             None => format!("{name}.get()"),

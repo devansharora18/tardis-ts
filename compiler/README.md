@@ -22,8 +22,9 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - `export default function App()` with no props.
 - Function components with destructured props and `children`, inlined at build time.
 - Component `useState` with unique state slots for static instances.
-- `useState` with number, string, boolean or string-array literals.
-- `.map` over a state string array or a literal array, rendered as a native list.
+- `useState` with number, string, boolean, string-array or object-array literals.
+- `.map` over a state string/object array or a literal array, rendered as a
+  native list; object fields support `.field` access and filtering.
 - `items.length`, `[...items, value]` and `items.filter(predicate)` updates.
 - `useEffect` with dependency arrays and setter-based bodies, in App and components.
 - JSX intrinsic elements and fragments.

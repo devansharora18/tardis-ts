@@ -5,6 +5,7 @@ pub enum ValueType {
     Str,
     Bool,
     List(Box<ValueType>),
+    Object(Vec<(String, ValueType)>),
 }
 
 #[derive(Clone, Debug)]
@@ -20,6 +21,13 @@ pub enum Expr {
         parameter: String,
         predicate: Box<Expr>,
     },
+    Object(Vec<(String, Expr)>),
+    Field {
+        object: Box<Expr>,
+        index: usize,
+        field_type: ValueType,
+    },
+    TypedLocal(String, ValueType),
     State(String),
     Local(String),
     EventValue,
@@ -157,6 +165,14 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
         )),
         Expr::ListLength(_) => ValueType::Int,
         Expr::Filter { list, .. } => expr_type(list, states),
+        Expr::Object(fields) => ValueType::Object(
+            fields
+                .iter()
+                .map(|(name, value)| (name.clone(), expr_type(value, states)))
+                .collect(),
+        ),
+        Expr::Field { field_type, .. } => field_type.clone(),
+        Expr::TypedLocal(_, value_type) => value_type.clone(),
         Expr::State(name) => states
             .iter()
             .find(|state| &state.name == name)
