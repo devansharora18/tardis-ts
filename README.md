@@ -137,7 +137,7 @@ with the Node host as designed.
 ## What is next
 
 1. **IME and selection** over the native bridge.
-2. **Installers and cold start** for M4; the scaffold and packaging are done.
+2. **System package and true cold boot** for M4; the AppImage is done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
 4. **M1**: images; 1k-row list at 60 fps.
