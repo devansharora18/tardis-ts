@@ -115,3 +115,13 @@ fn conditional_text_lowers_to_an_expression() {
     assert!(rust.contains("if"));
     assert!(rust.contains("off"));
 }
+
+#[test]
+fn state_arrays_map_into_native_lists() {
+    let source = include_str!("../fixtures/state-array.tsx");
+    let app = parse::compile(source).expect("parse state array");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("items.get()"));
+    assert!(rust.contains("into_iter()"));
+    assert!(rust.contains("vec![String::from"));
+}

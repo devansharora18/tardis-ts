@@ -571,6 +571,92 @@ fn lower_array_from(
     )))
 }
 
+fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>, String> {
+    let Some(member) = call.callee.as_member_expression() else {
+        return Ok(None);
+    };
+    if member.static_property_name() != Some("map") {
+        return Ok(None);
+    }
+    let MemberExpression::StaticMemberExpression(member) = member else {
+        return Ok(None);
+    };
+    let Some(Argument::ArrowFunctionExpression(arrow)) = call.arguments.first() else {
+        return Ok(None);
+    };
+    let Some(parameter) = arrow.params.items.first() else {
+        return Ok(None);
+    };
+    let BindingPatternKind::BindingIdentifier(item) = &parameter.pattern.kind else {
+        return Ok(None);
+    };
+    let body = arrow_body(arrow)?;
+    let Expression::JSXElement(element) = unwrap(body) else {
+        return Ok(None);
+    };
+    let item_name = item.name.to_string();
+    match &member.object {
+        Expression::ArrayExpression(array) => {
+            let mut elements = Vec::new();
+            for array_element in &array.elements {
+                if matches!(array_element, ArrayExpressionElement::Elision(_)) {
+                    continue;
+                }
+                let expression = array_element
+                    .as_expression()
+                    .ok_or("array spread is not supported yet")?;
+                let value = lower_expression(expression, lower, None)?;
+                let mut bindings = lower.bindings.clone();
+                bindings.insert(item_name.clone(), value);
+                let nested = Lower {
+                    shared: lower.shared,
+                    setters: lower.setters,
+                    functions: lower.functions,
+                    bindings: &bindings,
+                    stack: lower.stack,
+                    children: None,
+                    in_list: true,
+                    in_conditional: false,
+                };
+                elements.push(lower_element(element, &nested)?);
+            }
+            Ok(Some(ChildModel::Elements(elements)))
+        }
+        Expression::Identifier(identifier) => {
+            let states = lower.shared.states.borrow();
+            let Some(state) = states
+                .iter()
+                .find(|state| state.name == identifier.name.as_str())
+            else {
+                return Ok(None);
+            };
+            if !matches!(&state.value_type, ValueType::List(item_type) if **item_type == ValueType::Str)
+            {
+                return Err("state .map currently supports string arrays only".into());
+            }
+            drop(states);
+            let mut bindings = lower.bindings.clone();
+            bindings.insert(item_name.clone(), Expr::Local(item_name.clone()));
+            let nested = Lower {
+                shared: lower.shared,
+                setters: lower.setters,
+                functions: lower.functions,
+                bindings: &bindings,
+                stack: lower.stack,
+                children: None,
+                in_list: true,
+                in_conditional: false,
+            };
+            Ok(Some(ChildModel::StateMap {
+                state: identifier.name.to_string(),
+                item: item_name,
+                element: Box::new(lower_element(element, &nested)?),
+            }))
+        }
+        _ => Ok(None),
+    }
+}
+
 fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel>, String> {
     let mut output = Vec::new();
     for child in children {
@@ -612,11 +698,10 @@ fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel
                             index,
                             element: Box::new(element),
                         });
+                    } else if let Some(mapped) = lower_map(call, lower)? {
+                        output.push(mapped);
                     } else {
-                        return Err(
-                            "only Array.from({ length }, ...) lists are supported in JSX calls"
-                                .into(),
-                        );
+                        return Err("JSX calls support Array.from lists and array .map only".into());
                     }
                 }
                 JSXExpression::LogicalExpression(logical) => {
@@ -814,6 +899,19 @@ fn lower_expression(
         }
         Expression::StringLiteral(text) => Ok(Expr::Str(text.value.to_string())),
         Expression::BooleanLiteral(boolean) => Ok(Expr::Bool(boolean.value)),
+        Expression::ArrayExpression(array) => {
+            let mut items = Vec::new();
+            for element in &array.elements {
+                if matches!(element, ArrayExpressionElement::Elision(_)) {
+                    return Err("empty array slots are not supported".into());
+                }
+                let expression = element
+                    .as_expression()
+                    .ok_or("array spread is not supported yet")?;
+                items.push(lower_expression(expression, lower, local)?);
+            }
+            Ok(Expr::Array(items))
+        }
         Expression::Identifier(identifier) => {
             if let Some(binding) = lower.bindings.get(identifier.name.as_str()) {
                 return Ok(binding.clone());
@@ -1033,6 +1131,9 @@ fn value_type_of(expr: &Expr) -> ValueType {
         Expr::Float(_) => ValueType::Float,
         Expr::Str(_) => ValueType::Str,
         Expr::Bool(_) => ValueType::Bool,
+        Expr::Array(items) => ValueType::List(Box::new(
+            items.first().map(value_type_of).unwrap_or(ValueType::Str),
+        )),
         _ => ValueType::Int,
     }
 }

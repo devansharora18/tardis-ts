@@ -1,9 +1,10 @@
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ValueType {
     Int,
     Float,
     Str,
     Bool,
+    List(Box<ValueType>),
 }
 
 #[derive(Clone, Debug)]
@@ -12,6 +13,7 @@ pub enum Expr {
     Float(f64),
     Str(String),
     Bool(bool),
+    Array(Vec<Expr>),
     State(String),
     Local(String),
     EventValue,
@@ -97,6 +99,12 @@ pub enum ChildModel {
         index: String,
         element: Box<ElementModel>,
     },
+    StateMap {
+        state: String,
+        item: String,
+        element: Box<ElementModel>,
+    },
+    Elements(Vec<ElementModel>),
     Conditional {
         test: Expr,
         then: Box<ChildModel>,
@@ -123,10 +131,16 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
         Expr::Float(_) => ValueType::Float,
         Expr::Str(_) => ValueType::Str,
         Expr::Bool(_) => ValueType::Bool,
+        Expr::Array(items) => ValueType::List(Box::new(
+            items
+                .first()
+                .map(|item| expr_type(item, states))
+                .unwrap_or(ValueType::Str),
+        )),
         Expr::State(name) => states
             .iter()
             .find(|state| &state.name == name)
-            .map(|state| state.value_type)
+            .map(|state| state.value_type.clone())
             .unwrap_or(ValueType::Int),
         Expr::Local(_) | Expr::EventValue => ValueType::Str,
         Expr::Binary { left, op, right } => match op {

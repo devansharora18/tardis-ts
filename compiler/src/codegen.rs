@@ -44,6 +44,14 @@ fn initial_rust(state: &StateModel) -> String {
         Expr::Float(value) => format!("{value}f64"),
         Expr::Str(value) => format!("String::from({value:?})"),
         Expr::Bool(value) => value.to_string(),
+        Expr::Array(items) => format!(
+            "vec![{}]",
+            items
+                .iter()
+                .map(|item| expr_rust(item, &[], None))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
         Expr::Neg(inner) => format!("-{}", expr_rust(inner, &[], None)),
         other => expr_rust(other, &[], None),
     }
@@ -103,6 +111,30 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
                     ".extend((0..{count}).map(|{index}| {}))",
                     element_rust(element, states)
                 ));
+            }
+            ChildModel::StateMap {
+                state,
+                item,
+                element,
+            } => {
+                flush_text(&mut output, &mut text_parts, states);
+                output.push_str(&format!(
+                    ".extend(({state}.get()).into_iter().map(|{item}| {}))",
+                    element_rust(element, states)
+                ));
+            }
+            ChildModel::Elements(elements) => {
+                flush_text(&mut output, &mut text_parts, states);
+                if !elements.is_empty() {
+                    output.push_str(&format!(
+                        ".extend(vec![{}])",
+                        elements
+                            .iter()
+                            .map(|element| element_rust(element, states))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ));
+                }
             }
             ChildModel::Conditional { test, then, else_ } => {
                 flush_text(&mut output, &mut text_parts, states);
@@ -314,6 +346,14 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
         Expr::Float(value) => format!("{value}f64"),
         Expr::Str(value) => format!("String::from({value:?})"),
         Expr::Bool(value) => value.to_string(),
+        Expr::Array(items) => format!(
+            "vec![{}]",
+            items
+                .iter()
+                .map(|item| expr_rust(item, states, state_prefix))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
         Expr::State(name) => match state_prefix {
             Some(prefix) => format!("__{prefix}{name}.get()"),
             None => format!("{name}.get()"),
