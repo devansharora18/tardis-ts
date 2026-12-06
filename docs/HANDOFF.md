@@ -15,8 +15,8 @@ fixture facts and next work.
 
 ## Verified now
 
-- `cargo test --offline --workspace`: **28 passed, 1 ignored** (14 full-stack,
-  11 reference, 3 runtime).
+- `cargo test --offline --workspace`: **29 passed, 1 ignored** (14 full-stack,
+  11 reference, 4 runtime).
 - `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React).
 - `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
   click state, controlled input and textarea typing, Ctrl+A, Shift+Arrow
@@ -52,8 +52,8 @@ fixture facts and next work.
 - M1: a real IME engine host pass; input/selection/clipboard, file/data/HTTP
   images, placeholders and synthetic preedit/commit work.
 - Dioxus Desktop/WebKit variant; the native variant is done.
-- Compiler parity: `useEffect` in keyed rows, fine-grained updates, array pop,
-  diagnostics, source maps and npm imports.
+- Compiler parity: effect cleanup, stateless effects in keyed rows,
+  fine-grained updates, array pop, diagnostics, source maps and npm imports.
 - M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -81,6 +81,8 @@ fixture facts and next work.
 - Cold artifact test — done — app files evicted; true cold boot still blocked.
 - Keyed row state — done — `use_state_keyed` store, stable `key`/index keys and
   prune on unmount; verified with add/drop/reset rows and per-row counters.
+- Keyed row effects — done — `use_effect_keyed` runs once per row and deps,
+  prunes with the row; verified by a per-row `seen` flag.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron
