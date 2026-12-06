@@ -99,6 +99,8 @@ fixture facts and next work.
   lists/conditionals get per-row effects; verified by a `Ping` row fixture.
 - Effect cleanup — done — returned cleanup arrows run before a deps-triggered
   rerun and on unmount; verified by the `Panel` fixture.
+- Negative slice indexes — done — `slice(0, -1)`, `slice(-2)` and `slice()`
+  follow JS semantics; verified by the slice fixture.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron

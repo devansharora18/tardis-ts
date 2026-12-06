@@ -60,7 +60,7 @@ in **8.93 ms** median. It is a subset — components, props and
 children, `useState` and `useEffect` with cleanup (including per-row keyed
 state and effects in lists and conditional branches), keyed DOM row identity,
 JSX, conditional elements, setter events, `Array.from` lists, string/object-array
-`.map` with index, spread/length/slice, nested field access, `.filter` and
+`.map` with index, spread/length/negative slice, nested field access, `.filter` and
 derived locals in App and components — not full React compatibility. See
 [`docs/COMPILER.md`](docs/COMPILER.md) and
 [`docs/BENCH-COMPILER.md`](docs/BENCH-COMPILER.md).

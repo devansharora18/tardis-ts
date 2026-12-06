@@ -87,7 +87,8 @@ open.
   inlined, component `useState` and `useEffect` work for static instances,
   keyed `.map` rows and conditional branches, and effect cleanups run on unmount;
   conditional elements,
-  string/object-array `.map` with index, spread/length/slice/filter, nested
+  string/object-array `.map` with index, spread/length/negative-slice/filter,
+  nested
   object fields, derived locals and component-scoped locals work, other hooks
   and npm are out.
 - The compiled tarball is **9.5 MB** versus the runtime React tarball's 10.9 MB,

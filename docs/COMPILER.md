@@ -80,7 +80,9 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
   rendered and capturable by handlers.
 - No context, refs, Suspense or portals.
 - Lists work through `Array.from`, literal `.map` and state `.map` with
-  `(item, index)`. `.length`, `[...items, value]`, `.filter` and `.slice` work.
+  `(item, index)`. `.length`, `[...items, value]`, `.filter` and `.slice` work;
+  slice indexes may be negative (`slice(0, -1)` drops the last item) and
+  `slice()` copies.
   Object arrays support field access, nested objects and filtering but require a
   uniform field shape; pop is unsupported. A stateful row needs a stable `key`
   (or an index parameter); its state and effects are dropped when it unmounts.
