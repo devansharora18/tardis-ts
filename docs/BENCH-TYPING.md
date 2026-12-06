@@ -82,7 +82,7 @@ renderer, Rust host instead of Node/React:
 
 | Host | Median | p95 | Peak RSS |
 |---|---:|---:|---:|
-| Compiled Tardis | **4.48 ms** | **5.80 ms** | **35.7 MB** |
+| Compiled Tardis | **4.78 ms** | **5.63 ms** | **35.8 MB** |
 | Dioxus Native | **4.20–5.46 ms** | **4.99–5.52 ms** | **35.7 MB** |
 | Tardis (runtime React) | 6.99 ms | 8.67 ms | ~102 MB |
 | Electron | 4.72 ms | 5.77 ms | not measured |

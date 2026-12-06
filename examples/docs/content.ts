@@ -195,7 +195,7 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Compiled TSX prototype',
-        text: 'A TSX subset now compiles to a native binary with no Node: 42.7 MB RSS on the 1k page, 4.48 ms typing, 30.6 ms ready, 23 MB binary. It is a subset, not full React.',
+        text: 'A TSX subset now compiles to a native binary with no Node: 42.1 MB RSS on the 1k page, 4.78 ms typing, 29.6 ms ready, 23 MB binary. It is a subset, not full React.',
       },
       { kind: 'h2', text: 'What is slow' },
       {

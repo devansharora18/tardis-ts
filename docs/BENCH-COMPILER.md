@@ -18,7 +18,7 @@ host, Dioxus Native and Electron on the same 1k-row page.
 
 | Host | Ready | Capture | Peak RSS | Peak PSS | Artifact |
 |---|---:|---:|---:|---:|---:|
-| **Compiled Tardis** | **30.6 ms** | **329.3 ms*** | **42.7 MB** | **36.5 MB** | **23 MB** |
+| **Compiled Tardis** | **29.6 ms** | **331.3 ms*** | **42.1 MB** | **35.7 MB** | **23 MB** |
 | Dioxus Native 0.8 alpha | 48.2 ms | 355.8 ms* | 48.0 MB | 39.9 MB | 23 MB |
 | Tardis (runtime React) | — | 369.0 ms | 121.7 MB | 89.3 MB | 10.9 MB + Node |
 | Electron 45 | — | 450.0 ms | 497.0 MB | 225.0 MB | 275 MB |
@@ -40,12 +40,12 @@ were taken side by side on the same display.
 
 | Host | Median | p95 | Peak RSS |
 |---|---:|---:|---:|
-| Compiled Tardis | **4.48 ms** | **5.80 ms** | **35.7 MB** |
+| Compiled Tardis | **4.78 ms** | **5.63 ms** | **35.8 MB** |
 | Dioxus Native | 5.46 ms | 5.52 ms | 35.7 MB |
 | Tardis (runtime React) | 6.99 ms | 8.67 ms | ~102 MB |
 | Electron 45 | 4.72 ms | 5.77 ms | not measured |
 
-Typing now **matches Dioxus Native** (4.48 vs 4.2–5.5 ms) and is faster than the
+Typing now **matches Dioxus Native** (4.78 vs 4.2–5.5 ms) and is faster than the
 runtime React host (6.99 ms). Earlier Dioxus runs measured 4.20 ms on a quieter
 host; treat absolute typing medians as ±1 ms and compare hosts in the same
 session.
@@ -64,13 +64,12 @@ session.
 - Moving React semantics to build time removes the Node floor. The compiled app
   is **80 MB smaller** than the runtime React host on the same page.
 - The compiler prototype matches or beats the Dioxus Native renderer on this
-  workload: 42.7 MB vs 48 MB, 30.6 ms vs 48.2 ms ready, 4.48 ms vs 4.2–5.5 ms
+  workload: 42.1 MB vs 48 MB, 29.6 ms vs 48.2 ms ready, 4.78 ms vs 4.2–5.5 ms
   typing. It is **not** full React compatibility: stateless components are
   inlined, conditional elements work, hooks beyond `useState` are missing, and
   npm is out.
-- Startup is slower than Dioxus Native because the generated app still uses a
-  generic element tree and a full initial layout. Fine-grained codegen is the
-  next step.
+- Fine-grained codegen is the next step for large reactive updates; the initial
+  render already matches the Rust control.
 - Reactive updates on the 1k list are not benchmarked here; the initial
   render/memory are. The runtime patcher skips unchanged subtrees, but the app
   function still rebuilds the element tree.
