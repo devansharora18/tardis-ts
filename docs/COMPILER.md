@@ -44,8 +44,8 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 
 - Components, props and `children` are inlined. Component `useState` works for
   static instances, but not inside lists or conditionals.
-- App-level `useEffect` works with dependency arrays and setter bodies; effects
-  inside components are unsupported.
+- `useEffect` works with dependency arrays and setter bodies in App and
+  components.
 - No `useMemo`, context, refs, Suspense or portals.
 - Lists only from `Array.from({ length }, ...)`, not runtime `map`.
 - Conditional JSX works for single elements, not multi-child fragments.
