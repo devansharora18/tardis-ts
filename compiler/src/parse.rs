@@ -1491,15 +1491,17 @@ fn lower_expression(
                         ) {
                             return Err("slice needs an array value".into());
                         }
-                        let start_argument =
-                            call.arguments.first().ok_or("slice needs a start index")?;
-                        let start =
-                            lower_expression(value_expression(start_argument)?, lower, local)?;
-                        ensure_non_negative(&start)?;
+                        let start = if let Some(argument) = call.arguments.first() {
+                            lower_expression(value_expression(argument)?, lower, local)?
+                        } else {
+                            Expr::Int(0)
+                        };
                         let end = if let Some(argument) = call.arguments.get(1) {
-                            let end = lower_expression(value_expression(argument)?, lower, local)?;
-                            ensure_non_negative(&end)?;
-                            Some(Box::new(end))
+                            Some(Box::new(lower_expression(
+                                value_expression(argument)?,
+                                lower,
+                                local,
+                            )?))
                         } else {
                             None
                         };
@@ -1563,16 +1565,6 @@ fn lower_expression(
             Err("function calls are not supported in expressions yet".into())
         }
         other => Err(format!("unsupported expression: {other:?}")),
-    }
-}
-
-fn ensure_non_negative(expr: &Expr) -> Result<(), String> {
-    match expr {
-        Expr::Int(value) if *value < 0 => Err("negative slice indexes are not supported".into()),
-        Expr::Neg(inner) if matches!(**inner, Expr::Int(_)) => {
-            Err("negative slice indexes are not supported".into())
-        }
-        _ => Ok(()),
     }
 }
 

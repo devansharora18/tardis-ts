@@ -555,18 +555,20 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
             )
         }
         Expr::Slice { list, start, end } => {
+            let list = expr_rust(list, states, state_prefix);
             let start = strip_parens(start, expr_rust(start, states, state_prefix));
-            let end = end
-                .as_ref()
-                .map(|end| strip_parens(end, expr_rust(end, states, state_prefix)));
+            let start = format!(
+                "let __start = {{ let __i = {start}; let __i = if __i < 0 {{ __len + __i }} else {{ __i }}; __i.clamp(0, __len) as usize }};"
+            );
             match end {
-                Some(end) => format!(
-                    "({{ let __list = {}; let __start = ({start}).max(0) as usize; let __end = ({end}).max(0) as usize; __list[__start..__end].to_vec() }})",
-                    expr_rust(list, states, state_prefix)
-                ),
+                Some(end) => {
+                    let end = strip_parens(end, expr_rust(end, states, state_prefix));
+                    format!(
+                        "({{ let __list = {list}; let __len = __list.len() as i64; {start} let __end = {{ let __i = {end}; let __i = if __i < 0 {{ __len + __i }} else {{ __i }}; __i.clamp(0, __len) as usize }}; let __end = __end.max(__start); __list[__start..__end].to_vec() }})"
+                    )
+                }
                 None => format!(
-                    "({{ let __list = {}; let __start = ({start}).max(0) as usize; __list[__start..].to_vec() }})",
-                    expr_rust(list, states, state_prefix)
+                    "({{ let __list = {list}; let __len = __list.len() as i64; {start} __list[__start..].to_vec() }})"
                 ),
             }
         }

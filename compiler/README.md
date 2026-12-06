@@ -34,7 +34,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - `.map` over a state string/object array or a literal array, rendered as a
   native list; supports `(item, index)` and `.field` access, plus filtering.
 - `items.length`, `[...items, value]`, `items.filter(predicate)` and
-  `items.slice(start, end)` updates.
+  `items.slice(start, end)` updates. Slice indexes may be negative, and
+  `slice()` copies the list.
 - Derived locals such as `const done = tasks.filter(...)` in App and components;
   local lists can be mapped and used in handlers.
 - `useMemo` as a pure derived local (recomputed each render; no cache).

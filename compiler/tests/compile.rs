@@ -324,3 +324,12 @@ fn effect_cleanup_compiles() {
     assert!(rust.contains("Some(Box::new("));
     assert!(rust.contains("use_effect_keyed"));
 }
+
+#[test]
+fn negative_slice_indexes_compile() {
+    let source = include_str!("../fixtures/state-array-slice-negative.tsx");
+    let app = parse::compile(source).expect("parse negative slices");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("__len + __i"));
+    assert!(rust.contains("__end.max(__start)"));
+}
