@@ -87,6 +87,8 @@ fixture facts and next work.
   bars, code sample and example cards; capture in `docs/screenshots/landing.png`.
 - M5 terminal — done — simulated shell with tabs, spans, command state and a
   theme switch; capture in `docs/screenshots/terminal.png`.
+- M5 file manager — done — real sample tree, breadcrumbs, list/grid, search and
+  details; capture in `docs/screenshots/file-manager.png`.
 
 ## Next three steps
 

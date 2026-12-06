@@ -261,6 +261,8 @@ HTML/CSS claim for v1.
   mockup, benchmark bars, code sample, example cards and footer (1280×2350).
 - M5 terminal: `examples/terminal` is a simulated shell with tabs,
   ANSI-style spans, command input, history lines and a light/dark theme.
+- M5 file manager: `examples/file-manager` reads a real sample tree with
+  breadcrumbs, list/grid views, search, selection and a details pane.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.

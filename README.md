@@ -176,6 +176,18 @@ and a dark/light theme command. It is a UI demo, not a real PTY.
 npm run example:terminal
 ```
 
+### File manager
+
+![Tardis file manager](docs/screenshots/file-manager.png)
+
+A real folder tree under `examples/file-manager/files`: places sidebar,
+breadcrumbs, list/grid views, search, selection, size/modified metadata and a
+details pane.
+
+```sh
+npm run example:files
+```
+
 ## Repository map
 
 ```
@@ -195,6 +207,7 @@ examples/editor/            shared VS Code-like UI, Tardis + Electron hosts
 examples/docs/              documentation site (content + nav + tables)
 examples/landing/           landing page (hero, benchmark, examples)
 examples/terminal/          simulated shell (tabs, spans, command state)
+examples/file-manager/      real folder tree, list/grid, details
 docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans + Mono regular/bold

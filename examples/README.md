@@ -8,5 +8,6 @@
 | `docs/` | `npm run example:docs` | docs nav, filtering, code blocks, tables, prev/next |
 | `landing/` | `npm run example:landing` | hero, metrics, benchmark bars, code sample, example cards |
 | `terminal/` | `npm run example:terminal` | tabs, colored spans, command state, theme switch |
+| `file-manager/` | `npm run example:files` | real fs tree, breadcrumbs, list/grid, selection, details |
 
 Captures live in [`docs/screenshots/`](../docs/screenshots/).
