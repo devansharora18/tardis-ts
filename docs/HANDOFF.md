@@ -18,10 +18,10 @@ fixture facts and next work.
 - `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
 - `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React).
 - `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
-  React renders in a native window, clicks update state, a controlled input
-  accepts typing, capture returns PNG.
-- `node --test node/test/desktop.test.mjs` (with DISPLAY): **2 passed** — the
-  `.mjs` runner and the TSX/Vite dev runner both capture 1280×800.
+  click state, controlled input and textarea typing, Ctrl+A, Shift+Arrow
+  selection, and a Ctrl+C/Ctrl+V clipboard round-trip.
+- `node --test node/test/desktop.test.mjs` (with DISPLAY): **6 passed** — the
+  runner, Vite, dashboard, editor, docs and landing captures.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
@@ -46,7 +46,7 @@ fixture facts and next work.
 
 - Vello GPU **window surface** — headless GPU render works; Xvfb presentation
   needs DRI3.
-- M1: Node/napi host, React reconciler, input/IME, scroll, images.
+- M1: images and real-IME host verification; input/selection/clipboard work.
 - M2 publish/system package, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -83,7 +83,7 @@ fixture facts and next work.
 
 ## Next three steps
 
-1. IME/selection, then wire the editor to real files and measure typing latency.
+1. Verify IME composition on a real input method; add editor file management and typing latency.
 2. System package (`.deb`/RPM), publish the scaffold, true cold boot.
 3. The 1k performance/RSS decision and a GPU-host run.
 

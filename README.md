@@ -5,11 +5,12 @@ webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
 Status: **M0 renderer complete; M1 interactive, M2 scaffold and packaging
-started.** React runs in a native window with controlled input,
-`npm run desktop` opens an app, and `create-tardis-desktop` writes a project
-that can be packed into a 10.1 MB tarball or a 10.2 MB AppImage and run on
-system Node. IME/selection, a true cold boot and system packages are ahead. The
-old TSX framework is frozen in [`archive/`](archive/README.md).
+started.** React runs in a native window with controlled input, selection,
+clipboard and winit IME. `npm run desktop` opens an app, and
+`create-tardis-desktop` writes a project that can be packed into a 10.1 MB
+tarball or a 10.2 MB AppImage and run on system Node. Real-IME testing, a true
+cold boot and system packages are ahead. The old TSX framework is frozen in
+[`archive/`](archive/README.md).
 
 ## What works now
 
@@ -21,7 +22,7 @@ old TSX framework is frozen in [`archive/`](archive/README.md).
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, resizable 1280×800 |
-| Host | **napi-rs 3** + `@tardis/react` + native `NativeWindow` (controlled input) |
+| Host | **napi-rs 3** + `@tardis/react` + native `NativeWindow` (input, selection, clipboard, IME) |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
@@ -121,8 +122,8 @@ npm run example:dashboard
 A VS Code-like editor with a real file tree, tabs, syntax-colored code, a
 minimap, terminal prompt and status bar. Files are read from
 `examples/editor/workspace`; **EDIT** switches to a multiline textarea and
-**SAVE** writes the buffer back to disk. Monospace text is bundled with the
-runtime.
+**SAVE** writes the buffer back to disk. Selection, Shift+arrows and
+Ctrl+A/C/V work in the textarea. Monospace text is bundled with the runtime.
 
 ```sh
 npm run example:editor
@@ -191,7 +192,7 @@ with the Node host as designed.
 
 ## What is next
 
-1. **IME and selection** over the native bridge.
+1. **Verify IME composition** on a real input method; add editor file management.
 2. **System package and true cold boot** for M4; the AppImage is done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.

@@ -48,7 +48,7 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   returns PNG; Linux only, one window/process.
 - **Desktop runner done:** `bin/tardis.mjs` imports `.mjs`; `--dev` loads TSX via
   Vite and re-renders on change; `--screenshot` gives a smoke path.
-- Next: `create-tardis-desktop` and packaging; IME/selection; performance.
+- Next: verify real IME/pointer drag; editor file management; performance.
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   Current baseline: scroll 8.21 ms (pass), full React update 47.03 ms and
   131.9 MB RSS (fail). **Node alone is 51 MB**, so the 60 MB gate cannot be met
@@ -82,9 +82,10 @@ After the benchmark, build a library of real apps on the runtime, not toy
 fixtures:
 
 - Dashboard example done (`examples/dashboard`, capture committed).
-- **VS Code-like editor**: real file IO done at `examples/editor` (tree, tabs,
-  syntax colors, minimap, edit + save). Remaining: IME/selection, create/rename
-  files, then typing-latency measurements against Electron.
+- **VS Code-like editor**: real file IO, selection and clipboard done at
+  `examples/editor` (tree, tabs, syntax colors, minimap, edit + save).
+  Remaining: create/rename files, real-IME verification, then typing-latency
+  measurements against Electron.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).

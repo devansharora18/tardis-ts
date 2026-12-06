@@ -46,8 +46,9 @@ The host is a napi-rs addon (`node/tardis.node`): `renderHtml` returns a PNG,
 and `NativeDocument` exposes `createElement`, `setAttribute`, `setText`,
 `appendChild` and `renderPng`. `packages/react` is **@tardis/react**, a React 19
 reconciler over those DOM ops; it renders, commits updates, and dispatches
-programmatic clicks through `root.dispatchClick(x, y)`. Real pointer/keyboard
-events and IME are not wired yet.
+programmatic clicks through `root.dispatchClick(x, y)`. Real pointer moves,
+keyboard modifiers, selection, clipboard and winit IME events are wired in the
+native window.
 
 ### Data flow through `blitz-spike`
 
@@ -213,7 +214,7 @@ GPU headless render, winit window; eight fixtures. Remaining M0 polish: a Vello
 GPU **window surface** — Xvfb has no DRI3 for presentation.
 **M1 — interactive DOM.** React runs in a native `NativeWindow`; clicks update
 state and a controlled `<input>` accepts typed text, caret and input events.
-Remaining: IME, selection, images, 1k performance. **Risk:** 1k-row scroll is
+Remaining: images and 1k performance; real-IME drag testing. **Risk:** 1k-row scroll is
 8.21 ms (pass), but a full React update is 47.03 ms and RSS is 131.9 MB (fail
 the 60 MB gate).
 **M2 — app shell.** `bin/tardis.mjs` (`npm run desktop`) imports a `.mjs` React
@@ -249,8 +250,8 @@ HTML/CSS claim for v1.
   filterable table, pills and an activity feed; capture in `docs/screenshots/`.
 - M5 editor: `examples/editor` reads a real workspace with Node `fs`, opens
   files in tabs, renders syntax-colored code, edits in a textarea and saves
-  back to disk (`--watch-ignore` prevents the Vite loop). Selection/IME and a
-  typing-latency benchmark remain.
+  back to disk (`--watch-ignore` prevents the Vite loop). Selection and
+  clipboard work; a typing-latency benchmark remains.
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window
@@ -263,8 +264,9 @@ HTML/CSS claim for v1.
 - Framework archived; CI is desktop-only.
 
 ### next
-- **IME/selection**: key mapping covers text, Backspace/Enter/arrows; IME
-  composition and selection are not wired yet.
+- **IME/selection**: modifiers, Shift+arrows, Ctrl+A/C/V and pointer
+  down/move/up are wired; a real IME composition still needs host verification.
+- **Images**: still missing.
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
@@ -275,8 +277,8 @@ HTML/CSS claim for v1.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
 - **M4**: five-row comparison and Tardis AppImage done; true cold boot and
   system-package size remain.
-- **M5**: dashboard, editor shell, docs site and landing page built with Tardis;
-  editor file IO, selection/IME and more apps remain.
+- **M5**: dashboard, editor, docs site and landing page built with Tardis;
+  editor file management, real-IME verification and more apps remain.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT
 
@@ -353,5 +355,6 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
    look like Chrome.
 2. Read docs/HANDOFF.md. The next M0 polish is the **Vello GPU** window path;
    the CPU path is the fallback.
-3. If GPU is unavailable, add IME/selection over the `NativeWindow` bridge. Do
-   not touch `archive/`.
+3. If GPU is unavailable, verify IME composition and pointer drag selection on
+   a real window manager, then add editor file management. Do not touch
+   `archive/`.
