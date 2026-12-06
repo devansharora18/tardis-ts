@@ -3,6 +3,10 @@ name = "tardis-compiler"
 version = "0.0.0"
 edition = "2021"
 
+[[bin]]
+name = "tardis"
+path = "src/main.rs"
+
 [dependencies]
 oxc_allocator = "0.100.0"
 oxc_ast = "0.100.0"

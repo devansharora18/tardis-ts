@@ -6,6 +6,7 @@ runtime**.
 ```sh
 cargo run --manifest-path compiler/Cargo.toml -- run compiler/fixtures/counter.tsx
 cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.tsx --out /tmp/tardis-list
+cargo install --path compiler       # binary name: tardis
 ```
 
 The generated app uses `native/crates/tardis-runtime` (Blitz + Vello CPU) and is
