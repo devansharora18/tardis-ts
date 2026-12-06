@@ -36,6 +36,12 @@ describe('tsx compiler', () => {
     expect(out).not.toContain('onClick: () => () =>')
   })
 
+  it('keeps children arrays static so buttons inside them stay clickable', () => {
+    const out = compile(`export const A = (props) => <div>{props.children}</div>`)
+    expect(out).toContain('_tjsx("div", {}, props.children)')
+    expect(out).not.toContain('_tdynamic(() => props.children)')
+  })
+
   it('keeps JSX-valued props static', () => {
     const out = compile(`export const A = () => <Card header={<span>title</span>} />`)
     expect(out).toContain('header: _tjsx("span"')

@@ -131,6 +131,10 @@ function createTransformer(diagnostics: string[]): ts.TransformerFactory<ts.Sour
         if (ts.isJsxExpression(child)) {
           if (!child.expression) continue
           const expression = visitExpression(child.expression)
+          if (isChildrenExpression(child.expression)) {
+            out.push(expression)
+            continue
+          }
           out.push(
             call(DYNAMIC, [
               factory.createArrowFunction(
@@ -206,6 +210,13 @@ function propertyName(
 function attributeName(name: ts.JsxAttributeName): string | null {
   if (ts.isIdentifier(name)) return name.text
   return null
+}
+
+function isChildrenExpression(expression: ts.Expression): boolean {
+  if (ts.isIdentifier(expression)) return expression.text === 'children'
+  return (
+    ts.isPropertyAccessExpression(expression) && expression.name.text === 'children'
+  )
 }
 
 function isStaticProp(name: string, expression: ts.Expression): boolean {
