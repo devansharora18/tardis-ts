@@ -9,6 +9,9 @@ pub fn generate(app: &AppModel) -> String {
     output.push_str("fn main() {\n    run(app);\n}\n\n");
     output.push_str("fn app(cx: &mut Context) -> Element {\n");
     for state in &app.states {
+        if state.keyed {
+            continue;
+        }
         output.push_str(&format!(
             "    let {} = cx.use_state({});\n",
             state.name,
@@ -43,7 +46,11 @@ pub fn generate(app: &AppModel) -> String {
 }
 
 fn initial_rust(state: &StateModel) -> String {
-    match &state.initial {
+    initial_value_rust(&state.initial)
+}
+
+fn initial_value_rust(initial: &Expr) -> String {
+    match initial {
         Expr::Int(value) => format!("{value}i64"),
         Expr::Float(value) => format!("{value}f64"),
         Expr::Str(value) => format!("String::from({value:?})"),
@@ -68,20 +75,26 @@ fn initial_rust(state: &StateModel) -> String {
 
 fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
     let body = element_body_rust(element, states);
-    if element.locals.is_empty() {
+    let mut lets = String::new();
+    for state in &element.keyed_states {
+        lets.push_str(&format!(
+            "let {} = cx.use_state_keyed(format!(\"{}:{{:?}}\", {}), {}); ",
+            state.signal,
+            state.signal,
+            expr_rust(&state.key, states, None),
+            initial_value_rust(&state.initial)
+        ));
+    }
+    for local in &element.locals {
+        lets.push_str(&format!(
+            "let {} = {}; ",
+            local.name,
+            strip_parens(&local.expr, expr_rust(&local.expr, states, None))
+        ));
+    }
+    if lets.is_empty() {
         body
     } else {
-        let lets = element
-            .locals
-            .iter()
-            .map(|local| {
-                format!(
-                    "let {} = {}; ",
-                    local.name,
-                    strip_parens(&local.expr, expr_rust(&local.expr, states, None))
-                )
-            })
-            .collect::<String>();
         format!("{{ {lets}{body} }}")
     }
 }
@@ -543,7 +556,7 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
         }
         Expr::TypedLocal(name, _) => match state_prefix {
             Some(_) => format!("__{name}.clone()"),
-            None => name.clone(),
+            None => format!("{name}.clone()"),
         },
         Expr::Index(name) => format!("({name} as i64)"),
         Expr::FilterParam(name, _) => name.clone(),

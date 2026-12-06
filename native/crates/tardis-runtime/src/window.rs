@@ -188,6 +188,7 @@ pub(crate) fn open(app: fn(&mut Context) -> Element, width: u32, height: u32) {
     let mut handlers = std::collections::HashMap::new();
     context.begin_render();
     let mut tree = app(&mut context);
+    context.finish_render();
     let mut root = render(&mut doc, body, tree.clone(), &mut handlers);
     settle(
         app,
@@ -232,6 +233,7 @@ pub(crate) fn open(app: fn(&mut Context) -> Element, width: u32, height: u32) {
                         if context.dirty() {
                             context.begin_render();
                             let next = app(&mut context);
+                            context.finish_render();
                             root = patch_tree(&mut doc, body, &tree, &next, root, &mut handlers);
                             tree = next;
                         }
@@ -251,6 +253,7 @@ pub(crate) fn open(app: fn(&mut Context) -> Element, width: u32, height: u32) {
                             if context.dirty() {
                                 context.begin_render();
                                 let next = app(&mut context);
+                                context.finish_render();
                                 root =
                                     patch_tree(&mut doc, body, &tree, &next, root, &mut handlers);
                                 tree = next;
@@ -276,6 +279,7 @@ pub(crate) fn open(app: fn(&mut Context) -> Element, width: u32, height: u32) {
                             if context.dirty() {
                                 context.begin_render();
                                 let next = app(&mut context);
+                                context.finish_render();
                                 root =
                                     patch_tree(&mut doc, body, &tree, &next, root, &mut handlers);
                                 tree = next;

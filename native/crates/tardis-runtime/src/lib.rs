@@ -4,7 +4,7 @@
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::rc::Rc;
 
@@ -19,6 +19,10 @@ pub struct Context {
     effect_deps: Vec<Option<Vec<String>>>,
     effects: Vec<Box<dyn FnOnce()>>,
     next_effect: usize,
+    keyed_states: RefCell<HashMap<String, Box<dyn Any>>>,
+    seen_states: RefCell<HashSet<String>>,
+    keyed_effect_deps: HashMap<String, Vec<String>>,
+    seen_effects: HashSet<String>,
     dirty: Rc<Cell<bool>>,
 }
 
@@ -36,6 +40,10 @@ impl Context {
             effect_deps: Vec::new(),
             effects: Vec::new(),
             next_effect: 0,
+            keyed_states: RefCell::new(HashMap::new()),
+            seen_states: RefCell::new(HashSet::new()),
+            keyed_effect_deps: HashMap::new(),
+            seen_effects: HashSet::new(),
             dirty: Rc::new(Cell::new(false)),
         }
     }
@@ -43,7 +51,45 @@ impl Context {
     pub fn begin_render(&mut self) {
         self.next = 0;
         self.next_effect = 0;
+        self.seen_states.get_mut().clear();
+        self.seen_effects.clear();
         self.dirty.set(false);
+    }
+
+    pub(crate) fn finish_render(&mut self) {
+        let seen_states = self.seen_states.borrow();
+        self.keyed_states
+            .get_mut()
+            .retain(|key, _| seen_states.contains(key));
+        self.keyed_effect_deps
+            .retain(|key, _| self.seen_effects.contains(key));
+    }
+
+    pub fn use_state_keyed<T: Clone + 'static>(&self, key: String, initial: T) -> Signal<T> {
+        self.seen_states.borrow_mut().insert(key.clone());
+        let mut states = self.keyed_states.borrow_mut();
+        if let Some(slot) = states.get(&key) {
+            if let Some(signal) = slot.downcast_ref::<Signal<T>>() {
+                return signal.clone();
+            }
+            panic!("keyed state type changed for {key}");
+        }
+        let signal = Signal::new(initial, self.dirty.clone());
+        states.insert(key, Box::new(signal.clone()));
+        signal
+    }
+
+    pub fn use_effect_keyed(
+        &mut self,
+        key: String,
+        deps: Vec<String>,
+        callback: impl FnOnce() + 'static,
+    ) {
+        self.seen_effects.insert(key.clone());
+        if self.keyed_effect_deps.get(&key) != Some(&deps) {
+            self.keyed_effect_deps.insert(key, deps);
+            self.effects.push(Box::new(callback));
+        }
     }
 
     pub fn use_effect(&mut self, deps: Vec<String>, callback: impl FnOnce() + 'static) {
@@ -459,7 +505,7 @@ fn click_text(doc: &BaseDocument, handlers: &HashMap<NodeId, Handler>, needle: &
 
 struct Options {
     dump_text: bool,
-    click_text: Option<String>,
+    click_text: Vec<String>,
     input_text: Option<String>,
     screenshot: Option<String>,
     window: bool,
@@ -470,7 +516,7 @@ struct Options {
 fn options() -> Options {
     let mut parsed = Options {
         dump_text: false,
-        click_text: None,
+        click_text: Vec::new(),
         input_text: None,
         screenshot: None,
         window: true,
@@ -484,7 +530,9 @@ fn options() -> Options {
             "--dump-text" => parsed.dump_text = true,
             "--click-text" => {
                 index += 1;
-                parsed.click_text = args.get(index).cloned();
+                if let Some(text) = args.get(index) {
+                    parsed.click_text.push(text.clone());
+                }
             }
             "--input-text" => {
                 index += 1;
@@ -515,7 +563,7 @@ fn options() -> Options {
     }
     if parsed.dump_text
         || parsed.screenshot.is_some()
-        || parsed.click_text.is_some()
+        || !parsed.click_text.is_empty()
         || parsed.input_text.is_some()
     {
         parsed.window = false;
@@ -538,6 +586,7 @@ pub(crate) fn settle(
         }
         context.begin_render();
         let next = app(context);
+        context.finish_render();
         *root = patch_tree(doc, body, tree, &next, *root, handlers);
         *tree = next;
     }
@@ -560,6 +609,7 @@ pub fn run(app: fn(&mut Context) -> Element) {
 
     context.begin_render();
     let mut tree = app(&mut context);
+    context.finish_render();
     let mut root = render(&mut doc, body, tree.clone(), &mut handlers);
     settle(
         app,
@@ -571,10 +621,11 @@ pub fn run(app: fn(&mut Context) -> Element) {
         &mut handlers,
     );
 
-    if let Some(needle) = &options.click_text {
+    for needle in &options.click_text {
         if click_text(&doc, &handlers, needle) && context.dirty.get() {
             context.begin_render();
             let next = app(&mut context);
+            context.finish_render();
             root = patch_tree(&mut doc, body, &tree, &next, root, &mut handlers);
             tree = next;
             settle(
@@ -592,6 +643,7 @@ pub fn run(app: fn(&mut Context) -> Element) {
         if input_text(&handlers, value) && context.dirty.get() {
             context.begin_render();
             let next = app(&mut context);
+            context.finish_render();
             root = patch_tree(&mut doc, body, &tree, &next, root, &mut handlers);
             tree = next;
             settle(
@@ -636,6 +688,25 @@ mod tests {
         let _ = context.use_state(0i64);
         context.use_effect(vec![], || {});
         assert!(!context.run_effects());
+    }
+
+    #[test]
+    fn keyed_state_persists_and_prunes() {
+        let mut context = Context::new();
+        context.begin_render();
+        let first = context.use_state_keyed("row:a".into(), 0i64);
+        first.set(3);
+        context.finish_render();
+
+        context.begin_render();
+        let same = context.use_state_keyed("row:a".into(), 99i64);
+        assert_eq!(same.get(), 3);
+        context.finish_render();
+
+        context.begin_render();
+        let _other = context.use_state_keyed("row:b".into(), 0i64);
+        context.finish_render();
+        assert!(!context.keyed_states.borrow().contains_key("row:a"));
     }
 
     #[test]

@@ -9,7 +9,7 @@ use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::model::{
     expr_type, AppModel, ArrayItem, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr,
-    HandlerModel, LocalModel, StateModel, StyleModel, StylePart, ValueType,
+    HandlerModel, KeyedStateModel, LocalModel, StateModel, StyleModel, StylePart, ValueType,
 };
 
 pub fn compile(source: &str) -> Result<AppModel, String> {
@@ -56,9 +56,17 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         children: None,
         in_list: false,
         in_conditional: false,
+        instance_key: None,
     };
     let mut setters = HashMap::new();
-    parse_state_declarations(&body.statements, &initial, None, &mut setters)?;
+    parse_state_declarations(
+        &body.statements,
+        &initial,
+        None,
+        None,
+        &mut Vec::new(),
+        &mut setters,
+    )?;
     let (locals, bindings) = parse_locals_with(&body.statements, &initial, bindings.clone())?;
     let lower = Lower {
         shared: &shared,
@@ -69,6 +77,7 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         children: None,
         in_list: false,
         in_conditional: false,
+        instance_key: None,
     };
     parse_effects(&body.statements, &lower)?;
     let root = parse_return(&body.statements, &lower)?;
@@ -112,6 +121,7 @@ fn parse_locals_with(
                 children: lower.children,
                 in_list: lower.in_list,
                 in_conditional: lower.in_conditional,
+                instance_key: lower.instance_key.clone(),
             };
             let expr = if let Expression::CallExpression(call) = init {
                 if matches!(&call.callee, Expression::Identifier(id) if id.name == "useMemo") {
@@ -157,6 +167,7 @@ struct Lower<'a, 'b> {
     children: Option<&'b [ChildModel]>,
     in_list: bool,
     in_conditional: bool,
+    instance_key: Option<Expr>,
 }
 
 fn with_flags<'a, 'b>(lower: &Lower<'a, 'b>, in_list: bool, in_conditional: bool) -> Lower<'a, 'b> {
@@ -169,6 +180,7 @@ fn with_flags<'a, 'b>(lower: &Lower<'a, 'b>, in_list: bool, in_conditional: bool
         children: lower.children,
         in_list,
         in_conditional,
+        instance_key: lower.instance_key.clone(),
     }
 }
 
@@ -176,6 +188,8 @@ fn parse_state_declarations(
     statements: &[Statement],
     lower: &Lower,
     prefix: Option<&str>,
+    keyed: Option<&Expr>,
+    keyed_states: &mut Vec<KeyedStateModel>,
     setters: &mut HashMap<String, String>,
 ) -> Result<Vec<(String, String)>, String> {
     let mut added = Vec::new();
@@ -213,9 +227,17 @@ fn parse_state_declarations(
             };
             lower.shared.states.borrow_mut().push(StateModel {
                 name: signal.clone(),
-                value_type,
-                initial,
+                value_type: value_type.clone(),
+                initial: initial.clone(),
+                keyed: keyed.is_some(),
             });
+            if let Some(key) = keyed {
+                keyed_states.push(KeyedStateModel {
+                    signal: signal.clone(),
+                    key: key.clone(),
+                    initial,
+                });
+            }
             setters.insert(setter_name, signal.clone());
             added.push((value_name, signal));
         }
@@ -389,6 +411,7 @@ fn lower_element(element: &JSXElement, lower: &Lower) -> Result<ElementModel, St
         click,
         input,
         locals: Vec::new(),
+        keyed_states: Vec::new(),
     })
 }
 
@@ -471,9 +494,19 @@ fn expand_component(
     stack.push(name.to_string());
     let has_effect = contains_effect_call(&body.statements);
     if contains_state_call(&body.statements) {
-        if lower.in_list || lower.in_conditional {
+        if lower.in_conditional {
             return Err(format!(
-                "<{name}> uses hooks and cannot be rendered inside a list or conditional yet"
+                "<{name}> uses hooks and cannot be rendered inside a conditional yet"
+            ));
+        }
+        if has_effect && lower.in_list {
+            return Err(format!(
+                "<{name}> uses useEffect and cannot be rendered inside a list yet"
+            ));
+        }
+        if lower.in_list && lower.instance_key.is_none() {
+            return Err(format!(
+                "<{name}> uses hooks inside a list; give the row a key prop or an index parameter"
             ));
         }
         let instance = lower.shared.instances.get();
@@ -488,12 +521,16 @@ fn expand_component(
             children: None,
             in_list: false,
             in_conditional: false,
+            instance_key: None,
         };
         let mut component_setters = lower.setters.clone();
+        let mut keyed_states = Vec::new();
         let added = parse_state_declarations(
             &body.statements,
             &prop_lower,
             Some(&prefix),
+            lower.instance_key.as_ref(),
+            &mut keyed_states,
             &mut component_setters,
         )?;
         let mut component_bindings = bindings;
@@ -513,6 +550,7 @@ fn expand_component(
             },
             in_list: false,
             in_conditional: false,
+            instance_key: lower.instance_key.clone(),
         };
         let (locals, component_bindings) =
             parse_locals_with(&body.statements, &nested, component_bindings.clone())?;
@@ -529,10 +567,12 @@ fn expand_component(
             },
             in_list: false,
             in_conditional: false,
+            instance_key: lower.instance_key.clone(),
         };
         parse_effects(&body.statements, &nested)?;
         let mut root = parse_return(&body.statements, &nested)?;
         root.locals = locals;
+        root.keyed_states = keyed_states;
         Ok(root)
     } else {
         if has_effect && (lower.in_list || lower.in_conditional) {
@@ -553,6 +593,7 @@ fn expand_component(
             },
             in_list: false,
             in_conditional: false,
+            instance_key: lower.instance_key.clone(),
         };
         let (locals, bindings) = parse_locals_with(&body.statements, &nested, bindings.clone())?;
         let nested = Lower {
@@ -568,6 +609,7 @@ fn expand_component(
             },
             in_list: false,
             in_conditional: false,
+            instance_key: lower.instance_key.clone(),
         };
         parse_effects(&body.statements, &nested)?;
         let mut root = parse_return(&body.statements, &nested)?;
@@ -661,10 +703,12 @@ fn lower_array_from(
     let Expression::JSXElement(element) = unwrap(body) else {
         return Ok(None);
     };
+    let mut nested = with_flags(lower, true, false);
+    nested.instance_key = Some(Expr::Index(index.name.to_string()));
     Ok(Some((
         count,
         index.name.to_string(),
-        lower_element(element, &with_flags(lower, true, false))?,
+        lower_element(element, &nested)?,
     )))
 }
 
@@ -727,6 +771,7 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
                     children: None,
                     in_list: true,
                     in_conditional: false,
+                    instance_key: None,
                 };
                 elements.push(lower_element(element, &nested)?);
             }
@@ -757,6 +802,12 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
                     children: None,
                     in_list: true,
                     in_conditional: false,
+                    instance_key: None,
+                };
+                let key = map_key(element, &nested, index_binding.as_ref())?;
+                let nested = Lower {
+                    instance_key: key,
+                    ..nested
                 };
                 return Ok(Some(ChildModel::LocalMap {
                     local: identifier.name.to_string(),
@@ -797,6 +848,12 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
                 children: None,
                 in_list: true,
                 in_conditional: false,
+                instance_key: None,
+            };
+            let key = map_key(element, &nested, index_binding.as_ref())?;
+            let nested = Lower {
+                instance_key: key,
+                ..nested
             };
             Ok(Some(ChildModel::StateMap {
                 state: identifier.name.to_string(),
@@ -807,6 +864,34 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
         }
         _ => Ok(None),
     }
+}
+
+fn map_key(
+    element: &JSXElement,
+    lower: &Lower,
+    index: Option<&String>,
+) -> Result<Option<Expr>, String> {
+    for item in &element.opening_element.attributes {
+        let JSXAttributeItem::Attribute(attribute) = item else {
+            continue;
+        };
+        if attribute_name(&attribute.name)? != "key" {
+            continue;
+        }
+        return match attribute.value.as_ref() {
+            None => Err("key needs a value".into()),
+            Some(JSXAttributeValue::StringLiteral(text)) => {
+                Ok(Some(Expr::Str(text.value.to_string())))
+            }
+            Some(JSXAttributeValue::ExpressionContainer(container)) => {
+                Ok(Some(lower_jsx_expression(&container.expression, lower)?))
+            }
+            Some(JSXAttributeValue::Element(_)) | Some(JSXAttributeValue::Fragment(_)) => {
+                Err("key must be a string or expression".into())
+            }
+        };
+    }
+    Ok(index.map(|index| Expr::Index(index.clone())))
 }
 
 fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel>, String> {
@@ -1261,6 +1346,7 @@ fn lower_expression(
                             children: lower.children,
                             in_list: lower.in_list,
                             in_conditional: lower.in_conditional,
+                            instance_key: lower.instance_key.clone(),
                         };
                         let predicate = lower_expression(arrow_body(arrow)?, &nested, None)?;
                         return Ok(Expr::Filter {

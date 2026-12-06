@@ -209,3 +209,13 @@ fn usememo_lowers_to_a_local() {
     assert!(rust.contains("let total ="));
     assert!(!rust.contains("use_memo"));
 }
+
+#[test]
+fn stateful_rows_compile_to_keyed_state() {
+    let source = include_str!("../fixtures/keyed-rows.tsx");
+    let app = parse::compile(source).expect("parse keyed rows");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("use_state_keyed"));
+    assert!(rust.contains("row0_count:"));
+    assert!(!rust.contains("let row0_count = cx.use_state("));
+}

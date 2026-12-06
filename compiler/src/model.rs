@@ -74,6 +74,14 @@ pub struct StateModel {
     pub name: String,
     pub value_type: ValueType,
     pub initial: Expr,
+    pub keyed: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct KeyedStateModel {
+    pub signal: String,
+    pub key: Expr,
+    pub initial: Expr,
 }
 
 #[derive(Clone, Debug)]
@@ -103,6 +111,7 @@ pub struct ElementModel {
     pub click: Option<HandlerModel>,
     pub input: Option<HandlerModel>,
     pub locals: Vec<LocalModel>,
+    pub keyed_states: Vec<KeyedStateModel>,
 }
 
 #[derive(Clone, Debug)]
