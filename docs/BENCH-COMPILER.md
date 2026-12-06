@@ -62,7 +62,8 @@ absolute typing medians as ±1 ms and compare hosts in the same session.
   is **80 MB smaller** than the runtime React host on the same page.
 - The compiler prototype already matches the Dioxus Native renderer on memory
   and is close on typing. It is **not** full React compatibility: stateless
-  components are inlined, hooks beyond `useState` are missing, and npm is out.
+  components are inlined, conditional elements work, hooks beyond `useState`
+  are missing, and npm is out.
 - Startup is slower than Dioxus Native because the generated app still uses a
   generic element tree and a full initial layout. Fine-grained codegen is the
   next step.
