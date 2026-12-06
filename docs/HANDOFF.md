@@ -106,7 +106,7 @@ fixture facts and next work.
   typing, compared with Tardis 121.7 MB / 6.99 ms and Electron 497 MB / 4.72 ms;
   see `docs/BENCH-DIOXUS.md`.
 - Tardis Compiler — alpha — TSX subset → Rust → native binary; no Node. 1k page
-  is **41.5 MB / 23 MB binary**; typing **5.8–6.0 ms**. Counter, input, typing
+  is **42.7 MB / 23 MB binary**; typing **4.48 ms**; ready **30.6 ms**. Counter, input, typing
   and 1k-list fixtures verified. See `docs/COMPILER.md`.
 
 ## Next three steps
