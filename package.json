@@ -26,7 +26,8 @@
     "bench:desktop": "vite build bench/desktop --base ./ && node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar && node scripts/bench-desktop.mjs",
     "bench:tauri:build": "vite build bench/desktop --base ./ && cargo build --release --manifest-path bench/desktop/tauri/src-tauri/Cargo.toml",
     "bench:pack": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack",
-    "bench:appimage": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --appimage --name tardis-bench"
+    "bench:appimage": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --appimage --name tardis-bench",
+    "example:dashboard": "node bin/tardis.mjs examples/dashboard/app.tsx --dev"
   },
   "dependencies": {
     "react": "^19.3.1",
