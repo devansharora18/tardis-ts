@@ -33,9 +33,9 @@ fixture facts and next work.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
   **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on the same app:
-  packaged Tardis **395 ms / 121.8 MB RSS** (93.7 MB PSS, 10.1 MB tarball),
-  Tauri **472 ms / 333.7 MB** (123.0 MB PSS, 11 MB binary), Electron **756 ms /
-  614.4 MB** (263.0 MB PSS, 275 MB runtime) (`docs/BENCH-DESKTOP.md`). Scroll
+  Tardis AppImage **457 ms / 118.7 MB RSS** (88.1 MB PSS, 10.2 MB), unpacked
+  Tardis **374 ms**, Tauri **461 ms / 333.3 MB** (122.5 MB PSS, 11 MB binary),
+  Electron **775 ms / 613.4 MB** (265.4 MB PSS, 275 MB runtime) (`docs/BENCH-DESKTOP.md`). Scroll
   passes 60 fps; full update and RSS fail the stop rule. Node alone is 51 MB, so
   the 60 MB gate cannot be met with the Node host; this is an open product
   decision.
@@ -47,7 +47,7 @@ fixture facts and next work.
 - Vello GPU **window surface** — headless GPU render works; Xvfb presentation
   needs DRI3.
 - M1: Node/napi host, React reconciler, input/IME, scroll, images.
-- M2 installers/publish, M3 compatibility, M4 cold start/installer sizes.
+- M2 publish/system package, M3 compatibility, M4 true cold boot.
 
 ## Session log
 
@@ -70,11 +70,12 @@ fixture facts and next work.
 - Desktop runner — done — `bin/tardis.mjs`, `mount()`, screenshot smoke test.
 - Vite dev loop — done — `--dev` loads TSX and re-renders on change; 2 smoke tests.
 - Scaffold + pack — done — `create-tardis-desktop` and `tardis-pack`; a 10.1 MB
-  tarball runs with system Node 20+.
+  tarball and a 10.2 MB AppImage run with system Node 20+.
+- Cold artifact test — done — app files evicted; true cold boot still blocked.
 
 ## Next three steps
 
-1. Installers (`.deb`/AppImage) and cold-start numbers; publish the scaffold.
+1. System package (`.deb`/RPM), publish the scaffold, and run a true cold boot.
 2. IME/selection and the 1k performance/RSS decision.
 3. A second, heavier benchmark app and a GPU-host run.
 

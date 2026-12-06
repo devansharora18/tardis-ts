@@ -9,8 +9,8 @@ Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milesto
 napi-rs host plus `@tardis/react` run in a native `NativeWindow` with controlled
 input, and `bin/tardis.mjs` opens a React app (TSX via Vite). A local
 `create-tardis-desktop` scaffold and `tardis-pack` produce a relocatable
-10.1 MB tarball that runs on system Node. The TSX framework is frozen in
-`archive/`.
+10.1 MB tarball and a 10.2 MB AppImage that run on system Node. The TSX
+framework is frozen in `archive/`.
 
 ## 2. ARCHITECTURE
 
@@ -166,9 +166,10 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
 React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on
-the same 1k-row React app: packaged Tardis **395 ms / 121.8 MB RSS** (93.7 MB
-PSS, 10.1 MB tarball), Tauri **472 ms / 333.7 MB RSS** (123.0 MB PSS, 11 MB
-binary), Electron **756 ms / 614.4 MB RSS** (263.0 MB PSS, 275 MB runtime); see
+the same 1k-row React app: Tardis AppImage **457 ms / 118.7 MB RSS** (88.1 MB
+PSS, 10.2 MB), unpacked Tardis **374 ms**, Tauri **461 ms / 333.3 MB RSS**
+(122.5 MB PSS, 11 MB binary), Electron **775 ms / 613.4 MB RSS** (265.4 MB
+PSS, 275 MB runtime); see
 `docs/BENCH-DESKTOP.md`. Scroll meets the 60 fps gate; full updates and RSS do
 not yet. **Node alone is 51 MB**, so the 60 MB gate is impossible with the Node
 host; this needs a product decision.
@@ -219,15 +220,16 @@ the 60 MB gate).
 app; `--dev` serves TSX through Vite and re-renders on change. It mounts in
 `NativeWindow`, polls events and captures smoke PNGs. `create-tardis-desktop`
 writes a project, and `tardis-pack` bundles it with the runtime into a
-relocatable directory + tarball (system Node 20+). Scaffold → install →
-screenshot measured **5.8 s** locally, under the 60 s acceptance gate.
-Remaining: publish the package and produce installers.
+relocatable directory + tarball (system Node 20+), and an AppImage wraps that
+directory in a 10.2 MB portable file. Scaffold → install → screenshot measured
+**5.8 s** locally, under the 60 s acceptance gate. Remaining: publish the
+package, produce a system package, and measure a true cold boot.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
-cold start, installer size, losses included. The four-row comparison and the
-Tardis tarball are done (packaged Tardis 395 ms / 10.1 MB, Tauri 472 ms / 11 MB,
-Electron 756 ms / 275 MB); installers and cold start remain.
+cold start, installer size, losses included. The five-row comparison and the
+Tardis AppImage are done (AppImage 457 ms / 10.2 MB, Tauri 461 ms / 11 MB,
+Electron 775 ms / 275 MB); true cold boot remains.
 
 **Stop rule:** if M1 misses 60 fps on the 1k list or RSS exceeds 60 MB, drop the
 HTML/CSS claim for v1.
@@ -256,11 +258,12 @@ HTML/CSS claim for v1.
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
   Decide the revised RSS gate (Node alone is 51 MB).
-- **M2**: scaffold + pack work locally; publish `create-tardis-desktop` and
-  build installers. Acceptance: `npx create-tardis-desktop` → dev window < 60 s.
+- **M2**: scaffold + tarball + AppImage work locally; publish
+  `create-tardis-desktop` and build a system package. Acceptance:
+  `npx create-tardis-desktop` → dev window < 60 s.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
-- **M4**: four-row comparison and Tardis tarball done; cold start and installer
-  size remain.
+- **M4**: five-row comparison and Tardis AppImage done; true cold boot and
+  system-package size remain.
 - **M5**: examples, VS Code-like editor, landing/docs sites built with Tardis.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT

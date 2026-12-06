@@ -7,9 +7,9 @@ CSS.
 Status: **M0 renderer complete; M1 interactive, M2 scaffold and packaging
 started.** React runs in a native window with controlled input,
 `npm run desktop` opens an app, and `create-tardis-desktop` writes a project
-that can be packed into a 10.1 MB tarball that runs on system Node. IME/selection,
-installers and cold start are ahead. The old TSX framework is frozen in
-[`archive/`](archive/README.md).
+that can be packed into a 10.1 MB tarball or a 10.2 MB AppImage and run on
+system Node. IME/selection, a true cold boot and system packages are ahead. The
+old TSX framework is frozen in [`archive/`](archive/README.md).
 
 ## What works now
 
@@ -69,6 +69,9 @@ cd /tmp/my-app && npm install && npm run dev
 # Package an app: dist/ + dist.tar.gz, runs with system Node 20+
 cd /tmp/my-app && npm run build && ./dist/tardis
 
+# AppImage (needs appimagetool on PATH)
+APPIMAGETOOL=/path/to/appimagetool npm run appimage && ./my-app.AppImage
+
 # Run all renderer tests
 npm run test:render
 
@@ -124,9 +127,9 @@ fixture render. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
 full React update**, and **131.9 MB RSS**; see
 [`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The desktop comparison on the
-same 1k-row React app: packaged Tardis **395 ms / 121.8 MB RSS** and a
-**10.1 MB tarball**, Tauri **472 ms / 333.7 MB** and an **11 MB binary**,
-Electron **756 ms / 614.4 MB** and a **275 MB runtime**; see
+same 1k-row React app: Tardis AppImage **457 ms / 118.7 MB RSS** and **10.2 MB**, Tauri **461 ms /
+333.3 MB** and an **11 MB binary**, Electron **775 ms / 613.4 MB** and a
+**275 MB runtime**; see
 [`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Scroll meets the gate; full
 updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
 with the Node host as designed.
