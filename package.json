@@ -40,7 +40,9 @@
     "example:terminal": "node bin/tardis.mjs examples/terminal/app.tsx --dev",
     "example:files": "node bin/tardis.mjs examples/file-manager/app.tsx --dev",
     "example:chat": "node bin/tardis.mjs examples/chat/app.tsx --dev",
-    "example:gallery": "node bin/tardis.mjs examples/gallery/app.tsx --dev"
+    "example:gallery": "node bin/tardis.mjs examples/gallery/app.tsx --dev",
+    "bench:dioxus:build": "cargo build --release --manifest-path bench/desktop/dioxus/Cargo.toml && cargo build --release --manifest-path bench/typing/dioxus/Cargo.toml",
+    "bench:dioxus": "node scripts/bench-dioxus.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
