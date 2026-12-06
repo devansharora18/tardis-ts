@@ -40,7 +40,8 @@ See [`BENCH-COMPILER.md`](BENCH-COMPILER.md) for the measured result.
 
 ## Gaps
 
-- One component, no props.
+- Stateful components and component `children` are not supported; stateless
+  components with props are inlined.
 - No `useEffect`, `useMemo`, context, refs, Suspense or portals.
 - Lists only from `Array.from({ length }, ...)`, not runtime `map`.
 - No npm or arbitrary JavaScript at runtime.

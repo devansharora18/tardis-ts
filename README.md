@@ -45,9 +45,8 @@ cargo run --manifest-path compiler/Cargo.toml -- build compiler/fixtures/list.ts
 ```
 
 On the 1k-row page it uses **41.5 MB RSS**, is within ~0.4 ms of Dioxus Native
-on typing, and produces a **23 MB** binary. It is a subset — one component,
-`useState`, JSX, setter events and `Array.from` lists — not full React
-compatibility. See [`docs/COMPILER.md`](docs/COMPILER.md) and
+on typing, and produces a **23 MB** binary. It is a subset — stateless components and props, `useState`, JSX, setter
+events and `Array.from` lists — not full React compatibility. See [`docs/COMPILER.md`](docs/COMPILER.md) and
 [`docs/BENCH-COMPILER.md`](docs/BENCH-COMPILER.md).
 
 ## Run it

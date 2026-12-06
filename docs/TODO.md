@@ -90,9 +90,9 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 
 - Done: TSX subset → Rust, `useState`, JSX, setter events, static styles,
   `Array.from` lists, counter/input/typing/1k fixtures, native window.
-- Next: components and props; `useEffect`; runtime array `map` and keyed diffing;
-  fine-grained updates for large lists; compiler errors with source spans;
-  source maps; integrate `tardis build` with packaging.
+- Next: stateful components and children; `useEffect`; runtime array `map` and
+  keyed diffing; fine-grained updates for large lists; compiler errors with
+  source spans; source maps; integrate `tardis build` with packaging.
 - Not supported: npm, arbitrary JS, context/refs/Suspense/portals, template
   literals, dynamic style values.
 - The generated Cargo project references `tardis-runtime` by absolute path; this
