@@ -28,6 +28,7 @@ pub enum Expr {
         field_type: ValueType,
     },
     TypedLocal(String, ValueType),
+    Index(String),
     State(String),
     Local(String),
     EventValue,
@@ -122,6 +123,7 @@ pub enum ChildModel {
     StateMap {
         state: String,
         item: String,
+        index: Option<String>,
         element: Box<ElementModel>,
     },
     Elements(Vec<ElementModel>),
@@ -173,6 +175,7 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
         ),
         Expr::Field { field_type, .. } => field_type.clone(),
         Expr::TypedLocal(_, value_type) => value_type.clone(),
+        Expr::Index(_) => ValueType::Int,
         Expr::State(name) => states
             .iter()
             .find(|state| &state.name == name)

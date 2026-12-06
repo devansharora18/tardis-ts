@@ -153,3 +153,12 @@ fn object_arrays_compile_fields_and_filters() {
     assert!(rust.contains(".filter("));
     assert!(rust.contains("task."));
 }
+
+#[test]
+fn state_array_map_supports_index() {
+    let source = include_str!("../fixtures/state-array-index.tsx");
+    let app = parse::compile(source).expect("parse indexed map");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains(".enumerate()"));
+    assert!(rust.contains("index"));
+}

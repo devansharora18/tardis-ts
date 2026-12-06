@@ -120,13 +120,21 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
             ChildModel::StateMap {
                 state,
                 item,
+                index,
                 element,
             } => {
                 flush_text(&mut output, &mut text_parts, states);
-                output.push_str(&format!(
-                    ".extend(({state}.get()).into_iter().map(|{item}| {}))",
-                    element_rust(element, states)
-                ));
+                if let Some(index) = index {
+                    output.push_str(&format!(
+                        ".extend(({state}.get()).into_iter().enumerate().map(|({index}, {item})| {}))",
+                        element_rust(element, states)
+                    ));
+                } else {
+                    output.push_str(&format!(
+                        ".extend(({state}.get()).into_iter().map(|{item}| {}))",
+                        element_rust(element, states)
+                    ));
+                }
             }
             ChildModel::Elements(elements) => {
                 flush_text(&mut output, &mut text_parts, states);
@@ -462,6 +470,7 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
             format!("({}).{index}", expr_rust(object, states, state_prefix))
         }
         Expr::TypedLocal(name, _) => name.clone(),
+        Expr::Index(name) => format!("({name} as i64)"),
         Expr::State(name) => match state_prefix {
             Some(prefix) => format!("__{prefix}{name}.get()"),
             None => format!("{name}.get()"),

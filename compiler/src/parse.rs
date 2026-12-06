@@ -590,6 +590,13 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
     let BindingPatternKind::BindingIdentifier(item) = &parameter.pattern.kind else {
         return Ok(None);
     };
+    let index_binding = arrow.params.items.get(1).and_then(|parameter| {
+        if let BindingPatternKind::BindingIdentifier(index) = &parameter.pattern.kind {
+            Some(index.name.to_string())
+        } else {
+            None
+        }
+    });
     let body = arrow_body(arrow)?;
     let Expression::JSXElement(element) = unwrap(body) else {
         return Ok(None);
@@ -598,7 +605,7 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
     match &member.object {
         Expression::ArrayExpression(array) => {
             let mut elements = Vec::new();
-            for array_element in &array.elements {
+            for (array_index, array_element) in array.elements.iter().enumerate() {
                 if matches!(array_element, ArrayExpressionElement::Elision(_)) {
                     continue;
                 }
@@ -611,6 +618,9 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
                 let value = lower_expression(expression, lower, None)?;
                 let mut bindings = lower.bindings.clone();
                 bindings.insert(item_name.clone(), value);
+                if let Some(index_binding) = &index_binding {
+                    bindings.insert(index_binding.clone(), Expr::Int(array_index as i64));
+                }
                 let nested = Lower {
                     shared: lower.shared,
                     setters: lower.setters,
@@ -646,6 +656,9 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
                 item_name.clone(),
                 Expr::TypedLocal(item_name.clone(), item_type),
             );
+            if let Some(index_binding) = &index_binding {
+                bindings.insert(index_binding.clone(), Expr::Index(index_binding.clone()));
+            }
             let nested = Lower {
                 shared: lower.shared,
                 setters: lower.setters,
@@ -659,6 +672,7 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
             Ok(Some(ChildModel::StateMap {
                 state: identifier.name.to_string(),
                 item: item_name,
+                index: index_binding,
                 element: Box::new(lower_element(element, &nested)?),
             }))
         }
@@ -1246,7 +1260,8 @@ fn value_type_of(expr: &Expr) -> ValueType {
         | Expr::ListLength(_)
         | Expr::Object(_)
         | Expr::Field { .. }
-        | Expr::TypedLocal(_, _) => expr_type(expr, &[]),
+        | Expr::TypedLocal(_, _)
+        | Expr::Index(_) => expr_type(expr, &[]),
         _ => ValueType::Int,
     }
 }
