@@ -86,6 +86,21 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
                     element_rust(element, states)
                 ));
             }
+            ChildModel::Conditional { test, then, else_ } => {
+                flush_text(&mut output, &mut text_parts, states);
+                let condition = condition_rust(test, states);
+                match else_ {
+                    Some(else_) => output.push_str(&format!(
+                        ".child_if_else({condition}, {}, {})",
+                        child_element_rust(then, states),
+                        child_element_rust(else_, states)
+                    )),
+                    None => output.push_str(&format!(
+                        ".child_if({condition}, {})",
+                        child_element_rust(then, states)
+                    )),
+                }
+            }
         }
     }
     flush_text(&mut output, &mut text_parts, states);
@@ -95,6 +110,24 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
 enum TextPart {
     Static(String),
     Dynamic(Expr),
+}
+
+fn condition_rust(expr: &Expr, states: &[StateModel]) -> String {
+    let mut value = expr_rust(expr, states, None);
+    if matches!(expr, Expr::Binary { .. } | Expr::Conditional { .. })
+        && value.starts_with('(')
+        && value.ends_with(')')
+    {
+        value = value[1..value.len() - 1].to_string();
+    }
+    value
+}
+
+fn child_element_rust(child: &ChildModel, states: &[StateModel]) -> String {
+    match child {
+        ChildModel::Element(element) => element_rust(element, states),
+        _ => panic!("conditional branches must be elements"),
+    }
 }
 
 fn flush_text(output: &mut String, parts: &mut Vec<TextPart>, states: &[StateModel]) {

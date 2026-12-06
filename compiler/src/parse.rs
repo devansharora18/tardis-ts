@@ -306,6 +306,23 @@ fn contains_state_call(statements: &[Statement]) -> bool {
     })
 }
 
+fn lower_jsx_child(expression: &Expression, lower: &Lower) -> Result<Option<ChildModel>, String> {
+    match unwrap(expression) {
+        Expression::JSXElement(element) => Ok(Some(ChildModel::Element(Box::new(lower_element(
+            element, lower,
+        )?)))),
+        Expression::JSXFragment(fragment) => {
+            let children = lower_children(&fragment.children, lower)?;
+            if children.len() == 1 {
+                Ok(children.into_iter().next())
+            } else {
+                Err("conditional fragments with multiple children are not supported yet".into())
+            }
+        }
+        _ => Ok(None),
+    }
+}
+
 fn lower_array_from(
     call: &CallExpression,
     lower: &Lower,
@@ -404,6 +421,31 @@ fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel
                                 .into(),
                         );
                     }
+                }
+                JSXExpression::LogicalExpression(logical) => {
+                    if matches!(logical.operator, LogicalOperator::And) {
+                        if let Some(then) = lower_jsx_child(&logical.right, lower)? {
+                            output.push(ChildModel::Conditional {
+                                test: lower_expression(&logical.left, lower, None)?,
+                                then: Box::new(then),
+                                else_: None,
+                            });
+                            continue;
+                        }
+                    }
+                    return Err("logical JSX must use `condition && <element>`".into());
+                }
+                JSXExpression::ConditionalExpression(conditional) => {
+                    let Some(then) = lower_jsx_child(&conditional.consequent, lower)? else {
+                        return Err("conditional then-branch must be JSX".into());
+                    };
+                    let else_ = lower_jsx_child(&conditional.alternate, lower)?
+                        .ok_or("conditional else-branch must be JSX")?;
+                    output.push(ChildModel::Conditional {
+                        test: lower_expression(&conditional.test, lower, None)?,
+                        then: Box::new(then),
+                        else_: Some(Box::new(else_)),
+                    });
                 }
                 expression => {
                     output.push(ChildModel::Expr(lower_jsx_expression(expression, lower)?));

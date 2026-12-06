@@ -151,6 +151,19 @@ impl Element {
         self
     }
 
+    pub fn child_if(mut self, condition: bool, child: Element) -> Self {
+        if condition {
+            self.children.push(Child::Element(child));
+        }
+        self
+    }
+
+    pub fn child_if_else(mut self, condition: bool, then: Element, else_: Element) -> Self {
+        self.children
+            .push(Child::Element(if condition { then } else { else_ }));
+        self
+    }
+
     pub fn on_click(mut self, handler: impl Fn() + 'static) -> Self {
         self.on_click = Some(Rc::new(handler));
         self

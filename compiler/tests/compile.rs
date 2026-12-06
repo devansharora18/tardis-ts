@@ -40,3 +40,12 @@ fn components_are_inlined_with_props() {
     assert!(!rust.contains("fn Header"));
     assert!(!rust.contains("fn Row"));
 }
+
+#[test]
+fn conditional_jsx_generates_child_if() {
+    let source = include_str!("../fixtures/conditional.tsx");
+    let app = parse::compile(source).expect("parse conditional");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("child_if("));
+    assert!(rust.contains("child_if_else("));
+}

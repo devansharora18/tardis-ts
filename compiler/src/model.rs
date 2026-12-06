@@ -85,6 +85,11 @@ pub enum ChildModel {
         index: String,
         element: Box<ElementModel>,
     },
+    Conditional {
+        test: Expr,
+        then: Box<ChildModel>,
+        else_: Option<Box<ChildModel>>,
+    },
 }
 
 #[derive(Clone, Debug)]

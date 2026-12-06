@@ -21,13 +21,16 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 - `onClick` / `onChange` / `onInput` handlers that call a state setter.
 - Static `style={{ ... }}` objects (camelCase → kebab-case, px units).
 - `Array.from({ length: N }, (_, index) => <JSX />)` lists.
+- Conditional JSX: `{condition && <Element />}` and
+  `{condition ? <A /> : <B />}`.
 
 ## Not supported yet
 
 - Stateful components, component `children`, `useEffect`, `useMemo`, context,
   refs, portals.
 - `map` over runtime arrays, template literals, async code, npm imports.
-- Dynamic style values, conditional JSX trees, rich event objects.
+- Dynamic style values, rich event objects, conditional fragments with multiple
+  children.
 - Source maps, hot reload, compiler diagnostics beyond parse/codegen errors.
 
 This is a compiler for a **React subset**, not full React compatibility. The
