@@ -34,6 +34,7 @@ pub enum Expr {
     },
     TypedLocal(String, ValueType),
     Index(String),
+    FilterParam(String, ValueType),
     State(String),
     Local(String),
     EventValue,
@@ -196,6 +197,7 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
         Expr::Field { field_type, .. } => field_type.clone(),
         Expr::TypedLocal(_, value_type) => value_type.clone(),
         Expr::Index(_) => ValueType::Int,
+        Expr::FilterParam(_, value_type) => value_type.clone(),
         Expr::State(name) => states
             .iter()
             .find(|state| &state.name == name)

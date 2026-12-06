@@ -1204,7 +1204,7 @@ fn lower_expression(
                         let mut bindings = lower.bindings.clone();
                         bindings.insert(
                             parameter.name.to_string(),
-                            Expr::TypedLocal(parameter.name.to_string(), item_type),
+                            Expr::FilterParam(parameter.name.to_string(), item_type),
                         );
                         let nested = Lower {
                             shared: lower.shared,
@@ -1382,6 +1382,7 @@ fn value_type_of(expr: &Expr) -> ValueType {
         | Expr::Object(_)
         | Expr::Field { .. }
         | Expr::TypedLocal(_, _)
+        | Expr::FilterParam(_, _)
         | Expr::Index(_) => expr_type(expr, &[]),
         _ => ValueType::Int,
     }

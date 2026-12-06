@@ -182,3 +182,12 @@ fn state_array_slice_compiles() {
     assert!(rust.contains(".to_vec()"));
     assert!(rust.contains("__start"));
 }
+
+#[test]
+fn nested_object_fields_compile() {
+    let source = include_str!("../fixtures/nested-objects.tsx");
+    let app = parse::compile(source).expect("parse nested objects");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("user."));
+    assert!(rust.contains(".filter("));
+}

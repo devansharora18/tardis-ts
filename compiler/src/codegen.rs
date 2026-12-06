@@ -455,6 +455,7 @@ fn collect_states(expr: &Expr, output: &mut Vec<String>) {
             }
         }
         Expr::Field { object, .. } => collect_states(object, output),
+        Expr::FilterParam(_, _) => {}
         Expr::Slice { list, start, end } => {
             collect_states(list, output);
             collect_states(start, output);
@@ -525,6 +526,7 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
             None => name.clone(),
         },
         Expr::Index(name) => format!("({name} as i64)"),
+        Expr::FilterParam(name, _) => name.clone(),
         Expr::State(name) => match state_prefix {
             Some(prefix) => format!("__{prefix}{name}.get()"),
             None => format!("{name}.get()"),
