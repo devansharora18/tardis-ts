@@ -1,5 +1,9 @@
 # CONTEXT — self-contained handoff
 
+> Current session state: read the **Current session — 2026-12-06** section in
+> [`docs/HANDOFF.md`](HANDOFF.md) first. It has the latest tests, benchmarks,
+> editor state, open HiDPI bug and next command.
+
 ## 1. PROJECT IN 5 LINES
 
 `tardis` is a **desktop runtime**: a Rust window that renders HTML/CSS natively,

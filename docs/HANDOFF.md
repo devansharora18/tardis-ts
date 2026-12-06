@@ -3,6 +3,129 @@
 **Entry point: [docs/CONTEXT.md](CONTEXT.md)** — self-contained state, commands,
 fixture facts and next work.
 
+## Current session — 2026-12-06
+
+### State
+
+- Branch `main`, HEAD after the editor/Electron launcher fixes.
+- Tree is clean except the user-owned `.agents/**` and `AGENTS.md` edits; do not
+  commit those.
+- The autopilot loop is **not running** and `.autopilot-stop` does not exist.
+- Active crates: `native/crates/blitz-spike` (renderer + Node window),
+  `native/crates/tardis-runtime` (compiled-app runtime),
+  `native/crates/dom-spike` (reference), `compiler/` (Track 3C).
+
+### What landed in this session
+
+- Compiler: keyed per-row `useState`, keyed `useEffect`, conditional hooks with
+  lazy branches, keyed effects for stateless components, effect cleanup,
+  keyed DOM node moves on reorder, negative slice indexes, located diagnostics
+  (`line:column` for TSX parse/JSX/hook/effect errors), and the click-to-paint
+  benchmark.
+- Editor/input: file-tree clicks now use a smallest-React-rect fallback; clicks
+  wake the Node event loop; the editor has a working full-window edit mode with
+  SAVE; textareas initialize their value and caret; touch maps to
+  pointer/click; the Electron launcher follows the current Wayland/X11 session.
+- Added `npm run test:editor` (real XTEST click/type/save smoke test).
+
+### Verification run on 2026-12-06
+
+- `cd compiler && cargo test`: **34 passed**; clippy clean.
+- `cd native && cargo test --offline --workspace`: **34 passed, 1 ignored**
+  (14 full-stack, 11 reference, 9 runtime); clippy clean.
+- `npm run test:node`: **8 passed**.
+- `DISPLAY=:67 node --test node/test/desktop.test.mjs`: **10 passed**.
+- `DISPLAY=:67 npm run test:editor`: **passed** — opened README, entered EDIT,
+  typed `hello`, saved; the file grew from 399 to 404 bytes with its original
+  content preserved.
+- Electron forced X11 launch: captured a 1280×800 editor window. Native Wayland
+  launch is not verified in this environment (no access to the user's Wayland
+  socket/GPU).
+
+### Benchmarks (latest)
+
+| Path | RSS | Ready | Typing | Notes |
+|---|---:|---:|---:|---|
+| Compiled 1k (3C) | **42.5 MB** | **29.9 ms** | **4.81 ms** | 23 MB binary, 9.5 MB tarball; click-to-paint **8.93 ms** |
+| Runtime React host | **121.7 MB** | **369 ms** | **6.99 ms** | Node + napi + Blitz DOM |
+| Electron | **497 MB** | **450 ms** | **4.72 ms** | same React UI, Chromium |
+| Dioxus Native | **48 MB** | **48.2 ms** | **4.2–5.5 ms** | Rust reference on the same stack |
+
+Full caveats: `docs/BENCH-COMPILER.md`, `docs/BENCH-DESKTOP.md`,
+`docs/BENCH-TYPING.md`, `docs/BENCH-DIOXUS.md`.
+
+### Paths, plainly
+
+- **Path 1 — runtime React host:** React 19 → react-reconciler → napi → Blitz
+  native DOM (Stylo/Taffy/Parley) → Vello CPU → winit. Full React/npm. It is the
+  default for every example except `compiled-tasks`. The native editor is this
+  path. It still has layout and HiDPI defects.
+- **Path 1b — Electron:** the same `examples/editor/ui.tsx` in Chromium. Full
+  React/npm and the most reliable editor today; 497 MB. Run
+  `npm run example:editor:electron`.
+- **Path 3C — compiler:** a React TSX subset to Rust and a native binary. 42.5 MB
+  and fast, but a subset with no npm. It cannot build the editor.
+- **Actual VS Code cannot be built by Tardis:** it is a non-React Electron
+  workbench with Node/Electron APIs, workers and an extension host. Only a
+  VS Code-style replica is feasible.
+
+### Open items
+
+- [ ] **HiDPI blur is not fixed.** Document capture at 2× is crisp, but the live
+  editor window at scale 2 paints black; the scaling attempt was reverted to
+  avoid shipping a regression. Fix presentation/redraw before re-adding
+  `Viewport` scale. See `docs/TODO.md` → *Editor and input*.
+- [ ] Touch is mapped at scale factor 1 only; needs a real touchscreen pass and
+  scale handling.
+- [ ] Restore in-place textarea editing for the Electron host (Chromium handles
+  it) while keeping the native full-window workaround.
+- [ ] Compiler: fine-grained updates, array pop, multi-statement effect bodies,
+  timers/subscriptions, source maps, npm compatibility.
+- [ ] Real IME/window-manager pass; GPU window presentation needs DRI3; true
+  cold boot; macOS/Windows native window.
+- [ ] VS Code-style workbench: official Dark+ theme, codicons, command palette,
+  quick open, activity views.
+
+### Next command
+
+```sh
+DISPLAY=:67 npm run test:editor
+```
+
+Then run the editor manually:
+
+```sh
+TARDIS_EDITOR_ROOT=/tmp/tardis-editor-handoff npm run example:editor
+```
+
+Click `README.md` → `EDIT` → type → `SAVE`. The full smoke path and known
+coordinate assumptions live in `scripts/editor-smoke.py`.
+
+### Traps
+
+- Run `npm run build:node` after **any** Rust change; the addon is otherwise
+  stale.
+- `node bin/tardis.mjs app.tsx` cannot load TSX without `--dev`; use
+  `npm run example:*` or add `--dev`.
+- The Electron launcher must keep `XAUTHORITY` and honor `WAYLAND_DISPLAY`.
+  Force X11 only with `TARDIS_FORCE_X11=1` (Xvfb/benchmarks).
+- Do not put a `<textarea>` back inside the editor’s nested flex workbench;
+  Blitz collapses the layout. The full-window edit mode is the current
+  workaround.
+- A textarea’s `value` attribute alone does not initialize Blitz’s
+  `TextInputData`. `apply_input_value` re-applies it on pointer/focus and sends
+  Ctrl+End; keep that path.
+- Blitz `element_from_point` can return a container for a flex child. The
+  smallest-React-rect fallback in `hit_target` is required for tree rows and
+  buttons.
+- Click events must call `wake_js`; otherwise React handlers sit in the channel
+  until another event wakes the loop.
+- Vite’s HMR port `24678` conflicts with stale `--dev` servers; kill the stale
+  node process, not the window.
+- Compiler object arrays are ordered tuples with fields sorted by name; every
+  item must share the same shape. Keyed rows need a stable `key` or an index
+  parameter.
+
 ## State
 
 - Repo is **desktop-runtime-only.** Branch `main`, tree clean except the
@@ -17,11 +140,11 @@ fixture facts and next work.
 
 - `cargo test --offline --workspace`: **34 passed, 1 ignored** (14 full-stack,
   11 reference, 9 runtime).
-- `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React).
+- `npm run build:node && npm run test:node`: **8 passed** (3 addon + 4 React + 1 workspace).
 - `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
   click state, controlled input and textarea typing, Ctrl+A, Shift+Arrow
   selection, and a Ctrl+C/Ctrl+V clipboard round-trip.
-- `node --test node/test/desktop.test.mjs` (with DISPLAY): **6 passed** — the
+- `node --test node/test/desktop.test.mjs` (with DISPLAY): **10 passed** — the
   runner, Vite, dashboard, editor, docs and landing captures.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
@@ -135,7 +258,7 @@ fixture facts and next work.
   native binary with components, children, effects and state arrays; `tardis
   new` scaffolds an app and `tardis pack` ships a 9.5 MB tarball.
 - Tardis Compiler — alpha — TSX subset → Rust → native binary; no Node. 1k page
-  is **43.2 MB / 23 MB binary**; typing **4.51 ms**; ready **29.5 ms**. Counter, input, typing, components, children, conditional JSX/text, effects, state-array `.map` with index, spread/length/slice/filter, nested object fields,
+  is **42.5 MB / 23 MB binary**; typing **4.81 ms**; ready **29.9 ms**. Counter, input, typing, components, children, conditional JSX/text, effects, state-array `.map` with index, spread/length/slice/filter, nested object fields,
   derived locals, component-scoped locals, `useMemo`, `tardis check` and 1k-list fixtures
   verified. See `docs/COMPILER.md`.
 
