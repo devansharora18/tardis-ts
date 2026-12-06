@@ -215,7 +215,7 @@ GPU headless render, winit window; eight fixtures. Remaining M0 polish: a Vello
 GPU **window surface** — Xvfb has no DRI3 for presentation.
 **M1 — interactive DOM.** React runs in a native `NativeWindow`; clicks update
 state and a controlled `<input>` accepts typed text, caret and input events.
-Remaining: images and 1k performance; real-IME drag testing. **Risk:** 1k-row scroll is
+Remaining: 1k performance and real-IME host testing. **Risk:** 1k-row scroll is
 8.21 ms (pass), but a full React update is 47.03 ms and RSS is 131.9 MB (fail
 the 60 MB gate).
 **M2 — app shell.** `bin/tardis.mjs` (`npm run desktop`) imports a `.mjs` React
@@ -278,7 +278,7 @@ HTML/CSS claim for v1.
 - **IME/selection**: modifiers, Shift+arrows, Ctrl+A/C/V and pointer
   down/move/up are wired. Synthetic preedit/commit is tested; a real IBus/XIM
   engine is blocked by the headless private-DBus session and still needs a host.
-- **Images**: still missing.
+- **Images**: local `file://` PNG/SVG loading is wired; network images are not.
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.

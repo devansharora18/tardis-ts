@@ -264,7 +264,7 @@ with the Node host as designed.
 2. **System package and true cold boot** for M4; the AppImage is done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
-4. **M1**: images; 1k-row list at 60 fps.
+4. **M1**: 1k-row list at 60 fps; local images now render.
 5. **M3 compatibility**.
 6. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.

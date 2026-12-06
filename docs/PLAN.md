@@ -26,7 +26,7 @@
 1. **`create-tardis-desktop` + packaging**.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
-3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at
+3. **M1 completion** — focused input, selection, scroll, images done; 1k-row list at
    60 fps and RSS < 60 MB.
 3. **M2 shell** — scaffold, Vite dev loop, tarball and AppImage are done
    locally; remaining: publish the scaffold. The Fedora RPM is done.
