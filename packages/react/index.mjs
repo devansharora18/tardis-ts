@@ -166,6 +166,33 @@ const hostConfig = {
 
 const reconciler = Reconciler(hostConfig)
 
+function dispatchTarget(doc, target, type = 'click') {
+  let stopped = false
+  const event = {
+    type,
+    target,
+    currentTarget: null,
+    preventDefault() {},
+    stopPropagation() {
+      stopped = true
+    },
+  }
+  let node = target
+  reconciler.flushSyncFromReconciler(() => {
+    while (node != null && !stopped) {
+      const instance = instanceProps.get(doc)?.get(node)
+      const handler = instance?.props?.[`on${type[0].toUpperCase()}${type.slice(1)}`]
+      if (typeof handler === 'function') {
+        event.currentTarget = node
+        handler(event)
+      }
+      node = doc.parent(node)
+    }
+  })
+  reconciler.flushSyncWork()
+  return true
+}
+
 export function createRoot(document) {
   const doc = document ?? new NativeDocument('', 1280, 800)
   const container = reconciler.createContainer(
@@ -198,34 +225,26 @@ export function createRoot(document) {
       doc.setViewportScroll(y)
       return doc.renderPng()
     },
+    pollEvents() {
+      let count = 0
+      for (;;) {
+        const raw = typeof doc.pollEvent === 'function' ? doc.pollEvent() : null
+        if (!raw) break
+        const event = JSON.parse(raw)
+        if (event.type === 'click') dispatchTarget(doc, event.target, 'click')
+        count += 1
+      }
+      return count
+    },
     async dispatchClick(x, y) {
+      if (typeof doc.dispatchClick === 'function') {
+        doc.dispatchClick(x, y)
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        return this.pollEvents() > 0
+      }
       const target = doc.elementFromPoint(x, y)
       if (target == null) return false
-      let stopped = false
-      const event = {
-        type: 'click',
-        target,
-        currentTarget: null,
-        preventDefault() {},
-        stopPropagation() {
-          stopped = true
-        },
-      }
-      let node = target
-      let invoked = false
-      reconciler.flushSyncFromReconciler(() => {
-        while (node != null && !stopped) {
-          const instance = instanceProps.get(doc)?.get(node)
-          const handler = instance?.props?.onClick
-          if (typeof handler === 'function') {
-            invoked = true
-            event.currentTarget = node
-            handler(event)
-          }
-          node = doc.parent(node)
-        }
-      })
-      reconciler.flushSyncWork()
+      const invoked = dispatchTarget(doc, target, 'click')
       if (invoked) {
         await new Promise((resolve) => {
           pendingCommit = resolve
