@@ -267,6 +267,8 @@ HTML/CSS claim for v1.
   bubbles and a local composer.
 - M5 gallery: `examples/gallery` loads the real project screenshots through a
   local `file://` NetProvider, with filters and a lightbox.
+- Forms: input and textarea placeholders paint through a clipped Parley
+  overlay while the editor is empty; 12 Rust fixture tests.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
@@ -286,7 +288,8 @@ HTML/CSS claim for v1.
 - **M2**: scaffold, tarball, AppImage and RPM work locally; publish
   `create-tardis-desktop`. Acceptance:
   `npx create-tardis-desktop` → dev window < 60 s.
-- **M3**: forms, focus, AccessKit over the DOM, published CSS table.
+- **M3**: focus edge cases, AccessKit over the DOM, published CSS table;
+  placeholder paint is done.
 - **M4**: five-row comparison, AppImage and RPM done; true cold boot remains.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
   real-IME verification and more apps remain.

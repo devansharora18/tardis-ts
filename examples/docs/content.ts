@@ -256,7 +256,7 @@ export const PAGES: Page[] = [
           ['Flexbox / grid', 'supported', 'Taffy 0.16'],
           ['Transforms / fixed', 'supported', 'fixture-checked'],
           ['Sticky', 'partial', 'patched in paint'],
-          ['Forms / input', 'partial', 'no placeholder; IME/selection wired'],
+          ['Forms / input', 'partial', 'placeholder paint; IME/selection wired'],
           ['Images', 'supported', 'local file:// PNG/SVG'],
           ['Canvas / video', 'missing', 'not wired'],
           ['Accessibility', 'missing', 'AccessKit not wired'],
@@ -266,7 +266,6 @@ export const PAGES: Page[] = [
       {
         kind: 'list',
         items: [
-          'Input and textarea placeholders do not paint.',
           'Real IME composition still needs a host pass; rich selection overlays are absent.',
           'No system font fallback: Liberation Sans and Mono are bundled.',
           'No macOS or Windows window yet.',

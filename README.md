@@ -26,9 +26,9 @@ testing and a true cold boot are ahead. The old TSX framework is frozen in
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
-Ten tests cover grid positions, span, fixed insets, both sticky cases, viewport
-resize relayout, and pixel checks for translate, nested scale, rotation and the
-fixed overlay. The window handles resize and wheel scroll.
+Twelve tests cover grid positions, span, fixed insets, both sticky cases,
+viewport resize relayout, pixel checks for translate, nested scale, rotation,
+the fixed overlay, a file image and placeholder paint. The window handles resize and wheel scroll.
 `dom-spike` is a smaller hand-built reference with its own tag/class rules,
 Taffy 0.5 and tiny-skia paint; it keeps the original 8/8 comparator green.
 

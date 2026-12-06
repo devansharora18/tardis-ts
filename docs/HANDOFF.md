@@ -48,7 +48,8 @@ fixture facts and next work.
 
 - Vello GPU **window surface** — headless GPU render works; Xvfb presentation
   needs DRI3.
-- M1: a real IME engine host pass; input/selection/clipboard, images and synthetic preedit/commit work.
+- M1: a real IME engine host pass; input/selection/clipboard, images,
+  placeholders and synthetic preedit/commit work.
 - M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -93,6 +94,8 @@ fixture facts and next work.
   capture in `docs/screenshots/chat.png`.
 - M5 gallery — done — real images via file://, filters, grid and lightbox;
   capture in `docs/screenshots/gallery.png`.
+- Forms — done — placeholder paint through a clipped Parley overlay, covered
+  by a fixture test.
 
 ## Next three steps
 
