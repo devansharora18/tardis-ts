@@ -37,7 +37,7 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Status',
-        text: 'The renderer and interactive window work. IME, selection and clipboard are wired; real IME composition still needs a host pass. Local images load from file://; accessibility is missing. The HTML/CSS claim is scoped to what the fixtures and examples exercise.',
+        text: 'The renderer and interactive window work. IME, selection and clipboard are wired; real IME composition still needs a host pass. Images load from file://, data: and HTTP(S); accessibility is missing. The HTML/CSS claim is scoped to what the fixtures and examples exercise.',
       },
       { kind: 'h2', text: 'Try it' },
       { kind: 'code', label: 'shell', code: 'npm install\nnpm run desktop:demo\nnpm run example:dashboard\nnpm run example:editor' },
@@ -179,8 +179,8 @@ export const PAGES: Page[] = [
         kind: 'table',
         head: ['Host', 'Capture', 'Peak PSS', 'Artifact'],
         rows: [
-          ['Tardis (packaged)', '369 ms', '89 MB', '10.5 MB'],
-          ['Tardis AppImage', '460 ms', '90 MB', '10.5 MB'],
+          ['Tardis (packaged)', '369 ms', '89 MB', '10.9 MB'],
+          ['Tardis AppImage', '460 ms', '90 MB', '10.9 MB'],
           ['Tauri 2.13', '516 ms', '213 MB', '11.1 MB'],
           ['Electron 45', '450 ms', '225 MB', '275 MB'],
         ],
@@ -227,13 +227,13 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Dependencies',
-        text: 'The 10.5 MB tarball/AppImage and 8.1 MB RPM exclude Node. Tauri excludes WebKitGTK in the same way. Electron bundles Chromium and is about 26× larger.',
+        text: 'The 10.9 MB tarball/AppImage and 8.3 MB RPM exclude Node and OpenSSL 3. Tauri excludes WebKitGTK in the same way. Electron bundles Chromium and is about 25× larger.',
       },
       { kind: 'h2', text: 'Limits' },
       {
         kind: 'list',
         items: [
-          'The Fedora RPM is 8.1 MB and installs to /opt; no .deb yet.',
+          'The Fedora RPM is 8.3 MB and installs to /opt; no .deb yet.',
           'The AppImage needs FUSE, or --appimage-extract-and-run. Nothing is signed.',
           'The scaffold is local until create-tardis-desktop is published.',
         ],
@@ -257,7 +257,7 @@ export const PAGES: Page[] = [
           ['Transforms / fixed', 'supported', 'fixture-checked'],
           ['Sticky', 'partial', 'patched in paint'],
           ['Forms / input', 'partial', 'placeholder paint; IME/selection wired'],
-          ['Images', 'supported', 'local file:// PNG/SVG'],
+          ['Images', 'supported', 'file://, data:, HTTP(S)'],
           ['Canvas / video', 'missing', 'not wired'],
           ['Accessibility', 'missing', 'AccessKit not wired'],
         ],
@@ -292,7 +292,7 @@ export const PAGES: Page[] = [
           'Measure editor-specific typing latency and verify IME composition on a real input method.',
           'Build the landing page and this docs site as Tardis apps.',
           'A .deb package, true cold boot and installer-to-installer sizes.',
-          'Accessibility, network images and a published CSS support table.',
+          'Accessibility and a published CSS support table.',
         ],
       },
       { kind: 'h2', text: 'Later' },

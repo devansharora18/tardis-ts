@@ -7,8 +7,8 @@ CSS.
 Status: **M0 renderer complete; M1 interactive, M2 scaffold and packaging
 started.** React runs in a native window with controlled input, selection,
 clipboard and winit IME. `npm run desktop` opens an app, and
-`create-tardis-desktop` writes a project that can be packed into a 10.1 MB
-tarball, a 10.5 MB AppImage or an 8.1 MB RPM and run on system Node. Real-IME
+`create-tardis-desktop` writes a project that can be packed into a 10.9 MB
+tarball, a 10.9 MB AppImage or an 8.3 MB RPM and run on system Node. Real-IME
 testing and a true cold boot are ahead. The old TSX framework is frozen in
 [`archive/`](archive/README.md).
 
@@ -26,15 +26,18 @@ testing and a true cold boot are ahead. The old TSX framework is frozen in
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
-Twelve tests cover grid positions, span, fixed insets, both sticky cases,
+Fifteen tests cover grid positions, span, fixed insets, both sticky cases,
 viewport resize relayout, pixel checks for translate, nested scale, rotation,
-the fixed overlay, a file image and placeholder paint. The window handles resize and wheel scroll.
+the fixed overlay, file/HTTP/data-URI images and placeholder paint. The HTTPS
+test is ignored by default because it needs network access. The window handles
+resize and wheel scroll.
 `dom-spike` is a smaller hand-built reference with its own tag/class rules,
 Taffy 0.5 and tiny-skia paint; it keeps the original 8/8 comparator green.
 
 ## Run it
 
-Requires Rust 1.96+.
+Requires Rust 1.96+ and OpenSSL 3 (`openssl-libs` on Fedora) for HTTPS
+images. Packaged apps need the same OpenSSL runtime.
 
 ```sh
 # Render one real fixture to /tmp/blitz.png (transform-translate,
@@ -248,7 +251,7 @@ The React 1k-row benchmark is **8.21 ms scroll (122 fps)**, **47.03 ms for a
 full React update**, and **131.9 MB RSS**; see
 [`docs/BENCH-RENDER.md`](docs/BENCH-RENDER.md). The desktop comparison on the
 same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
-**10.5 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
+**10.9 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
 Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
 [`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **8.60 ms** on Tardis and **4.68 ms** on Electron in the external X11
 harness ([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). The same editor UI on both

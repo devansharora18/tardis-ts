@@ -9,7 +9,7 @@ Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milesto
 napi-rs host plus `@tardis/react` run in a native `NativeWindow` with controlled
 input, and `bin/tardis.mjs` opens a React app (TSX via Vite). A local
 `create-tardis-desktop` scaffold and `tardis-pack` produce a relocatable
-10.5 MB tarball and a 10.5 MB AppImage that run on system Node. The TSX
+10.9 MB tarball and a 10.9 MB AppImage that run on system Node. The TSX
 framework is frozen in `archive/`.
 
 ## 2. ARCHITECTURE
@@ -168,7 +168,7 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
 React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on
 the same 1k-row React app: unpacked Tardis **369 ms / 121.7 MB RSS** (89.3 MB
-PSS, 10.5 MB tarball), AppImage **460 ms / 120.2 MB** (90.1 MB PSS, 10.5 MB),
+PSS, 10.9 MB tarball), AppImage **460 ms / 120.2 MB** (90.1 MB PSS, 10.9 MB),
 Tauri **516 ms / 334.7 MB RSS** (212.6 MB PSS, 11.1 MB binary), Electron
 **450 ms / 497.0 MB RSS** (225.0 MB PSS, 275 MB runtime); see
 `docs/BENCH-DESKTOP.md`. Typing latency: **8.60 ms Tardis vs 4.68 ms Electron**
@@ -223,14 +223,14 @@ app; `--dev` serves TSX through Vite and re-renders on change. It mounts in
 `NativeWindow`, polls events and captures smoke PNGs. `create-tardis-desktop`
 writes a project, and `tardis-pack` bundles it with the runtime into a
 relocatable directory + tarball (system Node 20+), and an AppImage wraps that
-directory in a 10.5 MB portable file. Scaffold → install → screenshot measured
+directory in a 10.9 MB portable file. Scaffold → install → screenshot measured
 **5.8 s** locally, under the 60 s acceptance gate. Remaining: publish the
-package and measure a true cold boot. The Fedora RPM is done (8.1 MB).
+package and measure a true cold boot. The Fedora RPM is done (8.3 MB).
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
 cold start, installer size, losses included. The five-row comparison and the
-Tardis AppImage are done (packaged 369 ms / 10.5 MB, AppImage 460 ms / 10.5 MB,
+Tardis AppImage are done (packaged 369 ms / 10.9 MB, AppImage 460 ms / 10.9 MB,
 Tauri 516 ms / 11.1 MB, Electron 450 ms / 275 MB); true cold boot remains.
 
 **Stop rule:** if M1 misses 60 fps on the 1k list or RSS exceeds 60 MB, drop the
@@ -245,8 +245,8 @@ HTML/CSS claim for v1.
   (`--dev`), mounts it with `mount()`, polls events and supports
   `--screenshot`/`--frames`; 2 smoke tests.
 - Scaffold + pack: `create-tardis-desktop` writes a TSX project;
-  `tardis-pack` builds `dist/` + `dist.tar.gz` (10.1 MB) and an AppImage
-  (10.5 MB) that run with Node.
+  `tardis-pack` builds `dist/` + `dist.tar.gz` (10.9 MB) and an AppImage
+  (10.9 MB) that run with Node and OpenSSL 3.
 - M5 started: `examples/dashboard` renders a dark sidebar, grid cards, a
   filterable table, pills and an activity feed; capture in `docs/screenshots/`.
 - M5 editor: `examples/editor` reads a real workspace with Node `fs`, opens
@@ -268,7 +268,10 @@ HTML/CSS claim for v1.
 - M5 gallery: `examples/gallery` loads the real project screenshots through a
   local `file://` NetProvider, with filters and a lightbox.
 - Forms: input and textarea placeholders paint through a clipped Parley
-  overlay while the editor is empty; 12 Rust fixture tests.
+  overlay while the editor is empty.
+- Network images: `file://`, `data:` and HTTP(S) URLs load through one
+  `NetProvider`; HTTP(S) runs on a worker thread and the winit shell requests a
+  redraw when bytes arrive. HTTPS needs system OpenSSL 3.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
@@ -280,7 +283,8 @@ HTML/CSS claim for v1.
 - **IME/selection**: modifiers, Shift+arrows, Ctrl+A/C/V and pointer
   down/move/up are wired. Synthetic preedit/commit is tested; a real IBus/XIM
   engine is blocked by the headless private-DBus session and still needs a host.
-- **Images**: local `file://` PNG/SVG loading is wired; network images are not.
+- **Images**: `file://`, `data:` and HTTP(S) PNG/SVG loading is wired. HTTPS
+  goes through native-tls and needs system OpenSSL 3.
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
 - **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
@@ -289,7 +293,7 @@ HTML/CSS claim for v1.
   `create-tardis-desktop`. Acceptance:
   `npx create-tardis-desktop` → dev window < 60 s.
 - **M3**: focus edge cases, AccessKit over the DOM, published CSS table;
-  placeholder paint is done.
+  placeholders, file/data/network images are done.
 - **M4**: five-row comparison, AppImage and RPM done; true cold boot remains.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
   real-IME verification and more apps remain.

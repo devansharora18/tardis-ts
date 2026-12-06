@@ -58,20 +58,22 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## M2 — app shell
 
 - Scaffold (`create-tardis-desktop`), Vite dev loop and `tardis-pack` are done
-  locally; the 10.5 MB tarball and 10.5 MB AppImage run with system Node 20+.
+  locally; the 10.9 MB tarball and 10.9 MB AppImage run with system Node 20+ and
+  OpenSSL 3.
 - Remaining: publish the scaffold; the Fedora RPM is done, `.deb` is open.
 - Acceptance: `npx create-tardis-desktop` → dev window in **under 60 s**.
 
 ## M3 — compatibility
 
-- Forms, focus and AccessKit over the DOM tree.
+- Forms and file/data/HTTP images are done; focus edge cases and AccessKit
+  over the DOM tree remain.
 - Publish the CSS support table; keyboard-only todo app.
 
 ## M4 — benchmark
 
 - One identical app on Electron, Tauri and Tardis.
 - Comparison done: packaged Tardis **369 ms / 121.7 MB RSS** (89.3 MB PSS,
-  10.5 MB), AppImage **460 ms / 120.2 MB**, Tauri **516 ms / 334.7 MB**
+  10.9 MB), AppImage **460 ms / 120.2 MB** (10.9 MB), Tauri **516 ms / 334.7 MB**
   (212.6 MB PSS, 11.1 MB), Electron **450 ms / 497.0 MB** (225.0 MB PSS,
   275 MB) for the 1k-row React app (`npm run bench:desktop`;
   `docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms (`docs/BENCH-TYPING.md`).

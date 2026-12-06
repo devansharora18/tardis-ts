@@ -26,7 +26,7 @@
 1. **`create-tardis-desktop` + packaging**.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
-3. **M1 completion** — focused input, selection, scroll, images done; 1k-row list at
+3. **M1 completion** — focused input, selection, scroll, images (file/data/HTTP) done; 1k-row list at
    60 fps and RSS < 60 MB.
 3. **M2 shell** — scaffold, Vite dev loop, tarball and AppImage are done
    locally; remaining: publish the scaffold. The Fedora RPM is done.
@@ -43,7 +43,7 @@
 - Fixture parity: every rect within **0.5 px** of Chrome at 1280×800.
 - Full-stack fixture: **0.01 s / 31.2 MB**; reference: 19.5 MB (bundled fonts).
 - React 1k-row: **8.21 ms scroll (122 fps)**, 47.03 ms full update, 131.9 MB
-  RSS. Desktop comparison: packaged Tardis **369 ms / 121.7 MB RSS** (10.5 MB),
+  RSS. Desktop comparison: packaged Tardis **369 ms / 121.7 MB RSS** (10.9 MB),
   Tauri **516 ms / 334.7 MB** (11.1 MB), Electron **450 ms / 497.0 MB**
   (275 MB) on the same app (`BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms
   (`BENCH-TYPING.md`).

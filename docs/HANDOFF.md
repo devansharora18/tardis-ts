@@ -33,7 +33,7 @@ fixture facts and next work.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
   **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on the same app:
-  packaged Tardis **369 ms / 121.7 MB RSS** (89.3 MB PSS, 10.5 MB), AppImage
+  packaged Tardis **369 ms / 121.7 MB RSS** (89.3 MB PSS, 10.9 MB), AppImage
   **460 ms / 120.2 MB** (90.1 MB PSS), Tauri **516 ms / 334.7 MB** (212.6 MB
   PSS, 11.1 MB binary), Electron **450 ms / 497.0 MB** (225.0 MB PSS, 275 MB
   runtime) (`docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms
@@ -48,8 +48,8 @@ fixture facts and next work.
 
 - Vello GPU **window surface** — headless GPU render works; Xvfb presentation
   needs DRI3.
-- M1: a real IME engine host pass; input/selection/clipboard, images,
-  placeholders and synthetic preedit/commit work.
+- M1: a real IME engine host pass; input/selection/clipboard, file/data/HTTP
+  images, placeholders and synthetic preedit/commit work.
 - M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -72,8 +72,8 @@ fixture facts and next work.
   controlled input and capture; Linux-only.
 - Desktop runner — done — `bin/tardis.mjs`, `mount()`, screenshot smoke test.
 - Vite dev loop — done — `--dev` loads TSX and re-renders on change; 2 smoke tests.
-- Scaffold + pack — done — `create-tardis-desktop` and `tardis-pack`; a 10.1 MB
-  tarball and a 10.5 MB AppImage run with system Node 20+.
+- Scaffold + pack — done — `create-tardis-desktop` and `tardis-pack`; a 10.9 MB
+  tarball and a 10.9 MB AppImage run with system Node 20+ and OpenSSL 3.
 - Cold artifact test — done — app files evicted; true cold boot still blocked.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
@@ -96,6 +96,9 @@ fixture facts and next work.
   capture in `docs/screenshots/gallery.png`.
 - Forms — done — placeholder paint through a clipped Parley overlay, covered
   by a fixture test.
+- Network images — done — file/data/HTTP(S) through one provider, worker-thread
+  fetch, winit redraw on arrival; HTTPS links system OpenSSL 3 and was verified
+  against `httpbin.org`.
 
 ## Next three steps
 

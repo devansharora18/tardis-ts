@@ -20,7 +20,7 @@ X11 with the menu hidden.
 
 | Shell | Capture | Peak RSS | Peak PSS | Artifact |
 |---|---:|---:|---:|---|
-| Tardis (packaged) | **374.3 ms** | **116.2 MB** | **85.2 MB** | 27 MB unpacked |
+| Tardis (packaged) | **374.3 ms** | **116.2 MB** | **85.2 MB** | 28 MB unpacked |
 | Electron 45.6.1 | **529.6 ms** | **480.9 MB** | **210.2 MB** | 275 MB runtime |
 
 Tardis starts in about **71%** of Electron's time and uses about **40%** of its
@@ -57,8 +57,9 @@ outside the sampled region as the line grows; they are not input drops.
 - **File bridge**: direct Node `fs` versus synchronous preload/IPC. The IPC path
   is a real difference; it shows up in startup and memory, not in the shared UI.
 - **Font rasterization** and default form metrics differ; the PNG sizes differ.
-- **Artifact**: Tardis is a 27 MB unpacked app directory; Electron is a 275 MB
-  runtime directory. Neither row is an installer.
+- **Artifact**: Tardis is a 28 MB unpacked app directory; Electron is a 275 MB
+  runtime directory. Neither row is an installer. The startup/memory rows
+  predate HTTP/TLS image support; the unpacked size was re-measured after it.
 
 ## Caveats
 

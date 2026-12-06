@@ -14,10 +14,10 @@ and an input, then 1,000 text rows. Every host renders that exact module.
   paint. Node, the napi addon and winit are part of the measured process.
 - **Tardis (packaged)** is `tardis-pack` output: Vite bundles the app, the runtime
   files and native addon are copied next to it, and a shell launcher runs the
-  app with system Node. The tarball is **10.5 MB** (27 MB unpacked).
+  app with system Node. The tarball is **10.9 MB** (28 MB unpacked).
 - **Tardis (AppImage)** wraps that directory in a single-file portable executable
   using `appimagetool`. It still runs on system Node; FUSE mounts the image.
-  The AppImage is **10.5 MB**.
+  The AppImage is **10.9 MB**.
 - **Electron 45.6.1** loads the Vite production bundle with React DOM in a
   1280×800 `BrowserWindow`, and calls `webContents.capturePage()`.
 - **Tauri 2.13.0** embeds the same bundle at compile time and opens a 1280×800
@@ -88,15 +88,15 @@ directly comparable without the system dependency they assume.
 
 | Host | Artifact | Size | External runtime |
 |---|---|---|---|
-| Tardis | `bench/desktop/pack.tar.gz` | **10.5 MB** (27 MB unpacked) | Node 20+ |
-| Tardis | `bench/desktop/tardis-bench.AppImage` | **10.5 MB** | Node 20+, FUSE |
-| Tardis | `bench/desktop/tardis-bench-0.0.0-1.x86_64.rpm` | **8.1 MB** | Node 20+ |
+| Tardis | `bench/desktop/pack.tar.gz` | **10.9 MB** (28 MB unpacked) | Node 20+, OpenSSL 3 |
+| Tardis | `bench/desktop/tardis-bench.AppImage` | **10.9 MB** | Node 20+, FUSE, OpenSSL 3 |
+| Tardis | `bench/desktop/tardis-bench-0.0.0-1.x86_64.rpm` | **8.3 MB** | Node 20+, OpenSSL 3 |
 | Tauri | release binary | **11.1 MB** | WebKitGTK 4.1 |
 | Electron | `node_modules/electron/dist` | **275 MB** | none (bundles Chromium) |
 
 The RPM is smallest; Tardis and Tauri land at nearly the same footprint. Tardis depends on the user's
 Node, Tauri on system WebKitGTK, and Electron carries its own browser engine and
-is about 26× larger.
+is about 25× larger.
 
 ## Cold artifact test
 
@@ -112,15 +112,17 @@ libraries stay warm. It isolates how much the app's own files cost.
 | Electron | 450.0 ms | 576.6 ms | +126.6 ms |
 | Tauri | 516.0 ms | 511.6 ms | −4.4 ms (noise) |
 
-Cold figures are 3-run medians; warm figures are 5-run medians. The cold medians
+Cold figures are 3-run medians; warm figures are 5-run medians. The startup,
+memory and timing figures predate HTTP/TLS image support; the package sizes
+were re-measured after it. The cold medians
 varied by roughly ±5–10%, so treat deltas as directional. A true cold boot needs
 `drop_caches` or a reboot, and this host does not grant either.
 
 ## Losses and caveats
 
 - **Compatibility is much narrower for Tardis.** It supports the HTML/CSS this
-  app uses; it is not Chromium or WebKit. The input placeholder is not painted,
-  default form controls differ, and a CSS-heavy app could fail outright.
+  app uses; it is not Chromium or WebKit. Default form controls differ, and a
+  CSS-heavy app could fail outright.
 - **The app is deliberately small.** 1,000 rows stress layout and paint, not
   video, canvas, WebGL, complex selectors, or a large JS framework graph.
 - **All three are CPU-rendered here.** On a GPU desktop Electron and Tauri may
@@ -130,7 +132,8 @@ varied by roughly ±5–10%, so treat deltas as directional. A true cold boot ne
   the installed WebKitGTK version, unlike Electron's bundled Chromium.
 - **AppImage needs FUSE.** Without it the fallback is
   `--appimage-extract-and-run`, which is slower and not measured here.
-- **Tardis needs Node 20+.** The 10.5 MB figures exclude Node.
+- **Tardis needs Node 20+ and OpenSSL 3.** The 10.9 MB figures exclude both.
+  HTTPS image fetches use native-tls, so the addon links `libssl.so.3`.
 - **Electron's 275 MB is a raw runtime directory**, not an installer.
 - **PSS is not perfectly portable.** It is shared-page sensitive; the Tauri and
   Electron numbers moved when stray processes were cleaned up. Use RSS for size
