@@ -81,5 +81,62 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   assert.ok(root.pollEvents() > 0, 'typing should emit an input event from a textarea')
   const afterArea = win.renderPng()
   assert.ok(!beforeArea.equals(afterArea), 'typing should repaint the textarea')
+
+  const Selectable = () => {
+    const [value, setValue] = React.useState('hello')
+    return h('input', {
+      value,
+      onChange: (event) => setValue(event.target.value),
+      style: { width: 240, height: 40, fontSize: 20 },
+    })
+  }
+  root.render(h(Selectable))
+  win.dispatchClick(20, 20)
+  root.pollEvents()
+  win.dispatchKey('a', true, false)
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  win.insertText('X')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.ok(root.pollEvents() > 0, 'select-all then typing should emit an input event')
+  assert.equal(win.focusedText(), 'X', 'Ctrl+A should select the input text before typing')
+
+  const ShiftSelectable = () => {
+    const [value, setValue] = React.useState('hello')
+    return h('input', {
+      value,
+      onChange: (event) => setValue(event.target.value),
+      style: { width: 240, height: 40, fontSize: 20 },
+    })
+  }
+  root.render(h(ShiftSelectable))
+  win.dispatchClick(20, 20)
+  root.pollEvents()
+  win.dispatchKey('End', false, false)
+  win.dispatchKey('ArrowLeft', false, true)
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  win.insertText('X')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(win.focusedText(), 'hellX', 'Shift+ArrowLeft should select one character before typing')
+
+  const ClipboardInput = () => {
+    const [value, setValue] = React.useState('hello')
+    return h('input', {
+      value,
+      onChange: (event) => setValue(event.target.value),
+      style: { width: 240, height: 40, fontSize: 20 },
+    })
+  }
+  root.render(h(ClipboardInput))
+  win.dispatchClick(20, 20)
+  root.pollEvents()
+  win.dispatchKey('a', true, false)
+  win.dispatchKey('c', true, false)
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  win.insertText('X')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  win.dispatchKey('a', true, false)
+  win.dispatchKey('v', true, false)
+  await new Promise((resolve) => setTimeout(resolve, 80))
+  assert.equal(win.focusedText(), 'hello', 'Ctrl+C then Ctrl+V should round-trip the selected text')
   win.close()
 })

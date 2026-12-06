@@ -9,16 +9,20 @@ use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use atomic_refcell::AtomicRefCell;
 use blitz_dom::{BaseDocument, Document, NodeId, Point};
-use blitz_traits::events::{BlitzImeEvent, BlitzKeyEvent, KeyState, UiEvent};
+use blitz_traits::events::{
+    BlitzImeEvent, BlitzKeyEvent, BlitzPointerEvent, BlitzPointerId, KeyState, MouseEventButton,
+    MouseEventButtons, PointerCoords, PointerDetails, UiEvent,
+};
 use keyboard_types::{Code, Key, Location, Modifiers, NamedKey};
 use blitz_dom::{ns, LocalName, QualName};
 use napi::bindgen_prelude::Buffer;
 use napi_derive::napi;
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
-use winit::dpi::LogicalSize;
+use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
 use winit::event::{ElementState, Event, Ime, MouseButton, MouseScrollDelta, WindowEvent};
-use winit::keyboard::{Key as WinitKey, NamedKey as WinitNamedKey};
+use winit::keyboard::{Key as WinitKey, ModifiersState, NamedKey as WinitNamedKey};
 use winit::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use winit::window::{Window, WindowBuilder};
 
@@ -36,6 +40,8 @@ enum Command {
     Clear,
     SetViewportScroll(f64),
     InsertText(String),
+    Key { key: String, ctrl: bool, shift: bool },
+    FocusedText(Sender<String>),
     Ping,
     Parent { id: u32, reply: Sender<Option<u32>> },
     Click(f64, f64),
@@ -104,11 +110,28 @@ fn map_key(key: &WinitKey) -> Key {
     }
 }
 
-fn key_event(event: &winit::event::KeyEvent) -> BlitzKeyEvent {
+fn map_modifiers(state: ModifiersState) -> Modifiers {
+    let mut modifiers = Modifiers::default();
+    if state.control_key() {
+        modifiers.insert(Modifiers::CONTROL);
+    }
+    if state.alt_key() {
+        modifiers.insert(Modifiers::ALT);
+    }
+    if state.shift_key() {
+        modifiers.insert(Modifiers::SHIFT);
+    }
+    if state.super_key() {
+        modifiers.insert(Modifiers::META);
+    }
+    modifiers
+}
+
+fn key_event(event: &winit::event::KeyEvent, modifiers: Modifiers) -> BlitzKeyEvent {
     BlitzKeyEvent {
         key: map_key(&event.logical_key),
         code: Code::Unidentified,
-        modifiers: Modifiers::default(),
+        modifiers,
         location: Location::Standard,
         is_auto_repeating: event.repeat,
         is_composing: false,
@@ -117,6 +140,117 @@ fn key_event(event: &winit::event::KeyEvent) -> BlitzKeyEvent {
             ElementState::Released => KeyState::Released,
         },
         text: event.text.as_ref().map(|text| text.to_string().into()),
+    }
+}
+
+fn synthetic_key(key: &str, ctrl: bool, shift: bool) -> BlitzKeyEvent {
+    let mut modifiers = Modifiers::default();
+    if ctrl {
+        modifiers.insert(Modifiers::CONTROL);
+    }
+    if shift {
+        modifiers.insert(Modifiers::SHIFT);
+    }
+    let named = match key {
+        "Backspace" => Some(NamedKey::Backspace),
+        "Enter" => Some(NamedKey::Enter),
+        "Tab" => Some(NamedKey::Tab),
+        "Delete" => Some(NamedKey::Delete),
+        "ArrowLeft" => Some(NamedKey::ArrowLeft),
+        "ArrowRight" => Some(NamedKey::ArrowRight),
+        "ArrowUp" => Some(NamedKey::ArrowUp),
+        "ArrowDown" => Some(NamedKey::ArrowDown),
+        "Home" => Some(NamedKey::Home),
+        "End" => Some(NamedKey::End),
+        _ => None,
+    };
+    let (parsed, text) = match named {
+        Some(named) => (Key::Named(named), None),
+        None => (Key::Character(key.to_string()), if ctrl { None } else { Some(key.to_string().into()) }),
+    };
+    BlitzKeyEvent {
+        key: parsed,
+        code: Code::Unidentified,
+        modifiers,
+        location: Location::Standard,
+        is_auto_repeating: false,
+        is_composing: false,
+        state: KeyState::Pressed,
+        text,
+    }
+}
+
+fn selected_text(doc: &BaseDocument) -> Option<String> {
+    let input = doc
+        .get_focussed_node_id()
+        .and_then(|node| doc.get_node(node))
+        .and_then(|node| node.element_data())
+        .and_then(|element| element.text_input_data())
+        .and_then(|data| data.editor.selected_text())
+        .map(str::to_string);
+    input.or_else(|| doc.get_selected_text())
+}
+
+fn handle_shortcut(
+    doc: &mut BaseDocument,
+    clipboard: &mut Option<arboard::Clipboard>,
+    key: &str,
+    ctrl: bool,
+) -> bool {
+    if !ctrl {
+        return false;
+    }
+    match key.to_ascii_lowercase().as_str() {
+        "c" | "x" => {
+            if let Some(text) = selected_text(doc) {
+                if let Some(clipboard) = clipboard.as_mut() {
+                    let _ = clipboard.set_text(text);
+                }
+            }
+            key.eq_ignore_ascii_case("c")
+        }
+        "v" => {
+            let focused_input = doc
+                .get_focussed_node_id()
+                .and_then(|node| doc.get_node(node))
+                .and_then(|node| node.element_data())
+                .and_then(|element| element.text_input_data())
+                .is_some();
+            if focused_input {
+                if let Some(text) = clipboard.as_mut().and_then(|clipboard| clipboard.get_text().ok()) {
+                    doc.handle_ui_event(UiEvent::Paste(text));
+                }
+            }
+            true
+        }
+        _ => false,
+    }
+}
+
+fn pointer_event(
+    x: f64,
+    y: f64,
+    buttons: MouseEventButtons,
+    modifiers: Modifiers,
+    active: &Arc<AtomicRefCell<Vec<BlitzPointerEvent>>>,
+) -> BlitzPointerEvent {
+    BlitzPointerEvent {
+        id: BlitzPointerId::MOUSE,
+        is_primary: true,
+        coords: PointerCoords {
+            page_x: x as f32,
+            page_y: y as f32,
+            screen_x: x as f32,
+            screen_y: y as f32,
+            client_x: x as f32,
+            client_y: y as f32,
+        },
+        button: MouseEventButton::Main,
+        buttons,
+        mods: modifiers,
+        details: PointerDetails::default(),
+        element: Default::default(),
+        active_pointers: Arc::clone(active),
     }
 }
 
@@ -202,7 +336,7 @@ fn apply_command(
             doc.resolve(0.0);
             apply_sticky(doc);
         }
-        Command::Ping | Command::InsertText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
+        Command::Ping | Command::InsertText(_) | Command::Key { .. } | Command::FocusedText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
     }
 }
 
@@ -262,6 +396,7 @@ impl NativeWindow {
                     return;
                 }
             };
+            window.set_ime_allowed(true);
             let mut doc = document("", width, height);
             let mut handles = HashMap::new();
             if let Some(body) = body_node(&doc) {
@@ -270,6 +405,10 @@ impl NativeWindow {
             let _ = ready_tx.send(Ok(proxy.clone()));
 
             let mut cursor = (0.0_f64, 0.0_f64);
+            let mut modifiers = ModifiersState::default();
+            let mut mouse_down = false;
+            let mut clipboard = arboard::Clipboard::new().ok();
+            let active_pointers = Arc::new(AtomicRefCell::new(Vec::new()));
             event_loop
                 .run(move |event, elwt| {
                     elwt.set_control_flow(ControlFlow::Wait);
@@ -281,6 +420,24 @@ impl NativeWindow {
                                 doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
                                 window.request_redraw();
+                            }
+                            Command::Key { key, ctrl, shift } => {
+                                if !handle_shortcut(&mut doc, &mut clipboard, &key, ctrl) {
+                                    doc.handle_ui_event(UiEvent::KeyDown(synthetic_key(&key, ctrl, shift)));
+                                }
+                                doc.resolve(0.0);
+                                send_input_event(&doc, &handles, &event_tx);
+                                window.request_redraw();
+                            }
+                            Command::FocusedText(reply) => {
+                                let text = doc
+                                    .get_focussed_node_id()
+                                    .and_then(|node| doc.get_node(node))
+                                    .and_then(|node| node.element_data())
+                                    .and_then(|element| element.text_input_data())
+                                    .map(|data| data.editor.raw_text().to_string())
+                                    .unwrap_or_default();
+                                let _ = reply.send(text);
                             }
                             Command::Parent { id, reply } => {
                                 let parent = handles.get(&id).and_then(|&node| doc.get_node(node)).and_then(|node| node.parent).and_then(|parent| {
@@ -311,25 +468,53 @@ impl NativeWindow {
                         },
                         Event::WindowEvent { event, .. } => match event {
                             WindowEvent::CloseRequested => elwt.exit(),
+                            WindowEvent::Focused(focused) => {
+                                window.set_ime_allowed(focused);
+                            }
+                            WindowEvent::ModifiersChanged(new_state) => {
+                                modifiers = new_state.state();
+                            }
                             WindowEvent::Resized(size) => {
                                 window.request_redraw();
                                 let _ = size;
                             }
                             WindowEvent::CursorMoved { position, .. } => {
                                 cursor = (position.x, position.y);
+                                let buttons = if mouse_down { MouseEventButtons::Primary } else { MouseEventButtons::None };
+                                doc.handle_ui_event(UiEvent::PointerMove(pointer_event(
+                                    cursor.0,
+                                    cursor.1,
+                                    buttons,
+                                    map_modifiers(modifiers),
+                                    &active_pointers,
+                                )));
+                                if mouse_down {
+                                    window.request_redraw();
+                                }
                             }
                             WindowEvent::KeyboardInput { event, .. } => {
-                                let key = key_event(&event);
-                                let ui = match event.state {
-                                    ElementState::Pressed => UiEvent::KeyDown(key),
-                                    ElementState::Released => UiEvent::KeyUp(key),
+                                let shortcut = if event.state == ElementState::Pressed {
+                                    match &event.logical_key {
+                                        WinitKey::Character(text) => handle_shortcut(&mut doc, &mut clipboard, text, modifiers.control_key()),
+                                        _ => false,
+                                    }
+                                } else {
+                                    false
                                 };
-                                doc.handle_ui_event(ui);
+                                if !shortcut {
+                                    let key = key_event(&event, map_modifiers(modifiers));
+                                    let ui = match event.state {
+                                        ElementState::Pressed => UiEvent::KeyDown(key),
+                                        ElementState::Released => UiEvent::KeyUp(key),
+                                    };
+                                    doc.handle_ui_event(ui);
+                                }
                                 doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
                                 window.request_redraw();
                             }
                             WindowEvent::Ime(ime) => {
+                                window.set_ime_allowed(true);
                                 let event = match ime {
                                     Ime::Enabled => BlitzImeEvent::Enabled,
                                     Ime::Preedit(text, cursor) => BlitzImeEvent::Preedit(text, cursor),
@@ -341,18 +526,43 @@ impl NativeWindow {
                                 send_input_event(&doc, &handles, &event_tx);
                                 window.request_redraw();
                             }
-                            WindowEvent::MouseInput {
-                                state: ElementState::Pressed,
-                                button: MouseButton::Left,
-                                ..
-                            } => {
+                            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. } => {
+                                mouse_down = true;
                                 doc.resolve(0.0);
+                                let mods = map_modifiers(modifiers);
                                 if let Some(node) = doc.element_from_point(cursor.0 as f32, cursor.1 as f32) {
                                     doc.set_focus_to(node);
+                                }
+                                doc.handle_ui_event(UiEvent::PointerDown(pointer_event(
+                                    cursor.0,
+                                    cursor.1,
+                                    MouseEventButtons::Primary,
+                                    mods,
+                                    &active_pointers,
+                                )));
+                                if let Some(node) = doc.get_focussed_node_id() {
+                                    if let Some(rect) = doc.get_client_bounding_rect(node) {
+                                        window.set_ime_cursor_area(
+                                            PhysicalPosition::new(rect.x, rect.y),
+                                            PhysicalSize::new(rect.width.max(1.0), rect.height.max(1.0)),
+                                        );
+                                    }
                                 }
                                 if let Some(target) = hit_target(&doc, &handles, cursor.0, cursor.1) {
                                     let _ = event_tx.send(format!("{{\"type\":\"click\",\"target\":{target}}}"));
                                 }
+                                window.request_redraw();
+                            }
+                            WindowEvent::MouseInput { state: ElementState::Released, button: MouseButton::Left, .. } => {
+                                mouse_down = false;
+                                doc.handle_ui_event(UiEvent::PointerUp(pointer_event(
+                                    cursor.0,
+                                    cursor.1,
+                                    MouseEventButtons::None,
+                                    map_modifiers(modifiers),
+                                    &active_pointers,
+                                )));
+                                window.request_redraw();
                             }
                             WindowEvent::MouseWheel { delta, .. } => {
                                 let dy = match delta {
@@ -462,6 +672,22 @@ impl NativeWindow {
     #[napi]
     pub fn dispatch_click(&self, x: f64, y: f64) {
         let _ = self.proxy.send_event(Command::Click(x, y));
+    }
+
+    #[napi]
+    pub fn dispatch_key(&self, key: String, ctrl: Option<bool>, shift: Option<bool>) {
+        let _ = self.proxy.send_event(Command::Key {
+            key,
+            ctrl: ctrl.unwrap_or(false),
+            shift: shift.unwrap_or(false),
+        });
+    }
+
+    #[napi]
+    pub fn focused_text(&self) -> Option<String> {
+        let (tx, rx) = mpsc::channel();
+        self.proxy.send_event(Command::FocusedText(tx)).ok()?;
+        rx.recv().ok()
     }
 
     #[napi]
