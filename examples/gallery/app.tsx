@@ -83,7 +83,7 @@ export default function Gallery() {
               style={{ background: '#171c22', border: '1px solid #252d37', borderRadius: 10, overflow: 'hidden' }}
             >
               <div style={{ position: 'relative', height: 152, background: '#0a0d10', overflow: 'hidden' }}>
-                <img src={url(image.file)} alt={image.title} style={{ width: '100%', height: 152, objectFit: 'contain', display: 'block' }} />
+                <img src={url(image.file)} alt={image.title} onClick={() => setSelected(image.file)} style={{ width: '100%', height: 152, objectFit: 'contain', display: 'block' }} />
               </div>
               <div style={{ padding: '11px 13px 13px' }}>
                 <div style={{ display: 'flex', alignItems: 'center' }}>

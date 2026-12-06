@@ -300,13 +300,39 @@ fn load_images(doc: &mut BaseDocument, root: NodeId) {
 }
 
 fn hit_target(doc: &BaseDocument, handles: &HashMap<u32, NodeId>, x: f64, y: f64) -> Option<u32> {
-    let mut node = doc.element_from_point(x as f32, y as f32)?;
-    loop {
-        if let Some(target) = handles.iter().find_map(|(id, &value)| (value == node).then_some(*id)) {
-            return Some(target);
+    if let Some(mut node) = doc.element_from_point(x as f32, y as f32) {
+        loop {
+            if let Some(target) = handles.iter().find_map(|(id, &value)| (value == node).then_some(*id)) {
+                return Some(target);
+            }
+            let Some(parent) = doc.get_node(node).and_then(|node| node.parent) else {
+                break;
+            };
+            node = parent;
         }
-        node = doc.get_node(node)?.parent?;
     }
+
+    // Replaced elements (images, canvas) do not always resolve through the
+    // layout hit test. Fall back to the smallest React handle rect containing
+    // the point so their parent handlers still receive the click.
+    let mut best: Option<(u32, f64)> = None;
+    for (&id, &node) in handles {
+        let Some(rect) = doc.get_client_bounding_rect(node) else {
+            continue;
+        };
+        if x < rect.x
+            || y < rect.y
+            || x > rect.x + rect.width
+            || y > rect.y + rect.height
+        {
+            continue;
+        }
+        let area = rect.width * rect.height;
+        if best.is_none_or(|(_, current)| area < current) {
+            best = Some((id, area));
+        }
+    }
+    best.map(|(id, _)| id)
 }
 
 fn apply_command(

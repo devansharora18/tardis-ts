@@ -189,5 +189,19 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   await new Promise((resolve) => setTimeout(resolve, 50))
   assert.ok(root.pollEvents() > 0, 'IME commit should emit an input event')
   assert.equal(win.focusedText(), 'に', 'IME commit should replace the preedit')
+
+  let imageClicks = 0
+  const ImageApp = () =>
+    h('img', {
+      src: new URL('../../fixtures/images/red.png', import.meta.url).href,
+      onClick: () => { imageClicks += 1 },
+      style: { width: 200, height: 100 },
+    })
+  root.render(h(ImageApp))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  win.dispatchClick(50, 50)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  root.pollEvents()
+  assert.equal(imageClicks, 1, 'clicking image pixels should reach the React img handler')
   win.close()
 })
