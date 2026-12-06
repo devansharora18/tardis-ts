@@ -40,6 +40,8 @@ ticks instead of calling `requestAnimationFrame`. Capture starts after the gate.
   double-count shared pages, so it is the fairer figure for multi-process hosts.
 - Host: Linux, Xvfb `:65` at 1400×900, release builds, warm page cache. This is
   not a cold-boot measurement.
+- Run-to-run spread on this host was about ±5% for Electron and Tauri and ±3%
+  for Tardis. Differences smaller than that are noise.
 - Tauri must be built once with `npm run bench:tauri:build`; without the binary
   the harness skips it. The packaged Tardis row needs `npm run bench:pack`.
 
