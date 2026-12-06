@@ -89,6 +89,8 @@ fixture facts and next work.
   theme switch; capture in `docs/screenshots/terminal.png`.
 - M5 file manager — done — real sample tree, breadcrumbs, list/grid, search and
   details; capture in `docs/screenshots/file-manager.png`.
+- M5 chat — done — conversation switching, unread state, bubbles and composer;
+  capture in `docs/screenshots/chat.png`.
 
 ## Next three steps
 

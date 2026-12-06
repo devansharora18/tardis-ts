@@ -188,6 +188,17 @@ details pane.
 npm run example:files
 ```
 
+### Chat
+
+![Tardis chat](docs/screenshots/chat.png)
+
+A native messenger with conversation switching, unread badges, avatars, message
+bubbles and a composer. Messages are local React state; no server or persistence.
+
+```sh
+npm run example:chat
+```
+
 ## Repository map
 
 ```
@@ -208,6 +219,7 @@ examples/docs/              documentation site (content + nav + tables)
 examples/landing/           landing page (hero, benchmark, examples)
 examples/terminal/          simulated shell (tabs, spans, command state)
 examples/file-manager/      real folder tree, list/grid, details
+examples/chat/              conversations, messages, composer
 docs/screenshots/           committed example captures
 native/crates/dom-spike/    hand-built reference renderer and comparator
 native/assets/              bundled Liberation Sans + Mono regular/bold

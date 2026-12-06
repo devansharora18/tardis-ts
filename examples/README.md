@@ -9,5 +9,6 @@
 | `landing/` | `npm run example:landing` | hero, metrics, benchmark bars, code sample, example cards |
 | `terminal/` | `npm run example:terminal` | tabs, colored spans, command state, theme switch |
 | `file-manager/` | `npm run example:files` | real fs tree, breadcrumbs, list/grid, selection, details |
+| `chat/` | `npm run example:chat` | conversations, unread state, message bubbles, composer |
 
 Captures live in [`docs/screenshots/`](../docs/screenshots/).

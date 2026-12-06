@@ -263,6 +263,8 @@ HTML/CSS claim for v1.
   ANSI-style spans, command input, history lines and a light/dark theme.
 - M5 file manager: `examples/file-manager` reads a real sample tree with
   breadcrumbs, list/grid views, search, selection and a details pane.
+- M5 chat: `examples/chat` has conversation switching, unread state, message
+  bubbles and a local composer.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
