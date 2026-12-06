@@ -171,6 +171,14 @@ struct Lower<'a, 'b> {
     instance_key: Option<Expr>,
 }
 
+fn conditional_lower<'a, 'b>(lower: &Lower<'a, 'b>) -> Lower<'a, 'b> {
+    let mut nested = with_flags(lower, lower.in_list, true);
+    if nested.instance_key.is_none() {
+        nested.instance_key = Some(Expr::Int(0));
+    }
+    nested
+}
+
 fn with_flags<'a, 'b>(lower: &Lower<'a, 'b>, in_list: bool, in_conditional: bool) -> Lower<'a, 'b> {
     Lower {
         shared: lower.shared,
@@ -513,11 +521,6 @@ fn expand_component(
     stack.push(name.to_string());
     let has_effect = contains_effect_call(&body.statements);
     if contains_state_call(&body.statements) {
-        if lower.in_conditional {
-            return Err(format!(
-                "<{name}> uses hooks and cannot be rendered inside a conditional yet"
-            ));
-        }
         if lower.in_list && lower.instance_key.is_none() {
             return Err(format!(
                 "<{name}> uses hooks inside a list; give the row a key prop or an index parameter"
@@ -798,7 +801,7 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
                     children: None,
                     in_list: true,
                     in_conditional: false,
-                    instance_key: None,
+                    instance_key: Some(Expr::Int(array_index as i64)),
                 };
                 elements.push(lower_element(element, &nested)?);
             }
@@ -970,7 +973,9 @@ fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel
                 }
                 JSXExpression::LogicalExpression(logical) => {
                     if matches!(logical.operator, LogicalOperator::And) {
-                        if let Some(then) = lower_jsx_child(&logical.right, lower)? {
+                        if let Some(then) =
+                            lower_jsx_child(&logical.right, &conditional_lower(lower))?
+                        {
                             output.push(ChildModel::Conditional {
                                 test: lower_expression(&logical.left, lower, None)?,
                                 then: Box::new(then),
@@ -990,8 +995,9 @@ fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel
                     }
                 }
                 JSXExpression::ConditionalExpression(conditional) => {
-                    let then_jsx = lower_jsx_child(&conditional.consequent, lower)?;
-                    let else_jsx = lower_jsx_child(&conditional.alternate, lower)?;
+                    let branch = conditional_lower(lower);
+                    let then_jsx = lower_jsx_child(&conditional.consequent, &branch)?;
+                    let else_jsx = lower_jsx_child(&conditional.alternate, &branch)?;
                     match (then_jsx, else_jsx) {
                         (Some(then), Some(else_)) => {
                             output.push(ChildModel::Conditional {

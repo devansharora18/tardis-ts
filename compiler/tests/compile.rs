@@ -237,3 +237,13 @@ fn app_effects_can_depend_on_locals() {
     assert!(rust.find("let doubled").unwrap() < rust.find("use_effect").unwrap());
     assert!(rust.contains("__doubled"));
 }
+
+#[test]
+fn stateful_components_compile_inside_conditionals() {
+    let source = include_str!("../fixtures/conditional-state.tsx");
+    let app = parse::compile(source).expect("parse conditional state");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("use_state_keyed"));
+    assert!(rust.contains("child_if("));
+    assert!(rust.contains("|| {"));
+}

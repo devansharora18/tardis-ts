@@ -46,8 +46,8 @@ built with Cargo. The runtime binary is printed by `build`; `run` launches it.
 
 ## Not supported yet
 
-- Hooks inside conditionals; `useEffect` in stateless components inside keyed
-  rows; effect cleanup; context, refs, portals.
+- `useEffect` in stateless components inside lists or conditionals; effect
+  cleanup; context, refs, portals.
 - `map` over runtime arrays, template literals, async code, npm imports.
 - Dynamic style values, rich event objects, conditional fragments with multiple
   children.

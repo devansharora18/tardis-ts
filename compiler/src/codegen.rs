@@ -221,12 +221,12 @@ fn element_body_rust(element: &ElementModel, states: &[StateModel]) -> String {
                 let condition = condition_rust(test, states);
                 match else_ {
                     Some(else_) => output.push_str(&format!(
-                        ".child_if_else({condition}, {}, {})",
+                        ".child_if_else({condition}, || {{ {} }}, || {{ {} }})",
                         child_element_rust(then, states),
                         child_element_rust(else_, states)
                     )),
                     None => output.push_str(&format!(
-                        ".child_if({condition}, {})",
+                        ".child_if({condition}, || {{ {} }})",
                         child_element_rust(then, states)
                     )),
                 }

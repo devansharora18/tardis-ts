@@ -227,16 +227,21 @@ impl Element {
         self
     }
 
-    pub fn child_if(mut self, condition: bool, child: Element) -> Self {
+    pub fn child_if(mut self, condition: bool, make: impl FnOnce() -> Element) -> Self {
         if condition {
-            self.children.push(Child::Element(child));
+            self.children.push(Child::Element(make()));
         }
         self
     }
 
-    pub fn child_if_else(mut self, condition: bool, then: Element, else_: Element) -> Self {
+    pub fn child_if_else(
+        mut self,
+        condition: bool,
+        then: impl FnOnce() -> Element,
+        else_: impl FnOnce() -> Element,
+    ) -> Self {
         self.children
-            .push(Child::Element(if condition { then } else { else_ }));
+            .push(Child::Element(if condition { then() } else { else_() }));
         self
     }
 
@@ -691,6 +696,32 @@ mod tests {
         let _ = context.use_state(0i64);
         context.use_effect(vec![], || {});
         assert!(!context.run_effects());
+    }
+
+    #[test]
+    fn child_if_only_builds_the_visible_branch() {
+        let mut built = false;
+        let element = Element::new("div").child_if(false, || {
+            built = true;
+            Element::new("span")
+        });
+        assert!(!built);
+        assert!(element.children.is_empty());
+
+        let chosen = std::cell::Cell::new(0);
+        let element = Element::new("div").child_if_else(
+            true,
+            || {
+                chosen.set(1);
+                Element::new("span")
+            },
+            || {
+                chosen.set(2);
+                Element::new("i")
+            },
+        );
+        assert_eq!(chosen.get(), 1);
+        assert_eq!(element.children.len(), 1);
     }
 
     #[test]
