@@ -181,6 +181,7 @@ export const PAGES: Page[] = [
         rows: [
           ['Tardis (packaged)', '369 ms', '89 MB', '10.9 MB'],
           ['Tardis AppImage', '460 ms', '90 MB', '10.9 MB'],
+          ['Dioxus Native 0.8 alpha', '356 ms*', '40 MB', '23 MB'],
           ['Tauri 2.13', '516 ms', '213 MB', '11.1 MB'],
           ['Electron 45', '450 ms', '225 MB', '275 MB'],
         ],
@@ -188,14 +189,14 @@ export const PAGES: Page[] = [
       {
         kind: 'note',
         title: 'Read the caveats',
-        text: 'Xvfb, CPU rendering on all three, warm caches and a deliberately small app. Tardis is the least compatible host. These numbers are not a general web-platform win.',
+        text: 'Xvfb, CPU rendering, warm caches and a deliberately small app. *Dioxus uses an external X11 capture and prints READY at 48 ms. Tardis is the least compatible host. These numbers are not a general web-platform win.',
       },
       { kind: 'h2', text: 'What is slow' },
       {
         kind: 'list',
         items: [
           'A full React update rebuilds 1,000 native rows; it misses 60 fps.',
-          'Node alone uses 51 MB, so the original 60 MB RSS gate is unreachable with this host.',
+          'Node alone uses 51 MB, so the original 60 MB RSS gate is unreachable with this host. Dioxus Native on the same renderer is 48 MB / 4.2 ms typing, so the host is the remaining cost.',
           'AppImage mounting adds about 83 ms over the unpacked dist.',
         ],
       },

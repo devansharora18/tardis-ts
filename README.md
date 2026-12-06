@@ -224,7 +224,9 @@ packages/create-tardis-desktop/  scaffold CLI
 bin/tardis.mjs              desktop runner: node app.mjs
 bin/tardis-pack.mjs         packaged app builder (system Node)
 bench/desktop/              shared app + Vite/Electron/Tauri/packaged hosts
+bench/desktop/dioxus/       same 1k page in Dioxus Native (Rust host)
 bench/typing/               typing-latency app + Electron host
+bench/typing/dioxus/        typing page in Dioxus Native
 examples/editor/electron/   Electron host for the shared editor UI
 examples/native-react/      first React desktop example
 examples/dashboard/         dashboard example (grid, table, state)
@@ -253,8 +255,12 @@ full React update**, and **131.9 MB RSS**; see
 same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
 **10.9 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
 Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
-[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **6.99 ms** on Tardis and **4.72 ms** on Electron in the external X11
-harness ([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). The same editor UI on both
+[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). A Dioxus Native port on the
+same Blitz + Vello CPU renderer runs the same 1k page at **48 MB desktop
+RSS / 4.2 ms typing**, isolating the Node/React host as the remaining cost
+([`docs/BENCH-DIOXUS.md`](docs/BENCH-DIOXUS.md)). Typing latency is **6.99 ms**
+on Tardis and **4.72 ms** on Electron in the external X11 harness
+([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). The same editor UI on both
 shells: Tardis **374 ms / 116 MB RSS**, Electron **530 ms / 481 MB**; editor
 typing is **9.50 ms** vs **6.68 ms** ([`docs/BENCH-EDITOR.md`](docs/BENCH-EDITOR.md)).
 Scroll meets the gate; full
@@ -266,8 +272,9 @@ with the Node host as designed.
 1. **Verify IME composition** on a real input method.
 2. **System package and true cold boot** for M4; the AppImage is done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
-   47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
-4. **M1**: 1k-row list at 60 fps; local images now render.
+   47.03 ms and RSS is 131.9 MB; Node alone is 51 MB. Dioxus Native on the same
+   renderer is 48 MB / 4.2 ms typing, so the host is the remaining cost.
+4. **M1**: 1k-row list at 60 fps; file/data/HTTP images render.
 5. **M3 compatibility**.
 6. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.
@@ -275,7 +282,8 @@ with the Node host as designed.
 Networking is required for new crates. The exact work and host commands are in
 [`docs/TODO.md`](docs/TODO.md). The stop rule is still honest: 60 fps on a
 1k-row list and under 60 MB RSS, or the HTML/CSS claim comes out of the v1
-pitch.
+pitch. Dioxus Native clears the RSS target on the same renderer; the Node host
+does not.
 
 ## License
 

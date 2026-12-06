@@ -47,7 +47,8 @@
   Tauri **516 ms / 334.7 MB** (11.1 MB), Electron **450 ms / 497.0 MB**
   (275 MB) on the same app (`BENCH-DESKTOP.md`). Typing: 6.99 vs 4.72 ms
   (`BENCH-TYPING.md`).
-  Scroll passes 60 fps; full update and RSS do not yet. Node alone is 51 MB, so
+  Scroll passes 60 fps; full update and RSS do not yet. Dioxus Native on the
+  same renderer is 48 MB / 4.20 ms typing; Node alone is 51 MB, so
   the 60 MB gate is impossible with the Node host.
 - M1 stop rule: **60 fps** on a 1k-row list and **RSS < 60 MB**, or the HTML/CSS
   claim leaves the v1 pitch.

@@ -50,6 +50,7 @@ fixture facts and next work.
   needs DRI3.
 - M1: a real IME engine host pass; input/selection/clipboard, file/data/HTTP
   images, placeholders and synthetic preedit/commit work.
+- Dioxus Desktop/WebKit variant; the native variant is done.
 - M2 publish, M3 compatibility, M4 true cold boot.
 
 ## Session log
@@ -99,6 +100,9 @@ fixture facts and next work.
 - Network images — done — file/data/HTTP(S) through one provider, worker-thread
   fetch, winit redraw on arrival; HTTPS links system OpenSSL 3 and was verified
   against `httpbin.org`.
+- Dioxus Native — done — same Blitz + Vello CPU 1k page at 48 MB RSS / 4.2 ms
+  typing, compared with Tardis 121.7 MB / 6.99 ms and Electron 497 MB / 4.72 ms;
+  see `docs/BENCH-DIOXUS.md`.
 
 ## Next three steps
 

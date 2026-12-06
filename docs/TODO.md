@@ -48,7 +48,8 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   returns PNG; Linux only, one window/process.
 - **Desktop runner done:** `bin/tardis.mjs` imports `.mjs`; `--dev` loads TSX via
   Vite and re-renders on change; `--screenshot` gives a smoke path.
-- Next: verify real IME/pointer drag; typing latency; performance.
+- Next: verify real IME/pointer drag; the Node host remains the performance
+  floor (Tardis 6.99 ms / ~102 MB vs Dioxus Native 4.20 ms / 35.7 MB).
 - Acceptance: React todo list, 1k-row list at **60 fps**, RSS **< 60 MB**.
   Current baseline: scroll 8.21 ms (pass), full React update 47.03 ms and
   131.9 MB RSS (fail). **Node alone is 51 MB**, so the 60 MB gate cannot be met
@@ -78,6 +79,8 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   275 MB) for the 1k-row React app (`npm run bench:desktop`;
   `docs/BENCH-DESKTOP.md`). Typing: 6.99 vs 4.72 ms (`docs/BENCH-TYPING.md`).
 - Remaining: a true cold boot; the RPM size is in the distribution table.
+- Dioxus Native is benchmarked in `docs/BENCH-DIOXUS.md`; a Dioxus Desktop/
+  WebKitGTK variant is still open.
 - The timing and memory rows predate HTTP/TLS image support. Package sizes
   were re-measured (10.9 MB tarball/AppImage, 8.3 MB RPM); re-run
   `BENCH_RUNS=5 npm run bench:desktop` on a clean X11 display for fresh

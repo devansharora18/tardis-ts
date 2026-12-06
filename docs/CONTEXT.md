@@ -171,7 +171,8 @@ the same 1k-row React app: unpacked Tardis **369 ms / 121.7 MB RSS** (89.3 MB
 PSS, 10.9 MB tarball), AppImage **460 ms / 120.2 MB** (90.1 MB PSS, 10.9 MB),
 Tauri **516 ms / 334.7 MB RSS** (212.6 MB PSS, 11.1 MB binary), Electron
 **450 ms / 497.0 MB RSS** (225.0 MB PSS, 275 MB runtime); see
-`docs/BENCH-DESKTOP.md`. Typing latency: **6.99 ms Tardis vs 4.72 ms Electron**
+`docs/BENCH-DESKTOP.md`. Typing latency: **6.99 ms Tardis vs 4.72 ms Electron**; a Dioxus Native port on
+the same renderer is **4.20 ms / 35.7 MB** vs Tardis **6.99 ms / ~102 MB**
 (`docs/BENCH-TYPING.md`). Scroll meets the 60 fps gate; full updates and RSS do
 not yet. **Node alone is 51 MB**, so the 60 MB gate is impossible with the Node
 host; this needs a product decision.
@@ -272,6 +273,9 @@ HTML/CSS claim for v1.
 - Network images: `file://`, `data:` and HTTP(S) URLs load through one
   `NetProvider`; HTTP(S) runs on a worker thread and the winit shell requests a
   redraw when bytes arrive. HTTPS needs system OpenSSL 3.
+- Dioxus Native benchmark: a Rust port of the same 1k-row page on Blitz + Vello
+  CPU uses **48 MB RSS** and **4.20 ms typing**, versus Tardis **121.7 MB** and
+  **6.99 ms**. See `docs/BENCH-DIOXUS.md`.
 - Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
@@ -294,6 +298,9 @@ HTML/CSS claim for v1.
   `npx create-tardis-desktop` → dev window < 60 s.
 - **M3**: focus edge cases, AccessKit over the DOM, published CSS table;
   placeholders, file/data/network images are done.
+- **Host cost**: Dioxus Native proves the renderer is not the bottleneck. The
+  next React-compatible lever is a lighter JS host (QuickJS/JSC) or virtualized
+  lists; a Dioxus Desktop/WebKit variant is still open.
 - **M4**: five-row comparison, AppImage and RPM done; true cold boot remains.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
   real-IME verification and more apps remain.

@@ -75,6 +75,19 @@ DISPLAY=:66 npm run bench:typing
 `BENCH_ROUNDS` and `BENCH_KEYS` override the defaults. The harness needs
 `python3-xlib` and XTEST (present on this host).
 
+## Dioxus Native
+
+The same typing page ported to Dioxus Native 0.8 alpha — same Blitz + Vello CPU
+renderer, Rust host instead of Node/React:
+
+| Host | Median | p95 | Peak RSS |
+|---|---:|---:|---:|
+| Dioxus Native | **4.20 ms** | **4.99 ms** | **35.7 MB** |
+| Tardis | 6.99 ms | 8.67 ms | ~102 MB |
+| Electron | 4.72 ms | 5.77 ms | not measured |
+
+This isolates the host cost. See [`BENCH-DIOXUS.md`](BENCH-DIOXUS.md).
+
 ## Editor-specific
 
 The shared editor UI now runs on both shells; the full table is in
