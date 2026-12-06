@@ -90,8 +90,8 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 
 - Done: TSX subset → Rust, `useState`, JSX, setter events, static styles,
   `Array.from` lists, counter/input/typing/1k fixtures, native window.
-- Next: stateful components/effects inside lists or conditionals; array spread,
-  push/pop and object arrays;
+- Next: stateful components/effects inside lists or conditionals; array filter,
+  pop and object arrays;
   keyed diffing; fine-grained updates for large lists; compiler errors with
   source spans; source maps; integrate `tardis build` with packaging.
 - Not supported: npm, arbitrary JS, context/refs/Suspense/portals, template
