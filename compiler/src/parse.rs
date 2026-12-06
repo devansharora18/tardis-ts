@@ -1148,6 +1148,34 @@ fn lower_expression(
                 }
             }
             if let Some(member) = call.callee.as_member_expression() {
+                if member.static_property_name() == Some("slice") {
+                    if let MemberExpression::StaticMemberExpression(member) = member {
+                        let list = lower_expression(&member.object, lower, local)?;
+                        if !matches!(
+                            expr_type(&list, &lower.shared.states.borrow()),
+                            ValueType::List(_)
+                        ) {
+                            return Err("slice needs an array value".into());
+                        }
+                        let start_argument =
+                            call.arguments.first().ok_or("slice needs a start index")?;
+                        let start =
+                            lower_expression(value_expression(start_argument)?, lower, local)?;
+                        ensure_non_negative(&start)?;
+                        let end = if let Some(argument) = call.arguments.get(1) {
+                            let end = lower_expression(value_expression(argument)?, lower, local)?;
+                            ensure_non_negative(&end)?;
+                            Some(Box::new(end))
+                        } else {
+                            None
+                        };
+                        return Ok(Expr::Slice {
+                            list: Box::new(list),
+                            start: Box::new(start),
+                            end,
+                        });
+                    }
+                }
                 if member.static_property_name() == Some("filter") {
                     if let MemberExpression::StaticMemberExpression(member) = member {
                         let list = lower_expression(&member.object, lower, local)?;
@@ -1200,6 +1228,16 @@ fn lower_expression(
             Err("function calls are not supported in expressions yet".into())
         }
         other => Err(format!("unsupported expression: {other:?}")),
+    }
+}
+
+fn ensure_non_negative(expr: &Expr) -> Result<(), String> {
+    match expr {
+        Expr::Int(value) if *value < 0 => Err("negative slice indexes are not supported".into()),
+        Expr::Neg(inner) if matches!(**inner, Expr::Int(_)) => {
+            Err("negative slice indexes are not supported".into())
+        }
+        _ => Ok(()),
     }
 }
 

@@ -337,6 +337,7 @@ fn handler_rust(handler: &HandlerModel, states: &[StateModel], input: bool) -> S
             | Expr::Array(_)
             | Expr::ListLength(_)
             | Expr::Filter { .. }
+            | Expr::Slice { .. }
     ) && value.starts_with('(')
         && value.ends_with(')')
     {
@@ -406,6 +407,7 @@ fn strip_parens(expr: &Expr, mut value: String) -> String {
             | Expr::Array(_)
             | Expr::ListLength(_)
             | Expr::Filter { .. }
+            | Expr::Slice { .. }
     ) && value.starts_with('(')
         && value.ends_with(')')
     {
@@ -453,6 +455,13 @@ fn collect_states(expr: &Expr, output: &mut Vec<String>) {
             }
         }
         Expr::Field { object, .. } => collect_states(object, output),
+        Expr::Slice { list, start, end } => {
+            collect_states(list, output);
+            collect_states(start, output);
+            if let Some(end) = end {
+                collect_states(end, output);
+            }
+        }
         Expr::TypedLocal(name, _) if !output.iter().any(|item| item == name) => {
             output.push(name.clone());
         }
@@ -480,6 +489,22 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
                 "({}.into_iter().filter(|{parameter}| {{ let {parameter} = {parameter}.clone(); {predicate} }}).collect::<Vec<_>>())",
                 expr_rust(list, states, state_prefix)
             )
+        }
+        Expr::Slice { list, start, end } => {
+            let start = strip_parens(start, expr_rust(start, states, state_prefix));
+            let end = end
+                .as_ref()
+                .map(|end| strip_parens(end, expr_rust(end, states, state_prefix)));
+            match end {
+                Some(end) => format!(
+                    "({{ let __list = {}; let __start = ({start}).max(0) as usize; let __end = ({end}).max(0) as usize; __list[__start..__end].to_vec() }})",
+                    expr_rust(list, states, state_prefix)
+                ),
+                None => format!(
+                    "({{ let __list = {}; let __start = ({start}).max(0) as usize; __list[__start..].to_vec() }})",
+                    expr_rust(list, states, state_prefix)
+                ),
+            }
         }
         Expr::Object(fields) => {
             let values = fields

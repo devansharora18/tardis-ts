@@ -22,6 +22,11 @@ pub enum Expr {
         predicate: Box<Expr>,
     },
     Object(Vec<(String, Expr)>),
+    Slice {
+        list: Box<Expr>,
+        start: Box<Expr>,
+        end: Option<Box<Expr>>,
+    },
     Field {
         object: Box<Expr>,
         index: usize,
@@ -181,6 +186,7 @@ pub fn expr_type(expr: &Expr, states: &[StateModel]) -> ValueType {
         )),
         Expr::ListLength(_) => ValueType::Int,
         Expr::Filter { list, .. } => expr_type(list, states),
+        Expr::Slice { list, .. } => expr_type(list, states),
         Expr::Object(fields) => ValueType::Object(
             fields
                 .iter()

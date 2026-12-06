@@ -173,3 +173,12 @@ fn derived_locals_capture_lists_and_values() {
     assert!(rust.contains("(done).into_iter()"));
     assert!(rust.contains("__done"));
 }
+
+#[test]
+fn state_array_slice_compiles() {
+    let source = include_str!("../fixtures/state-array-slice.tsx");
+    let app = parse::compile(source).expect("parse slice");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains(".to_vec()"));
+    assert!(rust.contains("__start"));
+}
