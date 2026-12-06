@@ -17,6 +17,10 @@ use napi::bindgen_prelude::Buffer;
 use napi_derive::napi;
 #[cfg(feature = "node")]
 use blitz_dom::{ns, LocalName, QualName};
+#[cfg(feature = "node")]
+mod window;
+#[cfg(feature = "node")]
+pub use window::NativeWindow;
 
 const REGULAR: &[u8] = include_bytes!("../../../assets/LiberationSans-Regular.ttf");
 const BOLD: &[u8] = include_bytes!("../../../assets/LiberationSans-Bold.ttf");

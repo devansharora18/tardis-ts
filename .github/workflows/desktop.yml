@@ -16,7 +16,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
-            libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev
+            libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev xvfb
       - name: Tests
         run: cargo test --manifest-path native/Cargo.toml --workspace
       - name: Clippy
@@ -27,3 +27,7 @@ jobs:
         run: |
           node scripts/build-node.mjs
           node --test node/test/addon.test.mjs node/test/react.test.mjs
+      - name: Native window
+        run: |
+          Xvfb :99 -screen 0 1024x768x24 &
+          DISPLAY=:99 WINIT_UNIX_BACKEND=x11 node --test node/test/window.test.mjs

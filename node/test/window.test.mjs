@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { createRequire } from 'node:module'
+import React from 'react'
+import { createRoot } from '../../packages/react/index.mjs'
+
+const require = createRequire(import.meta.url)
+const { NativeWindow } = require('../tardis.node')
+const hasDisplay = Boolean(process.env.DISPLAY)
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+
+// winit allows one event loop per process, so this test keeps one window and
+// renders React through the command bridge. Mixing a hand-built DOM and React
+// in the same document hits a Blitz paint assertion; the bridge is for React.
+test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay }, async () => {
+  const win = new NativeWindow(320, 200)
+  const root = createRoot(win)
+  const h = React.createElement
+  const App = () => {
+    const [count, setCount] = React.useState(0)
+    return h(
+      'div',
+      {
+        onClick: () => setCount((value) => value + 1),
+        style: { width: 200, height: 100, background: '#a78bfa', fontSize: 20 },
+      },
+      `count ${count}`,
+    )
+  }
+  root.render(h(App))
+  const first = win.renderPng()
+  assert.ok(first.subarray(0, 8).equals(PNG_SIGNATURE))
+  assert.equal(first.readUInt32BE(16), 320)
+  assert.equal(first.readUInt32BE(20), 200)
+  win.dispatchClick(50, 40)
+  assert.equal(root.pollEvents(), 1)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const second = win.renderPng()
+  assert.ok(!first.equals(second), 'the click should repaint the native window')
+  win.close()
+})

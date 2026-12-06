@@ -17,7 +17,8 @@
     "fixtures:chrome": "node scripts/e2e/css-fixtures.mjs",
     "fixtures:spike": "node scripts/e2e/spike-fixtures.mjs",
     "test:react": "node --test node/test/react.test.mjs",
-    "bench:render": "node scripts/bench-render.mjs"
+    "bench:render": "node scripts/bench-render.mjs",
+    "test:window": "node --test node/test/window.test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
