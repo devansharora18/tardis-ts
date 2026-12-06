@@ -163,12 +163,12 @@ Measured in release, full-stack CPU fixture render (`blitz-spike grid-basic`):
 0.01 s / 19.5 MB. The GPU image path is **0.59 s / 136 MB** with software Vulkan
 (llvmpipe); that is above the 60 MB gate and must be re-measured on a real GPU.
 The React 1k-row benchmark: **8.21 ms scroll (122 fps)**, **47.03 ms full
-React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). First desktop
-comparison on the same 1k-row React app: Tardis **365 ms / 119.4 MB RSS**
-(86.3 MB PSS) versus Electron **761 ms / 622.0 MB RSS** (297.7 MB PSS); see
-`docs/BENCH-DESKTOP.md`. Tauri is not measured yet. Scroll meets the 60 fps
-gate; full updates and RSS do not yet. **Node alone is 51 MB**, so the 60 MB
-gate is impossible with the Node host; this needs a product decision.
+React update**, **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on
+the same 1k-row React app: Tardis **391 ms / 122.2 MB RSS** (91.6 MB PSS), Tauri
+**464 ms / 333.2 MB RSS** (122.5 MB PSS), Electron **770 ms / 616.3 MB RSS**
+(267.4 MB PSS); see `docs/BENCH-DESKTOP.md`. Scroll meets the 60 fps gate; full
+updates and RSS do not yet. **Node alone is 51 MB**, so the 60 MB gate is
+impossible with the Node host; this needs a product decision.
 
 Headless window proof (Wayland session needs Xvfb + forced X11):
 
@@ -219,8 +219,8 @@ app; `--dev` serves TSX through Vite and re-renders on change. It mounts in
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
 Not started.
 **M4 — benchmark vs Electron and Tauri** on one identical app; publish RSS,
-cold start, installer size, losses included. The Electron comparison is done
-(365 ms vs 761 ms, 119.4 MB vs 622.0 MB RSS); Tauri and packaging remain.
+cold start, installer size, losses included. The three-way comparison is done
+(391 ms Tardis, 464 ms Tauri, 770 ms Electron); packaging and cold start remain.
 
 **Stop rule:** if M1 misses 60 fps on the 1k list or RSS exceeds 60 MB, drop the
 HTML/CSS claim for v1.
@@ -250,7 +250,8 @@ HTML/CSS claim for v1.
 - **M2**: runner + Vite dev loop exist; add `create-tardis-desktop` and
   packaging. Acceptance: `npx create-tardis-desktop` → dev window in < 60 s.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
-- **M4**: Electron/Tauri benchmark with honest numbers.
+- **M4**: three-way comparison done; packaging, cold start and installer size
+  remain.
 - **M5**: examples, VS Code-like editor, landing/docs sites built with Tardis.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT

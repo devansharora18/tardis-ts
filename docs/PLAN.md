@@ -44,8 +44,8 @@
 - Fixture parity: every rect within **0.5 px** of Chrome at 1280×800.
 - Full-stack fixture: **0.01 s / 31.2 MB**; reference: 19.5 MB (bundled fonts).
 - React 1k-row: **8.21 ms scroll (122 fps)**, 47.03 ms full update, 131.9 MB
-  RSS. First desktop comparison: Tardis **365 ms / 119.4 MB RSS** versus Electron
-  **761 ms / 622.0 MB RSS** on the same app (`BENCH-DESKTOP.md`); Tauri pending.
+  RSS. Desktop comparison: Tardis **391 ms / 122.2 MB RSS**, Tauri **464 ms /
+  333.2 MB**, Electron **770 ms / 616.3 MB** on the same app (`BENCH-DESKTOP.md`).
   Scroll passes 60 fps; full update and RSS do not yet. Node alone is 51 MB, so
   the 60 MB gate is impossible with the Node host.
 - M1 stop rule: **60 fps** on a 1k-row list and **RSS < 60 MB**, or the HTML/CSS

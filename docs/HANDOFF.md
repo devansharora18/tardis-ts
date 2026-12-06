@@ -32,9 +32,9 @@ fixture facts and next work.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
-  **131.9 MB RSS** (`docs/BENCH-RENDER.md`). First desktop comparison on the
-  same app: Tardis **365 ms / 119.4 MB RSS** (86.3 MB PSS) versus Electron
-  **761 ms / 622.0 MB RSS** (297.7 MB PSS); Tauri pending
+  **131.9 MB RSS** (`docs/BENCH-RENDER.md`). Desktop comparison on the same app:
+  Tardis **391 ms / 122.2 MB RSS** (91.6 MB PSS), Tauri **464 ms / 333.2 MB**
+  (122.5 MB PSS), Electron **770 ms / 616.3 MB** (267.4 MB PSS)
   (`docs/BENCH-DESKTOP.md`). Scroll passes 60 fps; full update and RSS fail the
   stop rule. Node alone is 51 MB, so the 60 MB gate cannot be met with the Node
   host; this is an open product decision.
@@ -71,9 +71,10 @@ fixture facts and next work.
 
 ## Next three steps
 
-1. Tauri on the same Vite bundle and harness; publish the three-way table.
-2. `create-tardis-desktop` + packaging, then cold start and installer size.
-3. IME/selection and the 1k performance/RSS decision.
+1. Package Tardis (`create-tardis-desktop`); measure cold start and installer
+   size against Tauri and Electron.
+2. IME/selection and the 1k performance/RSS decision.
+3. A second, heavier benchmark app and a GPU-host run.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.

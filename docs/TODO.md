@@ -68,9 +68,10 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
 ## M4 — benchmark
 
 - One identical app on Electron, Tauri and Tardis.
-- First comparison done: Tardis **365 ms / 119.4 MB RSS** (86.3 MB PSS) versus
-  Electron **761 ms / 622.0 MB RSS** (297.7 MB PSS) for the 1k-row React app
-  (`npm run bench:desktop`; `docs/BENCH-DESKTOP.md`). Tauri still missing.
+- Comparison done: Tardis **391 ms / 122.2 MB RSS** (91.6 MB PSS), Tauri
+  **464 ms / 333.2 MB** (122.5 MB PSS), Electron **770 ms / 616.3 MB**
+  (267.4 MB PSS) for the 1k-row React app (`npm run bench:desktop`;
+  `docs/BENCH-DESKTOP.md`).
 - Publish RSS, cold start, installer size and losses included.
 
 ## M5 — examples and sites
