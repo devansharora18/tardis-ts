@@ -32,6 +32,10 @@ pub fn generate(app: &AppModel) -> String {
             handler_rust(&effect.handler, &app.states, false)
         ));
     }
+    for local in &app.locals {
+        let value = strip_parens(&local.expr, expr_rust(&local.expr, &app.states, None));
+        output.push_str(&format!("    let {} = {};\n", local.name, value));
+    }
     output.push_str("    ");
     output.push_str(&element_rust(&app.root, &app.states));
     output.push_str("\n}\n");
@@ -116,6 +120,25 @@ fn element_rust(element: &ElementModel, states: &[StateModel]) -> String {
                     ".extend((0..{count}).map(|{index}| {}))",
                     element_rust(element, states)
                 ));
+            }
+            ChildModel::LocalMap {
+                local,
+                item,
+                index,
+                element,
+            } => {
+                flush_text(&mut output, &mut text_parts, states);
+                if let Some(index) = index {
+                    output.push_str(&format!(
+                        ".extend(({local}).into_iter().enumerate().map(|({index}, {item})| {}))",
+                        element_rust(element, states)
+                    ));
+                } else {
+                    output.push_str(&format!(
+                        ".extend(({local}).into_iter().map(|{item}| {}))",
+                        element_rust(element, states)
+                    ));
+                }
             }
             ChildModel::StateMap {
                 state,
@@ -430,6 +453,9 @@ fn collect_states(expr: &Expr, output: &mut Vec<String>) {
             }
         }
         Expr::Field { object, .. } => collect_states(object, output),
+        Expr::TypedLocal(name, _) if !output.iter().any(|item| item == name) => {
+            output.push(name.clone());
+        }
         _ => {}
     }
 }
@@ -469,7 +495,10 @@ fn expr_rust(expr: &Expr, states: &[StateModel], state_prefix: Option<&str>) -> 
         Expr::Field { object, index, .. } => {
             format!("({}).{index}", expr_rust(object, states, state_prefix))
         }
-        Expr::TypedLocal(name, _) => name.clone(),
+        Expr::TypedLocal(name, _) => match state_prefix {
+            Some(_) => format!("__{name}.clone()"),
+            None => name.clone(),
+        },
         Expr::Index(name) => format!("({name} as i64)"),
         Expr::State(name) => match state_prefix {
             Some(prefix) => format!("__{prefix}{name}.get()"),

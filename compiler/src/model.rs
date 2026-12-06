@@ -126,6 +126,12 @@ pub enum ChildModel {
         index: Option<String>,
         element: Box<ElementModel>,
     },
+    LocalMap {
+        local: String,
+        item: String,
+        index: Option<String>,
+        element: Box<ElementModel>,
+    },
     Elements(Vec<ElementModel>),
     Conditional {
         test: Expr,
@@ -141,9 +147,17 @@ pub struct EffectModel {
 }
 
 #[derive(Clone, Debug)]
+pub struct LocalModel {
+    pub name: String,
+    pub value_type: ValueType,
+    pub expr: Expr,
+}
+
+#[derive(Clone, Debug)]
 pub struct AppModel {
     pub states: Vec<StateModel>,
     pub effects: Vec<EffectModel>,
+    pub locals: Vec<LocalModel>,
     pub root: ElementModel,
 }
 

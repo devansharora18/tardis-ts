@@ -162,3 +162,14 @@ fn state_array_map_supports_index() {
     assert!(rust.contains(".enumerate()"));
     assert!(rust.contains("index"));
 }
+
+#[test]
+fn derived_locals_capture_lists_and_values() {
+    let source = include_str!("../fixtures/locals.tsx");
+    let app = parse::compile(source).expect("parse locals");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("let done ="));
+    assert!(rust.contains("let remaining ="));
+    assert!(rust.contains("(done).into_iter()"));
+    assert!(rust.contains("__done"));
+}

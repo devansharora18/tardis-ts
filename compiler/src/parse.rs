@@ -9,7 +9,7 @@ use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 use crate::model::{
     expr_type, AppModel, ArrayItem, AttrValue, BinOp, ChildModel, EffectModel, ElementModel, Expr,
-    HandlerModel, StateModel, StyleModel, StylePart, ValueType,
+    HandlerModel, LocalModel, StateModel, StyleModel, StylePart, ValueType,
 };
 
 pub fn compile(source: &str) -> Result<AppModel, String> {
@@ -59,6 +59,7 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
     };
     let mut setters = HashMap::new();
     parse_state_declarations(&body.statements, &initial, None, &mut setters)?;
+    let (locals, bindings) = parse_locals(&body.statements, &shared, &functions, &setters)?;
     let lower = Lower {
         shared: &shared,
         setters: &setters,
@@ -76,8 +77,58 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
     Ok(AppModel {
         states,
         effects,
+        locals,
         root,
     })
+}
+
+fn parse_locals(
+    statements: &[Statement],
+    shared: &Shared,
+    functions: &HashMap<String, &Function>,
+    setters: &HashMap<String, String>,
+) -> Result<(Vec<LocalModel>, HashMap<String, Expr>), String> {
+    let mut locals = Vec::new();
+    let mut bindings = HashMap::new();
+    for statement in statements {
+        let Statement::VariableDeclaration(declaration) = statement else {
+            continue;
+        };
+        for declarator in &declaration.declarations {
+            let Some(init) = &declarator.init else {
+                continue;
+            };
+            if matches!(init, Expression::CallExpression(call) if matches!(&call.callee, Expression::Identifier(id) if id.name == "useState"))
+            {
+                continue;
+            }
+            let BindingPatternKind::BindingIdentifier(name) = &declarator.id.kind else {
+                continue;
+            };
+            let lower = Lower {
+                shared,
+                setters,
+                functions,
+                bindings: &bindings,
+                stack: &[],
+                children: None,
+                in_list: false,
+                in_conditional: false,
+            };
+            let expr = lower_expression(init, &lower, None)?;
+            let value_type = expr_type(&expr, &shared.states.borrow());
+            locals.push(LocalModel {
+                name: name.name.to_string(),
+                value_type: value_type.clone(),
+                expr: expr.clone(),
+            });
+            bindings.insert(
+                name.name.to_string(),
+                Expr::TypedLocal(name.name.to_string(), value_type),
+            );
+        }
+    }
+    Ok((locals, bindings))
 }
 
 #[derive(Default)]
@@ -636,6 +687,38 @@ fn lower_map(call: &CallExpression, lower: &Lower) -> Result<Option<ChildModel>,
             Ok(Some(ChildModel::Elements(elements)))
         }
         Expression::Identifier(identifier) => {
+            if let Some(Expr::TypedLocal(_, ValueType::List(item_type))) =
+                lower.bindings.get(identifier.name.as_str())
+            {
+                let item_type = (**item_type).clone();
+                if !matches!(item_type, ValueType::Str | ValueType::Object(_)) {
+                    return Err("local .map supports string or object arrays only".into());
+                }
+                let mut bindings = lower.bindings.clone();
+                bindings.insert(
+                    item_name.clone(),
+                    Expr::TypedLocal(item_name.clone(), item_type),
+                );
+                if let Some(index_binding) = &index_binding {
+                    bindings.insert(index_binding.clone(), Expr::Index(index_binding.clone()));
+                }
+                let nested = Lower {
+                    shared: lower.shared,
+                    setters: lower.setters,
+                    functions: lower.functions,
+                    bindings: &bindings,
+                    stack: lower.stack,
+                    children: None,
+                    in_list: true,
+                    in_conditional: false,
+                };
+                return Ok(Some(ChildModel::LocalMap {
+                    local: identifier.name.to_string(),
+                    item: item_name,
+                    index: index_binding,
+                    element: Box::new(lower_element(element, &nested)?),
+                }));
+            }
             let states = lower.shared.states.borrow();
             let Some(state) = states
                 .iter()
