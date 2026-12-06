@@ -22,9 +22,9 @@ fixture facts and next work.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
   resize relayouts and the wheel scrolls the viewport.
-- `--interactive interactive` opens the native Blitz shell window; pointer and
-  checkbox toggling verified on Xvfb. Typing/IME needs a real WM/focus and is in
-  TODO under **RUN ON HOST**.
+- `--interactive interactive` opens the native Blitz shell window; pointer,
+  checkbox toggling and typed input verified on Xvfb. IME needs a real WM/focus
+  and is in TODO under **RUN ON HOST**.
 - `node scripts/e2e/spike-fixtures.mjs`: reference pipeline **8/8** at 0.5 px.
 - Release full-stack fixture: **0.01 s / 31.2 MB**, 17 MB binary.
 - React 1k-row benchmark: **8.21 ms scroll (122 fps)**, 47.03 ms full update,
