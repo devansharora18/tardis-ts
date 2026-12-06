@@ -6,9 +6,9 @@
 with React planned on top and **no webview**. Target stack: html5ever → Stylo →
 Taffy → Parley → Vello, with Node + napi-rs for the JavaScript host. Milestone
 **M0 is complete on the Vello CPU path**, the GPU headless path works, the
-napi-rs host plus `@tardis/react` render/update/click, and a native Blitz shell
-window handles real pointer/keyboard events. The TSX framework is frozen in
-`archive/`.
+napi-rs host plus `@tardis/react` run in a native `NativeWindow` with click
+state, and a native Blitz shell window handles real HTML input. The TSX framework
+is frozen in `archive/`.
 
 ## 2. ARCHITECTURE
 
@@ -69,6 +69,12 @@ Node path:
   NativeDocument: createElement/setAttribute/setText/appendChild/renderPng
   @tardis/react: React 19 reconciler → these DOM ops (render + updates)
   root.dispatchClick(x, y): Blitz hit test → React onClick (bubbles)
+
+Native React window:
+  new NativeWindow(w,h) → dedicated winit thread + BaseDocument
+  Node DOM commands → command channel → document/window
+  click/key events ← pollEvent() ← winit thread
+  renderPng() → capture command → PNG
 ```
 
 React updates are flushed synchronously inside `createRoot.render`
@@ -138,6 +144,8 @@ node scripts/e2e/spike-fixtures.mjs
 cd native && cargo test -q --workspace        # 10 blitz + 11 reference
 cd native && cargo clippy -q --workspace --all-targets -- -D warnings
 npm run build:node && npm run test:node       # 3 addon + 4 React tests
+# Native React window (Linux, needs DISPLAY/Xvfb)
+node --test node/test/window.test.mjs
 npm run bench:render -- 1000                  # 1k-row paint/update/RSS baseline
 ```
 
@@ -187,12 +195,11 @@ strict rect comparator.
 HTML/CSS through html5ever + Stylo + Taffy + Parley, Vello CPU paint and Vello
 GPU headless render, winit window; eight fixtures. Remaining M0 polish: a Vello
 GPU **window surface** — Xvfb has no DRI3 for presentation.
-**M1 — interactive DOM.** The React reconciler renders and updates through the
-native DOM; event props are not dispatched yet. A native **Blitz shell** window
-now handles real pointer/keyboard/focus/scroll events for HTML forms. Remaining:
-connect React to that event loop, `<input>` + IME, selection, images; a React
-todo list at 60 fps; 1k-row list. **Risk:** the 1k-row scroll is 8.21 ms (pass),
-but a full React update is 47.03 ms and RSS is 131.9 MB (fail the 60 MB gate).
+**M1 — interactive DOM.** The React host runs in a native `NativeWindow` with
+click-driven state updates; the Blitz shell window handles real HTML pointer and
+keyboard input. Remaining: controlled `<input>`/IME, selection, images, and the
+1k-row performance work. **Risk:** 1k-row scroll is 8.21 ms (pass), but a full
+React update is 47.03 ms and RSS is 131.9 MB (fail the 60 MB gate).
 **M2 — app shell.** `create-tardis-desktop`, Vite dev loop,
 packaging. Not started. The napi host itself is already in place.
 **M3 — compatibility.** Forms, focus, a11y from the DOM, CSS table published.
@@ -206,9 +213,9 @@ HTML/CSS claim for v1.
 ## 7. IN-FLIGHT WORK
 
 ### done
-- Native interactive window (`--interactive`): `blitz-shell` + Vello CPU
-  softbuffer handles pointer/keyboard/focus/scroll/IME; verified on Xvfb with an
-  input/button/checkbox page.
+- Native React window: `NativeWindow` with a winit thread, Node DOM commands,
+  polled click events and `renderPng` capture; 1 window test.
+- Native interactive HTML window (`--interactive`): `blitz-shell` + Vello CPU.
 - Full-stack Blitz renderer: real fixtures, Stylo cascade, Taffy 0.16 layout,
   Parley 0.13 text, Vello CPU paint, winit window.
 - Sticky patch (`apply_sticky`) and scroll wiring for both sticky fixtures.
@@ -216,11 +223,12 @@ HTML/CSS claim for v1.
 - Framework archived; CI is desktop-only.
 
 ### next
+- **Controlled inputs/IME**: React `value`/`onChange`, caret, selection and IME
+  over the native bridge.
 - **Vello GPU window surface**: the headless `--gpu-image` path works; winit
   presentation needs DRI3 on this host. Keep the CPU window as fallback.
-- **M1 host**: the napi `renderHtml` bridge and `@tardis/react` reconciler are
-  done; the native Blitz shell window handles real input. Next: connect React to
-  that event loop and add IME/focused input.
+- **M1 performance**: 1k-row scroll passes at 122 fps; full update/RSS do not.
+  Decide the revised RSS gate (Node alone is 51 MB).
 - **M2**: `create-tardis-desktop`, Vite loop, packaging.
 - **M3**: forms, focus, AccessKit over the DOM, published CSS table.
 - **M4**: Electron/Tauri benchmark with honest numbers.
@@ -279,9 +287,13 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
   so the GPU path must be measured on real hardware before it replaces CPU.
 - Xvfb has no DRI3; `VelloWindowRenderer` can initialize but presents black.
   `--gpu-image` verifies the GPU renderer without a surface.
-- The window is resizable and handles wheel scrolling; `set_viewport` + resolve
-  on resize, then reapply sticky. GPU window resizing does the same and calls
-  `renderer.set_size`.
+- The React bridge runs winit on a dedicated thread. Linux uses
+  `EventLoopBuilderExtX11::any_thread(true)`; macOS/Windows require the main
+  thread and will need a different host. winit also allows one event loop per
+  process, so do not create two `NativeWindow`s in one process.
+- Mixing a hand-built DOM and React in the same `NativeWindow` hits a Blitz paint
+  assertion; the bridge is for React documents, and `NativeDocument` covers the
+  hand-built path.
 - `cargo clippy` from the repo root fails with `could not find Cargo.toml` —
   always `cd native` or pass `--manifest-path`.
 - Chrome oracle: keep `.bar`, `.scroller`, `.overlay`, `.cell`, `.moved`, `.tile`
@@ -296,5 +308,5 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
    look like Chrome.
 2. Read docs/HANDOFF.md. The next M0 polish is the **Vello GPU** window path;
    the CPU path is the fallback.
-3. If GPU is unavailable, connect React to the native Blitz shell event loop (or
-   start IME/focused input). Do not touch `archive/`.
+3. If GPU is unavailable, add controlled inputs/IME over the `NativeWindow`
+   bridge. Do not touch `archive/`.

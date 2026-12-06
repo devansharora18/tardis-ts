@@ -16,8 +16,9 @@ fixture facts and next work.
 ## Verified now
 
 - `cargo test --offline --workspace`: **21 passed** (10 full-stack + 11 reference).
-- `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React);
-  `renderHtml`, `NativeDocument`, React render/update/click/scroll all work.
+- `npm run build:node && npm run test:node`: **7 passed** (3 addon + 4 React).
+- `node --test node/test/window.test.mjs` (with DISPLAY): **1 passed** —
+  React renders in a native window, clicks update state, capture returns PNG.
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: clean.
 - `cargo run -p blitz-spike -- all`: renders the eight real fixtures.
 - `--window grid-basic` opens a real winit window (verified on Xvfb, forced X11);
@@ -57,12 +58,14 @@ fixture facts and next work.
 - React reconciler — done — `@tardis/react` renders, commits updates and
   dispatches programmatic clicks through the native DOM; 3 Node tests.
 - Native interactive window — done — `blitz-shell` + Vello CPU, real input.
+- Native React window — done — `NativeWindow` thread bridge, click-driven state
+  and capture; Linux-only.
 
 ## Next three steps
 
-1. Connect React to the native Blitz shell event loop.
+1. Controlled inputs/IME over `NativeWindow`.
 2. Wire **Vello GPU window** presentation on a host with DRI3; keep CPU fallback.
-3. IME/focused input, then `create-tardis-desktop`.
+3. 1k performance/RSS decision, then `create-tardis-desktop`.
 
 Stop rule: 60 fps on a 1k-row list and under 60 MB RSS, or the HTML/CSS claim
 comes out of the pitch for v1.

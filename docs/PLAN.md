@@ -15,11 +15,12 @@
    programmatic clicks and scrolls; 7 Node tests.
 9. Native interactive window: `blitz-shell` + Vello CPU handles real
    pointer/keyboard/focus/scroll/IME on `fixtures/css/interactive.html`.
+10. Native React window: `NativeWindow` winit-thread bridge; React renders,
+    clicks update state and capture returns a PNG; 1 Node window test.
 
 ## Next (ordered)
 
-1. **Connect React to the native event loop**; see
-   [`REACT-BRIDGE.md`](REACT-BRIDGE.md) for the napi window-thread design.
+1. **Controlled inputs/IME** over `NativeWindow`.
 2. **Vello GPU window** — `VelloWindowRenderer` needs DRI3; Xvfb cannot present.
    Keep the CPU window as fallback.
 3. **M1 completion** — focused input, selection, scroll, images; 1k-row list at

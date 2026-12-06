@@ -4,12 +4,11 @@
 webview.** Electron's developer experience, Tauri's footprint, browser-grade
 CSS.
 
-Status: **M0 renderer complete; M1 interactivity started.** The real fixtures
-render in a native window, a napi-rs addon exposes `renderHtml`, `@tardis/react`
-renders/updates/dispatches programmatic clicks, and a native Blitz shell window
-handles real pointer/keyboard events for HTML forms. Connecting React to that
-window and IME are still ahead. The old TSX framework is frozen in
-[`archive/`](archive/README.md).
+Status: **M0 renderer complete; M1 interactivity works on Linux.** The real
+fixtures render, a napi-rs `NativeWindow` runs a React tree in a native winit
+window with click-driven state updates, and HTML forms are interactive. Keyboard/
+IME and controlled inputs, packaging and the benchmark are ahead. The old TSX
+framework is frozen in [`archive/`](archive/README.md).
 
 ## What works now
 
@@ -21,7 +20,7 @@ window and IME are still ahead. The old TSX framework is frozen in
 | Text | **Parley 0.13** |
 | Paint | **Vello GPU** headless + **Vello CPU** window |
 | Window | winit 0.29 + softbuffer, resizable 1280×800 |
-| Host | **napi-rs 3** + `@tardis/react` reconciler (click dispatch) |
+| Host | **napi-rs 3** + `@tardis/react` reconciler + native `NativeWindow` |
 | A11y | not wired yet |
 
 `blitz-spike` renders the real fixture files, including their `<style>` blocks.
@@ -53,6 +52,9 @@ cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --window grid-b
 
 # Native interactive HTML (pointer/keyboard/focus via Blitz shell)
 cargo run -q --manifest-path native/Cargo.toml -p blitz-spike -- --interactive interactive
+
+# React in a native window (Linux; needs DISPLAY)
+node --test node/test/window.test.mjs
 
 # Run all renderer tests
 npm run test:render
@@ -109,11 +111,10 @@ with the Node host as designed.
 
 ## What is next
 
-1. **Connect React to the native event loop** (the Blitz shell window is
-   interactive; the React host is still programmatic).
-2. **Fix the 1k-row update and RSS** before the external benchmark: scroll is
-   122 fps, but a full React update is 47.03 ms and RSS is 131.9 MB.
-3. **M1**: IME, focused input, selection, scroll, images; 1k-row list at 60 fps.
+1. **Keyboard/IME and controlled inputs** over the native bridge.
+2. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
+   47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.
+3. **M1**: focused input, selection, images; 1k-row list at 60 fps.
 4. **M2** shell/packaging, M3 compatibility, M4 Electron/Tauri benchmark.
 5. **M5**: many examples, including a VS Code-like editor replacing Electron,
    plus a landing page and docs site built with Tardis.
