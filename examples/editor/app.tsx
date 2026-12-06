@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { listWorkspace, metaFor, readText, writeText } from './workspace.mjs'
+import { createDir, createFile, deletePath, listWorkspace, metaFor, readText, renamePath, writeText } from './workspace.mjs'
 
 const PROCESS = (globalThis as { process?: { cwd?: () => string; env?: Record<string, string> } }).process
 const ROOT = PROCESS?.env?.TARDIS_EDITOR_ROOT || `${PROCESS?.cwd?.() ?? '.'}/examples/editor/workspace`
-const TREE = listWorkspace(ROOT)
-const START = ['src/app.tsx', 'src/window.rs'].filter((name) => TREE.some((entry) => !entry.dir && entry.path === name))
-const FIRST = TREE.find((entry) => !entry.dir)?.path ?? ''
+const INITIAL_TREE = listWorkspace(ROOT)
+const START = ['src/app.tsx', 'src/window.rs'].filter((name) => INITIAL_TREE.some((entry) => !entry.dir && entry.path === name))
+const FIRST = INITIAL_TREE.find((entry) => !entry.dir)?.path ?? ''
 const INITIAL = START.length > 0 ? START : FIRST ? [FIRST] : []
 const BUFFERS = Object.fromEntries(
   INITIAL.map((name) => {
@@ -118,21 +118,31 @@ function Code({ text }: { text: string }) {
 
 export default function Editor() {
   const startEditing = PROCESS?.env?.TARDIS_EDITOR_EDIT === '1'
+  const [tree, setTree] = useState(INITIAL_TREE)
   const [open, setOpen] = useState(INITIAL)
   const [active, setActive] = useState(INITIAL[0] ?? '')
+  const [selected, setSelected] = useState(INITIAL[0] ?? '')
+  const [selectedDir, setSelectedDir] = useState('')
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [editing, setEditing] = useState(startEditing)
   const [buffers, setBuffers] = useState<Record<string, string>>(BUFFERS)
   const [saved, setSaved] = useState<Record<string, string>>(BUFFERS)
   const [saveState, setSaveState] = useState('')
+  const [mode, setMode] = useState<'file' | 'dir' | 'rename' | 'delete' | null>(null)
+  const [draft, setDraft] = useState('')
+  const [error, setError] = useState('')
   const [command, setCommand] = useState('')
 
   const file = metaFor(active)
   const text = buffers[active] ?? ''
   const dirty = Boolean(active) && text !== saved[active]
-  const visible = TREE.filter(
+  const visible = tree.filter(
     (entry) => !Object.keys(collapsed).some((dir) => collapsed[dir] && entry.path.startsWith(`${dir}/`)),
   )
+  const selectedEntry = tree.find((entry) => entry.path === selected)
+  const selectedIsDir = selectedEntry?.dir ?? false
+
+  const parentOf = (value: string) => (value.includes('/') ? value.slice(0, value.lastIndexOf('/')) : '')
 
   const load = (name: string) => {
     if (buffers[name] !== undefined) return true
@@ -150,8 +160,12 @@ export default function Editor() {
     if (!load(name)) return
     if (!open.includes(name)) setOpen([...open, name])
     setActive(name)
+    setSelected(name)
+    setSelectedDir(parentOf(name))
     setEditing(false)
     setSaveState('')
+    setMode(null)
+    setError('')
   }
 
   const update = (value: string) => {
@@ -168,6 +182,106 @@ export default function Editor() {
     } catch {
       setSaveState('error')
     }
+  }
+
+  const refresh = () => setTree(listWorkspace(ROOT))
+
+  const startCreate = (kind: 'file' | 'dir') => {
+    const base = selectedDir ? `${selectedDir}/` : ''
+    setMode(kind)
+    setDraft(kind === 'file' ? `${base}untitled.tsx` : `${base}new-folder`)
+    setError('')
+  }
+
+  const startRename = () => {
+    if (!selected) return
+    setMode('rename')
+    setDraft(selected)
+    setError('')
+  }
+
+  const startDelete = () => {
+    if (!selected) return
+    setMode('delete')
+    setDraft(selected)
+    setError('')
+  }
+
+  const cancel = () => {
+    setMode(null)
+    setDraft('')
+    setError('')
+  }
+
+  const commit = () => {
+    const target = draft.trim().replace(/^\/+|\/+$/g, '')
+    if (!target && mode !== 'delete') {
+      setError('name required')
+      return
+    }
+    try {
+      if (mode === 'file') {
+        createFile(ROOT, target)
+        refresh()
+        openFile(target)
+        setEditing(true)
+        setMode(null)
+      } else if (mode === 'dir') {
+        createDir(ROOT, target)
+        refresh()
+        setSelected(target)
+        setSelectedDir(target)
+        setCollapsed({ ...collapsed, [target]: false })
+        setMode(null)
+      } else if (mode === 'rename') {
+        renamePath(ROOT, selected, target)
+        const remapPath = (value: string) =>
+          value === selected
+            ? target
+            : selectedIsDir && value.startsWith(`${selected}/`)
+              ? `${target}${value.slice(selected.length)}`
+              : value
+        const remapRecord = (record: Record<string, string>) =>
+          Object.fromEntries(Object.entries(record).map(([key, value]) => [remapPath(key), value]))
+        setOpen(open.map(remapPath))
+        setBuffers(remapRecord(buffers))
+        setSaved(remapRecord(saved))
+        const nextActive = remapPath(active)
+        setActive(nextActive)
+        setSelected(nextActive)
+        setSelectedDir(selectedIsDir ? target : parentOf(target))
+        refresh()
+        setMode(null)
+      } else if (mode === 'delete') {
+        deletePath(ROOT, selected)
+        const nextTree = listWorkspace(ROOT)
+        const kept = open.filter((name) => name !== selected && !name.startsWith(`${selected}/`))
+        const nextActive = kept.includes(active) ? active : kept[0] ?? nextTree.find((entry) => !entry.dir)?.path ?? ''
+        setTree(nextTree)
+        setOpen(kept)
+        setActive(nextActive)
+        setSelected(nextActive)
+        setSelectedDir(parentOf(nextActive))
+        setEditing(false)
+        setMode(null)
+      }
+      setError('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  const toolStyle = {
+    width: 17,
+    height: 17,
+    borderRadius: 3,
+    background: '#2d2d2d',
+    border: '1px solid #3c3c3c',
+    color: '#cccccc',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: 9,
   }
 
   return (
@@ -275,7 +389,41 @@ export default function Editor() {
               </div>
             )
           })}
-          <div style={{ padding: '16px 14px 8px', fontSize: 11, letterSpacing: '0.08em', color: '#bbbbbb' }}>EXPLORER</div>
+          <div style={{ display: 'flex', alignItems: 'center', padding: '16px 10px 6px' }}>
+            <span style={{ fontSize: 11, letterSpacing: '0.08em', color: '#bbbbbb' }}>EXPLORER</span>
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: 3 }}>
+              <div onClick={() => startCreate('file')} style={toolStyle}>+</div>
+              <div onClick={() => startCreate('dir')} style={toolStyle}>D</div>
+              <div onClick={startRename} style={toolStyle}>R</div>
+              <div onClick={startDelete} style={toolStyle}>X</div>
+            </div>
+          </div>
+          {mode ? (
+            <div style={{ padding: '0 10px 7px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {mode === 'delete' ? (
+                <>
+                  <div style={{ fontSize: 10.5, color: '#f48771' }}>Delete {selected}?</div>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    <div onClick={commit} style={{ ...toolStyle, width: 'auto', padding: '0 6px', color: '#f48771' }}>DELETE</div>
+                    <div onClick={cancel} style={{ ...toolStyle, width: 'auto', padding: '0 6px' }}>CANCEL</div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    <input
+                      value={draft}
+                      onChange={(event) => setDraft(event.target.value)}
+                      style={{ flex: 1, minWidth: 0, border: '1px solid #3c3c3c', background: '#1e1e1e', color: '#dddddd', font: '11px "Liberation Mono", monospace', padding: '3px 5px' }}
+                    />
+                    <div onClick={commit} style={toolStyle}>OK</div>
+                    <div onClick={cancel} style={toolStyle}>X</div>
+                  </div>
+                  {error ? <div style={{ fontSize: 10, color: '#f48771' }}>{error}</div> : null}
+                </>
+              )}
+            </div>
+          ) : null}
           <div style={{ padding: '2px 10px 5px', fontSize: 12, fontWeight: 600, color: '#dddddd' }}>
             <span style={{ display: 'inline-block', width: 14, color: '#9d9d9d' }}>v</span>
             {WORKSPACE_NAME}
@@ -286,8 +434,17 @@ export default function Editor() {
               return (
                 <div
                   key={entry.path}
-                  onClick={() => setCollapsed({ ...collapsed, [entry.path]: !collapsed[entry.path] })}
-                  style={{ padding: `2px 10px 2px ${10 + entry.depth * 12}px`, fontSize: 12, color: '#cccccc' }}
+                  onClick={() => {
+                    setSelected(entry.path)
+                    setSelectedDir(entry.path)
+                    setCollapsed({ ...collapsed, [entry.path]: !collapsed[entry.path] })
+                  }}
+                  style={{
+                    padding: `2px 10px 2px ${10 + entry.depth * 12}px`,
+                    fontSize: 12,
+                    color: '#cccccc',
+                    background: selected === entry.path ? '#37373d' : 'transparent',
+                  }}
                 >
                   <span style={{ display: 'inline-block', width: 14, color: '#9d9d9d' }}>{openDir ? 'v' : '>'}</span>
                   {entry.name}
@@ -306,8 +463,8 @@ export default function Editor() {
                   gap: 7,
                   padding: `2px 10px 2px ${14 + entry.depth * 14}px`,
                   fontSize: 12,
-                  color: entry.path === active ? '#ffffff' : '#c4c4c4',
-                  background: entry.path === active ? '#37373d' : 'transparent',
+                  color: entry.path === active || entry.path === selected ? '#ffffff' : '#c4c4c4',
+                  background: entry.path === selected ? '#37373d' : 'transparent',
                 }}
               >
                 <span style={{ width: 16, color: meta.tone, fontSize: 10, fontWeight: 700 }}>{meta.icon}</span>
