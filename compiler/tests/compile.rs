@@ -59,3 +59,12 @@ fn stateful_components_get_unique_state_slots() {
     assert!(rust.contains("counter1_count"));
     assert!(rust.contains("use_state(0i64)"));
 }
+
+#[test]
+fn children_are_inlined_into_the_component_slot() {
+    let source = include_str!("../fixtures/children.tsx");
+    let app = parse::compile(source).expect("parse children");
+    let rust = codegen::generate(&app);
+    assert!(rust.contains("Counter"));
+    assert!(!rust.contains("children"));
+}

@@ -52,6 +52,7 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         functions: &functions,
         bindings: &bindings,
         stack: &stack,
+        children: None,
         in_list: false,
         in_conditional: false,
     };
@@ -63,6 +64,7 @@ pub fn compile(source: &str) -> Result<AppModel, String> {
         functions: &functions,
         bindings: &bindings,
         stack: &stack,
+        children: None,
         in_list: false,
         in_conditional: false,
     };
@@ -83,6 +85,7 @@ struct Lower<'a, 'b> {
     functions: &'b HashMap<String, &'a Function<'a>>,
     bindings: &'b HashMap<String, Expr>,
     stack: &'b [String],
+    children: Option<&'b [ChildModel]>,
     in_list: bool,
     in_conditional: bool,
 }
@@ -94,6 +97,7 @@ fn with_flags<'a, 'b>(lower: &Lower<'a, 'b>, in_list: bool, in_conditional: bool
         functions: lower.functions,
         bindings: lower.bindings,
         stack: lower.stack,
+        children: lower.children,
         in_list,
         in_conditional,
     }
@@ -267,23 +271,23 @@ fn expand_component(
         .functions
         .get(name)
         .ok_or_else(|| format!("unknown component <{name}>"))?;
-    if lower_children(&element.children, lower)?
-        .iter()
-        .any(|child| !matches!(child, ChildModel::Text(text) if text.trim().is_empty()))
-    {
-        return Err(format!("<{name}> children are not supported yet"));
-    }
+    let caller_children = lower_children(&element.children, lower)?;
     let body = function
         .body
         .as_ref()
         .ok_or_else(|| format!("<{name}> has no body"))?;
     let mut props = HashMap::new();
+    let mut declares_children = false;
     for item in &element.opening_element.attributes {
         let JSXAttributeItem::Attribute(attribute) = item else {
             return Err("spread props are not supported yet".into());
         };
         let prop = attribute_name(&attribute.name)?;
         if prop == "key" {
+            continue;
+        }
+        if prop == "children" {
+            declares_children = true;
             continue;
         }
         let value = match attribute.value.as_ref() {
@@ -308,6 +312,10 @@ fn expand_component(
         };
         for property in &object.properties {
             let key = property_name(&property.key)?;
+            if key == "children" {
+                declares_children = true;
+                continue;
+            }
             let BindingPatternKind::BindingIdentifier(local) = &property.value.kind else {
                 return Err(format!("<{name}> prop {key} must bind to an identifier"));
             };
@@ -321,6 +329,9 @@ fn expand_component(
     }
     if let Some(extra) = props.keys().next() {
         return Err(format!("<{name}> does not declare prop `{extra}`"));
+    }
+    if !declares_children && !caller_children.is_empty() {
+        return Err(format!("<{name}> does not declare children"));
     }
 
     let mut stack = lower.stack.to_vec();
@@ -340,6 +351,7 @@ fn expand_component(
             functions: lower.functions,
             bindings: &bindings,
             stack: &stack,
+            children: None,
             in_list: false,
             in_conditional: false,
         };
@@ -360,6 +372,11 @@ fn expand_component(
             functions: lower.functions,
             bindings: &component_bindings,
             stack: &stack,
+            children: if declares_children {
+                Some(&caller_children)
+            } else {
+                None
+            },
             in_list: false,
             in_conditional: false,
         };
@@ -371,6 +388,11 @@ fn expand_component(
             functions: lower.functions,
             bindings: &bindings,
             stack: &stack,
+            children: if declares_children {
+                Some(&caller_children)
+            } else {
+                None
+            },
             in_list: false,
             in_conditional: false,
         };
@@ -489,6 +511,12 @@ fn lower_children(children: &[JSXChild], lower: &Lower) -> Result<Vec<ChildModel
                     output.extend(lower_children(&fragment.children, lower)?);
                 }
                 JSXExpression::EmptyExpression(_) => {}
+                JSXExpression::Identifier(identifier) if identifier.name == "children" => {
+                    let children = lower.children.ok_or(
+                        "`children` is only available inside a component that declares it",
+                    )?;
+                    output.extend(children.iter().cloned());
+                }
                 JSXExpression::CallExpression(call) => {
                     if let Some((count, index, element)) = lower_array_from(call, lower)? {
                         output.push(ChildModel::List {
