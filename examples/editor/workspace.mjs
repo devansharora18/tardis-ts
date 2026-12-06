@@ -1,32 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
-
-const TEXT = {
-  tsx: ['TypeScript React', 'TS', '#3178c6'],
-  ts: ['TypeScript', 'TS', '#3178c6'],
-  jsx: ['JavaScript React', 'JS', '#f1e05a'],
-  js: ['JavaScript', 'JS', '#f1e05a'],
-  mjs: ['JavaScript', 'JS', '#f1e05a'],
-  rs: ['Rust', 'RS', '#dea584'],
-  json: ['JSON', '{}', '#f1e05a'],
-  md: ['Markdown', 'MD', '#519aba'],
-  css: ['CSS', 'CS', '#563d7c'],
-  html: ['HTML', '<>', '#e34c26'],
-  toml: ['TOML', 'TM', '#9c4221'],
-  txt: ['Text', 'TX', '#8a8a8a'],
-}
+import { isTextPath, metaFor } from './meta.mjs'
 
 const SKIP = new Set(['node_modules', 'dist', 'target', '.git'])
-
-export function isTextPath(file) {
-  return Boolean(TEXT[path.extname(file).slice(1).toLowerCase()])
-}
-
-export function metaFor(file) {
-  const ext = path.extname(file).slice(1).toLowerCase()
-  const [language, icon, tone] = TEXT[ext] ?? ['Text', 'TX', '#8a8a8a']
-  return { language, icon, tone }
-}
 
 export function listWorkspace(root) {
   const out = []
@@ -48,7 +24,7 @@ export function listWorkspace(root) {
       if (entry.isDirectory()) {
         out.push({ name: entry.name, path: rel, dir: true, depth })
         walk(full, depth + 1)
-      } else if (TEXT[path.extname(entry.name).slice(1).toLowerCase()]) {
+      } else if (isTextPath(entry.name)) {
         out.push({ name: entry.name, path: rel, dir: false, depth, ...metaFor(entry.name) })
       }
     }

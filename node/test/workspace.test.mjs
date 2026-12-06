@@ -3,7 +3,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { test } from 'node:test'
 import path from 'node:path'
-import { createDir, createFile, deletePath, listWorkspace, metaFor, readText, renamePath, writeText } from '../../examples/editor/workspace.mjs'
+import { createDir, createFile, deletePath, listWorkspace, readText, renamePath, writeText } from '../../examples/editor/workspace.mjs'
+import { metaFor } from '../../examples/editor/meta.mjs'
 
 test('the editor workspace reads, lists and saves text files', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'tardis-workspace-'))

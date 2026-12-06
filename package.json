@@ -32,8 +32,11 @@
     "example:docs": "node bin/tardis.mjs examples/docs/app.tsx --dev",
     "example:landing": "node bin/tardis.mjs examples/landing/app.tsx --dev",
     "bench:typing": "vite build bench/typing --base ./ && node scripts/bench-typing.mjs",
-    "bench:editor-typing": "node scripts/bench-editor-typing.mjs",
-    "bench:rpm": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --rpm --name tardis-bench"
+    "bench:rpm": "node bin/tardis-pack.mjs bench/desktop/app.mjs --out bench/desktop/pack --no-tar --rpm --name tardis-bench",
+    "example:editor:electron": "vite build examples/editor/electron --base ./ && node scripts/run-editor-electron.mjs",
+    "bench:editor:build": "node bin/tardis-pack.mjs examples/editor/app.tsx --out examples/editor/pack --no-tar && vite build examples/editor/electron --base ./",
+    "bench:editor:shell": "node scripts/bench-editor-shell.mjs",
+    "bench:editor:typing": "node scripts/bench-editor-typing.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
