@@ -31,15 +31,16 @@ false positive.
 
 | Host | Median | p95 | Per-round medians |
 |---|---:|---:|---|
-| Tardis | **4.60 ms** | **5.69 ms** | 4.51, 4.56, 4.61, 4.69, 4.59 |
-| Electron 45.6.1 | **4.61 ms** | **5.44 ms** | 4.44, 4.62, 4.60, 4.79, 4.57 |
+| Tardis | **8.60 ms** | **10.02 ms** | 8.42, 8.82, 8.66, 8.50, 8.26 |
+| Electron 45.6.1 | **4.68 ms** | **5.68 ms** | 4.63, 4.63, 4.75, 4.79, 4.44 |
 
 All 150 samples per host were detected; none missed.
 
-**There is no measurable difference on this host.** Both sit at roughly
-4.6 ms, and the run-to-run spread is larger than the gap between them. This is
-the honest result: Tardis is not slower, but this harness cannot claim it is
-faster.
+**Electron is about 1.8× faster on this workload.** Tardis still lands under a
+16.7 ms frame, but its key → status update is slower. The earlier 4.60 vs
+4.61 ms table was measured before live redraws resolved pending layout; it was
+paint without the React status update and is retired. After the layout fix, the
+gap is real and repeatable.
 
 ## Caveats
 
@@ -67,3 +68,27 @@ DISPLAY=:66 npm run bench:typing
 
 `BENCH_ROUNDS` and `BENCH_KEYS` override the defaults. The harness needs
 `python3-xlib` and XTEST (present on this host).
+
+## Editor-specific (Tardis only)
+
+The real editor is heavier than the typing app. `npm run bench:editor-typing`
+opens `examples/editor` in edit mode and measures the same key-press → text-glyph
+paint path in the code textarea.
+
+| Run | Median | Samples |
+|---|---:|---:|
+| 3 × 30 keys | **9.99 ms** | 84 / 90 |
+
+Per-round medians were 10.20, 10.14 and 9.69 ms; p95 was 12.50 ms. The editor is
+still under a 16.7 ms frame, but it costs about **5 ms more per key** than the
+generic textarea app.
+
+This is not an apples-to-apples Electron comparison: there is no Electron build
+of the editor in this tree. The generic typing benchmark is the cross-host
+reference (8.60 vs 4.68 ms); the editor row measures Tardis only. It samples the
+textarea glyph, not the React status text, so it does not isolate the React
+commit from native input paint.
+
+The editor also exposed two live-update bugs that were fixed in the same pass:
+pending layout is now resolved before every redraw, and keyboard/IME commits
+schedule a post-event input readback so React state matches the native editor.

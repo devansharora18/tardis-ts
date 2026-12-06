@@ -188,15 +188,15 @@ full React update**, and **131.9 MB RSS**; see
 same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
 **10.5 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
 Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
-[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **4.60 ms**
-on Tardis and **4.61 ms** on Electron in the external X11 harness
-([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). Scroll meets the gate; full
+[`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **8.60 ms** on Tardis and **4.68 ms** on Electron in the external X11
+harness ([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)); the editor itself is
+**9.99 ms** Tardis-only. Scroll meets the gate; full
 updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
 with the Node host as designed.
 
 ## What is next
 
-1. **Verify IME composition** on a real input method; measure editor typing latency.
+1. **Verify IME composition** on a real input method.
 2. **System package and true cold boot** for M4; the AppImage is done.
 3. **Fix the 1k-row update and RSS**: scroll is 122 fps, but full update is
    47.03 ms and RSS is 131.9 MB; Node alone is 51 MB.

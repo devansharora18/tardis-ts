@@ -171,7 +171,7 @@ the same 1k-row React app: unpacked Tardis **369 ms / 121.7 MB RSS** (89.3 MB
 PSS, 10.5 MB tarball), AppImage **460 ms / 120.2 MB** (90.1 MB PSS, 10.5 MB),
 Tauri **516 ms / 334.7 MB RSS** (212.6 MB PSS, 11.1 MB binary), Electron
 **450 ms / 497.0 MB RSS** (225.0 MB PSS, 275 MB runtime); see
-`docs/BENCH-DESKTOP.md`. Typing latency: **4.60 ms Tardis vs 4.61 ms Electron**
+`docs/BENCH-DESKTOP.md`. Typing latency: **8.60 ms Tardis vs 4.68 ms Electron**
 (`docs/BENCH-TYPING.md`). Scroll meets the 60 fps gate; full updates and RSS do
 not yet. **Node alone is 51 MB**, so the 60 MB gate is impossible with the Node
 host; this needs a product decision.
@@ -253,8 +253,8 @@ HTML/CSS claim for v1.
   files in tabs, renders syntax-colored code, edits in a textarea and saves
   back to disk. The Explorer toolbar creates files/folders, renames and deletes
   with inline forms; empty directories stay visible. Selection and clipboard
-  work; real-IME verification and an editor-specific typing benchmark remain.
-  Generic typing latency is 4.60 ms (Tardis) vs 4.61 ms (Electron).
+  work; real-IME verification and more examples remain. Generic typing is
+  8.60 ms vs 4.68 ms on Electron; the editor is 9.99 ms (Tardis-only).
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window
@@ -281,7 +281,7 @@ HTML/CSS claim for v1.
 - **M4**: five-row comparison and Tardis AppImage done; true cold boot and
   system-package size remain.
 - **M5**: dashboard, editor, docs site and landing page built with Tardis;
-  real-IME verification, editor-specific latency and more apps remain.
+  real-IME verification and more apps remain.
 
 ## 8. DEPENDENCIES AND ENVIRONMENT
 
@@ -359,5 +359,4 @@ Display: the session compositor is Wayland; X11 capture needs an Xvfb and
 2. Read docs/HANDOFF.md. The next M0 polish is the **Vello GPU** window path;
    the CPU path is the fallback.
 3. If GPU is unavailable, verify IME composition and pointer drag selection on
-   a real window manager, then measure editor typing latency. Do not touch
-   `archive/`.
+   a real window manager. Do not touch `archive/`.

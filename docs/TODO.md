@@ -74,7 +74,7 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   10.5 MB), AppImage **460 ms / 120.2 MB**, Tauri **516 ms / 334.7 MB**
   (212.6 MB PSS, 11.1 MB), Electron **450 ms / 497.0 MB** (225.0 MB PSS,
   275 MB) for the 1k-row React app (`npm run bench:desktop`;
-  `docs/BENCH-DESKTOP.md`). Typing: 4.60 vs 4.61 ms (`docs/BENCH-TYPING.md`).
+  `docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms (`docs/BENCH-TYPING.md`).
 - Remaining: a true cold boot and system-package sizes.
 
 ## M5 — examples and sites
@@ -85,8 +85,8 @@ fixtures:
 - Dashboard example done (`examples/dashboard`, capture committed).
 - **VS Code-like editor**: real file IO, create/rename/delete, selection and
   clipboard done at `examples/editor` (tree, tabs, syntax colors, minimap,
-  edit + save). Generic typing is 4.60 vs 4.61 ms; remaining: real-IME
-  verification and an editor-specific latency measurement.
+  edit + save). Generic typing is 8.60 vs 4.68 ms; the editor is 9.99 ms.
+  Remaining: real-IME verification.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).

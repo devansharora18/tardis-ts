@@ -36,7 +36,7 @@ fixture facts and next work.
   packaged Tardis **369 ms / 121.7 MB RSS** (89.3 MB PSS, 10.5 MB), AppImage
   **460 ms / 120.2 MB** (90.1 MB PSS), Tauri **516 ms / 334.7 MB** (212.6 MB
   PSS, 11.1 MB binary), Electron **450 ms / 497.0 MB** (225.0 MB PSS, 275 MB
-  runtime) (`docs/BENCH-DESKTOP.md`). Typing: 4.60 vs 4.61 ms
+  runtime) (`docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms
   (`docs/BENCH-TYPING.md`). Scroll
   passes 60 fps; full update and RSS fail the stop rule. Node alone is 51 MB, so
   the 60 MB gate cannot be met with the Node host; this is an open product
@@ -86,7 +86,7 @@ fixture facts and next work.
 
 ## Next three steps
 
-1. Verify IME composition on a real input method; measure editor typing latency.
+1. Verify IME composition on a real input method.
 2. System package (`.deb`/RPM), publish the scaffold, true cold boot.
 3. The 1k performance/RSS decision and a GPU-host run.
 
