@@ -452,6 +452,7 @@ dependencies = [
  "blitz-paint",
  "blitz-shell",
  "blitz-traits",
+ "keyboard-types",
  "napi",
  "napi-build",
  "napi-derive",

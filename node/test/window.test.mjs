@@ -37,5 +37,23 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   await new Promise((resolve) => setTimeout(resolve, 50))
   const second = win.renderPng()
   assert.ok(!first.equals(second), 'the click should repaint the native window')
+
+  const Input = () => {
+    const [value, setValue] = React.useState('')
+    return h('input', {
+      value,
+      onChange: (event) => setValue(event.target.value),
+      style: { width: 240, height: 40, fontSize: 20 },
+    })
+  }
+  root.render(h(Input))
+  const beforeTyping = win.renderPng()
+  win.dispatchClick(50, 20)
+  root.pollEvents()
+  win.insertText('hello')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.ok(root.pollEvents() > 0, 'typing should emit an input event')
+  const afterTyping = win.renderPng()
+  assert.ok(!beforeTyping.equals(afterTyping), 'typing should repaint the input')
   win.close()
 })

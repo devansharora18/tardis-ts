@@ -9,13 +9,16 @@ use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use blitz_dom::{BaseDocument, NodeId, Point};
+use blitz_dom::{BaseDocument, Document, NodeId, Point};
+use blitz_traits::events::{BlitzImeEvent, BlitzKeyEvent, KeyState, UiEvent};
+use keyboard_types::{Code, Key, Location, Modifiers, NamedKey};
 use blitz_dom::{ns, LocalName, QualName};
 use napi::bindgen_prelude::Buffer;
 use napi_derive::napi;
 use raw_window_handle::{DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle};
 use winit::dpi::LogicalSize;
-use winit::event::{ElementState, Event, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::event::{ElementState, Event, Ime, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::keyboard::{Key as WinitKey, NamedKey as WinitNamedKey};
 use winit::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use winit::window::{Window, WindowBuilder};
 
@@ -32,6 +35,7 @@ enum Command {
     RemoveChild { parent: u32, child: u32 },
     Clear,
     SetViewportScroll(f64),
+    InsertText(String),
     Parent { id: u32, reply: Sender<Option<u32>> },
     Click(f64, f64),
     Capture(Sender<Result<Vec<u8>, String>>),
@@ -77,6 +81,60 @@ fn body_node(doc: &BaseDocument) -> Option<NodeId> {
             })
         })
         .map(|(id, _)| id)
+}
+
+fn map_key(key: &WinitKey) -> Key {
+    match key {
+        WinitKey::Character(text) => Key::Character(text.to_string()),
+        WinitKey::Named(named) => Key::Named(match named {
+            WinitNamedKey::Backspace => NamedKey::Backspace,
+            WinitNamedKey::Enter => NamedKey::Enter,
+            WinitNamedKey::Tab => NamedKey::Tab,
+            WinitNamedKey::Delete => NamedKey::Delete,
+            WinitNamedKey::ArrowLeft => NamedKey::ArrowLeft,
+            WinitNamedKey::ArrowRight => NamedKey::ArrowRight,
+            WinitNamedKey::ArrowUp => NamedKey::ArrowUp,
+            WinitNamedKey::ArrowDown => NamedKey::ArrowDown,
+            WinitNamedKey::Home => NamedKey::Home,
+            WinitNamedKey::End => NamedKey::End,
+            _ => NamedKey::Unidentified,
+        }),
+        _ => Key::Named(NamedKey::Unidentified),
+    }
+}
+
+fn key_event(event: &winit::event::KeyEvent) -> BlitzKeyEvent {
+    BlitzKeyEvent {
+        key: map_key(&event.logical_key),
+        code: Code::Unidentified,
+        modifiers: Modifiers::default(),
+        location: Location::Standard,
+        is_auto_repeating: event.repeat,
+        is_composing: false,
+        state: match event.state {
+            ElementState::Pressed => KeyState::Pressed,
+            ElementState::Released => KeyState::Released,
+        },
+        text: event.text.as_ref().map(|text| text.to_string().into()),
+    }
+}
+
+fn send_input_event(doc: &BaseDocument, handles: &HashMap<u32, NodeId>, events: &Sender<String>) {
+    let Some(node) = doc.get_focussed_node_id() else {
+        return;
+    };
+    let Some(handle) = handles.iter().find_map(|(id, &value)| (value == node).then_some(*id)) else {
+        return;
+    };
+    let value = doc
+        .get_node(node)
+        .and_then(|node| node.element_data())
+        .and_then(|element| element.text_input_data())
+        .map(|data| data.editor.raw_text().to_string());
+    if let Some(value) = value {
+        let escaped = value.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n");
+        let _ = events.send(format!("{{\"type\":\"input\",\"target\":{handle},\"value\":\"{escaped}\"}}"));
+    }
 }
 
 fn hit_target(doc: &BaseDocument, handles: &HashMap<u32, NodeId>, x: f64, y: f64) -> Option<u32> {
@@ -143,7 +201,7 @@ fn apply_command(
             doc.resolve(0.0);
             apply_sticky(doc);
         }
-        Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
+        Command::InsertText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
     }
 }
 
@@ -216,6 +274,12 @@ impl NativeWindow {
                     elwt.set_control_flow(ControlFlow::Wait);
                     match event {
                         Event::UserEvent(command) => match command {
+                            Command::InsertText(text) => {
+                                doc.handle_ui_event(UiEvent::Ime(BlitzImeEvent::Commit(text)));
+                                doc.resolve(0.0);
+                                send_input_event(&doc, &handles, &event_tx);
+                                window.request_redraw();
+                            }
                             Command::Parent { id, reply } => {
                                 let parent = handles.get(&id).and_then(|&node| doc.get_node(node)).and_then(|node| node.parent).and_then(|parent| {
                                     handles.iter().find_map(|(id, &value)| (value == parent).then_some(*id))
@@ -224,6 +288,9 @@ impl NativeWindow {
                             }
                             Command::Click(x, y) => {
                                 doc.resolve(0.0);
+                                if let Some(node) = doc.element_from_point(x as f32, y as f32) {
+                                    doc.set_focus_to(node);
+                                }
                                 if let Some(target) = hit_target(&doc, &handles, x, y) {
                                     let _ = event_tx.send(format!("{{\"type\":\"click\",\"target\":{target}}}"));
                                 }
@@ -249,12 +316,38 @@ impl NativeWindow {
                             WindowEvent::CursorMoved { position, .. } => {
                                 cursor = (position.x, position.y);
                             }
+                            WindowEvent::KeyboardInput { event, .. } => {
+                                let key = key_event(&event);
+                                let ui = match event.state {
+                                    ElementState::Pressed => UiEvent::KeyDown(key),
+                                    ElementState::Released => UiEvent::KeyUp(key),
+                                };
+                                doc.handle_ui_event(ui);
+                                doc.resolve(0.0);
+                                send_input_event(&doc, &handles, &event_tx);
+                                window.request_redraw();
+                            }
+                            WindowEvent::Ime(ime) => {
+                                let event = match ime {
+                                    Ime::Enabled => BlitzImeEvent::Enabled,
+                                    Ime::Preedit(text, cursor) => BlitzImeEvent::Preedit(text, cursor),
+                                    Ime::Commit(text) => BlitzImeEvent::Commit(text),
+                                    Ime::Disabled => BlitzImeEvent::Disabled,
+                                };
+                                doc.handle_ui_event(UiEvent::Ime(event));
+                                doc.resolve(0.0);
+                                send_input_event(&doc, &handles, &event_tx);
+                                window.request_redraw();
+                            }
                             WindowEvent::MouseInput {
                                 state: ElementState::Pressed,
                                 button: MouseButton::Left,
                                 ..
                             } => {
                                 doc.resolve(0.0);
+                                if let Some(node) = doc.element_from_point(cursor.0 as f32, cursor.1 as f32) {
+                                    doc.set_focus_to(node);
+                                }
                                 if let Some(target) = hit_target(&doc, &handles, cursor.0, cursor.1) {
                                     let _ = event_tx.send(format!("{{\"type\":\"click\",\"target\":{target}}}"));
                                 }
@@ -357,6 +450,11 @@ impl NativeWindow {
         let (tx, rx) = mpsc::channel();
         self.proxy.send_event(Command::Parent { id, reply: tx }).ok()?;
         rx.recv().ok().flatten()
+    }
+
+    #[napi]
+    pub fn insert_text(&self, text: String) {
+        let _ = self.proxy.send_event(Command::InsertText(text));
     }
 
     #[napi]

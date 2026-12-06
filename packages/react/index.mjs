@@ -193,6 +193,23 @@ function dispatchTarget(doc, target, type = 'click') {
   return true
 }
 
+function dispatchInput(doc, target, value) {
+  const instance = instanceProps.get(doc)?.get(target)
+  const handler = instance?.props?.onChange ?? instance?.props?.onInput
+  if (typeof handler !== 'function') return
+  const event = {
+    type: 'input',
+    target: { value },
+    currentTarget: target,
+    preventDefault() {},
+    stopPropagation() {},
+  }
+  reconciler.flushSyncFromReconciler(() => {
+    handler(event)
+    reconciler.flushSyncWork()
+  })
+}
+
 export function createRoot(document) {
   const doc = document ?? new NativeDocument('', 1280, 800)
   const container = reconciler.createContainer(
@@ -232,6 +249,7 @@ export function createRoot(document) {
         if (!raw) break
         const event = JSON.parse(raw)
         if (event.type === 'click') dispatchTarget(doc, event.target, 'click')
+        if (event.type === 'input') dispatchInput(doc, event.target, event.value)
         count += 1
       }
       return count
