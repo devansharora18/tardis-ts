@@ -44,6 +44,9 @@ outside the sampled region as the line grows; they are not input drops.
 ## What is identical
 
 - The React component tree and all editor UI code.
+- The Electron file bridge was exercised end-to-end with real X11 clicks:
+  create `untitled.tsx`, type `hello`, save (the file contains `hello`), then
+  delete (the file is removed). The Tardis flow was verified the same way.
 - File tree, tabs, syntax colors, minimap, terminal strip, status bar.
 - Create/rename/delete forms and save behavior.
 - The workspace files and the key sequence.

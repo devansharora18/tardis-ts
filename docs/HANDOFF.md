@@ -79,8 +79,8 @@ fixture facts and next work.
 - M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron
   (IPC); both hosts render the tree, tabs, syntax colors, edit/save and file
   operations. Parity: Tardis 374 ms/116 MB, Electron 530 ms/481 MB; typing
-  9.50 vs 6.68 ms. Captures: `docs/screenshots/editor.png`,
-  `editor-electron.png`.
+  9.50 vs 6.68 ms. Electron create/save/delete was verified through real clicks.
+  Captures: `docs/screenshots/editor.png`, `editor-electron.png`.
 - M5 docs site — done — `examples/docs` with nav, filtering, code blocks,
   benchmark tables and prev/next; capture in `docs/screenshots/docs.png`.
 - M5 landing page — done — `examples/landing` with hero, window mockup, benchmark
