@@ -83,10 +83,11 @@ After the benchmark, build a library of real apps on the runtime, not toy
 fixtures:
 
 - Dashboard example done (`examples/dashboard`, capture committed).
-- **VS Code-like editor**: real file IO, create/rename/delete, selection and
-  clipboard done at `examples/editor` (tree, tabs, syntax colors, minimap,
-  edit + save). Generic typing is 8.60 vs 4.68 ms; the editor is 9.99 ms.
-  Synthetic preedit/commit is tested; a real IBus/XIM engine is still a host gap.
+- **VS Code-like editor**: shared Tardis/Electron UI at `examples/editor`
+  (tree, tabs, syntax colors, minimap, edit/save, file ops). Generic typing is
+  8.60 vs 4.68 ms. Shell parity: Tardis 374 ms/116 MB vs Electron 530 ms/481 MB;
+  editor typing 9.50 vs 6.68 ms (`docs/BENCH-EDITOR.md`). Synthetic
+  preedit/commit is tested; a real IBus/XIM engine is still a host gap.
 - A broader examples set (file manager, terminal, chat, media browser) to exercise forms, focus, scroll and images.
 - **Docs website**: done at `examples/docs` (nav, filtering, code blocks,
   benchmark tables, prev/next).

@@ -76,9 +76,11 @@ fixture facts and next work.
 - Cold artifact test — done — app files evicted; true cold boot still blocked.
 - M5 dashboard — done — `examples/dashboard` with grid, table, filter state;
   capture in `docs/screenshots/dashboard.png`.
-- M5 editor — done — `examples/editor` reads `examples/editor/workspace`,
-  edits a textarea, saves to disk, and creates/renames/deletes files and folders
-  from the Explorer toolbar; capture in `docs/screenshots/editor.png`.
+- M5 editor — done — shared `ui.tsx` runs on Tardis (Node `fs`) and Electron
+  (IPC); both hosts render the tree, tabs, syntax colors, edit/save and file
+  operations. Parity: Tardis 374 ms/116 MB, Electron 530 ms/481 MB; typing
+  9.50 vs 6.68 ms. Captures: `docs/screenshots/editor.png`,
+  `editor-electron.png`.
 - M5 docs site — done — `examples/docs` with nav, filtering, code blocks,
   benchmark tables and prev/next; capture in `docs/screenshots/docs.png`.
 - M5 landing page — done — `examples/landing` with hero, window mockup, benchmark
@@ -86,7 +88,7 @@ fixture facts and next work.
 
 ## Next three steps
 
-1. Verify IME composition on a real input method.
+1. Verify real IME composition on a host window manager.
 2. Publish the scaffold, true cold boot, `.deb` packaging; the RPM is done.
 3. The 1k performance/RSS decision and a GPU-host run.
 

@@ -133,6 +133,15 @@ and Ctrl+A/C/V work in the textarea. Monospace text is bundled with the runtime.
 npm run example:editor
 ```
 
+The same UI also runs under Electron for shell parity:
+
+```sh
+npm run example:editor:electron
+```
+
+Tardis uses the native window and Node `fs` directly; Electron uses React DOM
+and an IPC file bridge. Both render the same `examples/editor/ui.tsx`.
+
 ### Docs site
 
 ![Tardis docs site](docs/screenshots/docs.png)
@@ -168,9 +177,10 @@ bin/tardis.mjs              desktop runner: node app.mjs
 bin/tardis-pack.mjs         packaged app builder (system Node)
 bench/desktop/              shared app + Vite/Electron/Tauri/packaged hosts
 bench/typing/               typing-latency app + Electron host
+examples/editor/electron/   Electron host for the shared editor UI
 examples/native-react/      first React desktop example
 examples/dashboard/         dashboard example (grid, table, state)
-examples/editor/            VS Code-like shell + editable buffer
+examples/editor/            shared VS Code-like UI, Tardis + Electron hosts
 examples/docs/              documentation site (content + nav + tables)
 examples/landing/           landing page (hero, benchmark, examples)
 docs/screenshots/           committed example captures
@@ -192,8 +202,10 @@ same 1k-row React app: packaged Tardis **369 ms / 121.7 MB RSS** and a
 **10.5 MB tarball**, Tauri **516 ms / 334.7 MB** and an **11.1 MB binary**,
 Electron **450 ms / 497.0 MB** and a **275 MB runtime**; see
 [`docs/BENCH-DESKTOP.md`](docs/BENCH-DESKTOP.md). Typing latency is **8.60 ms** on Tardis and **4.68 ms** on Electron in the external X11
-harness ([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)); the editor itself is
-**9.99 ms** Tardis-only. Scroll meets the gate; full
+harness ([`docs/BENCH-TYPING.md`](docs/BENCH-TYPING.md)). The same editor UI on both
+shells: Tardis **374 ms / 116 MB RSS**, Electron **530 ms / 481 MB**; editor
+typing is **9.50 ms** vs **6.68 ms** ([`docs/BENCH-EDITOR.md`](docs/BENCH-EDITOR.md)).
+Scroll meets the gate; full
 updates and RSS do not yet. Node alone is 51 MB, so the 60 MB gate cannot be met
 with the Node host as designed.
 

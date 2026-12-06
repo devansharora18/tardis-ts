@@ -69,26 +69,16 @@ DISPLAY=:66 npm run bench:typing
 `BENCH_ROUNDS` and `BENCH_KEYS` override the defaults. The harness needs
 `python3-xlib` and XTEST (present on this host).
 
-## Editor-specific (Tardis only)
+## Editor-specific
 
-The real editor is heavier than the typing app. `npm run bench:editor-typing`
-opens `examples/editor` in edit mode and measures the same key-press → text-glyph
-paint path in the code textarea.
+The shared editor UI now runs on both shells; the full table is in
+[`BENCH-EDITOR.md`](BENCH-EDITOR.md). 3×30 keys on the code textarea:
 
-| Run | Median | Samples |
+| Shell | Median | p95 |
 |---|---:|---:|
-| 3 × 30 keys | **9.99 ms** | 84 / 90 |
+| Tardis | **9.50 ms** | **11.74 ms** |
+| Electron | **6.68 ms** | **7.84 ms** |
 
-Per-round medians were 10.20, 10.14 and 9.69 ms; p95 was 12.50 ms. The editor is
-still under a 16.7 ms frame, but it costs about **5 ms more per key** than the
-generic textarea app.
-
-This is not an apples-to-apples Electron comparison: there is no Electron build
-of the editor in this tree. The generic typing benchmark is the cross-host
-reference (8.60 vs 4.68 ms); the editor row measures Tardis only. It samples the
-textarea glyph, not the React status text, so it does not isolate the React
-commit from native input paint.
-
-The editor also exposed two live-update bugs that were fixed in the same pass:
-pending layout is now resolved before every redraw, and keyboard/IME commits
-schedule a post-event input readback so React state matches the native editor.
+Electron is about 30% faster on the editor's glyph path. The generic status
+benchmark stays at 8.60 vs 4.68 ms because it samples a different surface
+(React status text), not the textarea glyph.

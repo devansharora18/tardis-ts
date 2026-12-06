@@ -254,7 +254,7 @@ HTML/CSS claim for v1.
   back to disk. The Explorer toolbar creates files/folders, renames and deletes
   with inline forms; empty directories stay visible. Selection and clipboard
   work; real-IME verification and more examples remain. Generic typing is
-  8.60 ms vs 4.68 ms on Electron; the editor is 9.99 ms (Tardis-only).
+  8.60 ms vs 4.68 ms on Electron; the shared editor is 9.50 vs 6.68 ms.
 - M5 docs site: `examples/docs` renders the project docs with grouped nav,
   filtering, code blocks, tables, an on-this-page column and prev/next.
 - M5 landing page: `examples/landing` renders the pitch with a native-window
