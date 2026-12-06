@@ -78,6 +78,10 @@ DISPLAY=:65 WINIT_UNIX_BACKEND=x11 \
   275 MB) for the 1k-row React app (`npm run bench:desktop`;
   `docs/BENCH-DESKTOP.md`). Typing: 8.60 vs 4.68 ms (`docs/BENCH-TYPING.md`).
 - Remaining: a true cold boot; the RPM size is in the distribution table.
+- The timing and memory rows predate HTTP/TLS image support. Package sizes
+  were re-measured (10.9 MB tarball/AppImage, 8.3 MB RPM); re-run
+  `BENCH_RUNS=5 npm run bench:desktop` on a clean X11 display for fresh
+  startup/RSS numbers when the host is free.
 
 ## M5 — examples and sites
 
