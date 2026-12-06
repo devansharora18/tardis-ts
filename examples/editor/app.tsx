@@ -607,6 +607,7 @@ export default function Editor() {
         <span>main*</span>
         <span>0 errors</span>
         <span>0 warnings</span>
+        <span>{text.length} chars</span>
         <span style={{ marginLeft: 'auto' }}>Ln 1, Col 1</span>
         <span>Spaces: 2</span>
         <span>UTF-8</span>

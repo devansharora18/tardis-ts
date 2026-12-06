@@ -41,6 +41,7 @@ enum Command {
     SetViewportScroll(f64),
     InsertText(String),
     Key { key: String, ctrl: bool, shift: bool },
+    SyncInput,
     FocusedText(Sender<String>),
     Ping,
     Parent { id: u32, reply: Sender<Option<u32>> },
@@ -336,7 +337,7 @@ fn apply_command(
             doc.resolve(0.0);
             apply_sticky(doc);
         }
-        Command::Ping | Command::InsertText(_) | Command::Key { .. } | Command::FocusedText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
+        Command::Ping | Command::InsertText(_) | Command::Key { .. } | Command::SyncInput | Command::FocusedText(_) | Command::Parent { .. } | Command::Click(_, _) | Command::Capture(_) | Command::Shutdown => {}
     }
 }
 
@@ -403,6 +404,7 @@ impl NativeWindow {
                 handles.insert(1, body);
             }
             let _ = ready_tx.send(Ok(proxy.clone()));
+            let sync_proxy = proxy.clone();
 
             let mut cursor = (0.0_f64, 0.0_f64);
             let mut modifiers = ModifiersState::default();
@@ -428,6 +430,9 @@ impl NativeWindow {
                                 doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
                                 window.request_redraw();
+                            }
+                            Command::SyncInput => {
+                                send_input_event(&doc, &handles, &event_tx);
                             }
                             Command::FocusedText(reply) => {
                                 let text = doc
@@ -511,6 +516,9 @@ impl NativeWindow {
                                 }
                                 doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
+                                if event.state == ElementState::Pressed {
+                                    let _ = sync_proxy.send_event(Command::SyncInput);
+                                }
                                 window.request_redraw();
                             }
                             WindowEvent::Ime(ime) => {
@@ -524,6 +532,7 @@ impl NativeWindow {
                                 doc.handle_ui_event(UiEvent::Ime(event));
                                 doc.resolve(0.0);
                                 send_input_event(&doc, &handles, &event_tx);
+                                let _ = sync_proxy.send_event(Command::SyncInput);
                                 window.request_redraw();
                             }
                             WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. } => {
@@ -576,6 +585,7 @@ impl NativeWindow {
                                 window.request_redraw();
                             }
                             WindowEvent::RedrawRequested => {
+                                doc.resolve(0.0);
                                 let pixmap = paint_cpu(&mut doc, width as u16, height as u16);
                                 if let Err(err) = present(&mut surface, &pixmap) {
                                     eprintln!("tardis-window: {err}");

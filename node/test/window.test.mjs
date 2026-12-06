@@ -61,12 +61,16 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   const afterTyping = win.renderPng()
   assert.ok(!beforeTyping.equals(afterTyping), 'typing should repaint the input')
 
+  globalThis.__areaChanged = false
   const Area = () => {
     const [value, setValue] = React.useState('line one\nline two')
     return h(
       'textarea',
       {
-        onChange: (event) => setValue(event.target.value),
+        onChange: (event) => {
+          globalThis.__areaChanged = true
+          setValue(event.target.value)
+        },
         style: { width: 240, height: 80, fontSize: 16 },
       },
       value,
@@ -79,6 +83,7 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   win.insertText('X')
   await new Promise((resolve) => setTimeout(resolve, 50))
   assert.ok(root.pollEvents() > 0, 'typing should emit an input event from a textarea')
+  assert.equal(globalThis.__areaChanged, true, 'textarea onChange should update React state')
   const afterArea = win.renderPng()
   assert.ok(!beforeArea.equals(afterArea), 'typing should repaint the textarea')
 
@@ -117,6 +122,31 @@ test('React renders, captures and clicks in a NativeWindow', { skip: !hasDisplay
   win.insertText('X')
   await new Promise((resolve) => setTimeout(resolve, 50))
   assert.equal(win.focusedText(), 'hellX', 'Shift+ArrowLeft should select one character before typing')
+
+  globalThis.__keyArea = ''
+  const KeyArea = () => {
+    const [value, setValue] = React.useState('abc')
+    return h(
+      'textarea',
+      {
+        value,
+        onChange: (event) => {
+          globalThis.__keyArea = event.target.value
+          setValue(event.target.value)
+        },
+        style: { width: 240, height: 80, fontSize: 16 },
+      },
+      value,
+    )
+  }
+  root.render(h(KeyArea))
+  win.dispatchClick(20, 20)
+  root.pollEvents()
+  win.dispatchKey('a', false, false)
+  await new Promise((resolve) => setTimeout(resolve, 80))
+  const keyEvents = root.pollEvents()
+  assert.ok(keyEvents > 0, 'a real key event should emit an input event from a textarea')
+  assert.equal(globalThis.__keyArea, 'aabc', 'the key event should update React state')
 
   const ClipboardInput = () => {
     const [value, setValue] = React.useState('hello')
