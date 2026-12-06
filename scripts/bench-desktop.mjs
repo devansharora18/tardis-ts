@@ -1,6 +1,7 @@
 // Compare desktop hosts on one React app: Tardis imports the app module and
-// renders it through NativeWindow, Electron loads a Vite browser bundle of the
-// same module. Both write a PNG of the 1k-row page and exit.
+// renders it through NativeWindow; Electron loads a Vite browser bundle of the
+// same module; Tauri embeds that bundle in a WebKitGTK window. Each host writes
+// a PNG of the 1k-row page and exits.
 import { spawn } from 'node:child_process'
 import { readFileSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
@@ -13,7 +14,7 @@ const only = process.env.BENCH_HOST?.split(',').filter(Boolean)
 const hosts = {
   tardis: {
     command: process.execPath,
-    args: ['bin/tardis.mjs', 'bench/desktop/app.mjs', '--screenshot', '', '--frames', '1'],
+    args: ['bin/tardis.mjs', 'bench/desktop/app.mjs', '--screenshot', '', '--frames', '2'],
     env: { NODE_ENV: 'production', WINIT_UNIX_BACKEND: 'x11' },
     png: true,
   },
@@ -21,6 +22,16 @@ const hosts = {
     command: path.join(root, 'node_modules/electron/dist/electron'),
     args: ['bench/desktop/electron/main.cjs'],
     env: { ELECTRON_DISABLE_SECURITY_WARNINGS: '1' },
+    png: true,
+  },
+  tauri: {
+    command: path.join(root, 'bench/desktop/tauri/src-tauri/target/release/tardis-bench-tauri'),
+    args: [],
+    env: {
+      GDK_BACKEND: 'x11',
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1',
+      WEBKIT_DISABLE_DMABUF_RENDERER: '1',
+    },
     png: true,
   },
 }
@@ -82,9 +93,15 @@ function runHost(name, host) {
     let peakPss = 0
     let peakProcesses = 0
     let stderr = ''
+    let timedOut = false
     child.stderr.on('data', (chunk) => {
       stderr += chunk
     })
+
+    const killTimer = setTimeout(() => {
+      timedOut = true
+      child.kill('SIGKILL')
+    }, 30000)
 
     const sample = setInterval(() => {
       const tree = processTree(child.pid)
@@ -103,11 +120,13 @@ function runHost(name, host) {
 
     child.on('error', (error) => {
       clearInterval(sample)
+      clearTimeout(killTimer)
       resolve({ host: name, error: String(error), stderr: stderr.trim() })
     })
 
     child.on('exit', (code, signal) => {
       clearInterval(sample)
+      clearTimeout(killTimer)
       const exitMs = performance.now() - started
       let pngBytes = 0
       let captureMs = null
@@ -123,6 +142,7 @@ function runHost(name, host) {
         host: name,
         exit_code: code,
         signal,
+        timed_out: timedOut,
         capture_ms: captureMs === null ? null : Number(captureMs.toFixed(1)),
         exit_ms: Number(exitMs.toFixed(1)),
         peak_rss_mb: Number((peakRss / 1024).toFixed(1)),
@@ -146,8 +166,8 @@ const results = {}
 for (const name of selected) {
   const host = hosts[name]
   if (!host.png) host.args = host.args.filter((arg) => arg !== '')
-  if (name === 'electron' && !exists(host.command)) {
-    console.error(`skip ${name}: ${host.command} is missing (npm install)`)
+  if (!exists(host.command)) {
+    console.error(`skip ${name}: ${host.command} is missing (npm run bench:tauri:build)`)
     continue
   }
   const samples = []

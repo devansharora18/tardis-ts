@@ -23,7 +23,8 @@
     "desktop:demo": "node bin/tardis.mjs examples/native-react/app.mjs",
     "test:desktop": "node --test node/test/desktop.test.mjs",
     "desktop:dev": "node bin/tardis.mjs examples/native-react/app.tsx --dev",
-    "bench:desktop": "vite build bench/desktop --base ./ && node scripts/bench-desktop.mjs"
+    "bench:desktop": "vite build bench/desktop --base ./ && node scripts/bench-desktop.mjs",
+    "bench:tauri:build": "vite build bench/desktop --base ./ && cargo build --release --manifest-path bench/desktop/tauri/src-tauri/Cargo.toml"
   },
   "dependencies": {
     "react": "^19.3.1",

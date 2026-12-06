@@ -15,3 +15,5 @@ archive/**/.next/
 archive/**/out/
 archive/**/dist/
 site/docs/content.generated.ts
+
+bench/desktop/tauri/src-tauri/target/

@@ -26,14 +26,17 @@ app.whenReady().then(async () => {
     await window.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
     const deadline = Date.now() + 10000
     let rows = 0
+    let ready = false
     while (Date.now() < deadline) {
-      rows = await window.webContents.executeJavaScript(
-        "document.querySelectorAll('[data-row]').length",
+      const state = await window.webContents.executeJavaScript(
+        "({ rows: document.querySelectorAll('[data-row]').length, ready: document.documentElement.dataset.ready === 'true' })",
       )
-      if (rows === 1000) break
+      rows = state.rows
+      ready = state.ready
+      if (rows === 1000 && ready) break
       await new Promise((resolve) => setTimeout(resolve, 10))
     }
-    if (rows !== 1000) throw new Error(`rows did not render: ${rows}`)
+    if (rows !== 1000 || !ready) throw new Error(`app not ready: rows=${rows} ready=${ready}`)
     const image = await window.webContents.capturePage()
     fs.writeFileSync(out, image.toPNG())
     app.exit(0)
