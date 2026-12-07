@@ -119,6 +119,66 @@ describe('native end to end', () => {
     expect(fs.statSync(clickedPng).size).toBeGreaterThan(1000)
   }, 300_000)
 
+  it('clicks a filter inside a dynamic list and re-renders', async () => {
+    const bundle = path.join(temp, 'todo.js')
+    await bundleApp({
+      entry: path.join(root, 'examples/react-todo/app.tsx'),
+      outfile: bundle,
+      minify: false,
+    })
+
+    const initialDump = path.join(temp, 'todo-initial.json')
+    const first = run([
+      '--headless',
+      '--bundle',
+      bundle,
+      '--width',
+      '800',
+      '--height',
+      '600',
+      '--out',
+      path.join(temp, 'todo-initial.png'),
+      '--dump',
+      initialDump,
+    ])
+    expect(first.status, first.stderr).toBe(0)
+    const dump = readDump(initialDump)
+    const label = dump.nodes.find(
+      (node) =>
+        node.text === 'open' &&
+        dump.nodes.some(
+          (parent) => parent.children.includes(node.id) && parent.width > 100
+        )
+    )
+    expect(label).toBeDefined()
+    const row = dump.nodes.find((node) => node.children.includes(label!.id))
+    expect(row).toBeDefined()
+
+    const clickedDump = path.join(temp, 'todo-clicked.json')
+    const second = run([
+      '--headless',
+      '--bundle',
+      bundle,
+      '--width',
+      '800',
+      '--height',
+      '600',
+      '--out',
+      path.join(temp, 'todo-clicked.png'),
+      '--dump',
+      clickedDump,
+      '--click',
+      `${row!.x + row!.width / 2},${row!.y + row!.height / 2}`,
+    ])
+    expect(second.status, second.stderr).toBe(0)
+    const after = readDump(clickedDump)
+    const texts = after.nodes
+      .map((node) => node.text)
+      .filter((text): text is string => Boolean(text))
+    expect(texts).toContain('2 shown')
+    expect(texts).toContain('2 of 3 tasks')
+  }, 300_000)
+
   it('mounts only a window of a 10k virtual list and scrolls', async () => {
     const bundle = path.join(temp, 'virtual.js')
     await bundleApp({
