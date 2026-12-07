@@ -47,7 +47,7 @@ Results:
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
   `tsconfig.apps.json` excludes
-- `cargo test --workspace`: **31 tests passed** (25 core + 3 js + 3 cli)
+- `cargo test --workspace`: **31 tests passed** (26 core + 3 js + 3 cli)
 - native release build: passed
 - screenshot smoke: wrote `/tmp/forms.png` (800×600 forms app)
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,

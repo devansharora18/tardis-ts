@@ -131,7 +131,9 @@ window origin.
 Paint fills the window and reflows on resize. Todo stays a fixed 800×600 canvas.
 The scene runtime now exposes `useViewport()` (`width`/`height` getters). Native
 `Resized`/`ScaleFactorChanged` and web `resize` dispatch `{type:'viewport'}`;
-the hook updates signals, so a fill-mode frame and the canvas scale recompute.
+the hook drives canvas scaling. The fill-mode frame itself uses
+`flexGrow: 1` + `alignSelf: stretch`, so the engine root resize reflows it even
+before a JS style patch lands.
 
 Paint scale is derived from the live viewport:
 
