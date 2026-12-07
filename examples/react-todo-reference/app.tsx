@@ -188,6 +188,8 @@ function App() {
           id="queue-panel"
           style={{
             flexGrow: 1,
+            flexBasis: 0,
+            minWidth: 0,
             minHeight: 0,
             backgroundColor: term.paper2,
             borderWidth: 1,
@@ -224,11 +226,11 @@ function App() {
               padding: 12,
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
               <span style={{ fontSize: 28, fontWeight: 700, color: term.ink }}>Tardis Todo</span>
-              <span style={{ fontSize: 11, color: term.dim }}>Today</span>
+              <span style={{ fontSize: 11, color: term.dim, marginBottom: 4 }}>Today</span>
               <div style={{ flexGrow: 1 }} />
-              <span id="shown-count" style={{ fontSize: 10, color: term.accent }}>
+              <span id="shown-count" style={{ fontSize: 10, color: term.accent, marginBottom: 4 }}>
                 {visible.length} shown
               </span>
             </div>
@@ -244,6 +246,7 @@ function App() {
                   height: 32,
                   padding: 8,
                   fontSize: 12,
+                  lineHeight: '15px',
                   borderWidth: 1,
                   borderStyle: 'solid',
                   borderRadius: 0,

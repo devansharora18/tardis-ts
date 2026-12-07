@@ -19,18 +19,20 @@ function flag(value: unknown): boolean {
 }
 
 export function TermRule() {
-  return <div style={{ height: 1, backgroundColor: term.rule }} />
+  return <div style={{ height: 1, flexShrink: 0, backgroundColor: term.rule }} />
 }
 
-export function TermLabel({ children }: { children: unknown }) {
+export function TermLabel({ children, id }: { children: unknown; id?: string }) {
+  const label = Array.isArray(children) ? children.join('') : children
   return (
-    <span style={{ fontSize: 10, color: term.dim, fontFamily: '"Liberation Mono", monospace' }}>
-      {children}
+    <span id={id} style={{ fontSize: 10, color: term.dim }}>
+      {label}
     </span>
   )
 }
 
 export function TermButton(props: {
+  id?: string
   label: string
   onClick?: () => void
   primary?: boolean | (() => boolean)
@@ -42,6 +44,7 @@ export function TermButton(props: {
   const primary = flag(props.primary)
   return (
     <div
+      id={props.id}
       role="button"
       tabIndex={0}
       onClick={() => props.onClick?.()}
@@ -72,12 +75,14 @@ export function TermButton(props: {
 }
 
 export function TermIconButton(props: {
+  id?: string
   label: string
   glyph: string
   onClick?: () => void
 }) {
   return (
     <div
+      id={props.id}
       role="button"
       tabIndex={0}
       aria-label={props.label}
@@ -107,6 +112,7 @@ export function TermIconButton(props: {
 }
 
 export function TermCheck(props: {
+  id?: string
   done: boolean | (() => boolean)
   onClick?: () => void
   label: string
@@ -114,6 +120,7 @@ export function TermCheck(props: {
   const done = flag(props.done)
   return (
     <div
+      id={props.id}
       role="checkbox"
       tabIndex={0}
       aria-checked={done ? 'true' : 'false'}
@@ -147,16 +154,22 @@ export function TermCheck(props: {
 }
 
 export function TermPanel(props: {
+  id?: string
   title: string
   children: unknown[]
   width?: number
+  minWidth?: number
   flexGrow?: number
+  flexBasis?: number
 }) {
   return (
     <section
+      id={props.id}
       style={{
         width: props.width,
+        minWidth: props.minWidth,
         flexGrow: props.flexGrow,
+        flexBasis: props.flexBasis,
         minHeight: 0,
         backgroundColor: term.paper2,
         borderWidth: 1,
@@ -187,6 +200,7 @@ export function TermPanel(props: {
 }
 
 export function TermFrame(props: {
+  id?: string
   title: string
   meta: string
   children: unknown[]
@@ -194,6 +208,7 @@ export function TermFrame(props: {
 }) {
   return (
     <main
+      id={props.id}
       style={{
         width: 800,
         height: 600,
@@ -202,6 +217,7 @@ export function TermFrame(props: {
         fontFamily: 'Liberation Sans, sans-serif',
         fontSize: 13,
         flexDirection: 'column',
+        overflow: 'hidden',
       }}
     >
       <header
@@ -218,7 +234,6 @@ export function TermFrame(props: {
         <span style={{ fontSize: 13, fontWeight: 700, color: term.accent }}>{props.title}</span>
         <span style={{ fontSize: 11, color: term.dim, marginLeft: 12 }}>{props.meta}</span>
         <div style={{ flexGrow: 1 }} />
-        <span style={{ fontSize: 10, color: term.dim }}>native · rust</span>
       </header>
       <TermRule />
       <div

@@ -1,5 +1,5 @@
 import '@devansharora18/tardis-ts/web'
-import { render, TextField, useMemo, useState } from '@devansharora18/tardis-ts/scene'
+import { render, TextField, useMemo, useRef, useState } from '@devansharora18/tardis-ts/scene'
 import {
   TermButton,
   TermCheck,
@@ -29,6 +29,7 @@ function App() {
   const [todos, setTodos] = useState<Todo[]>(START)
   const [draft, setDraft] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  const nextId = useRef(4)
 
   const visible = useMemo(() => {
     const current = todos()
@@ -39,47 +40,52 @@ function App() {
 
   const done = useMemo(() => todos().filter((todo) => todo.done).length, [todos])
   const total = useMemo(() => todos().length, [todos])
-  const next = useMemo(() => todos().find((todo) => !todo.done)?.text ?? 'all clear', [todos])
   const percent = useMemo(
     () => (total() === 0 ? 0 : Math.round((done() / total()) * 100)),
     [done, total]
   )
+  const next = useMemo(() => todos().find((todo) => !todo.done)?.text ?? 'all clear', [todos])
 
   const add = () => {
-    const text = draft.trim()
+    const text = draft().trim()
     if (!text) return
-    setTodos([...todos, { id: Date.now(), text, done: false }])
+    setTodos([...todos(), { id: nextId.current++, text, done: false }])
     setDraft('')
   }
 
   const toggle = (id: number) => {
-    setTodos(todos.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo)))
+    setTodos(todos().map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo)))
   }
 
   const remove = (id: number) => {
-    setTodos(todos.filter((todo) => todo.id !== id))
+    setTodos(todos().filter((todo) => todo.id !== id))
   }
 
   return (
     <TermFrame
+      id="app-root"
       title="tardis://todo"
       meta="examples/react-todo"
       footer={[
         <span key="hooks">useState · useMemo</span>,
-        <span key="count">{done} / {total} done</span>,
+        <span key="done" id="footer-done">
+          {done} / {total} done
+        </span>,
         <div key="grow" style={{ flexGrow: 1 }} />,
-        <span key="host">native + web</span>,
+        <span key="size">800 × 600</span>,
       ]}
     >
-      <TermPanel title="views" width={166}>
+      <TermPanel id="views-panel" title="views" width={166}>
         {(['all', 'open', 'done'] as Filter[]).map((name) => {
           const active = filter() === name
           const count = name === 'all' ? total : name === 'open' ? total - done : done
           return (
             <div
+              id={`views-${name}`}
               key={name}
               role="button"
               tabIndex={0}
+              aria-selected={active ? 'true' : 'false'}
               onClick={() => setFilter(name)}
               style={{
                 height: 30,
@@ -108,15 +114,18 @@ function App() {
         <span style={{ fontSize: 10, color: term.dim }}>local state only</span>
       </TermPanel>
 
-      <TermPanel title="queue" flexGrow={1}>
-        <div style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+      <TermPanel id="queue-panel" title="queue" minWidth={0} flexGrow={1} flexBasis={0}>
+        <div style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
           <span style={{ fontSize: 28, fontWeight: 700, color: term.ink }}>Tardis Todo</span>
-          <span style={{ fontSize: 11, color: term.dim }}>Today</span>
+          <span style={{ fontSize: 11, color: term.dim, marginBottom: 4 }}>Today</span>
           <div style={{ flexGrow: 1 }} />
-          <span style={{ fontSize: 10, color: term.accent }}>{visible.length} shown</span>
+          <span id="shown-count" style={{ fontSize: 10, color: term.accent, marginBottom: 4 }}>
+            {visible.length} shown
+          </span>
         </div>
         <div style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <TextField
+            id="task-field"
             value={draft}
             onChange={setDraft}
             placeholder="add a task, press Add"
@@ -125,6 +134,7 @@ function App() {
             height={32}
             padding={8}
             fontSize={12}
+            lineHeight={15}
             borderWidth={1}
             borderRadius={0}
             backgroundColor={term.paper2}
@@ -134,12 +144,14 @@ function App() {
             caretColor={term.accent}
             selectionColor={term.paper3}
           />
-          <TermButton label="Add" onClick={add} primary width={70} height={32} />
+          <TermButton id="add-button" label="Add" onClick={add} primary width={70} height={32} />
           <div style={{ flexGrow: 1 }} />
-          <span style={{ fontSize: 10, color: term.dim }}>{percent}%</span>
+          <span id="percent-value" style={{ fontSize: 10, color: term.dim }}>
+            {percent}%
+          </span>
         </div>
         <TermRule />
-        <div style={{ flexGrow: 1, minHeight: 0 }}>
+        <div id="task-list" style={{ flexGrow: 1, minHeight: 0 }}>
           {visible.length === 0 ? (
             <div style={{ padding: 12 }}>
               <span style={{ fontSize: 11, color: term.muted }}>
@@ -150,6 +162,7 @@ function App() {
             visible.map((todo) => (
               <div key={todo.id}>
                 <div
+                  id={`task-row-${todo.id}`}
                   style={{
                     height: 40,
                     flexDirection: 'row',
@@ -159,8 +172,14 @@ function App() {
                     paddingRight: 4,
                   }}
                 >
-                  <TermCheck done={todo.done} onClick={() => toggle(todo.id)} label={todo.text} />
+                  <TermCheck
+                    id={`task-check-${todo.id}`}
+                    done={todo.done}
+                    onClick={() => toggle(todo.id)}
+                    label={todo.text}
+                  />
                   <span
+                    id={`task-text-${todo.id}`}
                     style={{
                       flexGrow: 1,
                       fontSize: 12,
@@ -169,10 +188,14 @@ function App() {
                   >
                     {todo.text}
                   </span>
-                  <span style={{ fontSize: 10, color: todo.done ? term.accent : term.dim }}>
+                  <span
+                    id={`task-status-${todo.id}`}
+                    style={{ fontSize: 10, color: todo.done ? term.accent : term.dim }}
+                  >
                     {todo.done ? 'done' : 'open'}
                   </span>
                   <TermIconButton
+                    id={`task-delete-${todo.id}`}
                     label={`Delete ${todo.text}`}
                     glyph="×"
                     onClick={() => remove(todo.id)}
@@ -185,20 +208,25 @@ function App() {
         </div>
         <div style={{ flexGrow: 1 }} />
         <TermRule />
-        <div style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <div
+          id="task-footer"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+        >
           <span style={{ fontSize: 10, color: term.accent }}>next</span>
-          <span style={{ fontSize: 11, color: term.ink }}>{next}</span>
+          <span id="next-text" style={{ fontSize: 11, color: term.ink }}>{next}</span>
           <div style={{ flexGrow: 1 }} />
-          <span style={{ fontSize: 10, color: term.dim }}>{visible.length} of {total} tasks</span>
+          <span id="shown-total" style={{ fontSize: 10, color: term.dim }}>
+            {visible.length} of {total} tasks
+          </span>
         </div>
       </TermPanel>
 
-      <TermPanel title="session" width={186}>
+      <TermPanel id="session-panel" title="session" width={186}>
         <div style={{ gap: 4 }}>
           <TermLabel>completion</TermLabel>
           <span style={{ fontSize: 34, fontWeight: 700, color: term.accent }}>{percent}%</span>
         </div>
-        <div style={{ height: 6, backgroundColor: term.paper3 }}>
+        <div id="session-progress" style={{ height: 6, backgroundColor: term.paper3 }}>
           <div
             style={() => ({
               height: 6,
@@ -212,17 +240,17 @@ function App() {
           <div style={{ flexDirection: 'row' }}>
             <span style={{ fontSize: 11, color: term.muted }}>done</span>
             <div style={{ flexGrow: 1 }} />
-            <span style={{ fontSize: 11, color: term.ink }}>{done}</span>
+            <span id="done-stat" style={{ fontSize: 11, color: term.ink }}>{done}</span>
           </div>
           <div style={{ flexDirection: 'row' }}>
             <span style={{ fontSize: 11, color: term.muted }}>open</span>
             <div style={{ flexGrow: 1 }} />
-            <span style={{ fontSize: 11, color: term.ink }}>{total - done}</span>
+            <span id="open-stat" style={{ fontSize: 11, color: term.ink }}>{total - done}</span>
           </div>
           <div style={{ flexDirection: 'row' }}>
             <span style={{ fontSize: 11, color: term.muted }}>total</span>
             <div style={{ flexGrow: 1 }} />
-            <span style={{ fontSize: 11, color: term.ink }}>{total}</span>
+            <span id="total-stat" style={{ fontSize: 11, color: term.ink }}>{total}</span>
           </div>
         </div>
         <TermRule />
@@ -233,7 +261,7 @@ function App() {
           </span>
         </div>
         <div style={{ flexGrow: 1 }} />
-        <span style={{ fontSize: 10, color: term.dim }}>
+        <span id="in-view" style={{ fontSize: 10, color: term.dim }}>
           {visible.length} of {total} in view
         </span>
       </TermPanel>
