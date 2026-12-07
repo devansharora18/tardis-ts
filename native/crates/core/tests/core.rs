@@ -327,7 +327,7 @@ fn renders_raw_rgba_images_at_their_layout_rect() {
     engine.scene.nodes.insert(1, node);
     engine.scene.nodes.get_mut(&0).unwrap().children.push(1);
     engine
-        .set_image_rgba(1, 2, 2, vec![255, 0, 0, 255].repeat(4))
+        .set_image_rgba(1, 2, 2, [255, 0, 0, 255].repeat(4))
         .unwrap();
     engine.relayout().unwrap();
 
