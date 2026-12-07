@@ -38,7 +38,7 @@ npm run parity:todo
 
 Results:
 
-- `npm test`: **48 files / 250 tests passed**
+- `npm test`: **48 files / 251 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
