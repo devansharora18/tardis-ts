@@ -119,6 +119,33 @@ impl Engine {
         )
     }
 
+    pub fn set_image_rgba(
+        &mut self,
+        id: u32,
+        width: u32,
+        height: u32,
+        pixels: Vec<u8>,
+    ) -> Result<(), String> {
+        let expected = width as usize * height as usize * 4;
+        if pixels.len() != expected {
+            return Err(format!(
+                "image {id}: expected {expected} bytes, got {}",
+                pixels.len()
+            ));
+        }
+        let node = self
+            .scene
+            .nodes
+            .get_mut(&id)
+            .ok_or_else(|| format!("image {id}: node missing"))?;
+        node.raw = Some(crate::scene::RawImage {
+            width,
+            height,
+            pixels,
+        });
+        Ok(())
+    }
+
     pub fn resize(&mut self, width: f32, height: f32) -> Result<(), String> {
         self.width = width;
         self.height = height;

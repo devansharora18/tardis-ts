@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use base64::Engine as _;
 use cosmic_text::{SwashContent, SwashImage};
 use tiny_skia::{
-    FillRule, FilterQuality, Paint, Path, PathBuilder, Pixmap, PixmapPaint, PremultipliedColorU8,
-    Rect as SkRect, Stroke, Transform,
+    FillRule, FilterQuality, Paint, Path, PathBuilder, Pixmap, PixmapPaint, PixmapRef,
+    PremultipliedColorU8, Rect as SkRect, Stroke, Transform,
 };
 
 use crate::layout::{ComputedLayout, Rect};
@@ -203,7 +203,7 @@ fn draw_node(
             );
         }
         NodeKind::Image => {
-            draw_image(pixmap, rect, node.src.as_deref(), clip);
+            draw_image(pixmap, rect, node.src.as_deref(), node.raw.as_ref(), clip);
         }
     }
 }
@@ -235,8 +235,28 @@ fn load_image(src: &str) -> Option<Pixmap> {
     Pixmap::load_png(src).ok()
 }
 
-fn draw_image(pixmap: &mut Pixmap, rect: Rect, src: Option<&str>, clip: Clip) {
+fn draw_image(
+    pixmap: &mut Pixmap,
+    rect: Rect,
+    src: Option<&str>,
+    raw: Option<&crate::scene::RawImage>,
+    clip: Clip,
+) {
     if rect.width <= 0.0 || rect.height <= 0.0 || !clip.contains(rect) {
+        return;
+    }
+    if let Some(raw) = raw {
+        let Some(image) = PixmapRef::from_bytes(&raw.pixels, raw.width, raw.height) else {
+            return;
+        };
+        let sx = rect.width / raw.width as f32;
+        let sy = rect.height / raw.height as f32;
+        let transform = Transform::from_row(sx, 0.0, 0.0, sy, rect.x, rect.y);
+        let paint = PixmapPaint {
+            quality: FilterQuality::Bilinear,
+            ..PixmapPaint::default()
+        };
+        pixmap.draw_pixmap(0, 0, image, &paint, transform, None);
         return;
     }
     let Some(src) = src else {

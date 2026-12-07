@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use rquickjs::{Context, Function, Runtime};
+use rquickjs::{Context, Function, Runtime, TypedArray};
 use tardis_ts_core::Engine;
 
 pub struct JsHost {
@@ -108,6 +108,37 @@ impl JsHost {
             globals
                 .set("__tardis_ts_storage_remove", storage_remove)
                 .map_err(|err| format!("install storage remove: {err}"))?;
+
+            let image_engine = engine.clone();
+            let image = Function::new(
+                ctx.clone(),
+                move |id: u32,
+                      width: u32,
+                      height: u32,
+                      data: TypedArray<u8>| {
+                    let Some(bytes) = (unsafe { data.as_bytes() }) else {
+                        return;
+                    };
+                    if bytes.len() != width as usize * height as usize * 4 {
+                        eprintln!("tardis-ts: image {id}: wrong byte length");
+                        return;
+                    }
+                    match image_engine.try_borrow_mut() {
+                        Ok(mut engine) => {
+                            if let Err(err) =
+                                engine.set_image_rgba(id, width, height, bytes.to_vec())
+                            {
+                                eprintln!("tardis-ts: {err}");
+                            }
+                        }
+                        Err(_) => eprintln!("tardis-ts: image update re-entered the engine"),
+                    }
+                },
+            )
+            .map_err(|err| format!("host image: {err}"))?;
+            globals
+                .set("__tardis_ts_image", image)
+                .map_err(|err| format!("install image: {err}"))?;
 
             let http = Function::new(
                 ctx.clone(),

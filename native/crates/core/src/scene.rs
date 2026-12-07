@@ -437,6 +437,13 @@ fn set_signed_edge(target: &mut f32, value: &Value, clear: bool) -> Result<(), S
 }
 
 #[derive(Debug, Clone)]
+pub struct RawImage {
+    pub width: u32,
+    pub height: u32,
+    pub pixels: Vec<u8>,
+}
+
+#[derive(Debug, Clone)]
 pub struct Node {
     pub id: u32,
     pub kind: NodeKind,
@@ -447,6 +454,7 @@ pub struct Node {
     pub style: Style,
     pub text: String,
     pub src: Option<String>,
+    pub raw: Option<RawImage>,
     pub scroll: (f32, f32),
     /// Accessibility attributes from the JS runtime. Stored for a future
     /// accesskit tree; the v0 renderer does not read them.
@@ -464,6 +472,7 @@ impl Node {
             style: Style::default(),
             text: String::new(),
             src: None,
+            raw: None,
             scroll: (0.0, 0.0),
             a11y: serde_json::Map::new(),
         }

@@ -316,6 +316,32 @@ fn renders_png_images() {
 }
 
 #[test]
+fn renders_raw_rgba_images_at_their_layout_rect() {
+    use tardis_ts_core::scene::{Node, NodeKind};
+
+    let mut engine = Engine::new(20.0, 20.0);
+    let mut node = Node::new(1, NodeKind::Image);
+    node.parent = Some(0);
+    node.style.width = Some(10.0);
+    node.style.height = Some(10.0);
+    engine.scene.nodes.insert(1, node);
+    engine.scene.nodes.get_mut(&0).unwrap().children.push(1);
+    engine
+        .set_image_rgba(1, 2, 2, vec![255, 0, 0, 255].repeat(4))
+        .unwrap();
+    engine.relayout().unwrap();
+
+    let dir = tempfile::tempdir().unwrap();
+    let frame_path = dir.path().join("raw.png");
+    engine.render_png(frame_path.to_str().unwrap()).unwrap();
+    let frame = Pixmap::load_png(&frame_path).unwrap();
+    let pixel = frame.pixel(5, 5).unwrap();
+    assert!(pixel.red() > 200 && pixel.green() < 60);
+    let outside = frame.pixel(15, 15).unwrap();
+    assert!(outside.red() < 60);
+}
+
+#[test]
 fn renders_png_images_at_their_layout_rect() {
     use tardis_ts_core::scene::{Node, NodeKind};
 

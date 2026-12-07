@@ -90,3 +90,5 @@ export type {
   DynamicValue,
 } from './types'
 export type { RenderHandle } from './render'
+
+export { setImagePixels } from './image'
