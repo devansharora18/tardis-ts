@@ -110,3 +110,15 @@ each stroke, undo, redo, erase and clear. The downloaded PNG bytes must also be
 equal. Screenshot thresholds stay at 1% web and 3% native. Native text position
 uses a 3 px ceiling; native text width is not compared because the native node
 exposes its stretched layout box, not glyph advance.
+
+## 2026-12-08 — native paint preview resolution
+
+QuickJS takes ~930 ms to encode the full 760×500 surface as a level-6 PNG, so
+encoding on every pointer move queues the drag and the brush appears dead. On
+native, live strokes draw into a 190×125 preview surface (quarter resolution),
+encode it (~60 ms), and upscale it bilinearly. On pointer-up the full surface is
+encoded once and replaces the preview. The web host keeps full-resolution live
+drawing because browser PNG encoding is fast enough.
+
+The preview is deliberately coarser than the final image; parity compares states
+and screenshots after pointer-up, where both hosts use the full surface.
