@@ -38,6 +38,8 @@ once.
 - `Fragment` — transparent grouping
 - `setImagePixels(node, width, height, rgba)` — native hosts draw raw RGBA
   directly; returns `false` on web, where callers use a data URL
+- `useViewport()` — `{ width, height }` getters updated by native resize and
+  web `resize` events; use it for fill-mode layouts and canvas scaling
 
 Styles are objects. Web-only `className` maps to the `class` attribute; native
 ignores it. Events are `onClick`, `onPress`, `onPointerDown/Move/Up`,

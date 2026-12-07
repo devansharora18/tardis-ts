@@ -125,3 +125,22 @@ A 600-move drag is the stress case: it must finish with one undo entry and keep
 the window alive. Native button/pointer events now always carry local
 coordinates; a click starts exactly under the cursor instead of offset by the
 window origin.
+
+## 2026-12-08 — responsive Paint
+
+Paint fills the window and reflows on resize. Todo stays a fixed 800×600 canvas.
+The scene runtime now exposes `useViewport()` (`width`/`height` getters). Native
+`Resized`/`ScaleFactorChanged` and web `resize` dispatch `{type:'viewport'}`;
+the hook updates signals, so a fill-mode frame and the canvas scale recompute.
+
+Paint scale is derived from the live viewport:
+
+```
+stageW = viewport.width  - 264
+stageH = viewport.height - 153
+scale  = max(0.1, min((stageW - 2) / 760, (stageH - 2) / 500))
+```
+
+At 800×600 this is the old 0.7026 scale, so parity is unchanged. The React
+reference uses the same formula and fills the viewport too; the Paint parity
+check now asserts a 1440×900 fill instead of an 800×600 center.

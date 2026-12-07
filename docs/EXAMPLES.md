@@ -18,7 +18,7 @@ the parity harness.
 | Tardis Sheet | `examples/spreadsheet` | ribbon, 100k × 10, formats, sort, sheets, CSV |
 | Tardis Word | `examples/word` | page canvas, ruler, tables, source pane, margins |
 | Tardis Slides | `examples/slides` | themes, thumbnails, speaker notes, presenter |
-| Tardis Paint | `examples/paint` | 800×600 monochrome canvas, brush/eraser, undo/redo, PNG export |
+| Tardis Paint | `examples/paint` | responsive monochrome canvas, brush/eraser, undo/redo, PNG export |
 | Tardis PDF | `examples/pdf-editor` | page thumbnails, reorder, rotate, annotate, export |
 | Tardis Calendar | `examples/calendar` | month/agenda, filters, events, persistence |
 | Tardis Contacts | `examples/contacts` | People list, card, editor, CSV export |

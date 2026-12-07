@@ -12,6 +12,10 @@ cargo build --release --manifest-path native/Cargo.toml
 node dist/bin/tardis-ts.js run examples/react-todo/app.tsx
 # verify: window opens, typing/IME works, resize/scale relayouts
 
+# Real window-manager resize
+node dist/bin/tardis-ts.js dev examples/paint/app.tsx --width 800 --height 600
+# drag the window edge to 1200x800; verify the frame, stage and canvas reflow
+
 # Real touchscreen
 node dist/bin/tardis-ts.js run examples/react-todo/app.tsx
 # verify: tap filter, checkbox, delete, field, Add

@@ -465,3 +465,11 @@ Framework fixes from Paint:
 5. Native drags push raw RGBA through `setImagePixels`; web throttles full PNG
    encodes to 16 ms. No preview, no blur, and a 600-move drag finishes with the
    window alive. Native button events now include local coordinates.
+
+### Stage 3 responsive pass
+
+Paint fills the window and reflows; Todo stays fixed. `useViewport()` is shared
+by the native `Resized`/`ScaleFactorChanged` events and the web `resize` event.
+At 800×600 the old 0.7026 canvas scale is reproduced exactly; at 1440×900 both
+the React reference and Tardis fill the viewport. Live native resize needs a
+real window manager (Xvfb has none), tracked in `TODO.md`.

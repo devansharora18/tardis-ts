@@ -93,5 +93,7 @@ npm run parity:paint
   full PNG encodes to 16 ms.
 - Native `MouseInput`/`--click` must include `localX/localY` from `hit_point`;
   without them paint starts at the window origin instead of under the cursor.
+- Paint is fill-mode via `useViewport()`. Native live resize needs a real WM
+  (Xvfb may not deliver `Resized`); starting the window at a size is verified.
 - `node_modules` was reinstalled with `npm ci` after the fast-forward. The
   archived desktop `compiler/target` and `node/` directories are gone.

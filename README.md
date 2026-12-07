@@ -107,11 +107,11 @@ keeps its own dark VS Code-like shell.
   markdown source pane.
 - **Tardis Slides** (`examples/slides`) — PowerPoint-class thumbnails, four
   themes, title/content layouts, speaker notes, and presentation mode.
-- **Tardis Paint** (`examples/paint`) — 800×600 monochrome canvas, CPU
-  brush/eraser sizes, undo/redo, and PNG export. `app.tsx` is the `/` entry,
-  `pages/paint/main.tsx` the page, `components/` one file per component, and
-  `lib/` the shared engine/spec. The React reference and parity harness match
-  Todo.
+- **Tardis Paint** (`examples/paint`) — responsive monochrome canvas that fills
+  the window, CPU brush/eraser sizes, undo/redo, and PNG export. `app.tsx` is
+  the `/` entry, `pages/paint/main.tsx` the page, `components/` one file per
+  component, and `lib/` the shared engine/spec. The React reference and parity
+  harness match Todo.
 - **Tardis PDF** (`examples/pdf-editor`, web only) — page thumbnails, reorder,
   rotate, delete, zoom, annotation, and pdf-lib export.
 - **Tardis Calendar** (`examples/calendar`) — Outlook-style month/agenda views,
