@@ -42,7 +42,7 @@ npm run parity:paint
 
 Results:
 
-- `npm test`: **49 files / 256 tests passed**
+- `npm test`: **50 files / 257 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
