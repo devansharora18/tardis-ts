@@ -80,6 +80,7 @@ export interface TextToken {
 }
 
 export interface TextFieldProps {
+  id?: MaybeGetter<string>
   value?: MaybeGetter<string>
   onChange?: (value: string) => void
   placeholder?: MaybeGetter<string>
@@ -528,6 +529,7 @@ export function TextField(props: TextFieldProps): SceneNode {
         setAnchor(safeCaret())
         props.onBlur?.()
       },
+      id: props.id,
       role: 'textbox',
       'aria-label': () => label(),
       'aria-multiline': () => (multiline() ? 'true' : 'false'),
