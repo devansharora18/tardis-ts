@@ -218,6 +218,7 @@ def drive(page: Page, url: str, prefix: str) -> tuple[list[dict], dict, dict]:
     )
     page.click("#add-button")
     states.append({"step": "readded", **state(page)})
+    page.locator("#app-root").screenshot(path=str(OUT / f"{prefix}-readded.png"))
     page.click("#task-check-5")
     states.append({"step": "done100", **state(page)})
     return states, geometry, texts
@@ -426,7 +427,12 @@ def main() -> int:
     web_mismatch = pixel_mismatch(
         OUT / "react.png", OUT / "tardis.png", OUT / "diff-web.png"
     )
-    web_pixels_ok = web_mismatch <= 0.01
+    web_readded_mismatch = pixel_mismatch(
+        OUT / "react-readded.png",
+        OUT / "tardis-readded.png",
+        OUT / "diff-web-readded.png",
+    )
+    web_pixels_ok = web_mismatch <= 0.01 and web_readded_mismatch <= 0.01
 
     dump = native_dump()
     native_texts = native_text_boxes(dump)
@@ -476,7 +482,8 @@ def main() -> int:
         f"| Web geometry max Δxy | {fmt(max_xy)} px | 1.00 px | {'pass' if max_xy <= 1.0 else 'fail'} |",
         f"| Web geometry max Δwh | {fmt(max_wh)} px | 1.00 px | {'pass' if max_wh <= 1.0 else 'fail'} |",
         f"| Web geometry MAE | {fmt(mae)} px | 0.50 px | {'pass' if mae <= 0.5 else 'fail'} |",
-        f"| Web screenshot mismatch | {web_mismatch * 100:.2f}% | 1.00% | {'pass' if web_pixels_ok else 'fail'} |",
+        f"| Web screenshot mismatch (initial) | {web_mismatch * 100:.2f}% | 1.00% | {'pass' if web_mismatch <= 0.01 else 'fail'} |",
+        f"| Web screenshot mismatch (long task) | {web_readded_mismatch * 100:.2f}% | 1.00% | {'pass' if web_readded_mismatch <= 0.01 else 'fail'} |",
         f"| Native text max delta | {fmt(native_max)} px | 2.00 px | {'pass' if native_text_ok else 'fail'} |",
         f"| Native screenshot mismatch | {native_mismatch * 100:.2f}% | 3.00% | {'pass' if native_pixels_ok else 'fail'} |",
         "",
@@ -515,7 +522,7 @@ def main() -> int:
     print(f"keyboard focus {'PASS' if keyboard_ok else 'FAIL'}")
     print(f"keyboard activation {'PASS' if keyboard_state_ok else 'FAIL'}")
     print(f"web geometry maxΔxy={fmt(max_xy)} maxΔwh={fmt(max_wh)} MAE={fmt(mae)}")
-    print(f"web screenshot {web_mismatch * 100:.2f}%")
+    print(f"web screenshot {web_mismatch * 100:.2f}% initial, {web_readded_mismatch * 100:.2f}% long-task")
     print(f"native text maxΔ={fmt(native_max)}")
     print(f"native screenshot {native_mismatch * 100:.2f}%")
     if errors:
