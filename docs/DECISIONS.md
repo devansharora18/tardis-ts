@@ -114,11 +114,12 @@ exposes its stretched layout box, not glyph advance.
 ## 2026-12-08 — native paint preview resolution
 
 QuickJS takes ~930 ms to encode the full 760×500 surface as a level-6 PNG, so
-encoding on every pointer move queues the drag and the brush appears dead. On
-native, live strokes draw into a 190×125 preview surface (quarter resolution),
-encode it (~60 ms), and upscale it bilinearly. On pointer-up the full surface is
-encoded once and replaces the preview. The web host keeps full-resolution live
-drawing because browser PNG encoding is fast enough.
+encoding on every pointer move queues the drag and the brush appears dead. Both
+hosts now draw into a preview surface while dragging: 380×250 on web, throttled
+to 50 ms; 190×125 on native, throttled to 200 ms and upscaled bilinearly. On
+pointer-up the full surface is encoded once and replaces the preview.
 
 The preview is deliberately coarser than the final image; parity compares states
-and screenshots after pointer-up, where both hosts use the full surface.
+and screenshots after pointer-up, where both hosts use the full surface. A
+600-move drag is the stress case: it must finish with one undo entry and keep
+the window alive.

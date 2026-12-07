@@ -462,5 +462,7 @@ Framework fixes from Paint:
    same rule now covers color/size values and toolbar state.
 4. TextField and shell toolbar support lets the fixed 800×600 paint frame share
    the todo shell.
-5. Native drags encode a 190×125 preview and the full PNG on pointer-up; full
-   QuickJS encodes take ~930 ms and otherwise queue the brush.
+5. Drags encode a preview (380×250 web at 50 ms, 190×125 native at 200 ms) and
+   the full PNG on pointer-up. A 600-move drag now finishes and keeps the
+   window alive; full QuickJS encodes take ~930 ms and would otherwise queue the
+   brush.

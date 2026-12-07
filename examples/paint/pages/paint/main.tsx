@@ -6,15 +6,7 @@ import {
 } from '@devansharora18/tardis-ts/scene'
 import { createSurface, line, stamp, type Point } from '../../lib/engine'
 import { encodePng } from '../../lib/png'
-import {
-  HEIGHT,
-  PREVIEW_H,
-  PREVIEW_SCALE,
-  PREVIEW_W,
-  SCALE,
-  WIDTH,
-  type Tool,
-} from '../../lib/spec'
+import { HEIGHT, SCALE, WIDTH, type Tool } from '../../lib/spec'
 import { term } from '../../lib/theme'
 import { TermFrame } from '../../../shared/terminal'
 import { BrushPanel } from '../../components/BrushPanel'
@@ -23,10 +15,15 @@ import { PaintToolbar } from '../../components/PaintToolbar'
 
 const initialSurface = createSurface(WIDTH, HEIGHT)
 const WEB = typeof document !== 'undefined'
+const PREVIEW_W = WEB ? 380 : 190
+const PREVIEW_H = WEB ? 250 : 125
+const PREVIEW_SCALE = PREVIEW_W / WIDTH
+const PREVIEW_STRIDE = WIDTH / PREVIEW_W
 
 export function PaintPage() {
   const surface = useRef(initialSurface)
   const preview = useRef(createSurface(PREVIEW_W, PREVIEW_H))
+  const lastPreview = useRef(0)
   const undoStack = useRef<Uint8Array[]>([])
   const redoStack = useRef<Uint8Array[]>([])
   const last = useRef<Point | null>(null)
@@ -41,13 +38,19 @@ export function PaintPage() {
   const refreshFull = () => setImage(encodePng(WIDTH, HEIGHT, surface.current))
   const refreshPreview = () =>
     setImage(encodePng(PREVIEW_W, PREVIEW_H, preview.current))
+  const maybePreview = () => {
+    const now = Date.now()
+    if (now - lastPreview.current < (WEB ? 50 : 200)) return
+    lastPreview.current = now
+    refreshPreview()
+  }
 
   const syncPreview = () => {
     const src = surface.current
     const dst = preview.current
     for (let y = 0; y < PREVIEW_H; y += 1) {
       for (let x = 0; x < PREVIEW_W; x += 1) {
-        const from = ((y * 4) * WIDTH + x * 4) * 4
+        const from = ((y * PREVIEW_STRIDE) * WIDTH + x * PREVIEW_STRIDE) * 4
         const to = (y * PREVIEW_W + x) * 4
         dst[to] = src[from]!
         dst[to + 1] = src[from + 1]!
@@ -78,20 +81,17 @@ export function PaintPage() {
     last.current = at
     drawing.current = true
     stamp(surface.current, WIDTH, HEIGHT, at, radius, paintColor())
-    if (WEB) {
-      refreshFull()
-    } else {
-      syncPreview()
-      stamp(
-        preview.current,
-        PREVIEW_W,
-        PREVIEW_H,
-        { x: at.x * PREVIEW_SCALE, y: at.y * PREVIEW_SCALE },
-        Math.max(radius * PREVIEW_SCALE, 1),
-        paintColor()
-      )
-      refreshPreview()
-    }
+    syncPreview()
+    stamp(
+      preview.current,
+      PREVIEW_W,
+      PREVIEW_H,
+      { x: at.x * PREVIEW_SCALE, y: at.y * PREVIEW_SCALE },
+      Math.max(radius * PREVIEW_SCALE, 1),
+      paintColor()
+    )
+    refreshPreview()
+    lastPreview.current = Date.now()
     setStatus(tool() === 'eraser' ? 'Erasing' : 'Drawing')
   }
 
@@ -104,21 +104,17 @@ export function PaintPage() {
     } else {
       stamp(surface.current, WIDTH, HEIGHT, at, radius, paintColor())
     }
-    if (!WEB) {
-      const from = last.current ?? at
-      line(
-        preview.current,
-        PREVIEW_W,
-        PREVIEW_H,
-        { x: from.x * PREVIEW_SCALE, y: from.y * PREVIEW_SCALE },
-        { x: at.x * PREVIEW_SCALE, y: at.y * PREVIEW_SCALE },
-        Math.max(radius * PREVIEW_SCALE, 1),
-        paintColor()
-      )
-      refreshPreview()
-    } else {
-      refreshFull()
-    }
+    const from = last.current ?? at
+    line(
+      preview.current,
+      PREVIEW_W,
+      PREVIEW_H,
+      { x: from.x * PREVIEW_SCALE, y: from.y * PREVIEW_SCALE },
+      { x: at.x * PREVIEW_SCALE, y: at.y * PREVIEW_SCALE },
+      Math.max(radius * PREVIEW_SCALE, 1),
+      paintColor()
+    )
+    maybePreview()
     last.current = at
   }
 
@@ -126,7 +122,7 @@ export function PaintPage() {
     if (!drawing.current) return
     drawing.current = false
     last.current = null
-    if (!WEB) refreshFull()
+    refreshFull()
     setStatus('Stroke saved')
   }
 

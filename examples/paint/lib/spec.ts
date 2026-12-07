@@ -21,7 +21,3 @@ export const COLORS = [
 ]
 
 export const SIZES = [2, 4, 8, 14, 22]
-
-export const PREVIEW_W = 190
-export const PREVIEW_H = 125
-export const PREVIEW_SCALE = PREVIEW_W / WIDTH
