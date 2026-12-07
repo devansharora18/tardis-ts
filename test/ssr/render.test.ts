@@ -36,6 +36,7 @@ describe('renderToString', () => {
     const html = renderDocument('<p>x</p>', { title: 'A & <B>' })
     expect(html).toContain('<title>A &amp; &lt;B&gt;</title>')
     expect(html).toContain(BASE_CSS)
+    expect(html).toContain('#app > [data-tardis-ts="0"]')
     expect(html).toContain('<div id="app"><p>x</p></div>')
   })
 })

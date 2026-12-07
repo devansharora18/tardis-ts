@@ -73,6 +73,10 @@ const TAILWIND_CSS = `@tailwind base;
 @tailwind utilities;
 
 html, body, #app { height: 100%; margin: 0; }
+#app > [data-tardis-ts="0"] {
+  align-items: center;
+  justify-content: center;
+}
 body {
   background: #0a0a0a;
   color: #ededed;

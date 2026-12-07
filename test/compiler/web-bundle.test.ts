@@ -29,6 +29,7 @@ describe('web bundle', () => {
 
     const html = fs.readFileSync(result.shell!, 'utf8')
     expect(html).toContain('id="app"')
+    expect(html).toContain('#app > [data-tardis-ts="0"]')
     expect(html).toContain('src="./app.js"')
     expect(html).toContain('<title>Tardis TS app</title>')
     expect(html).toContain('rel="icon"')
