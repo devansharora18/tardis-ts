@@ -179,6 +179,66 @@ describe('native end to end', () => {
     expect(texts).toContain('2 of 3 tasks')
   }, 300_000)
 
+  it('clicks the paint canvas and stamps a stroke', async () => {
+    const bundle = path.join(temp, 'paint.js')
+    await bundleApp({
+      entry: path.join(root, 'examples/paint/app.tsx'),
+      outfile: bundle,
+      minify: false,
+    })
+
+    const initialDump = path.join(temp, 'paint-initial.json')
+    const first = run([
+      '--headless',
+      '--bundle',
+      bundle,
+      '--width',
+      '800',
+      '--height',
+      '600',
+      '--out',
+      path.join(temp, 'paint-initial.png'),
+      '--dump',
+      initialDump,
+    ])
+    expect(first.status, first.stderr).toBe(0)
+    const dump = readDump(initialDump)
+    const canvas = dump.nodes.find((node) => node.kind === 'image')
+    expect(canvas).toBeDefined()
+    expect(canvas!.width).toBe(534)
+    expect(canvas!.height).toBe(351)
+    expect(canvas!.y).toBeGreaterThan(100)
+    const texts = dump.nodes
+      .map((node) => node.text)
+      .filter((text): text is string => Boolean(text))
+    expect(texts).toContain('Ready')
+    expect(texts).toContain('0 undo · 0 redo')
+
+    const clickedDump = path.join(temp, 'paint-clicked.json')
+    const second = run([
+      '--headless',
+      '--bundle',
+      bundle,
+      '--width',
+      '800',
+      '--height',
+      '600',
+      '--out',
+      path.join(temp, 'paint-clicked.png'),
+      '--dump',
+      clickedDump,
+      '--click',
+      `${canvas!.x + canvas!.width / 2},${canvas!.y + canvas!.height / 2}`,
+    ])
+    expect(second.status, second.stderr).toBe(0)
+    const after = readDump(clickedDump)
+    const afterTexts = after.nodes
+      .map((node) => node.text)
+      .filter((text): text is string => Boolean(text))
+    expect(afterTexts).toContain('Stroke saved')
+    expect(afterTexts).toContain('1 undo · 0 redo')
+  }, 300_000)
+
   it('mounts only a window of a 10k virtual list and scrolls', async () => {
     const bundle = path.join(temp, 'virtual.js')
     await bundleApp({

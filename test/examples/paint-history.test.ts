@@ -44,3 +44,52 @@ describe('paint app', () => {
     expect(app.textContent).toContain('Stroke saved')
   }, 120_000)
 })
+
+describe('paint controls', () => {
+  it('selects color and size, draws, undoes, redoes and clears', async () => {
+    const { dom, app } = await mount('examples/paint/app.tsx')
+    const canvas = app.querySelector<HTMLElement>('#paint-canvas')!
+    const history = () => app.querySelector('#history-text')!.textContent
+    const status = () => app.querySelector('#status-text')!.textContent
+    const click = (element: Element) => {
+      pointer(dom, element, 'pointerdown', 0, 0)
+      pointer(dom, element, 'pointerup', 0, 0)
+    }
+
+    expect(status()).toBe('Ready')
+    expect(history()).toBe('0 undo · 0 redo')
+    click(app.querySelector('#color-f85149')!)
+    click(app.querySelector('#size-14')!)
+    expect(app.querySelector('#color-f85149')!.getAttribute('aria-pressed')).toBe('true')
+    expect(app.querySelector('#size-14')!.getAttribute('aria-pressed')).toBe('true')
+    expect(app.querySelector('#tool-text')!.textContent).toBe('Round brush')
+
+    const before = canvas.getAttribute('src')
+    pointer(dom, canvas, 'pointerdown', 20, 20)
+    pointer(dom, canvas, 'pointermove', 40, 40)
+    pointer(dom, canvas, 'pointerup', 40, 40)
+    expect(history()).toBe('1 undo · 0 redo')
+    expect(status()).toBe('Stroke saved')
+    expect(canvas.getAttribute('src')).not.toBe(before)
+
+    click(app.querySelector('#undo')!)
+    expect(history()).toBe('0 undo · 1 redo')
+    expect(status()).toBe('Undone')
+    expect(canvas.getAttribute('src')).toBe(before)
+
+    click(app.querySelector('#redo')!)
+    expect(history()).toBe('1 undo · 0 redo')
+    expect(status()).toBe('Redone')
+
+    click(app.querySelector('#tool-eraser')!)
+    expect(app.querySelector('#tool-text')!.textContent).toBe('Eraser')
+    pointer(dom, canvas, 'pointerdown', 30, 30)
+    pointer(dom, canvas, 'pointerup', 30, 30)
+    expect(history()).toBe('2 undo · 0 redo')
+
+    click(app.querySelector('#clear')!)
+    expect(history()).toBe('3 undo · 0 redo')
+    expect(status()).toBe('Canvas cleared')
+    expect(canvas.getAttribute('src')).toBe(before)
+  }, 120_000)
+})

@@ -205,6 +205,8 @@ export function TermFrame(props: {
   id?: string
   title: string
   meta: string
+  toolbarId?: string
+  toolbar?: unknown[]
   children: unknown[]
   footer: unknown[]
 }) {
@@ -238,6 +240,24 @@ export function TermFrame(props: {
         <div style={{ flexGrow: 1 }} />
       </header>
       <TermRule />
+      {props.toolbar ? (
+        <div
+          id={props.toolbarId}
+          style={{
+            height: 34,
+            flexShrink: 0,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            paddingLeft: 10,
+            paddingRight: 10,
+            backgroundColor: term.paper2,
+          }}
+        >
+          {props.toolbar}
+        </div>
+      ) : null}
+      {props.toolbar ? <TermRule /> : null}
       <div
         style={{
           flexGrow: 1,

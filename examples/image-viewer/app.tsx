@@ -6,8 +6,8 @@ import {
   render,
   writeClipboard,
 } from '@devansharora18/tardis-ts/scene'
-import { createSurface, stamp } from '../paint/engine'
-import { encodePng } from '../paint/png'
+import { createSurface, stamp } from '../paint/lib/engine'
+import { encodePng } from '../paint/lib/png'
 import {
   accents,
   DesktopApp,

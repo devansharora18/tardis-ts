@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { unzlibSync } from 'fflate'
-import { createSurface, line, stamp } from '../../examples/paint/engine'
-import { base64, encodePng } from '../../examples/paint/png'
+import { createSurface, line, stamp } from '../../examples/paint/lib/engine'
+import { base64, encodePng } from '../../examples/paint/lib/png'
 
 function bytesFromDataUrl(url: string): Uint8Array {
   const raw = atob(url.split(',')[1]!)
