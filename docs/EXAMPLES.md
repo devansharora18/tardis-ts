@@ -1,13 +1,16 @@
 # Examples catalog
 
-Seventeen apps live in `examples/`. Sixteen run on native and web; the PDF
-editor is web-only because it depends on PDF.js canvas rendering and Blob
-downloads.
+Seventeen Tardis apps live in `examples/`. Sixteen run on native and web; the
+PDF editor is web-only because it depends on PDF.js canvas rendering and Blob
+downloads. A real React 18 reference for the todo lives in
+`examples/react-todo-reference`; it runs in the browser and is the oracle for
+the parity harness.
 
 | App | Path | Highlights |
 |---|---|---|
 | Tardis Counter | `examples/native-counter` | `useState`, terminal shell, starter |
 | Tardis Todo | `examples/react-todo` | `useState` array, `useMemo` filter, controlled field |
+| React Todo reference | `examples/react-todo-reference` | React 18 + ReactDOM oracle, same 800×600 layout |
 | Tardis Forms | `examples/forms` | createForm, validation, plans, async submit |
 | Tardis Directory | `examples/virtual-10k` | 10k-row virtual table, search, inspector |
 | Tardis Code | `examples/editor` | VS Code-like tabs, palette, minimap, syntax colors |
@@ -34,12 +37,22 @@ node dist/bin/tardis-ts.js screenshot examples/spreadsheet/app.tsx -o sheet.png
 
 Most office-style apps share `examples/shared/office.tsx`, an original
 Fluent-class shell with no vendor artwork. The counter and todo use
-`examples/shared/terminal.tsx` instead: a black-and-white material with mono
+`examples/shared/terminal.tsx` instead: a black-and-white material with small
 labels, rounded panels and one white accent. Screenshots:
 
 ![Tardis Todo](screenshots/react-todo.png)
 
 ![Tardis Counter](screenshots/native-counter.png)
+
+The todo is checked against the React reference on every change:
+
+```sh
+npm run parity:todo
+```
+
+It builds both apps, drives the same eight-step scenario in Chromium, compares
+geometry, state vectors and screenshots, then runs the native bundle through the
+same layout check. The report is [parity/todo.md](parity/todo.md).
  `test/examples/build.test.ts` builds
 every example for web; formula, paint PNG, calculator, weather, chat, markdown,
 and app-mount tests live in `test/examples/`. `test/web/dom.test.ts` guards the

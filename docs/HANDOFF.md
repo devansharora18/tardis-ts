@@ -2,12 +2,12 @@
 
 ## State
 
-- Active checkout: `~/Documents/GitHub/tardisjs-tsx`
-- Branch: `tsx-framework` (commit `fce6081`)
+- Active checkout: `~/Documents/GitHub/tardisjs`
+- Branch: `main`, fast-forwarded from `tsx-framework` at `0b29612`.
 - The retired desktop runtime is in `archive/desktop-runtime/` and tagged
-  `desktop-runtime-2026-12-06` in the main repository.
-- The main checkout at `~/Documents/GitHub/tardisjs` still has `main` checked
-  out and the user-owned `.agents`/`AGENTS.md` edits. Do not discard them.
+  `desktop-runtime-2026-12-06`.
+- `examples/react-todo-reference` is the React oracle; `examples/react-todo` is
+  the port. Run `npm run parity:todo` before changing either.
 
 ## What was restored
 
@@ -36,7 +36,7 @@ DISPLAY=:67 node dist/bin/tardis-ts.js screenshot examples/forms/app.tsx -o /tmp
 
 Results:
 
-- `npm test`: **47 files / 235 tests passed**
+- `npm test`: **48 files / 249 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to

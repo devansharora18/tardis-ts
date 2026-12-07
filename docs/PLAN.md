@@ -395,3 +395,32 @@ screenshot or memory.
 5. Fix every framework difference at its root; rerun the full suite after each.
 6. Record the final report in `docs/parity/todo.md`, update README/EXAMPLES, and
    keep the harness runnable with `npm run parity:todo`.
+
+### Stage 2 result
+
+The todo now passes the React reference:
+
+- Behaviour: all 8 scenario steps equal.
+- Web geometry: max Δxy **0.02px**, max Δwh **0.02px**, MAE **0.00px**.
+- Web screenshot mismatch: **0.06%** (limit 1%).
+- Native text: max delta **2.00px** (limit 2px).
+- Native screenshot mismatch: **1.94%** (limit 3%).
+
+The diff changed the framework, not just the app:
+
+1. Layout measurement now resolves inherited font styles; the caret no longer
+   drifts from the painted glyphs (`a3c0d19`).
+2. Text defaults follow the CSS normal line height (~1.14), so spans no longer
+   get a 22px box in a 10px label.
+3. Native borders consume layout space, matching `box-sizing: border-box`.
+4. `flexBasis` is supported and the queue panel uses `flex-basis: 0`; sidebars
+   keep 166/186 and the queue fills 408.
+5. Text stretch walks past dynamic fragments to the real flex parent, so footer
+   text no longer stretches to the footer height.
+6. `TextField` accepts an `id`; the todo uses deterministic ids (`4`, `5`, …)
+   instead of `Date.now()`.
+7. The percentage and Add button no longer shrink, which stopped `33%` wrapping
+   `%` onto a second line.
+
+The native window was also exercised with real XTEST clicks: filter, toggle,
+delete and Add all mutate the same state as React.

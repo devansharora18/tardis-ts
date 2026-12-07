@@ -55,6 +55,11 @@ mismatch = differing pixels / (800 × 600)
 Pass if `mismatch ≤ 0.01` (1%). Antialiasing is expected; a moved box or wrong
 glyph is not.
 
+Native text boxes use the same anchors but a **2.0 px** ceiling per edge because
+cosmic-text and Chromium round font metrics differently. Native screenshots use
+a **3.0%** mismatch ceiling: the two rasterizers antialias glyphs differently
+even when every box matches.
+
 ## 2026-12-07 — native verification
 
 Native checks use `tardis-ts-native --headless --dump` for rects/text and

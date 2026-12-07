@@ -133,7 +133,11 @@ keeps its own dark VS Code-like shell.
 - **Tardis Counter** (`examples/native-counter`) — React-shaped `useState` starter in
   a terminal shell, with the same both-host note.
 - **Tardis Todo** (`examples/react-todo`) — controlled `TextField`, `useState`
-  arrays, `useMemo` filtering and add/toggle/remove in the terminal shell.
+  arrays, `useMemo` filtering and add/toggle/remove in the terminal shell. The
+  real React 18 reference in `examples/react-todo-reference` is its oracle.
+- **`npm run parity:todo`** — build the React oracle and the Tardis port, run
+  the same eight-step browser scenario, and compare geometry, state, text and
+  screenshots. The report lands in `docs/parity/todo.md`.
 - **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
   tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with
   Zed in [docs/EDITORS.md](docs/EDITORS.md).
@@ -309,6 +313,7 @@ Change the design in `site/landing-next/app/page.tsx`, copy it into
 | `tardis-ts dev [entry]` | Native: restart on change. `--target web`: serve + reload |
 | `tardis-ts screenshot [entry]` | Native headless PNG; `--dump` writes scene JSON |
 | `tardis-ts preview` | Serve a built web app |
+| `npm run parity:todo` | React/Tardis todo parity: geometry, state, screenshots |
 
 Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
 `--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.
@@ -320,7 +325,9 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
 
 - Native props are reactive getters: use `props.title()`.
 - Styles are objects, not CSS. Web maps them to CSS; native maps them to taffy.
-- Web layout is DOM/CSS, native is taffy; font metrics and line breaks can differ.
+- Web layout is DOM/CSS, native is taffy. The todo parity check holds native
+  text within 2px and panels within 1px of the React reference; other examples
+  do not have a reference yet.
 - Dynamic arrays rebuild; keyed reuse is not implemented.
 - Text input has selection, multiline, and IME commit/preview; pointer caret
   placement is not implemented.

@@ -1,0 +1,35 @@
+# TODO
+
+## RUN ON HOST
+
+These need hardware or a desktop session this environment does not have.
+
+```sh
+# macOS / Windows native window
+npm ci
+npm run build
+cargo build --release --manifest-path native/Cargo.toml
+node dist/bin/tardis-ts.js run examples/react-todo/app.tsx
+# verify: window opens, typing/IME works, resize/scale relayouts
+
+# Real touchscreen
+node dist/bin/tardis-ts.js run examples/react-todo/app.tsx
+# verify: tap filter, checkbox, delete, field, Add
+
+# Safari / Firefox web host
+node dist/bin/tardis-ts.js build examples/react-todo/app.tsx --target web
+node dist/bin/tardis-ts.js preview
+# verify the same eight-step scenario as `npm run parity:todo`
+
+# Playwright parity in CI
+python3 -m pip install playwright
+python3 -m playwright install chromium
+npm run parity:todo
+```
+
+- Pixel parity is verified in Chromium only. The native screenshot differs by
+  ~1.9%, mostly glyph antialiasing.
+- The React reference is one app (todo). Other examples still need their own
+  oracle before claiming parity.
+- Physical touch events map to pointer events in the native window, but only a
+  real touchscreen pass can confirm gesture timing and scale handling.
