@@ -2,6 +2,7 @@ import { createRoot } from './signals'
 import { destroyNode, emitFocus, flushNow, getNode, rootNode } from './tree'
 import { mountAttached } from './mount'
 import type { EventHandler, SceneEvent, SceneNode } from './types'
+import { setViewport } from './viewport'
 
 let installed = false
 let pressed: number | null = null
@@ -125,6 +126,11 @@ export function focusNext(direction: 1 | -1): void {
 }
 
 export function dispatchEvent(event: SceneEvent): void {
+  if (event.type === 'viewport') {
+    setViewport(event.width ?? 0, event.height ?? 0)
+    flushNow()
+    return
+  }
   if (event.type === 'pointer') {
     const target = typeof event.node === 'number' ? event.node : null
     if (event.phase === 'down') {

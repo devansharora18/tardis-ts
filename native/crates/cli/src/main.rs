@@ -441,6 +441,14 @@ mod window {
                             if let Some(presenter) = presenter.as_mut() {
                                 presenter.resize(size.width.max(1), size.height.max(1));
                             }
+                            let viewport = format!(
+                                r#"{{"type":"viewport","width":{},"height":{}}}"#,
+                                logical.width.max(1.0),
+                                logical.height.max(1.0)
+                            );
+                            if let Err(err) = host.dispatch(&viewport) {
+                                eprintln!("tardis-ts: {err}");
+                            }
                             dirty = true;
                         }
                         WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
@@ -457,6 +465,14 @@ mod window {
                             if let Some(presenter) = presenter.as_mut() {
                                 let size = window.inner_size();
                                 presenter.resize(size.width.max(1), size.height.max(1));
+                            }
+                            let viewport = format!(
+                                r#"{{"type":"viewport","width":{},"height":{}}}"#,
+                                logical.width.max(1.0),
+                                logical.height.max(1.0)
+                            );
+                            if let Err(err) = host.dispatch(&viewport) {
+                                eprintln!("tardis-ts: {err}");
                             }
                             dirty = true;
                         }

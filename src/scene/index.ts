@@ -92,3 +92,5 @@ export type {
 export type { RenderHandle } from './render'
 
 export { setImagePixels } from './image'
+
+export { useViewport, setViewport } from './viewport'

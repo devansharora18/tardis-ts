@@ -198,6 +198,11 @@ impl JsHost {
             )
             .map_err(|err| format!("web api shim: {err}"))?;
 
+            ctx.eval::<(), _>(format!(
+                "globalThis.__tardis_ts_viewport = {{ width: {width}, height: {height} }};"
+            ))
+            .map_err(|err| format!("viewport shim: {err}"))?;
+
             ctx.eval::<(), _>(bundle)
                 .map_err(|err| format!("js eval: {err}"))?;
             while ctx.execute_pending_job() {}

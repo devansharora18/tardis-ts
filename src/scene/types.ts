@@ -22,6 +22,8 @@ export interface SceneEvent {
   defaultPrevented?: boolean
   dx?: number
   dy?: number
+  width?: number
+  height?: number
   repeat?: boolean
   mods?: { ctrl: boolean; shift: boolean; alt: boolean; meta: boolean }
   [key: string]: unknown

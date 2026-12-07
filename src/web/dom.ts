@@ -50,6 +50,10 @@ export class WebHost {
     }
     const doc = document
     ensureBaseStyles(doc)
+    ;(globalThis as unknown as Record<string, unknown>)['__tardis_ts_viewport'] = {
+      width: window.innerWidth || 800,
+      height: window.innerHeight || 600,
+    }
     this.container = options.container ?? doc.getElementById('app') ?? doc.body
     const existing = options.adopt
       ? (this.container.querySelector('[data-tardis-ts="0"]') as HTMLElement | null)
@@ -223,6 +227,18 @@ export class WebHost {
       window.addEventListener(type, key)
       this.listeners.push({ target: window, type, fn: key })
     }
+
+    const resize = (): void => {
+      const width = window.innerWidth || 800
+      const height = window.innerHeight || 600
+      ;(globalThis as unknown as Record<string, unknown>)['__tardis_ts_viewport'] = {
+        width,
+        height,
+      }
+      dispatchEvent({ type: 'viewport', width, height })
+    }
+    window.addEventListener('resize', resize)
+    this.listeners.push({ target: window, type: 'resize', fn: resize })
   }
 
   private imeActive(): boolean {
