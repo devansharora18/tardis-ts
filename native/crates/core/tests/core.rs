@@ -316,6 +316,47 @@ fn renders_png_images() {
 }
 
 #[test]
+fn renders_png_images_at_their_layout_rect() {
+    use tardis_ts_core::scene::{Node, NodeKind};
+
+    let dir = tempfile::tempdir().unwrap();
+    let image_path = dir.path().join("red.png");
+    let mut image = Pixmap::new(2, 2).unwrap();
+    {
+        let red = tiny_skia::PremultipliedColorU8::from_rgba(255, 0, 0, 255).unwrap();
+        for pixel in image.pixels_mut() {
+            *pixel = red;
+        }
+    }
+    image.save_png(&image_path).unwrap();
+
+    let mut engine = Engine::new(30.0, 30.0);
+    let mut frame = Node::new(1, NodeKind::View);
+    frame.parent = Some(0);
+    frame.style.padding.left = 7.0;
+    frame.style.padding.top = 9.0;
+    engine.scene.nodes.insert(1, frame);
+    engine.scene.nodes.get_mut(&0).unwrap().children.push(1);
+
+    let mut node = Node::new(2, NodeKind::Image);
+    node.parent = Some(1);
+    node.src = Some(image_path.to_string_lossy().to_string());
+    node.style.width = Some(10.0);
+    node.style.height = Some(10.0);
+    engine.scene.nodes.insert(2, node);
+    engine.scene.nodes.get_mut(&1).unwrap().children.push(2);
+    engine.relayout().unwrap();
+
+    let frame_path = dir.path().join("frame.png");
+    engine.render_png(frame_path.to_str().unwrap()).unwrap();
+    let frame = Pixmap::load_png(&frame_path).unwrap();
+    let pixel = frame.pixel(10, 12).unwrap();
+    assert!(pixel.red() > 200 && pixel.green() < 60);
+    let above = frame.pixel(10, 4).unwrap();
+    assert!(above.red() < 60, "image painted above its rect");
+}
+
+#[test]
 fn stores_accessibility_attributes() {
     let mut engine = Engine::new(200.0, 200.0);
     apply(

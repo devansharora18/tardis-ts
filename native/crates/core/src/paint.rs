@@ -265,12 +265,15 @@ fn draw_image(pixmap: &mut Pixmap, rect: Rect, src: Option<&str>, clip: Clip) {
         if let Some(Some(image)) = image {
             let sx = rect.width / image.width() as f32;
             let sy = rect.height / image.height() as f32;
+            // draw_pixmap translates the pattern but not the destination
+            // bounds, so the layout offset must live in the transform.
+            let transform = Transform::from_row(sx, 0.0, 0.0, sy, rect.x, rect.y);
             pixmap.draw_pixmap(
-                rect.x as i32,
-                rect.y as i32,
+                0,
+                0,
                 image.as_ref(),
                 &PixmapPaint::default(),
-                Transform::from_scale(sx, sy),
+                transform,
                 None,
             );
         } else {
