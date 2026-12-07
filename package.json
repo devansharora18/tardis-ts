@@ -83,6 +83,8 @@
   "devDependencies": {
     "@rollup/plugin-typescript": "^11.0.0",
     "@types/node": "^22.0.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "fflate": "^0.8.2",
     "jsdom": "^29.1.1",
     "pdfjs-dist": "^4.10.38",
