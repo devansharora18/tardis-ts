@@ -36,6 +36,8 @@ once.
 - `dynamic(factory)` — reactive region; return a node, array, string, or null
 - `jsx(type, props, ...children)` — compiler target; components are functions
 - `Fragment` — transparent grouping
+- `setImagePixels(node, width, height, rgba)` — native hosts draw raw RGBA
+  directly; returns `false` on web, where callers use a data URL
 
 Styles are objects. Web-only `className` maps to the `class` attribute; native
 ignores it. Events are `onClick`, `onPress`, `onPointerDown/Move/Up`,

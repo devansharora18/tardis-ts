@@ -111,15 +111,17 @@ equal. Screenshot thresholds stay at 1% web and 3% native. Native text position
 uses a 3 px ceiling; native text width is not compared because the native node
 exposes its stretched layout box, not glyph advance.
 
-## 2026-12-08 — native paint preview resolution
+## 2026-12-08 — native paint uses raw pixels
 
 QuickJS takes ~930 ms to encode the full 760×500 surface as a level-6 PNG, so
-encoding on every pointer move queues the drag and the brush appears dead. Both
-hosts now draw into a preview surface while dragging: 380×250 on web, throttled
-to 50 ms; 190×125 on native, throttled to 200 ms and upscaled bilinearly. On
-pointer-up the full surface is encoded once and replaces the preview.
+PNG updates cannot drive live painting. The native host now exposes
+`__tardis_ts_image(id, width, height, rgba)` and the scene API
+`setImagePixels(node, width, height, rgba)`. Paint pushes the full RGBA surface
+on every native move; the engine draws it directly. Web keeps the PNG path and
+throttles full encodes to 16 ms. No live preview is used, so strokes stay
+full-resolution on both hosts.
 
-The preview is deliberately coarser than the final image; parity compares states
-and screenshots after pointer-up, where both hosts use the full surface. A
-600-move drag is the stress case: it must finish with one undo entry and keep
-the window alive.
+A 600-move drag is the stress case: it must finish with one undo entry and keep
+the window alive. Native button/pointer events now always carry local
+coordinates; a click starts exactly under the cursor instead of offset by the
+window origin.

@@ -89,8 +89,10 @@ npm run parity:paint
 - Native `draw_pixmap` translates the pattern but not the destination bounds;
   image transforms must include the layout offset. Covered by
   `renders_png_images_at_their_layout_rect`.
-- QuickJS PNG encoding is ~930 ms for 760×500. Paint draws a throttled preview
-  during a drag (380×250 web, 190×125 native) and the full surface on release;
-  do not re-encode on every pointer move.
+- QuickJS PNG encoding is ~930 ms for 760×500. Native Paint pushes raw RGBA via
+  `setImagePixels`; do not drive live painting with PNG encodes. Web throttles
+  full PNG encodes to 16 ms.
+- Native `MouseInput`/`--click` must include `localX/localY` from `hit_point`;
+  without them paint starts at the window origin instead of under the cursor.
 - `node_modules` was reinstalled with `npm ci` after the fast-forward. The
   archived desktop `compiler/target` and `node/` directories are gone.
