@@ -408,6 +408,7 @@ mod window {
         let mut cursor = (0.0_f32, 0.0_f32);
         let mut mouse_down = false;
         let mut dirty = true;
+        let mut settle = 0;
         let mut modifiers = winit::keyboard::ModifiersState::empty();
         let mut scale = window.scale_factor();
         {
@@ -449,6 +450,10 @@ mod window {
                             if let Err(err) = host.dispatch(&viewport) {
                                 eprintln!("tardis-ts: {err}");
                             }
+                            if let Ok(mut engine) = host.engine().try_borrow_mut() {
+                                let _ = engine.relayout();
+                            }
+                            settle = 2;
                             dirty = true;
                         }
                         WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
@@ -624,6 +629,10 @@ mod window {
                         }
                         WindowEvent::RedrawRequested => {
                             dirty = false;
+                            if settle > 0 {
+                                settle -= 1;
+                                window.request_redraw();
+                            }
                             #[cfg(feature = "wgpu")]
                             if let Some(presenter) = presenter.as_mut() {
                                 let result = {
