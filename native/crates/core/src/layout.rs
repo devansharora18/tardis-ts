@@ -375,7 +375,17 @@ fn stretch_for(scene: &Scene, id: u32) -> bool {
 
 fn to_taffy(style: &Style, stretch: bool) -> TaffyStyle {
     TaffyStyle {
-        align_self: stretch.then_some(taffy::style::AlignSelf::Stretch),
+        align_self: if stretch {
+            Some(taffy::style::AlignSelf::Stretch)
+        } else {
+            style.align_self.map(|value| match value {
+                AlignItems::Stretch => TaffyAlign::Stretch,
+                AlignItems::Start => TaffyAlign::Start,
+                AlignItems::End => TaffyAlign::End,
+                AlignItems::Center => TaffyAlign::Center,
+                AlignItems::Baseline => TaffyAlign::Baseline,
+            })
+        },
         display: if style.display {
             Display::Flex
         } else {

@@ -185,6 +185,7 @@ pub struct Style {
     pub flex_direction: FlexDirection,
     pub justify_content: JustifyContent,
     pub align_items: AlignItems,
+    pub align_self: Option<AlignItems>,
     pub gap: f32,
     pub flex_grow: f32,
     pub flex_shrink: f32,
@@ -223,6 +224,7 @@ impl Default for Style {
             flex_direction: FlexDirection::Column,
             justify_content: JustifyContent::Start,
             align_items: AlignItems::Stretch,
+            align_self: None,
             gap: 0.0,
             flex_grow: 0.0,
             flex_shrink: 1.0,
@@ -325,6 +327,16 @@ impl Style {
                     Some("baseline") => AlignItems::Baseline,
                     Some(other) => return Err(format!("unknown alignItems: {other}")),
                 }
+            }
+            "alignSelf" => {
+                self.align_self = Some(match string() {
+                    Some("stretch") | None => AlignItems::Stretch,
+                    Some("flex-start") | Some("start") => AlignItems::Start,
+                    Some("flex-end") | Some("end") => AlignItems::End,
+                    Some("center") => AlignItems::Center,
+                    Some("baseline") => AlignItems::Baseline,
+                    Some(other) => return Err(format!("unknown alignSelf: {other}")),
+                })
             }
             "gap" => self.gap = number().unwrap_or(0.0).max(0.0),
             "flexGrow" => self.flex_grow = number().unwrap_or(0.0).max(0.0),

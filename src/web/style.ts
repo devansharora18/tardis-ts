@@ -23,6 +23,7 @@ export const CSS_PROPERTIES: Record<string, string> = {
   flexDirection: 'flex-direction',
   justifyContent: 'justify-content',
   alignItems: 'align-items',
+  alignSelf: 'align-self',
   gap: 'gap',
   flexGrow: 'flex-grow',
   flexShrink: 'flex-shrink',

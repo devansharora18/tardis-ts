@@ -128,6 +128,23 @@ fn text_in_a_row_fragment_does_not_stretch_vertically() {
 }
 
 #[test]
+fn align_self_stretch_overrides_parent_centering() {
+    let mut engine = Engine::new(300.0, 200.0);
+    apply(
+        &mut engine,
+        r##"[
+          {"op":"create","id":1,"kind":"view","parent":0,"index":0},
+          {"op":"style","id":1,"props":{"width":200,"alignItems":"center"}},
+          {"op":"create","id":2,"kind":"view","parent":1,"index":0},
+          {"op":"style","id":2,"props":{"height":20,"alignSelf":"stretch"}}
+        ]"##,
+    );
+    let dump = engine.dump().unwrap();
+    let child = dump.nodes.iter().find(|node| node.id == 2).unwrap();
+    assert_eq!(child.width, 200.0);
+}
+
+#[test]
 fn borders_consume_layout_space() {
     let mut engine = Engine::new(300.0, 200.0);
     apply(
