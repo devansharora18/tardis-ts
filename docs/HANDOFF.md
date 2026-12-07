@@ -12,7 +12,8 @@
 ## What was restored
 
 - `src/` — TSX compiler, scene runtime, web DOM host, SSR, devtools
-- `examples/` — 16 TSX apps (sheet, word, slides, editor, forms, …)
+- `examples/` — 17 TSX apps (sheet, word, slides, editor, forms, …) plus the
+  React todo reference
 - `bin/tardis-ts.ts` — CLI
 - `native/crates/{core,js,cli,bench}` — Rust scene core, QuickJS host, native
   binary, benchmarks
@@ -20,7 +21,7 @@
 
 ## Verification
 
-Run on 2026-12-06 in this checkout:
+Run on 2026-12-07 in this checkout:
 
 ```sh
 npm install
@@ -32,18 +33,21 @@ cd native && cargo check --workspace
 cd native && cargo test --workspace
 cd native && cargo build --release
 DISPLAY=:67 node dist/bin/tardis-ts.js screenshot examples/forms/app.tsx -o /tmp/forms.png
+npm run parity:todo
 ```
 
 Results:
 
-- `npm test`: **48 files / 249 tests passed**
+- `npm test`: **48 files / 250 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
   `tsconfig.apps.json` excludes
-- `cargo test --workspace`: **25 tests passed** (19 core + 3 js + 3 cli)
+- `cargo test --workspace`: **29 tests passed** (23 core + 3 js + 3 cli)
 - native release build: passed
-- screenshot smoke: wrote `/tmp/forms-tsx-home.png` (800×600 forms app)
+- screenshot smoke: wrote `/tmp/forms.png` (800×600 forms app)
+- `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
+  native text ≤ 2px, native pixels 1.94%)
 
 ## Local changes needed for a clean test run
 
@@ -57,10 +61,12 @@ Results:
 ## Next command
 
 ```sh
-cd ~/Documents/GitHub/tardisjs-tsx
-node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx
+cd ~/Documents/GitHub/tardisjs
+node dist/bin/tardis-ts.js dev examples/react-todo/app.tsx
 # web host:
-node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx --target web
+node dist/bin/tardis-ts.js dev examples/react-todo/app.tsx --target web
+# parity oracle:
+npm run parity:todo
 ```
 
 ## Traps
@@ -70,7 +76,7 @@ node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx --target web
 - `npm test` needs the docs content generated; use `npm test` (pretest) or run
   `npm run site:content` first.
 - Do not move `archive/desktop-runtime` back into the root; it is frozen.
-- The main worktree still has stale `node_modules`, `native/target` and
-  `compiler/target` for the desktop runtime. They are ignored, but if `main` is
-  switched to this branch, remove `compiler/target`, `node/` and reinstall
-  `node_modules` first.
+- `main` is the only active branch. `tsx-framework` is at the same commit and
+  is kept only as a worktree; do not add commits there.
+- `node_modules` was reinstalled with `npm ci` after the fast-forward. The
+  archived desktop `compiler/target` and `node/` directories are gone.
