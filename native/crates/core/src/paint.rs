@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use base64::Engine as _;
 use cosmic_text::{SwashContent, SwashImage};
 use tiny_skia::{
-    FillRule, FilterQuality, Paint, Path, PathBuilder, Pixmap, PixmapPaint,
-    PremultipliedColorU8, Rect as SkRect, Stroke, Transform,
+    FillRule, FilterQuality, Paint, Path, PathBuilder, Pixmap, PixmapPaint, PremultipliedColorU8,
+    Rect as SkRect, Stroke, Transform,
 };
 
 use crate::layout::{ComputedLayout, Rect};
