@@ -200,3 +200,20 @@ and native accesskit are explicitly out of this slice.
    through implementation details.
 4. Playwright is available locally (Python, Chromium); CI does not install it,
    so `parity:todo` is a local tool, not part of `npm test`.
+
+## Paint recon (2026-12-08)
+
+Paint was a 435-line office-shell app with the CPU engine and PNG encoder in
+two root files. The React oracle and Tardis port now share `lib/engine.ts` and
+`lib/png.ts`; the UI is split under `components/` and `pages/paint/main.tsx`.
+
+Risks found and handled:
+
+1. Native images painted above their layout rect. `draw_pixmap` translated the
+   pattern but not the destination bounds; fixed with a translated transform.
+2. Component scalar props inside dynamic maps arrive as getters. Added
+   `lib/read.ts` and unwrapped color/size/toolbar values.
+3. `key` on JSX components was rejected by the TypeScript surface. Added
+   `JSX.IntrinsicAttributes.key`.
+4. Native text nodes expose stretched layout width, not glyph advance. Paint
+   parity checks native x/y/height at 3px and leaves width to the web check.

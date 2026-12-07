@@ -11,13 +11,14 @@ the parity harness.
 | Tardis Counter | `examples/native-counter` | `useState`, terminal shell, starter |
 | Tardis Todo | `examples/react-todo` | `useState` array, `useMemo` filter, controlled field |
 | React Todo reference | `examples/react-todo-reference` | React 18 + ReactDOM oracle, same 800×600 layout |
+| React Paint reference | `examples/react-paint-reference` | React 18 + ReactDOM oracle, shared CPU paint engine |
 | Tardis Forms | `examples/forms` | createForm, validation, plans, async submit |
 | Tardis Directory | `examples/virtual-10k` | 10k-row virtual table, search, inspector |
 | Tardis Code | `examples/editor` | VS Code-like tabs, palette, minimap, syntax colors |
 | Tardis Sheet | `examples/spreadsheet` | ribbon, 100k × 10, formats, sort, sheets, CSV |
 | Tardis Word | `examples/word` | page canvas, ruler, tables, source pane, margins |
 | Tardis Slides | `examples/slides` | themes, thumbnails, speaker notes, presenter |
-| Tardis Paint | `examples/paint` | brush/eraser, undo/redo, PNG export |
+| Tardis Paint | `examples/paint` | 800×600 monochrome canvas, brush/eraser, undo/redo, PNG export |
 | Tardis PDF | `examples/pdf-editor` | page thumbnails, reorder, rotate, annotate, export |
 | Tardis Calendar | `examples/calendar` | month/agenda, filters, events, persistence |
 | Tardis Contacts | `examples/contacts` | People list, card, editor, CSV export |
@@ -26,6 +27,11 @@ the parity harness.
 | Tardis Calculator | `examples/calculator` | expression parser, memory, history, keyboard |
 | Tardis Weather | `examples/weather` | live Open-Meteo, 7-day forecast, saved places |
 | Tardis Photos | `examples/image-viewer` | filmstrip, zoom, fit/fill, metadata |
+
+Paint and its React reference use the same larger-app layout: `app.tsx` for
+`/`, `pages/paint/main.tsx` for the page, `components/` with one component per
+file, and `lib/` for pure engine/spec code. Apply that tree to the next large
+examples instead of growing a single `app.tsx`.
 
 Build any example:
 

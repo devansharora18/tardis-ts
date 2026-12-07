@@ -88,11 +88,16 @@ Paint is the active app. The user will name the remaining four examples later;
 this branch does not lock that list. Each chosen app gets a real React 18
 reference and a parity harness before it is called done.
 
-Paint is the second app after Todo. It is rebuilt at 800×600 in the monochrome shell so it
-fits the native default window, centers in the web shell, and shares the
-starter’s visual language. The React reference and the Tardis port both use
-`examples/paint/engine.ts` and `examples/paint/png.ts`, so a stroke produces the
-same RGBA surface and PNG bytes.
+Paint is the second app after Todo. It is rebuilt at 800×600 in the monochrome
+shell so it fits the native default window, centers in the web shell, and shares
+the starter’s visual language. The React reference and the Tardis port both use
+`examples/paint/lib/engine.ts` and `examples/paint/lib/png.ts`, so a stroke
+produces the same RGBA surface and PNG bytes.
+
+Both apps use the same tree: `app.tsx` is the `/` entry, `pages/paint/main.tsx`
+is the page, `components/` has one component per file, and `lib/` holds pure
+logic. The React reference mirrors it under
+`examples/react-paint-reference/`.
 
 Paint parity adds two checks to the todo formula:
 
@@ -101,5 +106,7 @@ state_k = [status, undo, redo, tool, size, color, history, imageHash]
 ```
 
 `imageHash` is FNV-1a over the base64 PNG data URL; it must match exactly after
-each stroke, undo, redo, erase and clear. Screenshot thresholds stay at 1% web
-and 3% native; native text stays at 2 px.
+each stroke, undo, redo, erase and clear. The downloaded PNG bytes must also be
+equal. Screenshot thresholds stay at 1% web and 3% native. Native text position
+uses a 3 px ceiling; native text width is not compared because the native node
+exposes its stretched layout box, not glyph advance.

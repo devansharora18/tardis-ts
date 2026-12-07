@@ -107,8 +107,11 @@ keeps its own dark VS Code-like shell.
   markdown source pane.
 - **Tardis Slides** (`examples/slides`) — PowerPoint-class thumbnails, four
   themes, title/content layouts, speaker notes, and presentation mode.
-- **Tardis Paint** (`examples/paint`) — paint toolbar, brush/eraser sizes,
-  undo/redo, and PNG export from a pure-TS encoder.
+- **Tardis Paint** (`examples/paint`) — 800×600 monochrome canvas, CPU
+  brush/eraser sizes, undo/redo, and PNG export. `app.tsx` is the `/` entry,
+  `pages/paint/main.tsx` the page, `components/` one file per component, and
+  `lib/` the shared engine/spec. The React reference and parity harness match
+  Todo.
 - **Tardis PDF** (`examples/pdf-editor`, web only) — page thumbnails, reorder,
   rotate, delete, zoom, annotation, and pdf-lib export.
 - **Tardis Calendar** (`examples/calendar`) — Outlook-style month/agenda views,
@@ -135,9 +138,10 @@ keeps its own dark VS Code-like shell.
 - **Tardis Todo** (`examples/react-todo`) — controlled `TextField`, `useState`
   arrays, `useMemo` filtering and add/toggle/remove in the terminal shell. The
   real React 18 reference in `examples/react-todo-reference` is its oracle.
-- **`npm run parity:todo`** — build the React oracle and the Tardis port, run
-  the same browser scenario, and compare geometry, state, text and
-  screenshots. The report lands in `docs/parity/todo.md`.
+- **`npm run parity:todo`** / **`npm run parity:paint`** — build the React
+  oracle and the Tardis port, run the same browser scenario, and compare
+  geometry, state, image bytes and screenshots. Reports land in
+  `docs/parity/todo.md` and `docs/parity/paint.md`.
 - **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
   tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with
   Zed in [docs/EDITORS.md](docs/EDITORS.md).
@@ -314,6 +318,7 @@ Change the design in `site/landing-next/app/page.tsx`, copy it into
 | `tardis-ts screenshot [entry]` | Native headless PNG; `--dump` writes scene JSON |
 | `tardis-ts preview` | Serve a built web app |
 | `npm run parity:todo` | React/Tardis todo parity: geometry, state, screenshots |
+| `npm run parity:paint` | React/Tardis paint parity: PNG bytes, strokes, screenshots |
 
 Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
 `--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.

@@ -435,10 +435,30 @@ Paint is the next app. The user will name the other four later.
 1. Build `examples/react-paint-reference` with React 18, the shared CPU paint
    engine, the same 800×600 monochrome shell, and the same anchors as the todo.
 2. Verify the oracle with Playwright: initial, stroke, undo, redo, erase, clear.
-3. Port `examples/paint` to the same markup and styles; keep `engine.ts` and
-   `png.ts` shared.
+3. Port `examples/paint` to the same markup and styles; keep
+   `lib/engine.ts` and `lib/png.ts` shared, and split components/pages/lib.
 4. Add `scripts/parity-paint.py`: state vectors, geometry, image hashes,
    screenshots, native initial layout, and a native dot click.
 5. Fix framework differences at the root, add regression tests, and update the
    screenshots and docs.
 6. Run the full suite, typecheck, build, clippy/fmt, and `npm run parity:paint`.
+
+### Stage 3 result
+
+Paint passes the React reference:
+
+- Behaviour: 9 states equal; downloaded PNG bytes equal.
+- Web geometry: **0.00 px** max; screenshots **0.01%** at initial, stroke, erase and final.
+- Native dot click: **1 undo**, status `Stroke saved`; native screenshot **1.17%**.
+- Native text position: max **3 px** (line-box rounding); 1440×900 centering passes.
+
+Framework fixes from Paint:
+
+1. Native PNG images now paint at their layout offset. `draw_pixmap` translated
+   the pattern but not the destination bounds, so images rendered above their
+   boxes.
+2. JSX components accept `key` in the TypeScript surface.
+3. Component scalar props inside dynamic maps are unwrapped with `read`; the
+   same rule now covers color/size values and toolbar state.
+4. TextField and shell toolbar support lets the fixed 800×600 paint frame share
+   the todo shell.
