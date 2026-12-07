@@ -42,12 +42,12 @@ npm run parity:paint
 
 Results:
 
-- `npm test`: **48 files / 254 tests passed**
+- `npm test`: **49 files / 256 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
   `tsconfig.apps.json` excludes
-- `cargo test --workspace`: **30 tests passed** (24 core + 3 js + 3 cli)
+- `cargo test --workspace`: **31 tests passed** (25 core + 3 js + 3 cli)
 - native release build: passed
 - screenshot smoke: wrote `/tmp/forms.png` (800×600 forms app)
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
@@ -73,7 +73,6 @@ node dist/bin/tardis-ts.js dev examples/paint/app.tsx
 node dist/bin/tardis-ts.js dev examples/paint/app.tsx --target web
 # parity oracles:
 npm run parity:todo
-npm run parity:paint
 npm run parity:paint
 ```
 
