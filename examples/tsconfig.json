@@ -9,6 +9,7 @@
     "../node_modules",
     "../dist",
     "../native",
-    "react-todo-reference"
+    "react-todo-reference",
+    "react-paint-reference"
   ]
 }
