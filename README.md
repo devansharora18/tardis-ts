@@ -136,7 +136,7 @@ keeps its own dark VS Code-like shell.
   arrays, `useMemo` filtering and add/toggle/remove in the terminal shell. The
   real React 18 reference in `examples/react-todo-reference` is its oracle.
 - **`npm run parity:todo`** — build the React oracle and the Tardis port, run
-  the same eight-step browser scenario, and compare geometry, state, text and
+  the same browser scenario, and compare geometry, state, text and
   screenshots. The report lands in `docs/parity/todo.md`.
 - **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
   tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with

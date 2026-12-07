@@ -84,8 +84,8 @@ STATE_JS = """
   if (field) {
     if (field.tagName === 'INPUT') draft = field.value;
     else {
-      const value = (field.innerText || '').trim();
-      draft = value === 'add a task, press Add' ? '' : value;
+      const value = field.innerText || '';
+      draft = value.trim() === 'add a task, press Add' ? '' : value;
     }
   }
   const selected = document.querySelector('[aria-selected="true"]');
@@ -208,6 +208,18 @@ def drive(page: Page, url: str, prefix: str) -> tuple[list[dict], dict, dict]:
     states.append({"step": "deleted", **state(page)})
     page.click("#views-open")
     states.append({"step": "open2", **state(page)})
+    page.click("#views-all")
+    for id in (3, 2, 1):
+        page.click(f"#task-delete-{id}")
+    states.append({"step": "deleted-all", **state(page)})
+    page.click("#task-field")
+    page.keyboard.type(
+        "a very long task text that should still fit inside the row and wrap only when it has to"
+    )
+    page.click("#add-button")
+    states.append({"step": "readded", **state(page)})
+    page.click("#task-check-5")
+    states.append({"step": "done100", **state(page)})
     return states, geometry, texts
 
 

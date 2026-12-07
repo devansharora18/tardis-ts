@@ -50,7 +50,7 @@ The todo is checked against the React reference on every change:
 npm run parity:todo
 ```
 
-It builds both apps, drives the same eight-step scenario in Chromium, compares
+It builds both apps, drives the same scenario in Chromium, compares
 geometry, state vectors and screenshots, then runs the native bundle through the
 same layout check. The report is [parity/todo.md](parity/todo.md).
  `test/examples/build.test.ts` builds

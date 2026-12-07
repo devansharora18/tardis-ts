@@ -400,7 +400,8 @@ screenshot or memory.
 
 The todo now passes the React reference:
 
-- Behaviour: all 8 scenario steps equal.
+- Behaviour: all 11 scenario steps equal, including delete-all, empty state,
+  re-add and 100% completion.
 - Web geometry: max Δxy **0.02px**, max Δwh **0.02px**, MAE **0.00px**.
 - Web screenshot mismatch: **0.06%** (limit 1%).
 - Native text: max delta **2.00px** (limit 2px).

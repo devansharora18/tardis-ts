@@ -19,7 +19,7 @@ node dist/bin/tardis-ts.js run examples/react-todo/app.tsx
 # Safari / Firefox web host
 node dist/bin/tardis-ts.js build examples/react-todo/app.tsx --target web
 node dist/bin/tardis-ts.js preview
-# verify the same eight-step scenario as `npm run parity:todo`
+# verify the same scenario as `npm run parity:todo`
 
 # Playwright parity in CI
 python3 -m pip install playwright
