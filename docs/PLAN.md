@@ -378,3 +378,20 @@ TODO.md.
 6. **Docs** — README quick start, TSX guide, API reference and ADR 0006. Done.
 7. **Remaining** — migrate the other raw `jsx()` examples incrementally; add
    `useReducer`/`useContext` only when an app needs them.
+
+## Stage 2 — React reference parity loop (2026-12-07)
+
+The Tardis todo is now checked against a real React 18 app, not against a
+screenshot or memory.
+
+1. Build `examples/react-todo-reference` with React + ReactDOM and the same
+   800×600 monochrome layout. Verify add, toggle, filter, delete, and typing.
+2. Port the exact markup, tokens, and dimensions to `examples/react-todo`.
+3. Add `scripts/build-react-todo.mjs` (esbuild) and `scripts/parity-todo.py`
+   (Playwright). The scenario is: initial, filter open, toggle first open row,
+   filter done, add `write the parity report`, delete it, filter all.
+4. Compare per-step state vectors, anchored geometry, normalized text, and
+   screenshots using the formulas in `DECISIONS.md`.
+5. Fix every framework difference at its root; rerun the full suite after each.
+6. Record the final report in `docs/parity/todo.md`, update README/EXAMPLES, and
+   keep the harness runnable with `npm run parity:todo`.

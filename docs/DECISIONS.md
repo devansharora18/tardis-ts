@@ -1,0 +1,70 @@
+# Decisions
+
+## 2026-12-07 — one working branch
+
+`main` is the only branch for active work. The restored TSX framework was
+fast-forwarded from `tsx-framework`; `archive/desktop-runtime` keeps the previous
+React/Electron runtime. No work continues on `tsx-framework`.
+
+## 2026-12-07 — React is the oracle, Tardis is the port
+
+The React app is built first and is the behavioral and visual reference. The
+Tardis app is changed to match it, not the other way around. Both use the same
+inline style values, the same 800×600 canvas, the same visible strings, and the
+same DOM anchors (`id` attributes).
+
+The comparison is React DOM in Chromium against Tardis web in the same Chromium.
+Tardis native is checked against the same reference with the headless dump and a
+screenshot; native is reported separately because it uses taffy/cosmic-text.
+
+## 2026-12-07 — parity formulas
+
+For each anchored box `i` with React rect `R_i` and Tardis rect `T_i`:
+
+```
+Δx_i = |R_i.x - T_i.x|      Δy_i = |R_i.y - T_i.y|
+Δw_i = |R_i.width - T_i.width|
+Δh_i = |R_i.height - T_i.height|
+MAE  = (Δx_i + Δy_i + Δw_i + Δh_i) / (4n) summed over all anchors
+```
+
+Pass conditions:
+
+- `max(Δx_i, Δy_i) ≤ 1.0 px`
+- `max(Δw_i, Δh_i) ≤ 1.0 px`
+- `MAE ≤ 0.5 px`
+
+Text is normalized with `\s+ → " "` and trimmed. Every task string and every
+summary string must be equal after normalization.
+
+Behaviour is a vector after each action:
+
+```
+S_k = [shown, done, open, total, percent, active_filter, draft_length]
+```
+
+Pass if `S_k(react) == S_k(tardis)` for every step `k`.
+
+Screenshot mismatch:
+
+```
+pixel differs when |Δr| + |Δg| + |Δb| > 24
+mismatch = differing pixels / (800 × 600)
+```
+
+Pass if `mismatch ≤ 0.01` (1%). Antialiasing is expected; a moved box or wrong
+glyph is not.
+
+## 2026-12-07 — native verification
+
+Native checks use `tardis-ts-native --headless --dump` for rects/text and
+`--click` for behaviour. A native screenshot is compared to the web screenshot
+with the same pixel formula, but reported as a separate line so a native-only
+layout defect is not hidden by a passing web comparison.
+
+## 2026-12-07 — dependencies
+
+The React reference needs `@types/react` and `@types/react-dom` as dev
+dependencies. It is bundled with the existing esbuild dependency; no Vite or
+second bundler is added. Playwright is already installed locally for the
+harness; it stays out of `npm test` so CI does not need browser downloads.

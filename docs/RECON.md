@@ -167,3 +167,36 @@ and native accesskit are explicitly out of this slice.
 - Vitest's temp-module harness resolves a separately compiled module; direct
   binding tests stay in `test/scene/runtime.test.ts`, while full JSX behavior is
   covered by the web bundle tests in `test/examples/apps-web.test.ts`.
+
+## React reference parity loop (2026-12-07)
+
+### Branch state
+
+- `main` was fast-forwarded from `tsx-framework` at `0b29612`; the restored TSX
+  framework and the archived desktop runtime now live on `main`.
+- Baseline on `main`: 248 Vitest tests, 21 Rust core tests, `typecheck`,
+  `typecheck:apps`, and `build` clean.
+
+### What the loop touches
+
+| Path | Role |
+|---|---|
+| `examples/react-todo-reference` | Real React 18 + ReactDOM oracle, same 800×600 monochrome todo |
+| `examples/react-todo` | Tardis port that must match the oracle |
+| `examples/shared/terminal.tsx` | Tardis shell tokens and controls |
+| `scripts/build-react-todo.mjs` | esbuild bundle for the oracle |
+| `scripts/parity-todo.py` | Playwright scenario, geometry/text/state/screenshot comparison |
+| `src/web`, `src/scene`, `native/crates/core` | Framework fixes found by the diff |
+
+### Risks
+
+1. Browser CSS flex and Tardis web CSS flex should agree; Tardis native taffy is
+   a second implementation. The harness compares React DOM against Tardis web
+   for exactness and reports native separately.
+2. Font metrics differ if the browser substitutes a family. Both sides request
+   Liberation Sans; Tardis bundles it for native.
+3. Text fields use a real `<input>` in React and a scene node + hidden IME
+   textarea in Tardis. The scenario types through the focused element, not
+   through implementation details.
+4. Playwright is available locally (Python, Chromium); CI does not install it,
+   so `parity:todo` is a local tool, not part of `npm test`.
