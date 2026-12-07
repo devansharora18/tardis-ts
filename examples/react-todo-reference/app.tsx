@@ -275,13 +275,17 @@ function App() {
                   color: term.accentInk,
                   fontSize: 11,
                   fontWeight: 600,
+                  flexShrink: 0,
                   cursor: 'pointer',
                 }}
               >
                 Add
               </button>
               <div style={{ flexGrow: 1 }} />
-              <span id="percent-value" style={{ fontSize: 10, color: term.dim }}>
+              <span
+                id="percent-value"
+                style={{ fontSize: 10, color: term.dim, flexShrink: 0, whiteSpace: 'nowrap' }}
+              >
                 {percent}%
               </span>
             </div>

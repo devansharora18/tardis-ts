@@ -144,9 +144,14 @@ function App() {
             caretColor={term.accent}
             selectionColor={term.paper3}
           />
-          <TermButton id="add-button" label="Add" onClick={add} primary width={70} height={32} />
+          <div style={{ flexShrink: 0 }}>
+            <TermButton id="add-button" label="Add" onClick={add} primary width={70} height={32} />
+          </div>
           <div style={{ flexGrow: 1 }} />
-          <span id="percent-value" style={{ fontSize: 10, color: term.dim }}>
+          <span
+            id="percent-value"
+            style={{ fontSize: 10, color: term.dim, flexShrink: 0, whiteSpace: 'nowrap' }}
+          >
             {percent}%
           </span>
         </div>
