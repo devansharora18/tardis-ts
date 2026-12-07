@@ -6,7 +6,15 @@ import {
 } from '@devansharora18/tardis-ts/scene'
 import { createSurface, line, stamp, type Point } from '../../lib/engine'
 import { encodePng } from '../../lib/png'
-import { HEIGHT, SCALE, WIDTH, type Tool } from '../../lib/spec'
+import {
+  HEIGHT,
+  PREVIEW_H,
+  PREVIEW_SCALE,
+  PREVIEW_W,
+  SCALE,
+  WIDTH,
+  type Tool,
+} from '../../lib/spec'
 import { term } from '../../lib/theme'
 import { TermFrame } from '../../../shared/terminal'
 import { BrushPanel } from '../../components/BrushPanel'
@@ -14,9 +22,11 @@ import { PaintCanvas } from '../../components/PaintCanvas'
 import { PaintToolbar } from '../../components/PaintToolbar'
 
 const initialSurface = createSurface(WIDTH, HEIGHT)
+const WEB = typeof document !== 'undefined'
 
 export function PaintPage() {
   const surface = useRef(initialSurface)
+  const preview = useRef(createSurface(PREVIEW_W, PREVIEW_H))
   const undoStack = useRef<Uint8Array[]>([])
   const redoStack = useRef<Uint8Array[]>([])
   const last = useRef<Point | null>(null)
@@ -28,7 +38,24 @@ export function PaintPage() {
   const [status, setStatus] = useState('Ready')
   const [historyVersion, setHistoryVersion] = useState(0)
 
-  const refresh = () => setImage(encodePng(WIDTH, HEIGHT, surface.current))
+  const refreshFull = () => setImage(encodePng(WIDTH, HEIGHT, surface.current))
+  const refreshPreview = () =>
+    setImage(encodePng(PREVIEW_W, PREVIEW_H, preview.current))
+
+  const syncPreview = () => {
+    const src = surface.current
+    const dst = preview.current
+    for (let y = 0; y < PREVIEW_H; y += 1) {
+      for (let x = 0; x < PREVIEW_W; x += 1) {
+        const from = ((y * 4) * WIDTH + x * 4) * 4
+        const to = (y * PREVIEW_W + x) * 4
+        dst[to] = src[from]!
+        dst[to + 1] = src[from + 1]!
+        dst[to + 2] = src[from + 2]!
+        dst[to + 3] = src[from + 3]!
+      }
+    }
+  }
 
   const snapshot = () => {
     undoStack.current.push(surface.current.slice())
@@ -47,29 +74,59 @@ export function PaintPage() {
   const onDown = (event: SceneEvent) => {
     snapshot()
     const at = point(event)
+    const radius = size() / 2
     last.current = at
     drawing.current = true
-    stamp(surface.current, WIDTH, HEIGHT, at, size() / 2, paintColor())
-    refresh()
+    stamp(surface.current, WIDTH, HEIGHT, at, radius, paintColor())
+    if (WEB) {
+      refreshFull()
+    } else {
+      syncPreview()
+      stamp(
+        preview.current,
+        PREVIEW_W,
+        PREVIEW_H,
+        { x: at.x * PREVIEW_SCALE, y: at.y * PREVIEW_SCALE },
+        Math.max(radius * PREVIEW_SCALE, 1),
+        paintColor()
+      )
+      refreshPreview()
+    }
     setStatus(tool() === 'eraser' ? 'Erasing' : 'Drawing')
   }
 
   const onMove = (event: SceneEvent) => {
     if (!drawing.current) return
     const at = point(event)
+    const radius = size() / 2
     if (last.current) {
-      line(surface.current, WIDTH, HEIGHT, last.current, at, size() / 2, paintColor())
+      line(surface.current, WIDTH, HEIGHT, last.current, at, radius, paintColor())
     } else {
-      stamp(surface.current, WIDTH, HEIGHT, at, size() / 2, paintColor())
+      stamp(surface.current, WIDTH, HEIGHT, at, radius, paintColor())
+    }
+    if (!WEB) {
+      const from = last.current ?? at
+      line(
+        preview.current,
+        PREVIEW_W,
+        PREVIEW_H,
+        { x: from.x * PREVIEW_SCALE, y: from.y * PREVIEW_SCALE },
+        { x: at.x * PREVIEW_SCALE, y: at.y * PREVIEW_SCALE },
+        Math.max(radius * PREVIEW_SCALE, 1),
+        paintColor()
+      )
+      refreshPreview()
+    } else {
+      refreshFull()
     }
     last.current = at
-    refresh()
   }
 
   const onUp = () => {
     if (!drawing.current) return
     drawing.current = false
     last.current = null
+    if (!WEB) refreshFull()
     setStatus('Stroke saved')
   }
 
@@ -82,7 +139,7 @@ export function PaintPage() {
     redoStack.current.push(surface.current.slice())
     surface.current = previous
     setHistoryVersion((value) => value + 1)
-    refresh()
+    refreshFull()
     setStatus('Undone')
   }
 
@@ -95,14 +152,14 @@ export function PaintPage() {
     undoStack.current.push(surface.current.slice())
     surface.current = next
     setHistoryVersion((value) => value + 1)
-    refresh()
+    refreshFull()
     setStatus('Redone')
   }
 
   const clear = () => {
     snapshot()
     surface.current = createSurface(WIDTH, HEIGHT)
-    refresh()
+    refreshFull()
     setStatus('Canvas cleared')
   }
 
