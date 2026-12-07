@@ -43,15 +43,13 @@ fn run() -> Result<(), String> {
 
     if args.headless {
         if let Some((x, y)) = args.click {
-            let node = host
-                .engine()
-                .borrow()
-                .hit_test(x, y)
-                .map(|id| id.to_string())
-                .unwrap_or_else(|| "null".to_string());
-            let down =
-                format!(r#"{{"type":"pointer","phase":"down","x":{x},"y":{y},"node":{node}}}"#);
-            let up = format!(r#"{{"type":"pointer","phase":"up","x":{x},"y":{y},"node":{node}}}"#);
+            let (node, local_x, local_y) = hit_point(&host, x, y);
+            let down = format!(
+                r#"{{"type":"pointer","phase":"down","x":{x},"y":{y},"localX":{local_x},"localY":{local_y},"node":{node}}}"#
+            );
+            let up = format!(
+                r#"{{"type":"pointer","phase":"up","x":{x},"y":{y},"localX":{local_x},"localY":{local_y},"node":{node}}}"#
+            );
             host.dispatch(&down)?;
             host.dispatch(&up)?;
         }
@@ -235,6 +233,27 @@ fn print_help() {
     );
 }
 
+fn hit_point(host: &JsHost, x: f32, y: f32) -> (String, f32, f32) {
+    let engine = host.engine();
+    let engine = engine.borrow();
+    let hit = engine.hit_test(x, y);
+    let local = hit
+        .and_then(|id| {
+            engine
+                .layout
+                .as_ref()
+                .and_then(|layout| layout.rects.get(&id))
+                .map(|rect| (x - rect.x, y - rect.y))
+        })
+        .unwrap_or((x, y));
+    (
+        hit.map(|id| id.to_string())
+            .unwrap_or_else(|| "null".to_string()),
+        local.0,
+        local.1,
+    )
+}
+
 #[cfg(feature = "window")]
 mod window {
     use std::num::NonZeroU32;
@@ -251,6 +270,8 @@ mod window {
     use winit::keyboard::{Key, NamedKey};
     use winit::window::WindowBuilder;
 
+    use super::hit_point;
+
     #[derive(Debug)]
     enum UserEvent {
         AccessKit(accesskit_winit::Event),
@@ -260,27 +281,6 @@ mod window {
         fn from(event: accesskit_winit::Event) -> Self {
             Self::AccessKit(event)
         }
-    }
-
-    fn hit_point(host: &JsHost, x: f32, y: f32) -> (String, f32, f32) {
-        let engine = host.engine();
-        let engine = engine.borrow();
-        let hit = engine.hit_test(x, y);
-        let local = hit
-            .and_then(|id| {
-                engine
-                    .layout
-                    .as_ref()
-                    .and_then(|layout| layout.rects.get(&id))
-                    .map(|rect| (x - rect.x, y - rect.y))
-            })
-            .unwrap_or((x, y));
-        (
-            hit.map(|id| id.to_string())
-                .unwrap_or_else(|| "null".to_string()),
-            local.0,
-            local.1,
-        )
     }
 
     fn update_accessibility(
@@ -594,13 +594,10 @@ mod window {
                             } else {
                                 "up"
                             };
-                            let node = {
-                                let engine = host.engine();
-                                let hit = engine.borrow().hit_test(cursor.0, cursor.1);
-                                hit.map(|id| id.to_string()).unwrap_or_else(|| "null".to_string())
-                            };
+                            let (node, local_x, local_y) =
+                                hit_point(&host, cursor.0, cursor.1);
                             let event_json = format!(
-                                r#"{{"type":"pointer","phase":"{phase}","x":{},"y":{},"node":{node}}}"#,
+                                r#"{{"type":"pointer","phase":"{phase}","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node}}}"#,
                                 cursor.0, cursor.1
                             );
                             if let Err(err) = host.dispatch(&event_json) {
