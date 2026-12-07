@@ -51,6 +51,8 @@ export const CSS_PROPERTIES: Record<string, string> = {
   lineHeight: 'line-height',
   textAlign: 'text-align',
   textOverflow: 'text-overflow',
+  touchAction: 'touch-action',
+  userSelect: 'user-select',
 }
 
 export const PIXEL_PROPERTIES = new Set([

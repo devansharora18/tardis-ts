@@ -39,7 +39,7 @@ export function PaintCanvas(props: {
           onPointerDown={(event: SceneEvent) => props.onDown(event)}
           onPointerMove={(event: SceneEvent) => props.onMove(event)}
           onPointerUp={() => props.onUp()}
-          style={{ width: VIEW_W, height: VIEW_H }}
+          style={{ width: VIEW_W, height: VIEW_H, touchAction: 'none', userSelect: 'none' }}
         />
       </div>
     </section>
