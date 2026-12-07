@@ -1,4 +1,4 @@
-import { jsx } from '@devansharora18/tardis-ts/scene'
+import { jsx, useViewport } from '@devansharora18/tardis-ts/scene'
 
 export const term = {
   paper: '#000000',
@@ -205,24 +205,28 @@ export function TermFrame(props: {
   id?: string
   title: string
   meta: string
+  fill?: boolean
   toolbarId?: string
   toolbar?: unknown[]
   children: unknown[]
   footer: unknown[]
 }) {
+  const viewport = useViewport()
   return (
     <main
       id={props.id}
-      style={{
-        width: 800,
-        height: 600,
+      style={() => ({
+        width: props.fill ? viewport.width() : 800,
+        height: props.fill ? viewport.height() : 600,
+        minWidth: 0,
+        minHeight: 0,
         backgroundColor: term.paper,
         color: term.ink,
         fontFamily: 'Liberation Sans, sans-serif',
         fontSize: 13,
         flexDirection: 'column',
         overflow: 'hidden',
-      }}
+      })}
     >
       <header
         style={{

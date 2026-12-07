@@ -311,7 +311,7 @@ def native_text_boxes(dump: dict) -> dict:
     return {key: value for key, value in out.items() if counts[key] == 1}
 
 
-def centered(page: Page, url: str) -> bool:
+def filled(page: Page, url: str) -> bool:
     page.set_viewport_size({"width": 1440, "height": 900})
     page.goto(url, wait_until="networkidle")
     page.wait_for_selector("#app-root")
@@ -322,12 +322,7 @@ def centered(page: Page, url: str) -> bool:
         }"""
     )
     page.set_viewport_size({"width": 800, "height": 600})
-    return (
-        rect["w"] == 800
-        and rect["h"] == 600
-        and abs(rect["x"] + rect["w"] / 2 - 720) <= 1
-        and abs(rect["y"] + rect["h"] / 2 - 450) <= 1
-    )
+    return rect["x"] == 0 and rect["y"] == 0 and rect["w"] == 1440 and rect["h"] == 900
 
 
 def fmt(value: float) -> str:
@@ -365,8 +360,8 @@ def main() -> int:
             tardis_states, tardis_boxes, _, tardis_download = drive(
                 tardis_page, f"http://127.0.0.1:{tardis_port}/", "tardis"
             )
-            react_centered = centered(react_page, f"http://127.0.0.1:{react_port}/")
-            tardis_centered = centered(tardis_page, f"http://127.0.0.1:{tardis_port}/")
+            react_filled = filled(react_page, f"http://127.0.0.1:{react_port}/")
+            tardis_filled = filled(tardis_page, f"http://127.0.0.1:{tardis_port}/")
             browser.close()
     finally:
         react_server.shutdown()
@@ -450,7 +445,7 @@ def main() -> int:
         OUT / "paint-react-initial.png", OUT / "paint-native.png", OUT / "paint-diff-native.png"
     )
     native_pixels_ok = native_mismatch <= 0.03
-    centering_ok = react_centered and tardis_centered
+    fill_ok = react_filled and tardis_filled
 
     all_ok = (
         behavior_ok
@@ -460,7 +455,7 @@ def main() -> int:
         and native_text_ok
         and native_dot_ok
         and native_pixels_ok
-        and centering_ok
+        and fill_ok
     )
 
     report = [
@@ -484,7 +479,7 @@ def main() -> int:
         f"| Native text position max delta | {fmt(native_max)} px | 3.00 px | {'pass' if native_text_ok else 'fail'} |",
         f"| Native dot click | {'ok' if native_dot_ok else 'missing'} | 1 undo | {'pass' if native_dot_ok else 'fail'} |",
         f"| Native screenshot mismatch | {native_mismatch * 100:.2f}% | 3.00% | {'pass' if native_pixels_ok else 'fail'} |",
-        f"| 1440×900 centering | React {react_centered}, Tardis {tardis_centered} | both | {'pass' if centering_ok else 'fail'} |",
+        f"| 1440×900 fill | React {react_filled}, Tardis {tardis_filled} | both | {'pass' if fill_ok else 'fail'} |",
         "",
         "## Behaviour",
         "",
@@ -518,7 +513,7 @@ def main() -> int:
     print("screenshots", {key: f"{value * 100:.2f}%" for key, value in screenshots.items()})
     print(f"native text maxΔ={fmt(native_max)} dot={'PASS' if native_dot_ok else 'FAIL'}")
     print(f"native screenshot {native_mismatch * 100:.2f}%")
-    print(f"centering {'PASS' if centering_ok else 'FAIL'}")
+    print(f"fill {'PASS' if fill_ok else 'FAIL'}")
     if errors:
         print("console errors:", errors[:5])
     print(f"report: {OUT / 'paint.md'}")

@@ -2,13 +2,14 @@ import {
   setImagePixels,
   useRef,
   useState,
+  useViewport,
   writeClipboard,
   type SceneEvent,
   type SceneNode,
 } from '@devansharora18/tardis-ts/scene'
 import { createSurface, line, stamp, type Point } from '../../lib/engine'
 import { encodePng } from '../../lib/png'
-import { HEIGHT, SCALE, WIDTH, type Tool } from '../../lib/spec'
+import { HEIGHT, WIDTH, type Tool } from '../../lib/spec'
 import { term } from '../../lib/theme'
 import { TermFrame } from '../../../shared/terminal'
 import { BrushPanel } from '../../components/BrushPanel'
@@ -23,6 +24,15 @@ export function PaintPage() {
   const surface = useRef(initialSurface)
   const canvasNode = useRef<SceneNode | null>(null)
   const lastPaint = useRef(0)
+  const viewport = useViewport()
+  const scale = () =>
+    Math.max(
+      0.1,
+      Math.min(
+        (viewport.width() - 266) / WIDTH,
+        (viewport.height() - 155) / HEIGHT
+      )
+    )
   const undoStack = useRef<Uint8Array[]>([])
   const redoStack = useRef<Uint8Array[]>([])
   const last = useRef<Point | null>(null)
@@ -61,8 +71,8 @@ export function PaintPage() {
   const paintColor = () => (tool() === 'eraser' ? '#ffffff' : color())
 
   const point = (event: SceneEvent): Point => ({
-    x: Math.min(WIDTH, Math.max(0, (event.localX ?? event.x ?? 0) / SCALE)),
-    y: Math.min(HEIGHT, Math.max(0, (event.localY ?? event.y ?? 0) / SCALE)),
+    x: Math.min(WIDTH, Math.max(0, (event.localX ?? event.x ?? 0) / scale())),
+    y: Math.min(HEIGHT, Math.max(0, (event.localY ?? event.y ?? 0) / scale())),
   })
 
   const onDown = (event: SceneEvent) => {
@@ -154,6 +164,7 @@ export function PaintPage() {
       id="app-root"
       title="tardis://paint"
       meta="examples/paint"
+      fill
       toolbarId="paint-toolbar"
       toolbar={[
         <PaintToolbar
@@ -182,6 +193,7 @@ export function PaintPage() {
       <PaintCanvas
         image={image}
         canvasRef={canvasNode}
+        scale={scale}
         onDown={onDown}
         onMove={onMove}
         onUp={onUp}

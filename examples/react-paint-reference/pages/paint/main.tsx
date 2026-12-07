@@ -1,7 +1,7 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createSurface, line, stamp, type Point } from '../../../paint/lib/engine'
 import { encodePng } from '../../../paint/lib/png'
-import { HEIGHT, SCALE, WIDTH, type Tool } from '../../../paint/lib/spec'
+import { HEIGHT, WIDTH, type Tool } from '../../../paint/lib/spec'
 import { BrushPanel } from '../../components/BrushPanel'
 import { PaintCanvas } from '../../components/PaintCanvas'
 import { PaintFrame } from '../../components/PaintFrame'
@@ -9,7 +9,26 @@ import { PaintToolbar } from '../../components/PaintToolbar'
 
 const initialSurface = createSurface(WIDTH, HEIGHT)
 
+function useWindowViewport() {
+  const [size, setSize] = useState(() => ({
+    width: window.innerWidth || 800,
+    height: window.innerHeight || 600,
+  }))
+  useEffect(() => {
+    const resize = () =>
+      setSize({ width: window.innerWidth, height: window.innerHeight })
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
+  return size
+}
+
 export function PaintPage() {
+  const viewport = useWindowViewport()
+  const scale = Math.max(
+    0.1,
+    Math.min((viewport.width - 266) / WIDTH, (viewport.height - 155) / HEIGHT)
+  )
   const surface = useRef(initialSurface)
   const undo = useRef<Uint8Array[]>([])
   const redo = useRef<Uint8Array[]>([])
@@ -36,8 +55,8 @@ export function PaintPage() {
   const point = (event: ReactPointerEvent<HTMLImageElement>): Point => {
     const rect = event.currentTarget.getBoundingClientRect()
     return {
-      x: Math.min(WIDTH, Math.max(0, (event.clientX - rect.left) / SCALE)),
-      y: Math.min(HEIGHT, Math.max(0, (event.clientY - rect.top) / SCALE)),
+      x: Math.min(WIDTH, Math.max(0, (event.clientX - rect.left) / scale)),
+      y: Math.min(HEIGHT, Math.max(0, (event.clientY - rect.top) / scale)),
     }
   }
 
@@ -120,6 +139,8 @@ export function PaintPage() {
 
   return (
     <PaintFrame
+      width={viewport.width}
+      height={viewport.height}
       status={status}
       canvasSize={`${WIDTH} × ${HEIGHT}`}
       toolInfo={`${tool === 'eraser' ? 'Eraser' : 'Brush'} · ${size} px`}
@@ -134,7 +155,7 @@ export function PaintPage() {
         />
       }
     >
-      <PaintCanvas image={image} onDown={onDown} onMove={onMove} onUp={onUp} />
+      <PaintCanvas image={image} scale={scale} onDown={onDown} onMove={onMove} onUp={onUp} />
       <BrushPanel
         color={color}
         size={size}

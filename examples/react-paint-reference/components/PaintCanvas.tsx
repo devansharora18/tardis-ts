@@ -1,9 +1,10 @@
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import { VIEW_H, VIEW_W } from '../../paint/lib/spec'
+import { HEIGHT, WIDTH } from '../../paint/lib/spec'
 import { term } from '../../paint/lib/theme'
 
 export function PaintCanvas(props: {
   image: string
+  scale: number
   onDown: (event: ReactPointerEvent<HTMLImageElement>) => void
   onMove: (event: ReactPointerEvent<HTMLImageElement>) => void
   onUp: () => void
@@ -43,7 +44,7 @@ export function PaintCanvas(props: {
           onPointerDown={props.onDown}
           onPointerMove={props.onMove}
           onPointerUp={props.onUp}
-          style={{ width: VIEW_W, height: VIEW_H, display: 'block', touchAction: 'none', userSelect: 'none' }}
+          style={{ width: Math.round(WIDTH * props.scale), height: Math.round(HEIGHT * props.scale), display: 'block', touchAction: 'none', userSelect: 'none' }}
         />
       </div>
     </section>

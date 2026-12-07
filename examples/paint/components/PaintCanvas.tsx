@@ -1,11 +1,12 @@
 import { jsx, type SceneEvent, type SceneNode } from '@devansharora18/tardis-ts/scene'
 import { read } from '../lib/read'
 import { term } from '../lib/theme'
-import { VIEW_H, VIEW_W } from '../lib/spec'
+import { HEIGHT, WIDTH } from '../lib/spec'
 
 export function PaintCanvas(props: {
   image: () => string
   canvasRef: { current: SceneNode | null }
+  scale: () => number
   onDown: (event: SceneEvent) => void
   onMove: (event: SceneEvent) => void
   onUp: () => void
@@ -19,12 +20,12 @@ export function PaintCanvas(props: {
     onPointerDown: (event: SceneEvent) => props.onDown(event),
     onPointerMove: (event: SceneEvent) => props.onMove(event),
     onPointerUp: () => props.onUp(),
-    style: {
-      width: VIEW_W,
-      height: VIEW_H,
+    style: () => ({
+      width: Math.round(WIDTH * read(props.scale)),
+      height: Math.round(HEIGHT * read(props.scale)),
       touchAction: 'none',
       userSelect: 'none',
-    },
+    }),
   })
   read(props.canvasRef).current = image
   return jsx(

@@ -6,6 +6,8 @@ function Rule() {
 }
 
 export function PaintFrame(props: {
+  width: number
+  height: number
   toolbar: ReactNode
   status: string
   canvasSize: string
@@ -16,8 +18,10 @@ export function PaintFrame(props: {
     <main
       id="app-root"
       style={{
-        width: 800,
-        height: 600,
+        width: props.width,
+        height: props.height,
+        minWidth: 0,
+        minHeight: 0,
         backgroundColor: term.paper,
         color: term.ink,
         fontFamily: 'Liberation Sans, sans-serif',
