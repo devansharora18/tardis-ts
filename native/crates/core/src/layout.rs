@@ -356,13 +356,21 @@ fn stretch_for(scene: &Scene, id: u32) -> bool {
     if !matches!(node.kind, NodeKind::Text | NodeKind::Image) || node.style.width.is_some() {
         return false;
     }
-    let Some(parent) = node.parent.and_then(|parent| scene.nodes.get(&parent)) else {
-        return false;
-    };
-    matches!(
-        parent.style.flex_direction,
-        FlexDirection::Column | FlexDirection::ColumnReverse
-    )
+    let mut parent_id = node.parent;
+    while let Some(id) = parent_id {
+        let Some(parent) = scene.nodes.get(&id) else {
+            return false;
+        };
+        if parent.kind != NodeKind::Fragment {
+            return parent.style.align_items == AlignItems::Stretch
+                && matches!(
+                    parent.style.flex_direction,
+                    FlexDirection::Column | FlexDirection::ColumnReverse
+                );
+        }
+        parent_id = parent.parent;
+    }
+    false
 }
 
 fn to_taffy(style: &Style, stretch: bool) -> TaffyStyle {
@@ -403,6 +411,12 @@ fn to_taffy(style: &Style, stretch: bool) -> TaffyStyle {
             top: LengthPercentageAuto::Length(style.inset.top),
             bottom: LengthPercentageAuto::Length(style.inset.bottom),
         },
+        border: TaffyRect {
+            left: LengthPercentage::Length(style.border_width),
+            right: LengthPercentage::Length(style.border_width),
+            top: LengthPercentage::Length(style.border_width),
+            bottom: LengthPercentage::Length(style.border_width),
+        },
         gap: Size {
             width: LengthPercentage::Length(style.gap),
             height: LengthPercentage::Length(style.gap),
@@ -435,6 +449,7 @@ fn to_taffy(style: &Style, stretch: bool) -> TaffyStyle {
         },
         flex_grow: style.flex_grow,
         flex_shrink: style.flex_shrink,
+        flex_basis: dimension(style.flex_basis),
         position: match style.position {
             Position::Relative => TaffyPosition::Relative,
             Position::Absolute => TaffyPosition::Absolute,

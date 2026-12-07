@@ -109,6 +109,43 @@ fn text_measure_inherits_font_size_from_its_parent() {
 }
 
 #[test]
+fn text_in_a_row_fragment_does_not_stretch_vertically() {
+    let mut engine = Engine::new(300.0, 200.0);
+    apply(
+        &mut engine,
+        r##"[
+          {"op":"create","id":1,"kind":"view","parent":0,"index":0},
+          {"op":"style","id":1,"props":{"width":300,"height":100,"flexDirection":"row","alignItems":"center"}},
+          {"op":"create","id":2,"kind":"fragment","parent":1,"index":0},
+          {"op":"create","id":3,"kind":"text","parent":2,"index":0},
+          {"op":"text","id":3,"value":"inside"},
+          {"op":"style","id":3,"props":{"fontSize":10}}
+        ]"##,
+    );
+    let dump = engine.dump().unwrap();
+    let text = dump.nodes.iter().find(|node| node.id == 3).unwrap();
+    assert!(text.height < 20.0, "height was {}", text.height);
+}
+
+#[test]
+fn borders_consume_layout_space() {
+    let mut engine = Engine::new(300.0, 200.0);
+    apply(
+        &mut engine,
+        r##"[
+          {"op":"create","id":1,"kind":"view","parent":0,"index":0},
+          {"op":"style","id":1,"props":{"width":200,"padding":10,"borderWidth":2}},
+          {"op":"create","id":2,"kind":"text","parent":1,"index":0},
+          {"op":"text","id":2,"value":"inside"},
+          {"op":"style","id":2,"props":{"fontSize":10}}
+        ]"##,
+    );
+    let dump = engine.dump().unwrap();
+    let text = dump.nodes.iter().find(|node| node.id == 2).unwrap();
+    assert_eq!(text.x, 12.0);
+}
+
+#[test]
 fn fragments_do_not_block_hits_on_their_children() {
     let mut engine = Engine::new(300.0, 200.0);
     apply(

@@ -26,6 +26,7 @@ export const CSS_PROPERTIES: Record<string, string> = {
   gap: 'gap',
   flexGrow: 'flex-grow',
   flexShrink: 'flex-shrink',
+  flexBasis: 'flex-basis',
   flexWrap: 'flex-wrap',
   position: 'position',
   top: 'top',
@@ -83,6 +84,7 @@ export const PIXEL_PROPERTIES = new Set([
 export const UNITLESS_PROPERTIES = new Set([
   'flexGrow',
   'flexShrink',
+  'flexBasis',
   'opacity',
   'fontWeight',
   'zIndex',

@@ -42,7 +42,7 @@ const TAGS: Record<string, TagSpec> = {
   nav: { kind: 'view', style: { flexDirection: 'row' } },
   ul: { kind: 'view', style: { flexDirection: 'column' } },
   li: { kind: 'view', style: { flexDirection: 'row', gap: 8 } },
-  span: { kind: 'text', style: { lineHeight: 22 } },
+  span: { kind: 'text', style: {} },
   a: { kind: 'text', style: {} },
   label: {
     kind: 'text',

@@ -188,6 +188,7 @@ pub struct Style {
     pub gap: f32,
     pub flex_grow: f32,
     pub flex_shrink: f32,
+    pub flex_basis: Option<f32>,
     pub flex_wrap: FlexWrap,
     pub position: Position,
     pub inset: Edges,
@@ -225,6 +226,7 @@ impl Default for Style {
             gap: 0.0,
             flex_grow: 0.0,
             flex_shrink: 1.0,
+            flex_basis: None,
             flex_wrap: FlexWrap::NoWrap,
             position: Position::Relative,
             inset: Edges::default(),
@@ -327,6 +329,7 @@ impl Style {
             "gap" => self.gap = number().unwrap_or(0.0).max(0.0),
             "flexGrow" => self.flex_grow = number().unwrap_or(0.0).max(0.0),
             "flexShrink" => self.flex_shrink = number().unwrap_or(1.0).max(0.0),
+            "flexBasis" => self.flex_basis = number().filter(|value| *value >= 0.0),
             "flexWrap" => {
                 self.flex_wrap = match string() {
                     Some("wrap") => FlexWrap::Wrap,
@@ -523,7 +526,7 @@ impl Scene {
 
         let mut style = ResolvedText {
             size: 16.0,
-            line_height: 16.0 * 1.4,
+            line_height: 16.0 * 1.14,
             weight: 400,
             family: None,
             color: Color::rgb(0xed, 0xed, 0xed),
@@ -537,7 +540,7 @@ impl Scene {
             };
             if let Some(size) = node.style.font_size {
                 style.size = size;
-                style.line_height = node.style.line_height.unwrap_or(size * 1.4);
+                style.line_height = node.style.line_height.unwrap_or(size * 1.14);
             }
             if let Some(line_height) = node.style.line_height {
                 style.line_height = line_height;
