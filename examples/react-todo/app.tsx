@@ -189,13 +189,21 @@ function App() {
                       flexGrow: 1,
                       fontSize: 12,
                       color: todo.done ? term.dim : term.ink,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
                     }}
                   >
                     {todo.text}
                   </span>
                   <span
                     id={`task-status-${todo.id}`}
-                    style={{ fontSize: 10, color: todo.done ? term.accent : term.dim }}
+                    style={{
+                      fontSize: 10,
+                      color: todo.done ? term.accent : term.dim,
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap',
+                    }}
                   >
                     {todo.done ? 'done' : 'open'}
                   </span>
@@ -217,10 +225,24 @@ function App() {
           id="task-footer"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
         >
-          <span style={{ fontSize: 10, color: term.accent }}>next</span>
-          <span id="next-text" style={{ fontSize: 11, color: term.ink }}>{next}</span>
-          <div style={{ flexGrow: 1 }} />
-          <span id="shown-total" style={{ fontSize: 10, color: term.dim }}>
+          <span style={{ fontSize: 10, color: term.accent, flexShrink: 0 }}>next</span>
+          <span
+            id="next-text"
+            style={{
+              fontSize: 11,
+              color: term.ink,
+              flexGrow: 1,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {next}
+          </span>
+          <span
+            id="shown-total"
+            style={{ fontSize: 10, color: term.dim, flexShrink: 0, whiteSpace: 'nowrap' }}
+          >
             {visible.length} of {total} tasks
           </span>
         </div>

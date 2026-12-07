@@ -93,6 +93,7 @@ export function TermIconButton(props: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
+        flexShrink: 0,
         borderRadius: 4,
       }}
     >
@@ -131,6 +132,7 @@ export function TermCheck(props: {
         height: 18,
         alignItems: 'center',
         justifyContent: 'center',
+        flexShrink: 0,
         borderWidth: 1,
         borderColor: done ? term.accent : term.rule,
         backgroundColor: done ? term.accent : term.paper2,
