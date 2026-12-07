@@ -43,6 +43,7 @@
     "dist",
     "native",
     "site/dist",
-    "site/landing-next"
+    "site/landing-next",
+    "examples/react-todo-reference"
   ]
 }

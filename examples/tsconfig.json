@@ -1,5 +1,14 @@
 {
   "extends": "../tsconfig.apps.json",
-  "include": ["./**/*.ts", "./**/*.tsx", "../src/**/*.d.ts"],
-  "exclude": ["../node_modules", "../dist", "../native"]
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "../src/**/*.d.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../dist",
+    "../native",
+    "react-todo-reference"
+  ]
 }

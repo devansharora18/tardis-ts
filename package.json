@@ -60,7 +60,9 @@
     "site:content": "node scripts/build-docs-content.mjs",
     "site": "npm run build && node scripts/build-site.mjs",
     "bench:electron": "node bench/electron/run.mjs",
-    "typecheck:apps": "node scripts/build-docs-content.mjs && tsc -p tsconfig.apps.json"
+    "typecheck:apps": "node scripts/build-docs-content.mjs && tsc -p tsconfig.apps.json && tsc -p examples/react-todo-reference/tsconfig.json",
+    "build:react-todo": "node scripts/build-react-todo.mjs",
+    "typecheck:reference": "tsc -p examples/react-todo-reference/tsconfig.json"
   },
   "keywords": [
     "tsx",
