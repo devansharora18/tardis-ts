@@ -211,6 +211,39 @@ def drive(page: Page, url: str, prefix: str) -> tuple[list[dict], dict, dict]:
     return states, geometry, texts
 
 
+def active_id(page: Page) -> str:
+    return page.evaluate(
+        """() => {
+          const el = document.activeElement;
+          if (!el) return '';
+          if (el.tagName === 'TEXTAREA' && el.getAttribute('aria-hidden') === 'true') {
+            return 'task-field';
+          }
+          return el.id || el.tagName.toLowerCase();
+        }"""
+    )
+
+
+def keyboard_run(page: Page, url: str) -> tuple[list[str], list[dict]]:
+    page.goto(url, wait_until="networkidle")
+    page.wait_for_selector("#app-root")
+    order = []
+    for _ in range(9):
+        page.keyboard.press("Tab")
+        order.append(active_id(page))
+    states = []
+    page.focus("#views-open")
+    page.keyboard.press("Enter")
+    states.append({"step": "key-open", **state(page)})
+    page.focus("#task-check-2")
+    page.keyboard.press("Space")
+    states.append({"step": "key-toggle", **state(page)})
+    page.focus("#views-all")
+    page.keyboard.press("Enter")
+    states.append({"step": "key-all", **state(page)})
+    return order, states
+
+
 def pixel_mismatch(left: Path, right: Path, diff_path: Path) -> float:
     a = Image.open(left).convert("RGB")
     b = Image.open(right).convert("RGB")
@@ -318,6 +351,12 @@ def main() -> int:
             tardis_states, tardis_geometry, _ = drive(
                 tardis_page, f"http://127.0.0.1:{tardis_port}/", "tardis"
             )
+            react_keys, react_key_states = keyboard_run(
+                react_page, f"http://127.0.0.1:{react_port}/"
+            )
+            tardis_keys, tardis_key_states = keyboard_run(
+                tardis_page, f"http://127.0.0.1:{tardis_port}/"
+            )
             browser.close()
     finally:
         react_server.shutdown()
@@ -332,6 +371,19 @@ def main() -> int:
             f"| {left['step']} | {'yes' if same else 'no'} | "
             f"{left['shown']} · {left['done']}/{left['total']} · {left['percent']} | "
             f"{right['shown']} · {right['done']}/{right['total']} · {right['percent']} |"
+        )
+
+    keyboard_ok = react_keys == tardis_keys
+    keyboard_state_ok = react_key_states == tardis_key_states
+    keyboard_rows = []
+    for index, (left, right) in enumerate(zip(react_keys, tardis_keys), start=1):
+        keyboard_rows.append(f"| {index} | `{left}` | `{right}` | {'yes' if left == right else 'no'} |")
+    for left, right in zip(react_key_states, tardis_key_states):
+        same = left == right
+        keyboard_state_ok = keyboard_state_ok and same
+        keyboard_rows.append(
+            f"| {left['step']} | {left['shown']} · {left['done']}/{left['total']} | "
+            f"{right['shown']} · {right['done']}/{right['total']} | {'yes' if same else 'no'} |"
         )
 
     geometry_rows = []
@@ -388,7 +440,15 @@ def main() -> int:
     )
     native_pixels_ok = native_mismatch <= 0.03
 
-    all_ok = behavior_ok and geometry_ok and web_pixels_ok and native_text_ok and native_pixels_ok
+    all_ok = (
+        behavior_ok
+        and keyboard_ok
+        and keyboard_state_ok
+        and geometry_ok
+        and web_pixels_ok
+        and native_text_ok
+        and native_pixels_ok
+    )
     report = [
         "# Todo parity report",
         "",
@@ -399,6 +459,8 @@ def main() -> int:
         "| Check | Value | Limit | Result |",
         "|---|---:|---:|---|",
         f"| Behaviour vectors | {len(react_states)} steps | equal | {'pass' if behavior_ok else 'fail'} |",
+        f"| Keyboard focus order | {len(react_keys)} stops | equal | {'pass' if keyboard_ok else 'fail'} |",
+        f"| Keyboard activation | {len(react_key_states)} steps | equal | {'pass' if keyboard_state_ok else 'fail'} |",
         f"| Web geometry max Δxy | {fmt(max_xy)} px | 1.00 px | {'pass' if max_xy <= 1.0 else 'fail'} |",
         f"| Web geometry max Δwh | {fmt(max_wh)} px | 1.00 px | {'pass' if max_wh <= 1.0 else 'fail'} |",
         f"| Web geometry MAE | {fmt(mae)} px | 0.50 px | {'pass' if mae <= 0.5 else 'fail'} |",
@@ -411,6 +473,12 @@ def main() -> int:
         "| Step | Equal | React | Tardis |",
         "|---|---|---|---|",
         *state_rows,
+        "",
+        "## Keyboard",
+        "",
+        "| Stop / action | React | Tardis | Equal |",
+        "|---|---|---|---|",
+        *keyboard_rows,
         "",
         "## Web geometry",
         "",
@@ -432,6 +500,8 @@ def main() -> int:
     (OUT / "todo.md").write_text("\n".join(report) + "\n")
 
     print(f"behaviour {'PASS' if behavior_ok else 'FAIL'}")
+    print(f"keyboard focus {'PASS' if keyboard_ok else 'FAIL'}")
+    print(f"keyboard activation {'PASS' if keyboard_state_ok else 'FAIL'}")
     print(f"web geometry maxΔxy={fmt(max_xy)} maxΔwh={fmt(max_wh)} MAE={fmt(mae)}")
     print(f"web screenshot {web_mismatch * 100:.2f}%")
     print(f"native text maxΔ={fmt(native_max)}")

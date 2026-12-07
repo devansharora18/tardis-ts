@@ -37,6 +37,10 @@ Pass conditions:
 Text is normalized with `\s+ → " "` and trimmed. Every task string and every
 summary string must be equal after normalization.
 
+Keyboard parity has two checks: the Tab focus order must be identical (the
+Tardis hidden IME textarea counts as the focused field), and Enter/Space must
+produce the same state vector as a pointer click.
+
 Behaviour is a vector after each action:
 
 ```
