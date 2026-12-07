@@ -6,6 +6,9 @@ declare global {
     interface ElementChildrenAttribute {
       children: unknown
     }
+    interface IntrinsicAttributes {
+      key?: string | number
+    }
     interface IntrinsicElements {
       [name: string]: Record<string, unknown>
     }
