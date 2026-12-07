@@ -35,7 +35,12 @@ impl TextEngine {
         }
     }
 
-    pub fn measure(&mut self, text: &str, style: &ResolvedText, max_width: Option<f32>) -> (f32, f32) {
+    pub fn measure(
+        &mut self,
+        text: &str,
+        style: &ResolvedText,
+        max_width: Option<f32>,
+    ) -> (f32, f32) {
         let size = style.size;
         let line_height = style.line_height;
         let weight = style.weight;
