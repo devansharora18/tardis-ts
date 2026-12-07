@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use base64::Engine as _;
 use cosmic_text::{SwashContent, SwashImage};
 use tiny_skia::{
-    FillRule, Paint, Path, PathBuilder, Pixmap, PixmapPaint, PremultipliedColorU8, Rect as SkRect,
-    Stroke, Transform,
+    FillRule, FilterQuality, Paint, Path, PathBuilder, Pixmap, PixmapPaint,
+    PremultipliedColorU8, Rect as SkRect, Stroke, Transform,
 };
 
 use crate::layout::{ComputedLayout, Rect};
@@ -268,14 +268,11 @@ fn draw_image(pixmap: &mut Pixmap, rect: Rect, src: Option<&str>, clip: Clip) {
             // draw_pixmap translates the pattern but not the destination
             // bounds, so the layout offset must live in the transform.
             let transform = Transform::from_row(sx, 0.0, 0.0, sy, rect.x, rect.y);
-            pixmap.draw_pixmap(
-                0,
-                0,
-                image.as_ref(),
-                &PixmapPaint::default(),
-                transform,
-                None,
-            );
+            let paint = PixmapPaint {
+                quality: FilterQuality::Bilinear,
+                ..PixmapPaint::default()
+            };
+            pixmap.draw_pixmap(0, 0, image.as_ref(), &paint, transform, None);
         } else {
             draw_rect(
                 pixmap,
