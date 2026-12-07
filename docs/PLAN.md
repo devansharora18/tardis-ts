@@ -422,6 +422,8 @@ The diff changed the framework, not just the app:
    instead of `Date.now()`.
 7. The percentage and Add button no longer shrink, which stopped `33%` wrapping
    `%` onto a second line.
+8. The web shell centers a fixed 800×600 root at 1440×900; full-window apps are
+   unaffected. The parity harness asserts the center.
 
 The native window was also exercised with real XTEST clicks: filter, toggle,
 delete and Add all mutate the same state as React.

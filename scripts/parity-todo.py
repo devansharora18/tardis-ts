@@ -257,6 +257,25 @@ def keyboard_run(page: Page, url: str) -> tuple[list[str], list[dict]]:
     return order, states
 
 
+def centered(page: Page, url: str) -> bool:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(url, wait_until="networkidle")
+    page.wait_for_selector("#app-root")
+    rect = page.evaluate(
+        """() => {
+          const r = document.getElementById('app-root').getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height };
+        }"""
+    )
+    page.set_viewport_size({"width": 800, "height": 600})
+    return (
+        rect["w"] == 800
+        and rect["h"] == 600
+        and abs(rect["x"] + rect["w"] / 2 - 720) <= 1
+        and abs(rect["y"] + rect["h"] / 2 - 450) <= 1
+    )
+
+
 def pixel_mismatch(left: Path, right: Path, diff_path: Path) -> float:
     a = Image.open(left).convert("RGB")
     b = Image.open(right).convert("RGB")
@@ -370,6 +389,10 @@ def main() -> int:
             tardis_keys, tardis_key_states = keyboard_run(
                 tardis_page, f"http://127.0.0.1:{tardis_port}/"
             )
+            react_centered = centered(react_page, f"http://127.0.0.1:{react_port}/")
+            tardis_centered = centered(
+                tardis_page, f"http://127.0.0.1:{tardis_port}/"
+            )
             browser.close()
     finally:
         react_server.shutdown()
@@ -386,6 +409,7 @@ def main() -> int:
             f"{right['shown']} · {right['done']}/{right['total']} · {right['percent']} |"
         )
 
+    centering_ok = react_centered and tardis_centered
     keyboard_ok = react_keys == tardis_keys
     keyboard_state_ok = react_key_states == tardis_key_states
     keyboard_rows = []
@@ -460,6 +484,7 @@ def main() -> int:
 
     all_ok = (
         behavior_ok
+        and centering_ok
         and keyboard_ok
         and keyboard_state_ok
         and geometry_ok
@@ -477,6 +502,7 @@ def main() -> int:
         "| Check | Value | Limit | Result |",
         "|---|---:|---:|---|",
         f"| Behaviour vectors | {len(react_states)} steps | equal | {'pass' if behavior_ok else 'fail'} |",
+        f"| 1440×900 centering | React {react_centered}, Tardis {tardis_centered} | both | {'pass' if centering_ok else 'fail'} |",
         f"| Keyboard focus order | {len(react_keys)} stops | equal | {'pass' if keyboard_ok else 'fail'} |",
         f"| Keyboard activation | {len(react_key_states)} steps | equal | {'pass' if keyboard_state_ok else 'fail'} |",
         f"| Web geometry max Δxy | {fmt(max_xy)} px | 1.00 px | {'pass' if max_xy <= 1.0 else 'fail'} |",
@@ -519,6 +545,7 @@ def main() -> int:
     (OUT / "todo.md").write_text("\n".join(report) + "\n")
 
     print(f"behaviour {'PASS' if behavior_ok else 'FAIL'}")
+    print(f"centering {'PASS' if centering_ok else 'FAIL'}")
     print(f"keyboard focus {'PASS' if keyboard_ok else 'FAIL'}")
     print(f"keyboard activation {'PASS' if keyboard_state_ok else 'FAIL'}")
     print(f"web geometry maxΔxy={fmt(max_xy)} maxΔwh={fmt(max_wh)} MAE={fmt(mae)}")

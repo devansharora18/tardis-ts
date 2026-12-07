@@ -328,6 +328,8 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
 - Web layout is DOM/CSS, native is taffy. The todo parity check holds native
   text within 2px and panels within 1px of the React reference; other examples
   do not have a reference yet.
+- The web shell centers a fixed-size root (for example the 800×600 todo) in a
+  larger viewport; full-window apps still fill the page.
 - Dynamic arrays rebuild; keyed reuse is not implemented.
 - Text input has selection, multiline, and IME commit/preview; pointer caret
   placement is not implemented.
