@@ -106,7 +106,7 @@ describe('office interactions', () => {
 describe('office and utility examples', () => {
   const cases: Array<[string, string[]]> = [
     ['slides', ['Tardis Slides', 'Tardis TS deck.pptx', 'SLIDES']],
-    ['paint', ['Tardis Paint', 'Untitled.png', 'Save PNG']],
+    ['paint', ['tardis://paint', 'COLOR', 'Save PNG']],
     ['pdf-editor', ['Tardis PDF', 'Open a PDF', 'Tardis PDF']],
     ['calendar', ['Tardis Calendar', 'MY CALENDARS', 'Month']],
     ['contacts', ['Tardis Contacts', 'Ada Lovelace', 'People']],
