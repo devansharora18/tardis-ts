@@ -199,7 +199,7 @@ export class WebHost {
     ] as const) {
       const key = (event: Event): void => {
         const keyboard = event as KeyboardEvent
-        dispatchEvent({
+        const sceneEvent: SceneEvent = {
           type: 'key',
           phase,
           key: keyboard.key,
@@ -211,8 +211,13 @@ export class WebHost {
             alt: keyboard.altKey,
             meta: keyboard.metaKey,
           },
-        })
-        if (keyboard.key === 'Tab' && this.imeActive()) keyboard.preventDefault()
+        }
+        dispatchEvent(sceneEvent)
+        if (keyboard.key === 'Tab' && !sceneEvent.defaultPrevented) {
+          const id = getFocusedNode()
+          if (id !== null) this.elements.get(id)?.focus({ preventScroll: true })
+          keyboard.preventDefault()
+        }
         this.syncIme()
       }
       window.addEventListener(type, key)

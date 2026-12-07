@@ -66,6 +66,26 @@ describe('keyboard', () => {
     expect(seen).toContain('Enter')
   })
 
+  it('keeps DOM focus in sync with scene tab traversal', () => {
+    handle = render(() =>
+      jsx(
+        'div',
+        {},
+        jsx('button', { id: 'first' }, 'first'),
+        jsx('div', { id: 'field', role: 'textbox', tabIndex: 0 }, 'field'),
+        jsx('button', { id: 'last' }, 'last')
+      )
+    )
+    ;(document.getElementById('first') as HTMLElement).focus()
+    key('Tab')
+    flushNow()
+    const field = document.activeElement as HTMLElement | null
+    expect(field?.id === 'field' || field?.getAttribute('aria-hidden') === 'true').toBe(true)
+    key('Tab')
+    flushNow()
+    expect(document.activeElement?.id).toBe('last')
+  })
+
   it('calls onKeyUp separately', () => {
     const up: string[] = []
     handle = render(() =>
