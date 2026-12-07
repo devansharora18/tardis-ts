@@ -430,7 +430,7 @@ delete and Add all mutate the same state as React.
 
 ## Stage 3 — Paint (2026-12-07)
 
-Five flagship examples: Todo, Paint, Editor, Spreadsheet, Word. Paint is next.
+Paint is the next app. The user will name the other four later.
 
 1. Build `examples/react-paint-reference` with React 18, the shared CPU paint
    engine, the same 800×600 monochrome shell, and the same anchors as the todo.
