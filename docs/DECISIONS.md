@@ -81,3 +81,26 @@ The React reference needs `@types/react` and `@types/react-dom` as dev
 dependencies. It is bundled with the existing esbuild dependency; no Vite or
 second bundler is added. Playwright is already installed locally for the
 harness; it stays out of `npm test` so CI does not need browser downloads.
+
+## 2026-12-07 — five flagship examples
+
+The active examples are **Todo, Paint, Editor, Spreadsheet, Word**. Each gets a
+real React 18 reference and a parity harness before it is called done. Counter,
+Calendar, Contacts, Chat, Calculator, Weather, Photos and Slides stay as
+secondary examples until the five are at parity.
+
+Paint is the second app. It is rebuilt at 800×600 in the monochrome shell so it
+fits the native default window, centers in the web shell, and shares the
+starter’s visual language. The React reference and the Tardis port both use
+`examples/paint/engine.ts` and `examples/paint/png.ts`, so a stroke produces the
+same RGBA surface and PNG bytes.
+
+Paint parity adds two checks to the todo formula:
+
+```
+state_k = [status, undo, redo, tool, size, color, history, imageHash]
+```
+
+`imageHash` is FNV-1a over the base64 PNG data URL; it must match exactly after
+each stroke, undo, redo, erase and clear. Screenshot thresholds stay at 1% web
+and 3% native; native text stays at 2 px.

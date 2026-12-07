@@ -427,3 +427,18 @@ The diff changed the framework, not just the app:
 
 The native window was also exercised with real XTEST clicks: filter, toggle,
 delete and Add all mutate the same state as React.
+
+## Stage 3 — Paint (2026-12-07)
+
+Five flagship examples: Todo, Paint, Editor, Spreadsheet, Word. Paint is next.
+
+1. Build `examples/react-paint-reference` with React 18, the shared CPU paint
+   engine, the same 800×600 monochrome shell, and the same anchors as the todo.
+2. Verify the oracle with Playwright: initial, stroke, undo, redo, erase, clear.
+3. Port `examples/paint` to the same markup and styles; keep `engine.ts` and
+   `png.ts` shared.
+4. Add `scripts/parity-paint.py`: state vectors, geometry, image hashes,
+   screenshots, native initial layout, and a native dot click.
+5. Fix framework differences at the root, add regression tests, and update the
+   screenshots and docs.
+6. Run the full suite, typecheck, build, clippy/fmt, and `npm run parity:paint`.
