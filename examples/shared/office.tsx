@@ -2,7 +2,7 @@
 // Layout follows the familiar ribbon/title/status model; all artwork is drawn
 // from primitives here, not copied from any vendor.
 
-import { createSignal, dynamic, jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import { createSignal, dynamic, jsx, useViewport, type SceneNode } from '@devansharora18/tardis-ts/scene'
 
 export const officeLight = {
   chrome: '#f3f2f1',
@@ -952,24 +952,34 @@ export function SmallCommand(props: {
   )
 }
 
+/** One row above ~1180 px, two wrapped rows below it. */
+export const RIBBON_TALL = 164
+
+export function ribbonHeight(width: number): number {
+  return width < 1180 ? RIBBON_TALL : 82
+}
+
 export function Ribbon(props: { children: SceneNode[]; accent: Accent }): SceneNode {
+  const viewport = useViewport()
   return jsx(
     'div',
     {
-      style: {
-        height: 82,
-        minHeight: 82,
+      style: () => ({
+        height: ribbonHeight(viewport.width()),
+        minHeight: ribbonHeight(viewport.width()),
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'stretch',
+        alignContent: 'flex-start',
         paddingLeft: 6,
         paddingTop: 1,
-        // Below roughly 1100 px the full command set is wider than the window;
-        // let the ribbon scroll instead of pushing the whole app sideways.
-        overflow: 'auto',
+        // The full command set is wider than a narrow window. Wrapping keeps
+        // every group reachable instead of clipping the right-hand commands.
+        overflow: 'hidden',
         backgroundColor: office.chromeAlt,
         borderColor: office.borderSoft,
         borderWidth: 1,
-      },
+      }),
     },
     ...props.children
   )
@@ -1071,13 +1081,18 @@ export function DesktopApp(props: {
   statusCenter?: SceneNode | string
   statusRight?: SceneNode | string
   zoom?: number | (() => number)
+  /** Stretch to the full viewport instead of sizing to the app content. */
+  fill?: boolean
+  height?: number | (() => number)
   children: SceneNode | SceneNode[]
 }): SceneNode {
   setDocumentTitle(props.app)
+  const height = (): number | undefined =>
+    typeof props.height === 'function' ? props.height() : props.height
   return jsx(
     'div',
     {
-      style: {
+      style: () => ({
         flexGrow: 1,
         flexDirection: 'column',
         backgroundColor: office.chrome,
@@ -1085,7 +1100,10 @@ export function DesktopApp(props: {
         fontSize: 12,
         fontFamily: 'sans-serif',
         minHeight: 0,
-      },
+        overflow: 'hidden',
+        ...(props.fill ? { alignSelf: 'stretch', width: '100%', flexBasis: 0 } : {}),
+        ...(height() === undefined ? {} : { height: height(), maxHeight: height() }),
+      }),
     },
     jsx(TitleBar, {
       app: props.app,
@@ -1196,13 +1214,18 @@ export function OfficeApp(props: {
   statusCenter?: SceneNode | string
   statusRight?: SceneNode | string
   zoom?: number | (() => number)
+  /** Stretch to the full viewport instead of sizing to the app content. */
+  fill?: boolean
+  height?: number | (() => number)
   children: SceneNode | SceneNode[]
 }): SceneNode {
   setDocumentTitle(props.app)
+  const height = (): number | undefined =>
+    typeof props.height === 'function' ? props.height() : props.height
   return jsx(
     'div',
     {
-      style: {
+      style: () => ({
         flexGrow: 1,
         flexDirection: 'column',
         backgroundColor: office.chrome,
@@ -1210,7 +1233,10 @@ export function OfficeApp(props: {
         fontSize: 12,
         fontFamily: 'sans-serif',
         minHeight: 0,
-      },
+        overflow: 'hidden',
+        ...(props.fill ? { alignSelf: 'stretch', width: '100%', flexBasis: 0 } : {}),
+        ...(height() === undefined ? {} : { height: height(), maxHeight: height() }),
+      }),
     },
     jsx(TitleBar, {
       app: props.app,
