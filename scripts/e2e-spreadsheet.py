@@ -305,6 +305,11 @@ def scenario_layout(page: Page, r: Results) -> None:
     for ref, value in expected.items():
         r.eq(f"seed {ref}", cell_text(page, ref), value)
 
+    page.keyboard.press("ArrowDown")
+    page.wait_for_timeout(30)
+    r.eq("grid starts with keyboard focus", name_box(page), "A2")
+    page.keyboard.press("ArrowUp")
+    page.wait_for_timeout(30)
     page.screenshot(path=str(OUT / "spreadsheet-initial.png"))
 
 
@@ -359,6 +364,14 @@ def scenario_navigation(page: Page, r: Results) -> None:
     cell(page, "B2").click()
     page.keyboard.press("Control+a")
     r.eq("control a selection", name_box(page), "A1:J13")
+    cell(page, "B2").click()
+    click_button(page, "Bold")
+    page.keyboard.press("ArrowDown")
+    page.wait_for_timeout(30)
+    r.eq("arrows work after a ribbon command", name_box(page), "B3")
+    page.keyboard.press("ArrowUp")
+    page.wait_for_timeout(30)
+    r.eq("arrows return to the active cell", name_box(page), "B2")
 
     # Scrolling virtualizes rows and keyboard movement reveals the active cell.
     grid = page.locator("#sheet-grid").bounding_box()

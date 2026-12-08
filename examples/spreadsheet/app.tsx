@@ -5,6 +5,7 @@ import {
   focusNode,
   getNode,
   jsx,
+  useEffect,
   pasteClipboard,
   render,
   TextField,
@@ -1048,8 +1049,15 @@ function handleCommand(event: SceneEvent, key: string): boolean {
 
 function onAppKey(event: SceneEvent): void {
   const mods = event.mods ?? { ctrl: false, shift: false, alt: false, meta: false }
-  if (!mods.ctrl && !mods.meta) return
-  handleCommand(event, event.key ?? '')
+  const key = event.key ?? ''
+  if (mods.ctrl || mods.meta) {
+    if (handleCommand(event, key)) focusGrid()
+    return
+  }
+  // Enter, space, and Tab belong to the focused button or tab.
+  if (key === 'Enter' || key === ' ' || key === 'Tab') return
+  onGridKey(event)
+  focusGrid()
 }
 
 function onGridKey(event: SceneEvent): void {
@@ -1433,6 +1441,7 @@ function Grid(): SceneNode {
     )
   )
   gridNodeId = node.id
+  useEffect(() => focusGrid(), [])
   return node
 }
 
