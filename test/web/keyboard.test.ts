@@ -86,6 +86,31 @@ describe('keyboard', () => {
     expect(document.activeElement?.id).toBe('last')
   })
 
+  it('suppresses the browser tab default when a handler consumes it', () => {
+    handle = render(() =>
+      jsx(
+        'div',
+        {
+          role: 'textbox',
+          tabIndex: 0,
+          onTab: (event: SceneEvent) => {
+            event.defaultPrevented = true
+          },
+        },
+        'field'
+      )
+    )
+    focusNode(Number(leaf('field').getAttribute('data-tardis-ts')))
+    const event = new window.KeyboardEvent('keydown', {
+      key: 'Tab',
+      bubbles: true,
+      cancelable: true,
+    })
+    window.dispatchEvent(event)
+    flushNow()
+    expect(event.defaultPrevented).toBe(true)
+  })
+
   it('calls onKeyUp separately', () => {
     const up: string[] = []
     handle = render(() =>

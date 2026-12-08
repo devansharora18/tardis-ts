@@ -254,9 +254,13 @@ export class WebHost {
           },
         }
         dispatchEvent(sceneEvent)
-        if (keyboard.key === 'Tab' && !sceneEvent.defaultPrevented) {
-          const id = getFocusedNode()
-          if (id !== null) this.elements.get(id)?.focus({ preventScroll: true })
+        if (keyboard.key === 'Tab') {
+          if (!sceneEvent.defaultPrevented) {
+            const id = getFocusedNode()
+            if (id !== null) this.elements.get(id)?.focus({ preventScroll: true })
+          }
+          // The scene owns Tab traversal; never let the browser move DOM
+          // focus on its own, even when the focused field consumed the key.
           keyboard.preventDefault()
         }
         this.syncIme()
