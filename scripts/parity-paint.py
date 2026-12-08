@@ -65,12 +65,12 @@ NATIVE_TEXTS = [
     "TOOL",
     "Round brush",
     "CANVAS",
-    "760 × 500 · RGBA",
+    "1920 × 1080 · RGBA",
     "HISTORY",
     "0 undo · 0 redo",
     "Drag on the canvas to paint. Export writes the current pixels as a PNG data URL.",
     "Ready",
-    "760 × 500",
+    "1920 × 1080",
     "Brush · 4 px",
 ]
 

@@ -206,7 +206,7 @@ describe('native end to end', () => {
     const canvas = dump.nodes.find((node) => node.kind === 'image')
     expect(canvas).toBeDefined()
     expect(canvas!.width).toBe(534)
-    expect(canvas!.height).toBe(351)
+    expect(canvas!.height).toBe(300)
     expect(canvas!.y).toBeGreaterThan(100)
     const texts = dump.nodes
       .map((node) => node.text)
