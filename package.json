@@ -66,7 +66,8 @@
     "parity:todo": "npm run build && npm run build:react-todo && python3 scripts/parity-todo.py",
     "build:react-paint": "node scripts/build-react-paint.mjs",
     "parity:paint": "npm run build && npm run build:react-paint && python3 scripts/parity-paint.py",
-    "e2e:sheet": "npm run build && python3 scripts/e2e-spreadsheet.py"
+    "e2e:sheet": "npm run build && python3 scripts/e2e-spreadsheet.py",
+    "e2e:word": "npm run build && python3 scripts/e2e-word.py"
   },
   "keywords": [
     "tsx",
