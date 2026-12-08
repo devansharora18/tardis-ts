@@ -102,7 +102,7 @@ export const BASE_CSS = [
   // as a text caret over its label. Give every interactive role the pointer.
   '[data-tardis-ts][role="button"],[data-tardis-ts][role="tab"],[data-tardis-ts][role="link"],[data-tardis-ts][role="option"],[data-tardis-ts][role="menuitem"],[data-tardis-ts][role="checkbox"],[data-tardis-ts][role="radio"],[data-tardis-ts][role="switch"],[data-tardis-ts][role="combobox"]{cursor:pointer}',
   '[data-tardis-ts][role="gridcell"]{cursor:cell}',
-  '[data-tardis-ts][role="textbox"]{cursor:text}',
+  '[data-tardis-ts][role="textbox"]{cursor:text;user-select:text}',
   '[data-tardis-ts][aria-disabled="true"]{cursor:default}',
   'ul[data-tardis-ts]{margin:0;padding:0;list-style:none}',
   'li[data-tardis-ts]{list-style:none}',

@@ -1241,6 +1241,7 @@ function Cell(props: { row: number; column: number }): SceneNode {
           borderWidth: active() ? 2 : 1,
           borderColor: active() ? ACCENT.main : showGridlines() ? office.borderSoft : office.surface,
           backgroundColor: selected ? f.fill ?? ACCENT.soft : f.fill ?? office.surface,
+          userSelect: 'none',
         }
       },
     },
@@ -1258,6 +1259,7 @@ function Cell(props: { row: number; column: number }): SceneNode {
                 fontWeight: f.bold ? 600 : 400,
                 fontStyle: f.italic ? 'italic' : 'normal',
                 whiteSpace: 'nowrap',
+                userSelect: 'none',
               }
             },
           },

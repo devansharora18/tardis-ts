@@ -361,6 +361,11 @@ def scenario_navigation(page: Page, r: Results) -> None:
     page.mouse.up()
     page.wait_for_timeout(40)
     r.eq("drag selection", name_box(page), "B2:C4")
+    r.eq(
+        "drag does not select text",
+        page.evaluate("() => window.getSelection()?.toString() ?? ''"),
+        "",
+    )
 
     cell(page, "B2").click()
     page.keyboard.press("Control+a")
