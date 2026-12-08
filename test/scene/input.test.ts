@@ -245,6 +245,25 @@ describe('focus tree', () => {
   })
 })
 
+describe('TextField tab hook', () => {
+  it('lets a field intercept tab before focus moves', () => {
+    const seen: boolean[] = []
+    handle = render(() =>
+      jsx(TextField, {
+        value: 'x',
+        onTab: (event) => {
+          seen.push(event.mods?.shift === true)
+          event.defaultPrevented = true
+        },
+      })
+    )
+    focusField()
+    key('Tab')
+    key('Tab', { shiftKey: true })
+    expect(seen).toEqual([false, true])
+  })
+})
+
 describe('IME composition', () => {
   it('previews composition text and commits it', () => {
     const [value, setValue] = createSignal('')

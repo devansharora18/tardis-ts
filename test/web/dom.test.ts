@@ -53,7 +53,14 @@ describe('web host', () => {
     const app = mount(() =>
       jsx(
         'div',
-        { style: { padding: 12, backgroundColor: '#ff0000', borderRadius: 8 } },
+        {
+          style: {
+            padding: 12,
+            backgroundColor: '#ff0000',
+            borderRadius: 8,
+            fontStyle: 'italic',
+          },
+        },
         jsx('h1', {}, 'Hello')
       )
     )
@@ -64,6 +71,7 @@ describe('web host', () => {
     expect(card.style.padding).toBe('12px')
     expect(card.style.backgroundColor).toBe('rgb(255, 0, 0)')
     expect(card.style.borderRadius).toBe('8px')
+    expect(card.style.fontStyle).toBe('italic')
     expect(card.style.display).toBe('flex')
   })
 
@@ -152,6 +160,18 @@ describe('web host', () => {
     expect(fragment).not.toBeNull()
     expect(fragment!.children).toHaveLength(2)
     expect(app.textContent).toBe('ab')
+  })
+
+  it('dispatches double clicks to the nearest handler', () => {
+    let clicks = 0
+    const app = mount(() =>
+      jsx('div', { onDoubleClick: () => (clicks += 1) }, 'Double')
+    )
+    byText(app, 'Double').dispatchEvent(
+      new window.MouseEvent('dblclick', { bubbles: true })
+    )
+    flushNow()
+    expect(clicks).toBe(1)
   })
 
   it('ignores unknown style keys', () => {

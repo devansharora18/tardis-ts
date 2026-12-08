@@ -47,6 +47,7 @@ export const CSS_PROPERTIES: Record<string, string> = {
   display: 'display',
   fontSize: 'font-size',
   fontWeight: 'font-weight',
+  fontStyle: 'font-style',
   fontFamily: 'font-family',
   color: 'color',
   lineHeight: 'line-height',

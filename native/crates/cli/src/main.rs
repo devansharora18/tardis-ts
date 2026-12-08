@@ -407,6 +407,7 @@ mod window {
 
         let mut cursor = (0.0_f32, 0.0_f32);
         let mut mouse_down = false;
+        let mut last_click: Option<(std::time::Instant, (f32, f32))> = None;
         let mut dirty = true;
         let mut settle = 0;
         let mut modifiers = winit::keyboard::ModifiersState::empty();
@@ -623,6 +624,29 @@ mod window {
                             );
                             if let Err(err) = host.dispatch(&event_json) {
                                 eprintln!("tardis-ts: {err}");
+                            }
+                            if state == ElementState::Pressed {
+                                let double = last_click
+                                    .map(|(at, (x, y))| {
+                                        at.elapsed() < std::time::Duration::from_millis(400)
+                                            && (cursor.0 - x).abs() < 5.0
+                                            && (cursor.1 - y).abs() < 5.0
+                                    })
+                                    .unwrap_or(false);
+                                last_click = if double {
+                                    None
+                                } else {
+                                    Some((std::time::Instant::now(), cursor))
+                                };
+                                if double {
+                                    let dbl_json = format!(
+                                        r#"{{"type":"dblclick","x":{},"y":{},"node":{node}}}"#,
+                                        cursor.0, cursor.1
+                                    );
+                                    if let Err(err) = host.dispatch(&dbl_json) {
+                                        eprintln!("tardis-ts: {err}");
+                                    }
+                                }
                             }
                             update_accessibility(&mut adapter, &host, &mut classes);
                             dirty = true;

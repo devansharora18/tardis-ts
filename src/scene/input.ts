@@ -92,6 +92,8 @@ export interface TextFieldProps {
   wrap?: MaybeGetter<boolean>
   onCaretChange?: (offset: number) => void
   onKeyDown?: (event: SceneEvent) => void
+  /** Runs before Tab moves focus; set defaultPrevented to keep focus here. */
+  onTab?: (event: SceneEvent) => void
   highlightLine?: (line: string, index: number) => TextToken[] | undefined
   lineStyle?: (index: number) => Record<string, unknown> | undefined
   disabled?: MaybeGetter<boolean>
@@ -175,6 +177,8 @@ export function TextField(props: TextFieldProps): SceneNode {
   }
 
   const onTab = (event: SceneEvent): void => {
+    props.onTab?.(event)
+    if (event.defaultPrevented) return
     if (disabled() || !tabInserts()) return
     event.defaultPrevented = true
     if (event.mods?.shift) {

@@ -187,6 +187,23 @@ export class WebHost {
       fn: down,
     })
 
+    const dblclick = (event: Event): void => {
+      const target = event.target as Element | null
+      const element = target?.closest?.('[data-tardis-ts]') as HTMLElement | null
+      const node = element ? Number(element.getAttribute('data-tardis-ts')) : undefined
+      const mouse = event as MouseEvent
+      dispatchEvent({
+        type: 'dblclick',
+        node,
+        x: mouse.clientX ?? 0,
+        y: mouse.clientY ?? 0,
+        button: mouse.button ?? 0,
+      })
+      this.syncIme()
+    }
+    this.container.addEventListener('dblclick', dblclick)
+    this.listeners.push({ target: this.container, type: 'dblclick', fn: dblclick })
+
     const wheel = (event: Event): void => {
       const wheelEvent = event as WheelEvent
       const target = event.target as Element | null

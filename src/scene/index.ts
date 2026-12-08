@@ -54,7 +54,7 @@ export {
   getFocusedNode,
   setFocusTrap,
 } from './render'
-export { flushNow } from './tree'
+export { flushNow, getNode } from './tree'
 export {
   useState,
   useMemo,

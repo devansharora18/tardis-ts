@@ -167,6 +167,12 @@ export function dispatchEvent(event: SceneEvent): void {
     }
     return
   }
+  if (event.type === 'dblclick') {
+    const id = typeof event.node === 'number' ? event.node : null
+    if (id !== null) nearestHandler(id, 'onDoubleClick')?.handler(event)
+    flushNow()
+    return
+  }
   if (event.type === 'key') {
     const phase = event.phase ?? 'down'
     if (phase === 'down' && event.key === 'Tab') {
