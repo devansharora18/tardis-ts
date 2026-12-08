@@ -5,7 +5,6 @@ import {
   focusNode,
   getNode,
   jsx,
-  useEffect,
   pasteClipboard,
   render,
   TextField,
@@ -1440,7 +1439,6 @@ function Grid(): SceneNode {
     scroll
   )
   gridNodeId = scroll.id
-  useEffect(() => focusGrid(), [])
   return node
 }
 

@@ -305,11 +305,6 @@ def scenario_layout(page: Page, r: Results) -> None:
     for ref, value in expected.items():
         r.eq(f"seed {ref}", cell_text(page, ref), value)
 
-    page.keyboard.press("ArrowDown")
-    page.wait_for_timeout(30)
-    r.eq("grid starts with keyboard focus", name_box(page), "A2")
-    page.keyboard.press("ArrowUp")
-    page.wait_for_timeout(30)
     page.screenshot(path=str(OUT / "spreadsheet-initial.png"))
 
 
