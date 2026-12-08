@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseMarkdown, readingMinutes, wordCount } from '../../examples/word/markdown'
+import { parseMarkdown, readingMinutes, wordCount } from '../../examples/word/lib/markdown'
 
 describe('word markdown', () => {
   it('parses headings, lists, quotes, and tables', () => {
