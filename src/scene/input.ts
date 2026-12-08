@@ -477,6 +477,7 @@ export function TextField(props: TextFieldProps): SceneNode {
         style: {
           flexDirection: 'row',
           alignItems: 'center',
+          flexShrink: 0,
           minHeight: lineHeight(),
           ...(wrap()
             ? {}
