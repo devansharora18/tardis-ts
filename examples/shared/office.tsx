@@ -2,7 +2,14 @@
 // Layout follows the familiar ribbon/title/status model; all artwork is drawn
 // from primitives here, not copied from any vendor.
 
-import { createSignal, dynamic, jsx, useViewport, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import {
+  createSignal,
+  dynamic,
+  jsx,
+  useViewport,
+  type SceneEvent,
+  type SceneNode,
+} from '@devansharora18/tardis-ts/scene'
 
 export const officeLight = {
   chrome: '#f3f2f1',
@@ -1084,6 +1091,7 @@ export function DesktopApp(props: {
   /** Stretch to the full viewport instead of sizing to the app content. */
   fill?: boolean
   height?: number | (() => number)
+  onKeyDown?: (event: SceneEvent) => void
   children: SceneNode | SceneNode[]
 }): SceneNode {
   setDocumentTitle(props.app)
@@ -1104,6 +1112,7 @@ export function DesktopApp(props: {
         ...(props.fill ? { alignSelf: 'stretch', width: '100%', flexBasis: 0 } : {}),
         ...(height() === undefined ? {} : { height: height(), maxHeight: height() }),
       }),
+      onKeyDown: props.onKeyDown,
     },
     jsx(TitleBar, {
       app: props.app,
@@ -1217,6 +1226,7 @@ export function OfficeApp(props: {
   /** Stretch to the full viewport instead of sizing to the app content. */
   fill?: boolean
   height?: number | (() => number)
+  onKeyDown?: (event: SceneEvent) => void
   children: SceneNode | SceneNode[]
 }): SceneNode {
   setDocumentTitle(props.app)
@@ -1237,6 +1247,7 @@ export function OfficeApp(props: {
         ...(props.fill ? { alignSelf: 'stretch', width: '100%', flexBasis: 0 } : {}),
         ...(height() === undefined ? {} : { height: height(), maxHeight: height() }),
       }),
+      onKeyDown: props.onKeyDown,
     },
     jsx(TitleBar, {
       app: props.app,

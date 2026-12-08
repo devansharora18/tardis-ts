@@ -3,6 +3,7 @@ import {
   createSignal,
   dynamic,
   focusNode,
+  getNode,
   jsx,
   pasteClipboard,
   render,
@@ -36,7 +37,6 @@ import {
 
 const ROWS = 100_000
 const ROW_HEIGHT = 27
-const CELL_WIDTH = 112
 const ROW_HEADER = 46
 const HEADER_HEIGHT = 26
 const COLUMNS = Array.from({ length: 10 }, (_, index) => columnName(index))
@@ -276,7 +276,25 @@ const viewport = useViewport()
 const rows = Array.from({ length: ROWS }, (_, index) => index)
 const undoStack: Snapshot[] = []
 const redoStack: Snapshot[] = []
-let lastCellClick = { ref: '', at: 0 }
+let gridNodeId: number | null = null
+
+function focusGrid(): void {
+  if (gridNodeId !== null) focusNode(gridNodeId)
+}
+
+function cellAtNode(id: number | undefined): CellPos | null {
+  if (id === undefined) return null
+  let node: SceneNode | null | undefined = getNode(id)
+  while (node) {
+    if (node.a11y['role'] === 'gridcell') {
+      const label = node.a11y['aria-label']
+      const parsed = typeof label === 'string' ? parseRef(label) : null
+      if (parsed && parsed.row < ROWS && parsed.column < COLUMNS.length) return parsed
+    }
+    node = node.parent
+  }
+  return null
+}
 
 function sheet(): Sheet {
   return sheets()[activeSheet()] ?? sheets()[0]!
@@ -302,7 +320,14 @@ function gridHeight(): number {
 }
 
 function formulaWidth(): number {
-  return Math.max(280, viewport.width() - 320)
+  return Math.max(280, viewport.width() - 250)
+}
+
+// Ten columns share the full grid width; the row header only exists when
+// headings are on. A 56 px floor keeps labels readable on tiny windows.
+function cellWidth(): number {
+  const available = viewport.width() - 14 - (showHeadings() ? ROW_HEADER : 0)
+  return Math.max(56, available / COLUMNS.length)
 }
 
 function activeRef(): string {
@@ -990,43 +1015,49 @@ function copySummary(): void {
   setStatus('Summary copied')
 }
 
+function handleCommand(event: SceneEvent, key: string): boolean {
+  switch (key.toLowerCase()) {
+    case 'z':
+      event.preventDefault?.()
+      undo()
+      return true
+    case 'y':
+      event.preventDefault?.()
+      redo()
+      return true
+    case 'c':
+      event.preventDefault?.()
+      copyRange()
+      return true
+    case 'x':
+      event.preventDefault?.()
+      cutRange()
+      return true
+    case 'v':
+      event.preventDefault?.()
+      pasteRange()
+      return true
+    case 'a':
+      event.preventDefault?.()
+      selectAll()
+      return true
+    default:
+      return false
+  }
+}
+
+function onAppKey(event: SceneEvent): void {
+  const mods = event.mods ?? { ctrl: false, shift: false, alt: false, meta: false }
+  if (!mods.ctrl && !mods.meta) return
+  handleCommand(event, event.key ?? '')
+}
+
 function onGridKey(event: SceneEvent): void {
-  const position = anchorCell()
+  const position = focusCell()
   const mods = event.mods ?? { ctrl: false, shift: false, alt: false, meta: false }
   const command = mods.ctrl || mods.meta
   const key = event.key ?? ''
-  if (command) {
-    if (key.toLowerCase() === 'z') {
-      event.preventDefault?.()
-      undo()
-      return
-    }
-    if (key.toLowerCase() === 'y') {
-      event.preventDefault?.()
-      redo()
-      return
-    }
-    if (key.toLowerCase() === 'c') {
-      event.preventDefault?.()
-      copyRange()
-      return
-    }
-    if (key.toLowerCase() === 'x') {
-      event.preventDefault?.()
-      cutRange()
-      return
-    }
-    if (key.toLowerCase() === 'v') {
-      event.preventDefault?.()
-      pasteRange()
-      return
-    }
-    if (key.toLowerCase() === 'a') {
-      event.preventDefault?.()
-      selectAll()
-      return
-    }
-  }
+  if (command && handleCommand(event, key)) return
   if (mods.shift && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
     event.preventDefault?.()
     if (key === 'ArrowUp') selectCell(position.row - 1, position.column, true)
@@ -1067,10 +1098,6 @@ function onGridKey(event: SceneEvent): void {
     case 'End':
       event.preventDefault?.()
       selectCell(position.row, COLUMNS.length - 1)
-      return
-    case 'Tab':
-      event.preventDefault?.()
-      selectCell(position.row, position.column + (mods.shift ? -1 : 1))
       return
     case 'Enter':
       event.preventDefault?.()
@@ -1119,7 +1146,7 @@ function Cell(props: { row: number; column: number }): SceneNode {
     if (raw === '' || raw.startsWith('=') || numeric()) return false
     if (raw.length < 14) return false
     const source = cells()
-    const needed = Math.ceil((raw.length * 6.6) / CELL_WIDTH)
+    const needed = Math.ceil((raw.length * 6.6) / cellWidth())
     for (let column = props.column + 1; column <= props.column + needed; column += 1) {
       if (column >= COLUMNS.length) return true
       if ((source[cellRef(props.row, column)] ?? '') !== '') return false
@@ -1133,17 +1160,6 @@ function Cell(props: { row: number; column: number }): SceneNode {
       'aria-label': ref,
       'aria-selected': () => (inRange() ? 'true' : 'false'),
       onPointerDown: (event: SceneEvent) => {
-        const now =
-          typeof performance === 'undefined' ? Date.now() : performance.now()
-        const double = lastCellClick.ref === ref && now - lastCellClick.at < 450
-        lastCellClick = { ref, at: now }
-        if (double) {
-          event.preventDefault?.()
-          setDragging(false)
-          selectCell(props.row, props.column, false)
-          beginEdit()
-          return
-        }
         if (editing()) {
           setEditing(false)
           commit()
@@ -1151,15 +1167,23 @@ function Cell(props: { row: number; column: number }): SceneNode {
         setDragging(true)
         selectCell(props.row, props.column, event.mods?.shift ?? false)
       },
-      onPointerMove: () => {
-        if (dragging()) selectCell(props.row, props.column, true)
+      onDoubleClick: () => {
+        setDragging(false)
+        selectCell(props.row, props.column, false)
+        beginEdit()
+      },
+      onPointerMove: (event: SceneEvent) => {
+        if (!dragging()) return
+        const target = cellAtNode(event.node)
+        if (!target) return
+        selectCell(target.row, target.column, true)
       },
       onPointerUp: () => setDragging(false),
       style: () => {
         const f = format()
         const selected = inRange()
         return {
-          width: CELL_WIDTH,
+          width: cellWidth(),
           height: ROW_HEIGHT,
           paddingLeft: 6,
           paddingRight: 6,
@@ -1206,6 +1230,13 @@ function Cell(props: { row: number; column: number }): SceneNode {
         onSubmit: () => {
           setEditing(false)
           commit('down')
+          focusGrid()
+        },
+        onTab: (event: SceneEvent) => {
+          event.defaultPrevented = true
+          setEditing(false)
+          commit(event.mods?.shift ? 'left' : 'right')
+          focusGrid()
         },
         onKeyDown: (event: SceneEvent) => {
           if (event.key === 'Escape') {
@@ -1213,16 +1244,12 @@ function Cell(props: { row: number; column: number }): SceneNode {
             setDraft(cells()[activeRef()] ?? '')
             setEditing(false)
             setStatus('Ready')
-          }
-          if (event.key === 'Tab') {
-            event.preventDefault?.()
-            setEditing(false)
-            commit(event.mods?.shift ? 'left' : 'right')
+            focusGrid()
           }
         },
         caretOnFocus: 'end',
         ariaLabel: ref,
-        width: CELL_WIDTH - 16,
+        width: cellWidth() - 16,
         height: ROW_HEIGHT - 8,
         padding: 0,
         lineHeight: 16,
@@ -1283,7 +1310,7 @@ function GridHeader(): SceneNode {
           'aria-label': `Select column ${column}`,
           onClick: () => selectColumn(index),
           style: () => ({
-            width: CELL_WIDTH,
+            width: cellWidth(),
             height: HEADER_HEIGHT,
             alignItems: 'center',
             justifyContent: 'center',
@@ -1310,9 +1337,10 @@ function GridHeader(): SceneNode {
 }
 
 function Grid(): SceneNode {
-  return jsx(
+  const node = jsx(
     'div',
     {
+      id: 'sheet-grid',
       style: {
         flexGrow: 1,
         flexDirection: 'column',
@@ -1340,6 +1368,11 @@ function Grid(): SceneNode {
         },
         onPointerUp: () => setDragging(false),
         onKeyDown: onGridKey,
+        onTab: (event: SceneEvent) => {
+          event.defaultPrevented = true
+          const position = focusCell()
+          selectCell(position.row, position.column + (event.mods?.shift ? -1 : 1))
+        },
         tabIndex: 0,
       },
       jsx(VirtualList, {
@@ -1399,14 +1432,16 @@ function Grid(): SceneNode {
       selectionBars()
     )
   )
+  gridNodeId = node.id
+  return node
 }
 
 function selectionBars(): ReturnType<typeof dynamic> {
   return dynamic(() => {
     const r = range()
     const top = r.top * ROW_HEIGHT - scrollTop()
-    const left = (showHeadings() ? ROW_HEADER : 0) + r.left * CELL_WIDTH
-    const width = (r.right - r.left + 1) * CELL_WIDTH
+    const left = (showHeadings() ? ROW_HEADER : 0) + r.left * cellWidth()
+    const width = (r.right - r.left + 1) * cellWidth()
     const height = (r.bottom - r.top + 1) * ROW_HEIGHT
     if (top + height < 0 || top > gridHeight()) return []
     const bar = (key: string, style: Record<string, unknown>): SceneNode =>
@@ -1444,6 +1479,7 @@ function FormulaBar(): SceneNode {
   return jsx(
     'div',
     {
+      id: 'formula-bar-row',
       style: {
         height: 35,
         minHeight: 35,
@@ -1460,6 +1496,7 @@ function FormulaBar(): SceneNode {
     jsx(
       'div',
       {
+        id: 'name-box',
         'aria-label': 'Name box',
         style: {
           width: 96,
@@ -1497,11 +1534,15 @@ function FormulaBar(): SceneNode {
       )
     ),
     jsx(TextField, {
+      id: 'formula-bar',
       value: () => draft(),
       onChange: setDraft,
-      onSubmit: () => commit('down'),
+      onSubmit: () => {
+        commit('down')
+        focusGrid()
+      },
       ariaLabel: 'Formula bar',
-      width: formulaWidth(),
+      width: () => formulaWidth(),
       height: 24,
       padding: 3,
       lineHeight: 18,
@@ -1542,6 +1583,7 @@ function SheetTabs(): SceneNode {
   return jsx(
     'div',
     {
+      id: 'sheet-tabs',
       style: {
         height: 28,
         minHeight: 28,
@@ -1878,7 +1920,7 @@ function homeRibbon(): SceneNode {
             label: 'Delete sheet',
             onClick: deleteSheet,
             accent: ACCENT,
-            disabled: sheets().length === 1,
+            disabled: () => sheets().length === 1,
           }),
         ],
       }),
@@ -2143,20 +2185,21 @@ function App(): ReturnType<typeof jsx> {
     tabs: ['File', 'Home', 'Insert', 'Formulas', 'Data', 'View'],
     activeTab: () => tab(),
     onTab: (name) => setTab(name),
+    onKeyDown: onAppKey,
     renderRibbon,
     statusLeft: jsx(
       'span',
-      { style: { color: '#ffffff', fontSize: 10.5 } },
+      { id: 'sheet-status', style: { color: '#ffffff', fontSize: 10.5 } },
       dynamic(() => status())
     ),
     statusCenter: jsx(
       'span',
-      { style: { color: '#ffffff', fontSize: 10.5 } },
+      { id: 'sheet-stats', style: { color: '#ffffff', fontSize: 10.5 } },
       dynamic(() => statsText())
     ),
     statusRight: jsx(
       'span',
-      { style: { color: '#ffffff', fontSize: 10.5 } },
+      { id: 'sheet-count', style: { color: '#ffffff', fontSize: 10.5 } },
       dynamic(() => `${sheets().length} sheet${sheets().length === 1 ? '' : 's'}`)
     ),
     children: [
