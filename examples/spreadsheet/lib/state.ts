@@ -72,7 +72,7 @@ export function formattedText(ref: string): string {
 export function gridHeight(): number {
   const chrome =
     116 +
-    ribbonHeight(viewport.width()) +
+    ribbonHeight(viewport.width(), true) +
     (showFormulaBar() ? 35 : 0) +
     (showHeadings() ? 26 : 0)
   return Math.max(140, viewport.height() - chrome)

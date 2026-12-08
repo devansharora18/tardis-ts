@@ -18,6 +18,7 @@ import {
 export function FileRibbon(): SceneNode {
   return jsx(Ribbon, {
     accent: ACCENT,
+    wrap: true,
     children: [
       jsx(RibbonGroup, {
         label: 'Workbook',

@@ -11,6 +11,7 @@ import { addSheet, applyHeaderStyle } from '../../lib/store'
 export function InsertRibbon(): SceneNode {
   return jsx(Ribbon, {
     accent: ACCENT,
+    wrap: true,
     children: [
       jsx(RibbonGroup, {
         label: 'Tables',

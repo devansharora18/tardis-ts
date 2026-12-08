@@ -11,6 +11,7 @@ import { aggregate, setShowFormulas, setStatus, showFormulas } from '../../lib/s
 export function FormulasRibbon(): SceneNode {
   return jsx(Ribbon, {
     accent: ACCENT,
+    wrap: true,
     children: [
       jsx(RibbonGroup, {
         label: 'Function library',

@@ -960,27 +960,32 @@ export function SmallCommand(props: {
 /** One row above ~1180 px, two wrapped rows below it. */
 export const RIBBON_TALL = 164
 
-export function ribbonHeight(width: number): number {
-  return width < 1180 ? RIBBON_TALL : 82
+export function ribbonHeight(width: number, wrap = true): number {
+  return wrap && width < 1180 ? RIBBON_TALL : 82
 }
 
-export function Ribbon(props: { children: SceneNode[]; accent: Accent }): SceneNode {
+/** Ribbons fit one row by default; dense command sets opt into wrapping. */
+export function Ribbon(props: {
+  children: SceneNode[]
+  accent: Accent
+  wrap?: boolean
+}): SceneNode {
   const viewport = useViewport()
   return jsx(
     'div',
     {
       style: () => ({
-        height: ribbonHeight(viewport.width()),
-        minHeight: ribbonHeight(viewport.width()),
+        height: ribbonHeight(viewport.width(), props.wrap !== false),
+        minHeight: ribbonHeight(viewport.width(), props.wrap !== false),
         flexDirection: 'row',
-        flexWrap: 'wrap',
+        flexWrap: props.wrap !== false ? 'wrap' : 'nowrap',
         alignItems: 'stretch',
         alignContent: 'flex-start',
         paddingLeft: 6,
         paddingTop: 1,
-        // The full command set is wider than a narrow window. Wrapping keeps
-        // every group reachable instead of clipping the right-hand commands.
-        overflow: 'hidden',
+        // A dense command set can wrap instead of clipping the right-hand
+        // commands; a compact ribbon scrolls when it gets too narrow.
+        overflow: props.wrap !== false ? 'hidden' : 'auto',
         backgroundColor: office.chromeAlt,
         borderColor: office.borderSoft,
         borderWidth: 1,

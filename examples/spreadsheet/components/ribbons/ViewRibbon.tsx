@@ -19,6 +19,7 @@ import {
 export function ViewRibbon(): SceneNode {
   return jsx(Ribbon, {
     accent: ACCENT,
+    wrap: true,
     children: [
       jsx(RibbonGroup, {
         label: 'Show',

@@ -11,6 +11,7 @@ import { removeDuplicates, sortRange } from '../../lib/store'
 export function DataRibbon(): SceneNode {
   return jsx(Ribbon, {
     accent: ACCENT,
+    wrap: true,
     children: [
       jsx(RibbonGroup, {
         label: 'Sort & filter',

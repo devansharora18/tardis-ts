@@ -35,6 +35,7 @@ import { FillSwatches } from '../FillSwatches'
 export function HomeRibbon(): SceneNode {
   return jsx(Ribbon, {
     accent: ACCENT,
+    wrap: true,
     children: [
       jsx(RibbonGroup, {
         label: 'Clipboard',
