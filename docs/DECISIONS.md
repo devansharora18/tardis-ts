@@ -210,3 +210,38 @@ barrel so components keep one import path without a 900-line module.
 
 Formula logic moved to `lib/formula.ts`; tests import the new path. The E2E
 harness and the native entry still target `examples/spreadsheet/app.tsx`.
+
+## 2026-12-09 — word follows the sheet and paint trees
+
+`examples/word` uses `pages/word/main.tsx`, one component per file plus
+`components/ribbons/`, and `lib/{model,state,actions,inline,page,markdown}.ts`
+with a `store.ts` barrel. `lib/markdown.ts` moved from the example root; tests
+import the new path.
+
+Word fills the viewport like Sheet. At 800 px only Home needs the wrapped
+164 px ribbon; the File, Insert, Layout, Review, and View ribbons stay one
+row, so their height is 82 px and the page gains the difference back.
+
+The navigation pane is full-width below 1000 px and starts collapsed there.
+The source pane shares the row above 1200 px; between 1000 and 1199 px it takes
+the remaining width beside navigation, and below 1000 px it takes the whole
+content area. Both compact panels have a close button.
+
+The source editor is a `ScrollView` over a `TextField`. TextField line rows no
+longer shrink below their wrapped content (`flexShrink: 0`), which fixes the
+overlapping source text at both 1440 px and 800 px. Source height is estimated
+from line count and wrap width; the scroll view owns the actual overflow.
+Document search and the document list are reactive again (the list is inside a
+`dynamic` region).
+
+`npm run e2e:word` drives 181 checks in Chromium: layout, search, document
+create/delete, every markdown block and inline run, link opening, formatting
+commands, sizes, margins/spacing, ruler, reading stats, view modes, save,
+print, copy, export, paste, persistence, source scrolling, ribbon tabs, and
+800/1000/1100/1280/1440 layouts.
+
+The ScrollView scrollbar sits in a full-width absolute row that is
+`pointer-events: none`; only the thumb accepts input. Native hit testing now
+honours `pointerEvents`, so the row cannot steal page or link clicks. The thumb
+is right-aligned by flex instead of a bare `right` inset, which native taffy
+treated as `left: 0`.

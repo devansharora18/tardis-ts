@@ -509,3 +509,25 @@ and pure/state code lives in `lib/` (`model`, `state`, `actions`, `keyboard`,
 `format`, `formula`, `bench`). `lib/store.ts` is only a barrel.
 
 Screenshots and the check table are in `docs/e2e/spreadsheet.md`.
+
+## Word end-to-end result (2026-12-09)
+
+Word now fills the window at 1440×900, 1280×800, 1000×700, and 800×600. Home
+keeps a two-row ribbon below 1180 px; the other tabs stay one row. The page
+scrolls inside the shell and the status bar is always visible.
+
+The source pane is scrollable and wraps without overlapping lines. Above
+1200 px it sits beside the page; between 1000 and 1199 px it shares the row
+with navigation; below 1000 px it takes the full content area. Navigation does
+the same below 1000 px. Document search, creation, selection, deletion, and
+persistence are live.
+
+`npm run e2e:word` drives 181 checks in headless Chromium covering all ribbon
+tabs and disabled controls, every markdown block and inline style, formatting
+inserts, font size, margins, spacing, ruler, reading stats, view/focus modes,
+save/print/copy/export/paste, reload persistence, source editing, and the
+responsive layouts above.
+
+The example follows the Paint/Sheet tree: `pages/word/main.tsx`,
+`components/` plus `components/ribbons/`, and `lib/{model,state,actions,inline,
+page,markdown}.ts`. The `lib/store.ts` barrel is the component-facing import.

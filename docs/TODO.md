@@ -30,11 +30,17 @@ node dist/bin/tardis-ts.js run examples/spreadsheet/app.tsx --width 800 --height
 # verify: ribbon wraps to two rows, status bar is visible, double-click edits,
 # wheel scrolls the 100k rows, and the ten columns fill the window
 
+# Native Word
+node dist/bin/tardis-ts.js run examples/word/app.tsx --width 800 --height 600
+# verify: navigation starts collapsed, source opens full-width and scrolls,
+# wrapped source lines stay separate, and the status bar stays visible
+
 # Playwright parity and spreadsheet e2e in CI
 python3 -m pip install playwright
 python3 -m playwright install chromium
 npm run parity:todo
 npm run e2e:sheet
+npm run e2e:word
 ```
 
 - Pixel parity is verified in Chromium only. The native screenshot differs by
@@ -50,5 +56,8 @@ npm run e2e:sheet
   double-click is verified by mouse, not by a real touch double-tap.
 - Native text shaping has regular and bold faces only; the spreadsheet's Italic
   button is web-only until italic Liberation faces are bundled and mapped.
+- Word page-view caret placement is still read-only; editing happens in the
+  markdown source pane. Native has no file dialog, so Word export falls back to
+  the clipboard and links report their URL instead of opening a browser.
 - Physical touch events map to pointer events in the native window, but only a
   real touchscreen pass can confirm gesture timing and scale handling.

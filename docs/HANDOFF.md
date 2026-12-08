@@ -11,9 +11,9 @@
   `npm run parity:todo` and `npm run parity:paint` before changing either pair.
 - Larger examples use `app.tsx` for `/`, `pages/<name>/main.tsx` for the page,
   `components/` with one component per file, and `lib/` for pure logic.
-- Sheet mirrors Paint: `pages/sheet/main.tsx`, `components/ribbons/` per tab,
-  and `lib/{model,state,actions,keyboard,format,formula,bench}.ts`; the
-  `lib/store.ts` barrel is the component-facing import.
+- Sheet and Word mirror Paint: `pages/{sheet,word}/main.tsx`,
+  `components/ribbons/` per tab, and small `lib/` modules with a `store.ts`
+  barrel. Word adds `inline.ts`, `page.ts`, and `markdown.ts`.
 
 ## What was restored
 
@@ -42,6 +42,7 @@ DISPLAY=:67 node dist/bin/tardis-ts.js screenshot examples/forms/app.tsx -o /tmp
 npm run parity:todo
 npm run parity:paint
 npm run e2e:sheet
+npm run e2e:word
 ```
 
 Results:
@@ -51,7 +52,7 @@ Results:
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
   `tsconfig.apps.json` excludes
-- `cargo test --workspace`: **31 tests passed** (26 core + 3 js + 3 cli)
+- `cargo test --workspace`: **33 tests passed** (27 core + 3 js + 3 cli)
 - native release build: passed
 - screenshot smoke: wrote `/tmp/forms.png` (800×600 forms app)
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
@@ -60,6 +61,8 @@ Results:
   native text position ≤ 3px, native pixels 1.21%)
 - `npm run e2e:sheet`: **307/307 checks passed** (15 scenarios, headless
   Chromium, report in `docs/e2e/spreadsheet.md`)
+- `npm run e2e:word`: **181/181 checks passed** (12 scenarios, headless
+  Chromium, report in `docs/e2e/word.md`)
 
 ## Local changes needed for a clean test run
 
@@ -83,6 +86,7 @@ node dist/bin/tardis-ts.js dev examples/spreadsheet/app.tsx --target web
 npm run parity:todo
 npm run parity:paint
 npm run e2e:sheet
+npm run e2e:word
 ```
 
 ## Traps
