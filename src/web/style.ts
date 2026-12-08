@@ -55,6 +55,7 @@ export const CSS_PROPERTIES: Record<string, string> = {
   textOverflow: 'text-overflow',
   touchAction: 'touch-action',
   userSelect: 'user-select',
+  pointerEvents: 'pointer-events',
 }
 
 export const PIXEL_PROPERTIES = new Set([

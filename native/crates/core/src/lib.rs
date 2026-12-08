@@ -244,7 +244,7 @@ fn hit_node(scene: &Scene, layout: &ComputedLayout, id: u32, x: f32, y: f32) -> 
             return Some(hit);
         }
     }
-    if node.kind == NodeKind::Fragment {
+    if node.kind == NodeKind::Fragment || !node.style.pointer_events {
         None
     } else {
         Some(id)

@@ -59,6 +59,7 @@ describe('web host', () => {
             backgroundColor: '#ff0000',
             borderRadius: 8,
             fontStyle: 'italic',
+            pointerEvents: 'none',
           },
         },
         jsx('h1', {}, 'Hello')
@@ -72,6 +73,7 @@ describe('web host', () => {
     expect(card.style.backgroundColor).toBe('rgb(255, 0, 0)')
     expect(card.style.borderRadius).toBe('8px')
     expect(card.style.fontStyle).toBe('italic')
+    expect(card.style.pointerEvents).toBe('none')
     expect(card.style.display).toBe('flex')
   })
 

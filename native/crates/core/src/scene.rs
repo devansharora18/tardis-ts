@@ -198,6 +198,7 @@ pub struct Style {
     pub border_width: f32,
     pub border_color: Option<Color>,
     pub opacity: f32,
+    pub pointer_events: bool,
     pub overflow_hidden: bool,
     pub font_size: Option<f32>,
     pub font_weight: Option<u16>,
@@ -237,6 +238,7 @@ impl Default for Style {
             border_width: 0.0,
             border_color: None,
             opacity: 1.0,
+            pointer_events: true,
             overflow_hidden: false,
             font_size: None,
             font_weight: None,
@@ -383,6 +385,9 @@ impl Style {
                 }
             }
             "opacity" => self.opacity = number().unwrap_or(1.0).clamp(0.0, 1.0),
+            "pointerEvents" => {
+                self.pointer_events = string().map(|value| value != "none").unwrap_or(true)
+            }
             "overflow" => {
                 self.overflow_hidden =
                     matches!(string(), Some("hidden") | Some("scroll") | Some("auto"))

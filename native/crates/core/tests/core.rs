@@ -181,6 +181,24 @@ fn fragments_do_not_block_hits_on_their_children() {
 }
 
 #[test]
+fn pointer_events_none_passes_hits_through() {
+    let mut engine = Engine::new(300.0, 200.0);
+    apply(
+        &mut engine,
+        r##"[
+          {"op":"create","id":1,"kind":"view","parent":0,"index":0},
+          {"op":"create","id":2,"kind":"text","parent":1,"index":0},
+          {"op":"text","id":2,"value":"under"},
+          {"op":"style","id":2,"props":{"fontSize":20}},
+          {"op":"create","id":3,"kind":"view","parent":1,"index":1},
+          {"op":"style","id":3,"props":{"position":"absolute","left":0,"top":0,"width":300,"height":200,"pointerEvents":"none"}}
+        ]"##,
+    );
+    engine.dump().unwrap();
+    assert_eq!(engine.hit_test(15.0, 15.0), Some(2));
+}
+
+#[test]
 fn invalid_patch_leaves_the_scene_untouched() {
     let mut engine = sample();
     let before = engine.scene.nodes.len();

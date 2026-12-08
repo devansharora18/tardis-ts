@@ -103,26 +103,40 @@ export function ScrollView(props: ScrollViewProps): SceneNode {
       },
       ...(props.children ?? [])
     ),
-    jsx('div', {
-      role: 'scrollbar',
-      'aria-orientation': 'vertical',
-      'aria-valuemin': 0,
-      'aria-valuemax': () => maxScroll(),
-      'aria-valuenow': () => scroll(),
-      onPointerDown: onThumbDown,
-      onPointerMove: onThumbMove,
-      onPointerUp: onThumbUp,
-      style: () => ({
-        display:
-          read(props.showScrollbar, true) && barHeight() > 0 ? 'block' : 'none',
-        position: 'absolute',
-        right: 2,
-        top: barTop(),
-        width: 6,
-        height: barHeight(),
-        borderRadius: 3,
-        backgroundColor: dragging() ? '#666666' : '#333333',
-      }),
-    })
+    jsx(
+      'div',
+      {
+        style: () => ({
+          display:
+            read(props.showScrollbar, true) && barHeight() > 0 ? 'flex' : 'none',
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: barTop(),
+          height: barHeight(),
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          paddingRight: 2,
+          pointerEvents: 'none',
+        }),
+      },
+      jsx('div', {
+        role: 'scrollbar',
+        'aria-orientation': 'vertical',
+        'aria-valuemin': 0,
+        'aria-valuemax': () => maxScroll(),
+        'aria-valuenow': () => scroll(),
+        onPointerDown: onThumbDown,
+        onPointerMove: onThumbMove,
+        onPointerUp: onThumbUp,
+        style: () => ({
+          width: 6,
+          height: barHeight(),
+          pointerEvents: 'auto',
+          borderRadius: 3,
+          backgroundColor: dragging() ? '#666666' : '#333333',
+        }),
+      })
+    )
   )
 }
