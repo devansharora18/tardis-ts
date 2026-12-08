@@ -36,8 +36,9 @@ once.
 - `dynamic(factory)` — reactive region; return a node, array, string, or null
 - `jsx(type, props, ...children)` — compiler target; components are functions
 - `Fragment` — transparent grouping
-- `setImagePixels(node, width, height, rgba)` — native hosts draw raw RGBA
-  directly; returns `false` on web, where callers use a data URL
+- `setImagePixels(node, width, height, rgba)` — native hosts and web `canvas`
+  nodes draw raw RGBA directly; returns `false` for web `<img>` nodes, where
+  callers use a data URL
 - `useViewport()` — `{ width, height }` getters updated by native resize and
   web `resize` events; use it for fill-mode layouts and canvas scaling
 

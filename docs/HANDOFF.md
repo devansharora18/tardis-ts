@@ -88,9 +88,10 @@ npm run parity:paint
 - Native `draw_pixmap` translates the pattern but not the destination bounds;
   image transforms must include the layout offset. Covered by
   `renders_png_images_at_their_layout_rect`.
-- QuickJS PNG encoding is ~930 ms for 760×500. Native Paint pushes raw RGBA via
-  `setImagePixels`; do not drive live painting with PNG encodes. Web throttles
-  full PNG encodes to 16 ms.
+- QuickJS PNG encoding is ~930 ms for 760×500 and several seconds at 1080p.
+  Paint pushes raw RGBA via `setImagePixels`; native draws it directly and web
+  writes it into a `<canvas>` with `ImageData`. Do not drive live painting with
+  PNG encodes or previews.
 - Native `MouseInput`/`--click` must include `localX/localY` from `hit_point`;
   without them paint starts at the window origin instead of under the cursor.
 - Paint is fill-mode via `useViewport()`. Native live resize needs a real WM

@@ -117,9 +117,9 @@ QuickJS takes ~930 ms to encode the full 760×500 surface as a level-6 PNG, so
 PNG updates cannot drive live painting. The native host now exposes
 `__tardis_ts_image(id, width, height, rgba)` and the scene API
 `setImagePixels(node, width, height, rgba)`. Paint pushes the full RGBA surface
-on every native move; the engine draws it directly. Web keeps the PNG path and
-throttles full encodes to 16 ms. No live preview is used, so strokes stay
-full-resolution on both hosts.
+on every move. Native draws it directly; web renders the `canvas` tag and
+writes the pixels with `ImageData`. No PNG encode or preview is used during a
+drag, so strokes stay full-resolution and curved on both hosts.
 
 A 600-move drag is the stress case: it must finish with one undo entry and keep
 the window alive. Native button/pointer events now always carry local
