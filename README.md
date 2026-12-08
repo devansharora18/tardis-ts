@@ -98,9 +98,11 @@ Seventeen apps live in `examples/`. Most share one original light desktop system
 icons, and a per-app accent. No vendor icons or artwork are copied. The editor
 keeps its own dark VS Code-like shell.
 
-- **Tardis Sheet** (`examples/spreadsheet`) — Excel-class ribbon, 100,000 × 10
-  virtualized grid, range selection, number formats, fill, undo/redo, sorting,
-  multiple sheets, save/open, and CSV export. Compared with a Dioxus grid in
+- **Tardis Sheet** (`examples/spreadsheet`) — full-window Excel-class ribbon,
+  100,000 × 10 virtualized grid, in-cell and formula-bar editing, range
+  selection, number formats, fill, undo/redo, sorting, duplicate removal,
+  multiple sheets, save/open, and CSV export. The browser flow has its own
+  end-to-end harness (`npm run e2e:sheet`). Compared with a Dioxus grid in
   [docs/SHEETS.md](docs/SHEETS.md).
 - **Tardis Word** (`examples/word`) — Word-class page canvas with ruler,
   navigation pane, tables, lists, quotes, links, margins/spacing, and a live
@@ -319,6 +321,7 @@ Change the design in `site/landing-next/app/page.tsx`, copy it into
 | `tardis-ts preview` | Serve a built web app |
 | `npm run parity:todo` | React/Tardis todo parity: geometry, state, screenshots |
 | `npm run parity:paint` | React/Tardis paint parity: PNG bytes, strokes, screenshots |
+| `npm run e2e:sheet` | Spreadsheet end-to-end: 292 browser checks and screenshots |
 
 Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
 `--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.
@@ -358,8 +361,8 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
   virtualized lists are the supported large-list shape.
 - The editor has a basic per-line syntax highlighter, but no LSP, find/replace,
   multi-cursor, undo, Git, or terminal yet.
-- The spreadsheet edits through the formula bar; there is no horizontal scroll,
-  clipboard range, CSV import/export, or direct cell typing.
+- The spreadsheet has no column-width resizing or CSV import; charts, pictures,
+  comments, and filters are staged ribbon controls rather than live actions.
 - Tailwind classes apply on web only; native uses the inline style objects.
 - Scaffolding defaults install dependencies; the alpha package is not published
   yet, so pass `--yes` or answer "no" to install locally.

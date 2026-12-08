@@ -41,10 +41,14 @@ once.
   callers use a data URL
 - `useViewport()` — `{ width, height }` getters updated by native resize and
   web `resize` events; use it for fill-mode layouts and canvas scaling
+- `getNode(id)` — resolve a scene id from an event (for example a pointer
+  target) to its `SceneNode`; walk `parent` to find the containing control
 
 Styles are objects. Web-only `className` maps to the `class` attribute; native
-ignores it. Events are `onClick`, `onPress`, `onPointerDown/Move/Up`,
-`onKeyDown/Up`, `onTab`, `onWheel`, `onText`, `onFocus`, `onBlur`.
+ignores it. Events are `onClick`, `onDoubleClick`, `onPress`,
+`onPointerDown/Move/Up`, `onKeyDown/Up`, `onTab`, `onWheel`, `onText`,
+`onFocus`, `onBlur`. Double clicks are dispatched by the web host and by the
+native window's mouse tracking.
 
 ## Components
 
@@ -52,9 +56,9 @@ ignores it. Events are `onClick`, `onPress`, `onPointerDown/Move/Up`,
 
 ```ts
 TextField({
-  value?, onChange?, placeholder?, ariaLabel?, width?, disabled?,
+  id?, value?, onChange?, placeholder?, ariaLabel?, width?, disabled?,
   multiline?, rows?, fontFamily?, tabInserts?, autoIndent?, wrap?,
-  onCaretChange?, highlightLine?, lineStyle?, onKeyDown?, onSubmit?,
+  onCaretChange?, highlightLine?, lineStyle?, onKeyDown?, onTab?, onSubmit?,
   onBlur?, onFocus?
 })
 ```

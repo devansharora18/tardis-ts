@@ -149,3 +149,38 @@ scale  = max(0.1, min((stageW - 2) / 1920, (stageH - 2) / 1080))
 At 800×600 the canvas displays 534×300 (downsampled), not upscaled. The React
 reference uses the same surface and formula; the Paint parity check asserts a
 1440×900 fill.
+
+## 2026-12-09 — spreadsheet fills the window
+
+`OfficeApp` gains `fill` and `height`; the spreadsheet passes `useViewport()`
+height, so the shared shell, grid, tabs, and status bar all stay inside the
+viewport. Grid height is derived from the real chrome:
+
+```
+gridHeight = viewport.height
+  - 116                       // title 32 + tabs 31 + sheet tabs 28 + borders 2 + status 23
+  - ribbonHeight(width)       // 82, or 164 when the ribbon wraps
+  - (formulaBar ? 35 : 0)
+  - (headings ? 26 : 0)
+```
+
+The ribbon is one 82 px row at 1180 px and wider, and two wrapped rows below
+that; every group stays reachable instead of clipping the right-hand commands.
+Ten columns share the grid width:
+
+```
+cellWidth = max(56, (viewport.width - 14 - (headings ? 46 : 0)) / 10)
+```
+
+Double-click editing uses a real `dblclick` scene event (web DOM plus native
+mouse tracking). Tab handling moved to an `onTab` hook so a field can commit
+instead of losing focus. App-level Ctrl/Cmd shortcuts live on the `OfficeApp`
+root, so undo still works after clicking a ribbon command. Drag selection
+resolves the pointer's target node through `getNode()` rather than re-reading
+the pressed cell.
+
+`npm run e2e:sheet` drives 292 checks in headless Chromium: seed formulas,
+editing, formatting, aggregates, sort/dedupe, clipboard, undo/redo, sheets,
+save/open persistence, CSV download, view toggles, ribbon tabs, scroll
+virtualization, and 1440/1280/1000/800 layouts. Reports and screenshots land in
+`docs/e2e/`.

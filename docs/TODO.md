@@ -25,10 +25,16 @@ node dist/bin/tardis-ts.js build examples/react-todo/app.tsx --target web
 node dist/bin/tardis-ts.js preview
 # verify the same scenario as `npm run parity:todo`
 
-# Playwright parity in CI
+# Native spreadsheet
+node dist/bin/tardis-ts.js run examples/spreadsheet/app.tsx --width 800 --height 600
+# verify: ribbon wraps to two rows, status bar is visible, double-click edits,
+# wheel scrolls the 100k rows, and the ten columns fill the window
+
+# Playwright parity and spreadsheet e2e in CI
 python3 -m pip install playwright
 python3 -m playwright install chromium
 npm run parity:todo
+npm run e2e:sheet
 ```
 
 - Pixel parity is verified in Chromium only. The native screenshot differs by
@@ -39,5 +45,8 @@ npm run parity:todo
   a native PNG encoder is the next host-side optimization.
 - The React reference is one app (todo). Other examples still need their own
   oracle before claiming parity.
+- The spreadsheet browser pass is Chromium-only. Native spreadsheet CSV export
+  writes the clipboard because the host has no download dialog; native
+  double-click is verified by mouse, not by a real touch double-tap.
 - Physical touch events map to pointer events in the native window, but only a
   real touchscreen pass can confirm gesture timing and scale handling.

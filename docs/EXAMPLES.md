@@ -72,9 +72,11 @@ Images, and PDF is web-oriented; native persistence uses `localStorage`.
 The examples are interaction demos, not screenshots; each one holds state and
 answers the keyboard.
 
-- **Sheet** — click a cell and type (or press F2) to edit in place; Enter and
-  Tab commit, Escape cancels; the ribbon sorts with live formulas; long notes
-  run over empty cells.
+- **Sheet** — click a cell and type, press F2, or double-click to edit in place;
+  Enter, Tab, and Shift+Tab commit, Escape cancels. Drag or Shift-click a range,
+  then sort, format, fill, aggregate, or copy it. Ctrl/Cmd shortcuts keep
+  working after ribbon commands, and the ribbon wraps below 1180 px. Long notes
+  run over empty cells. Run `npm run e2e:sheet` for the full browser pass.
 - **Word** — the page scrolls with a visible scrollbar; B/I/U open the markdown
   source, focus it and insert in one click; the navigation pane collapses
   itself below 1000 px.

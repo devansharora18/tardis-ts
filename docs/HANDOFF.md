@@ -24,7 +24,7 @@
 
 ## Verification
 
-Run on 2026-12-08 in this checkout:
+Run on 2026-12-09 in this checkout:
 
 ```sh
 npm install
@@ -38,11 +38,12 @@ cd native && cargo build --release
 DISPLAY=:67 node dist/bin/tardis-ts.js screenshot examples/forms/app.tsx -o /tmp/forms.png
 npm run parity:todo
 npm run parity:paint
+npm run e2e:sheet
 ```
 
 Results:
 
-- `npm test`: **50 files / 257 tests passed**
+- `npm test`: **50 files / 259 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
@@ -54,6 +55,8 @@ Results:
   native text ≤ 2px, native pixels 1.94%)
 - `npm run parity:paint`: **PASS** (web Δ 0.00px, pixels 0.01%, PNG bytes equal,
   native text position ≤ 3px, native pixels 1.17%)
+- `npm run e2e:sheet`: **292/292 checks passed** (15 scenarios, headless
+  Chromium, report in `docs/e2e/spreadsheet.md`)
 
 ## Local changes needed for a clean test run
 
@@ -71,9 +74,12 @@ cd ~/Documents/GitHub/tardisjs
 node dist/bin/tardis-ts.js dev examples/paint/app.tsx
 # web host:
 node dist/bin/tardis-ts.js dev examples/paint/app.tsx --target web
-# parity oracles:
+# spreadsheet:
+node dist/bin/tardis-ts.js dev examples/spreadsheet/app.tsx --target web
+# parity and end-to-end oracles:
 npm run parity:todo
 npm run parity:paint
+npm run e2e:sheet
 ```
 
 ## Traps

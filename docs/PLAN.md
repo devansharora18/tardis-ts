@@ -474,3 +474,31 @@ Paint uses a 1920×1080 document surface from startup, so fullscreen downscales
 rather than enlarges. The frame is fill-mode (`flexGrow` + `alignSelf: stretch`)
 and live native resize is verified at 800×600 → 1200×800. Both the React
 reference and Tardis fill the viewport.
+
+## Spreadsheet end-to-end result (2026-12-09)
+
+The spreadsheet keeps the shared office shell and now fills the window at
+1440×900, 1280×800, 1000×700, and 800×600. The ribbon wraps to two rows below
+1180 px, ten columns share the grid width, and the status bar is never clipped.
+The active cell scrolls into view after PageDown/PageUp and arrow navigation.
+
+`npm run e2e:sheet` drives 292 checks in headless Chromium, covering seed
+formulas, in-cell and formula-bar editing, double-click, Tab/Shift+Tab,
+formatting, number formats, fills, range statistics, AutoSum/AVERAGE/MIN/MAX/
+COUNT, show-formulas, sort A→Z/Z→A with relative formulas, duplicate removal,
+copy/cut/paste, undo/redo from buttons and shortcuts, sheet add/switch/delete,
+save/open persistence, CSV download, print, view toggles, every ribbon tab,
+scroll virtualization, and responsive layouts.
+
+Framework fixes from the spreadsheet:
+
+1. Web style mapping now emits `font-style`; italic cell text previously stayed
+   upright because the property was dropped.
+2. The web host and native window dispatch real double-click events, and the
+   runtime exposes `getNode()` so drag handlers can resolve their target cell.
+3. TextField accepts an `onTab` hook; a focused field can commit instead of
+   losing focus to the next control.
+4. `OfficeApp` accepts `fill`, `height`, and an app-level `onKeyDown`, keeping
+   Ctrl/Cmd shortcuts alive while a ribbon button is focused.
+
+Screenshots and the check table are in `docs/e2e/spreadsheet.md`.
