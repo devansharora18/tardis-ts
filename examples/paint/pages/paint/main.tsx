@@ -1,5 +1,6 @@
 import {
   setImagePixels,
+  useEffect,
   useRef,
   useState,
   useViewport,
@@ -50,6 +51,10 @@ export function PaintPage() {
     if (node && setImagePixels(node, WIDTH, HEIGHT, surface.current)) return
     setImage(encodePng(WIDTH, HEIGHT, surface.current))
   }
+
+  useEffect(() => {
+    refreshFull()
+  }, [])
 
   const paintLive = () => {
     if (RAW) {

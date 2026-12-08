@@ -11,10 +11,10 @@ export function PaintCanvas(props: {
   onMove: (event: SceneEvent) => void
   onUp: () => void
 }): SceneNode {
-  const image = jsx('img', {
+  const web = typeof document !== 'undefined'
+  const image = jsx(web ? 'canvas' : 'img', {
     id: 'paint-canvas',
-    src: props.image,
-    alt: 'Paint canvas',
+    ...(web ? { role: 'img' } : { src: props.image, alt: 'Paint canvas' }),
     'aria-label': 'Paint canvas',
     draggable: false,
     onPointerDown: (event: SceneEvent) => props.onDown(event),

@@ -78,11 +78,23 @@ STATE_JS = """
 () => {
   const text = (id) => document.querySelector('#' + id)?.innerText?.trim() ?? '';
   const img = document.getElementById('paint-canvas');
-  const src = img?.src ?? '';
+  let pixels = null;
+  if (img) {
+    const scratch = document.createElement('canvas');
+    scratch.width = 1920;
+    scratch.height = 1080;
+    const context = scratch.getContext('2d');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, 1920, 1080);
+    context.drawImage(img, 0, 0, 1920, 1080);
+    pixels = context.getImageData(0, 0, 1920, 1080).data;
+  }
   let hash = 2166136261;
-  for (let i = 0; i < src.length; i += 1) {
-    hash ^= src.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+  if (pixels) {
+    for (let i = 0; i < pixels.length; i += 1) {
+      hash ^= pixels[i];
+      hash = Math.imul(hash, 16777619);
+    }
   }
   const active = [...document.querySelectorAll('[aria-pressed="true"]')]
     .map((element) => element.id)
@@ -95,7 +107,7 @@ STATE_JS = """
     toolInfo: text('tool-info'),
     active,
     imageHash: (hash >>> 0).toString(16),
-    imageLength: src.length,
+    imageLength: pixels ? pixels.length : 0,
   };
 }
 """
