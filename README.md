@@ -101,8 +101,10 @@ keeps its own dark VS Code-like shell.
 - **Tardis Sheet** (`examples/spreadsheet`) — full-window Excel-class ribbon,
   100,000 × 10 virtualized grid, in-cell and formula-bar editing, range
   selection, number formats, fill, undo/redo, sorting, duplicate removal,
-  multiple sheets, save/open, and CSV export. The browser flow has its own
-  end-to-end harness (`npm run e2e:sheet`). Compared with a Dioxus grid in
+  multiple sheets, save/open, and CSV export. It uses the Paint-style tree
+  (`pages/sheet`, `components/ribbons`, and separate `lib/state`, `actions`,
+  `keyboard`, and `formula` modules). The browser flow has its own end-to-end
+  harness (`npm run e2e:sheet`). Compared with a Dioxus grid in
   [docs/SHEETS.md](docs/SHEETS.md).
 - **Tardis Word** (`examples/word`) — Word-class page canvas with ruler,
   navigation pane, tables, lists, quotes, links, margins/spacing, and a live

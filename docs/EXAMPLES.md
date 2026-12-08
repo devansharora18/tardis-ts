@@ -30,8 +30,11 @@ the parity harness.
 
 Paint and its React reference use the same larger-app layout: `app.tsx` for
 `/`, `pages/paint/main.tsx` for the page, `components/` with one component per
-file, and `lib/` for pure engine/spec code. Apply that tree to the next large
-examples instead of growing a single `app.tsx`.
+file, and `lib/` for pure engine/spec code. Sheet follows the same tree:
+`pages/sheet/main.tsx`, one component per file plus `components/ribbons/`, and
+`lib/{model,state,actions,keyboard,format,formula,bench}.ts` with a small
+`store.ts` barrel. Apply that tree to the next large examples instead of
+growing a single `app.tsx`.
 
 Build any example:
 

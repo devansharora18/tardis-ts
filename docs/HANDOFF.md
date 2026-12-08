@@ -11,6 +11,9 @@
   `npm run parity:todo` and `npm run parity:paint` before changing either pair.
 - Larger examples use `app.tsx` for `/`, `pages/<name>/main.tsx` for the page,
   `components/` with one component per file, and `lib/` for pure logic.
+- Sheet mirrors Paint: `pages/sheet/main.tsx`, `components/ribbons/` per tab,
+  and `lib/{model,state,actions,keyboard,format,formula,bench}.ts`; the
+  `lib/store.ts` barrel is the component-facing import.
 
 ## What was restored
 

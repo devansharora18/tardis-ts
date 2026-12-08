@@ -195,3 +195,18 @@ editing, formatting, aggregates, sort/dedupe, clipboard, undo/redo, sheets,
 save/open persistence, CSV download, view toggles, ribbon tabs, scroll
 virtualization, and 1440/1280/1000/800 layouts. Reports and screenshots land in
 `docs/e2e/`.
+
+## 2026-12-09 — sheet follows the paint tree
+
+`examples/spreadsheet` no longer keeps the workbook in one 2,298-line
+`app.tsx`. The entry only mounts `pages/sheet/main.tsx`; components live under
+`components/` with one file per surface and one file per ribbon; `lib/` holds
+the pure model, formula, formatting, and benchmark plus the signal store.
+
+The store is split by responsibility: `state.ts` owns signals and derived
+values, `actions.ts` owns every mutation (edit, format, sort, sheets,
+persistence, CSV), and `keyboard.ts` owns shortcut routing. `store.ts` is a
+barrel so components keep one import path without a 900-line module.
+
+Formula logic moved to `lib/formula.ts`; tests import the new path. The E2E
+harness and the native entry still target `examples/spreadsheet/app.tsx`.

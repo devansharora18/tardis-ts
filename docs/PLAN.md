@@ -503,4 +503,9 @@ Framework fixes from the spreadsheet:
 4. `OfficeApp` accepts `fill`, `height`, and an app-level `onKeyDown`, keeping
    Ctrl/Cmd shortcuts alive while a ribbon button is focused.
 
+The example now follows the Paint tree: `app.tsx` mounts
+`pages/sheet/main.tsx`, UI lives in `components/` and `components/ribbons/`,
+and pure/state code lives in `lib/` (`model`, `state`, `actions`, `keyboard`,
+`format`, `formula`, `bench`). `lib/store.ts` is only a barrel.
+
 Screenshots and the check table are in `docs/e2e/spreadsheet.md`.
