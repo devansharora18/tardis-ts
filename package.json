@@ -65,7 +65,8 @@
     "typecheck:reference": "tsc -p examples/react-todo-reference/tsconfig.json && tsc -p examples/react-paint-reference/tsconfig.json",
     "parity:todo": "npm run build && npm run build:react-todo && python3 scripts/parity-todo.py",
     "build:react-paint": "node scripts/build-react-paint.mjs",
-    "parity:paint": "npm run build && npm run build:react-paint && python3 scripts/parity-paint.py"
+    "parity:paint": "npm run build && npm run build:react-paint && python3 scripts/parity-paint.py",
+    "e2e:sheet": "npm run build && python3 scripts/e2e-spreadsheet.py"
   },
   "keywords": [
     "tsx",
