@@ -8,6 +8,7 @@ import { PaintFrame } from '../../components/PaintFrame'
 import { PaintToolbar } from '../../components/PaintToolbar'
 
 const initialSurface = createSurface(WIDTH, HEIGHT)
+const blankImage = encodePng(1, 1, createSurface(1, 1))
 
 function useWindowViewport() {
   const [size, setSize] = useState(() => ({
@@ -34,7 +35,7 @@ export function PaintPage() {
   const redo = useRef<Uint8Array[]>([])
   const last = useRef<Point | null>(null)
   const drawing = useRef(false)
-  const [image, setImage] = useState(() => encodePng(WIDTH, HEIGHT, initialSurface))
+  const [image, setImage] = useState(blankImage)
   const [color, setColor] = useState('#201f1e')
   const [size, setSize] = useState(4)
   const [tool, setTool] = useState<Tool>('brush')

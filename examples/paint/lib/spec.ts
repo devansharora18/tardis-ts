@@ -1,5 +1,5 @@
-export const WIDTH = 760
-export const HEIGHT = 500
+export const WIDTH = 1920
+export const HEIGHT = 1080
 export const STAGE_W = 536
 export const STAGE_H = 447
 export const SCALE = Math.min((STAGE_W - 2) / WIDTH, (STAGE_H - 2) / HEIGHT)

@@ -17,6 +17,7 @@ import { PaintCanvas } from '../../components/PaintCanvas'
 import { PaintToolbar } from '../../components/PaintToolbar'
 
 const initialSurface = createSurface(WIDTH, HEIGHT)
+const blankImage = encodePng(1, 1, createSurface(1, 1))
 const WEB = typeof document !== 'undefined'
 const RAW = typeof (globalThis as Record<string, unknown>)['__tardis_ts_image'] === 'function'
 
@@ -37,7 +38,7 @@ export function PaintPage() {
   const redoStack = useRef<Uint8Array[]>([])
   const last = useRef<Point | null>(null)
   const drawing = useRef(false)
-  const [image, setImage] = useState(encodePng(WIDTH, HEIGHT, initialSurface))
+  const [image, setImage] = useState(blankImage)
   const [color, setColor] = useState('#201f1e')
   const [size, setSize] = useState(4)
   const [tool, setTool] = useState<Tool>('brush')
