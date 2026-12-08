@@ -7,6 +7,7 @@ import {
   pasteClipboard,
   render,
   TextField,
+  useViewport,
   VirtualList,
   writeClipboard,
   type SceneEvent,
@@ -20,6 +21,7 @@ import {
   RibbonGroup,
   SmallCommand,
   office,
+  ribbonHeight,
   type Accent,
 } from '../shared/office'
 import {
@@ -269,23 +271,12 @@ const [showGridlines, setShowGridlines] = createSignal(true)
 const [showHeadings, setShowHeadings] = createSignal(true)
 const [showFormulaBar, setShowFormulaBar] = createSignal(true)
 const [dragging, setDragging] = createSignal(false)
-const [viewportW, setViewportW] = createSignal(
-  typeof window !== 'undefined' ? window.innerWidth : 1280
-)
-const [viewportH, setViewportH] = createSignal(
-  typeof window !== 'undefined' ? window.innerHeight : 800
-)
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('resize', () => {
-    setViewportW(window.innerWidth)
-    setViewportH(window.innerHeight)
-  })
-}
+const viewport = useViewport()
 
 const rows = Array.from({ length: ROWS }, (_, index) => index)
 const undoStack: Snapshot[] = []
 const redoStack: Snapshot[] = []
+let lastCellClick = { ref: '', at: 0 }
 
 function sheet(): Sheet {
   return sheets()[activeSheet()] ?? sheets()[0]!
@@ -299,12 +290,19 @@ function formats(): Formats {
   return sheet().formats
 }
 
+// Chrome above the grid: title 32 + tabs 31, formula bar 35, column
+// headings 26, grid borders 2, sheet tabs 28, and status bar 23.
 function gridHeight(): number {
-  return Math.max(300, viewportH() - 245)
+  const chrome =
+    116 +
+    ribbonHeight(viewport.width()) +
+    (showFormulaBar() ? 35 : 0) +
+    (showHeadings() ? 26 : 0)
+  return Math.max(140, viewport.height() - chrome)
 }
 
 function formulaWidth(): number {
-  return Math.max(280, viewportW() - 300)
+  return Math.max(280, viewport.width() - 320)
 }
 
 function activeRef(): string {
@@ -408,6 +406,14 @@ function beginEdit(initial?: string): void {
   setStatus(`Editing ${activeRef()} — Enter applies, Escape cancels`)
 }
 
+function revealRow(row: number): void {
+  const top = row * ROW_HEIGHT
+  const bottom = top + ROW_HEIGHT
+  const height = gridHeight()
+  if (top < scrollTop()) setScrollTop(top)
+  else if (bottom > scrollTop() + height) setScrollTop(bottom - height)
+}
+
 function selectCell(row: number, column: number, extend = false): void {
   const next = clampCell(row, column)
   setEditing(false)
@@ -415,6 +421,7 @@ function selectCell(row: number, column: number, extend = false): void {
   setFocusCell(next)
   const base = extend ? anchorCell() : next
   setDraft(cells()[cellRef(base.row, base.column)] ?? '')
+  revealRow(next.row)
 }
 
 function selectColumn(column: number): void {
@@ -560,11 +567,11 @@ function applyTotalStyle(): void {
   applyFormat({ bold: true, fill: ACCENT.tint })
 }
 
-function copyRange(): void {
+function copyRange(): boolean {
   const r = range()
   if ((r.bottom - r.top + 1) * (r.right - r.left + 1) > 5000) {
     setStatus('Selection is too large to copy')
-    return
+    return false
   }
   const lines: string[] = []
   for (let row = r.top; row <= r.bottom; row += 1) {
@@ -576,10 +583,11 @@ function copyRange(): void {
   }
   writeClipboard(lines.join('\n'))
   setStatus(`Copied ${rangeLabel()}`)
+  return true
 }
 
 function cutRange(): void {
-  copyRange()
+  if (!copyRange()) return
   clearRange()
   setStatus(`Cut ${rangeLabel()}`)
 }
@@ -1122,7 +1130,20 @@ function Cell(props: { row: number; column: number }): SceneNode {
     'div',
     {
       role: 'gridcell',
+      'aria-label': ref,
+      'aria-selected': () => (inRange() ? 'true' : 'false'),
       onPointerDown: (event: SceneEvent) => {
+        const now =
+          typeof performance === 'undefined' ? Date.now() : performance.now()
+        const double = lastCellClick.ref === ref && now - lastCellClick.at < 450
+        lastCellClick = { ref, at: now }
+        if (double) {
+          event.preventDefault?.()
+          setDragging(false)
+          selectCell(props.row, props.column, false)
+          beginEdit()
+          return
+        }
         if (editing()) {
           setEditing(false)
           commit()
@@ -1439,6 +1460,7 @@ function FormulaBar(): SceneNode {
     jsx(
       'div',
       {
+        'aria-label': 'Name box',
         style: {
           width: 96,
           height: 22,
@@ -1576,6 +1598,7 @@ function SheetTabs(): SceneNode {
               key: entry.name,
               role: 'tab',
               tabIndex: 0,
+              'aria-label': `Sheet ${entry.name}`,
               'aria-selected': index === activeSheet() ? 'true' : 'false',
               onClick: () => switchSheet(index),
               style: {
@@ -1996,7 +2019,7 @@ function formulasRibbon(): SceneNode {
             label: 'Show formulas',
             onClick: () => {
               setShowFormulas((value) => !value)
-              setStatus(showFormulas() ? 'Showing results' : 'Showing formulas')
+              setStatus(showFormulas() ? 'Showing formulas' : 'Showing results')
             },
             accent: ACCENT,
             active: () => showFormulas(),
@@ -2058,7 +2081,7 @@ function viewRibbon(): SceneNode {
             label: 'Gridlines',
             onClick: () => {
               setShowGridlines((value) => !value)
-              setStatus(showGridlines() ? 'Gridlines hidden' : 'Gridlines shown')
+              setStatus(showGridlines() ? 'Gridlines shown' : 'Gridlines hidden')
             },
             accent: ACCENT,
             active: () => showGridlines(),
@@ -2068,7 +2091,7 @@ function viewRibbon(): SceneNode {
             label: 'Formula bar',
             onClick: () => {
               setShowFormulaBar((value) => !value)
-              setStatus(showFormulaBar() ? 'Formula bar hidden' : 'Formula bar shown')
+              setStatus(showFormulaBar() ? 'Formula bar shown' : 'Formula bar hidden')
             },
             accent: ACCENT,
             active: () => showFormulaBar(),
@@ -2078,7 +2101,7 @@ function viewRibbon(): SceneNode {
             label: 'Headings',
             onClick: () => {
               setShowHeadings((value) => !value)
-              setStatus(showHeadings() ? 'Headings hidden' : 'Headings shown')
+              setStatus(showHeadings() ? 'Headings shown' : 'Headings hidden')
             },
             accent: ACCENT,
             active: () => showHeadings(),
@@ -2115,6 +2138,8 @@ function App(): ReturnType<typeof jsx> {
     initial: 'S',
     file: 'Q4 Budget.xlsx',
     accent: ACCENT,
+    fill: true,
+    height: () => viewport.height(),
     tabs: ['File', 'Home', 'Insert', 'Formulas', 'Data', 'View'],
     activeTab: () => tab(),
     onTab: (name) => setTab(name),
