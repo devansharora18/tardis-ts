@@ -186,7 +186,11 @@ Ribbon tabs share one selected style: accent tint fill, accent border, accent
 dark label, and 600 weight. File no longer fills solid green while the other
 tabs only change their border.
 
-`npm run e2e:sheet` drives 306 checks in headless Chromium: seed formulas,
+Cell text is `user-select: none`, so a pointer drag paints the selection
+rectangle instead of a browser text selection. Text fields keep
+`user-select: text` through the web base styles.
+
+`npm run e2e:sheet` drives 307 checks in headless Chromium: seed formulas,
 editing, formatting, aggregates, sort/dedupe, clipboard, undo/redo, sheets,
 save/open persistence, CSV download, view toggles, ribbon tabs, scroll
 virtualization, and 1440/1280/1000/800 layouts. Reports and screenshots land in

@@ -73,7 +73,8 @@ The examples are interaction demos, not screenshots; each one holds state and
 answers the keyboard.
 
 - **Sheet** — click a cell and type, press F2, or double-click to edit in place;
-  Enter, Tab, and Shift+Tab commit, Escape cancels. Drag or Shift-click a range,
+  Enter, Tab, and Shift+Tab commit, Escape cancels. Drag across cells or
+  Shift-click a range (cell text is not selectable while dragging),
   then sort, format, fill, aggregate, or copy it. Ctrl/Cmd shortcuts keep
   working after ribbon commands, and the ribbon wraps below 1180 px. Long notes
   run over empty cells. Run `npm run e2e:sheet` for the full browser pass.
