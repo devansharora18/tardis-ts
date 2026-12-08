@@ -178,9 +178,15 @@ instead of losing focus. App-level Ctrl/Cmd shortcuts live on the `OfficeApp`
 root, so undo still works after clicking a ribbon command, and arrows or
 typing fall back to the grid once a non-text control has focus. Drag selection
 resolves the pointer's target node through `getNode()` rather than re-reading
-the pressed cell.
+the pressed cell. Repainting a cell inside the same cell is a no-op, and drag
+moves coalesce to one selection update per animation frame (synchronous on
+hosts without `requestAnimationFrame`), so 120 Hz input cannot build a queue.
 
-`npm run e2e:sheet` drives 301 checks in headless Chromium: seed formulas,
+Ribbon tabs share one selected style: accent tint fill, accent border, accent
+dark label, and 600 weight. File no longer fills solid green while the other
+tabs only change their border.
+
+`npm run e2e:sheet` drives 306 checks in headless Chromium: seed formulas,
 editing, formatting, aggregates, sort/dedupe, clipboard, undo/redo, sheets,
 save/open persistence, CSV download, view toggles, ribbon tabs, scroll
 virtualization, and 1440/1280/1000/800 layouts. Reports and screenshots land in

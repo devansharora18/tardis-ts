@@ -321,7 +321,7 @@ Change the design in `site/landing-next/app/page.tsx`, copy it into
 | `tardis-ts preview` | Serve a built web app |
 | `npm run parity:todo` | React/Tardis todo parity: geometry, state, screenshots |
 | `npm run parity:paint` | React/Tardis paint parity: PNG bytes, strokes, screenshots |
-| `npm run e2e:sheet` | Spreadsheet end-to-end: 301 browser checks and screenshots |
+| `npm run e2e:sheet` | Spreadsheet end-to-end: 306 browser checks and screenshots |
 
 Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
 `--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.

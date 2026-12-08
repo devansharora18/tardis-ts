@@ -482,13 +482,15 @@ The spreadsheet keeps the shared office shell and now fills the window at
 1180 px, ten columns share the grid width, and the status bar is never clipped.
 The active cell scrolls into view after PageDown/PageUp and arrow navigation.
 
-`npm run e2e:sheet` drives 301 checks in headless Chromium, covering seed
+`npm run e2e:sheet` drives 306 checks in headless Chromium, covering seed
 formulas, in-cell and formula-bar editing, double-click, Tab/Shift+Tab,
 formatting, number formats, fills, range statistics, AutoSum/AVERAGE/MIN/MAX/
 COUNT, show-formulas, sort A→Z/Z→A with relative formulas, duplicate removal,
 copy/cut/paste, undo/redo from buttons and shortcuts, sheet add/switch/delete,
 save/open persistence, CSV download, print, view toggles, every ribbon tab,
-scroll virtualization, and responsive layouts.
+scroll virtualization, and responsive layouts. Drag selection coalesces to one
+update per animation frame and repaints only when the pointer enters a new
+cell; all active ribbon tabs use the same accent tint and border.
 
 Framework fixes from the spreadsheet:
 
