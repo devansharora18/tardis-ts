@@ -6,7 +6,7 @@ import {
   displayCell,
   parseRef,
   type Cells,
-} from '../../examples/spreadsheet/formula'
+} from '../../examples/spreadsheet/lib/formula'
 
 describe('spreadsheet formulas', () => {
   it('maps cell references', () => {

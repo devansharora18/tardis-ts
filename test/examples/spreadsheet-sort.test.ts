@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { JSDOM } from 'jsdom'
 import { bundleApp } from '../../src/compiler/bundle'
-import { shiftFormula } from '../../examples/spreadsheet/formula'
+import { shiftFormula } from '../../examples/spreadsheet/lib/formula'
 
 const root = path.resolve(__dirname, '../..')
 const dirs: string[] = []
