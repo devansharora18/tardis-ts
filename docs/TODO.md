@@ -48,5 +48,7 @@ npm run e2e:sheet
 - The spreadsheet browser pass is Chromium-only. Native spreadsheet CSV export
   writes the clipboard because the host has no download dialog; native
   double-click is verified by mouse, not by a real touch double-tap.
+- Native text shaping has regular and bold faces only; the spreadsheet's Italic
+  button is web-only until italic Liberation faces are bundled and mapped.
 - Physical touch events map to pointer events in the native window, but only a
   real touchscreen pass can confirm gesture timing and scale handling.
