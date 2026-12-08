@@ -180,7 +180,7 @@ typing fall back to the grid once a non-text control has focus. The grid takes
 focus on mount. Drag selection resolves the pointer's target node through
 `getNode()` rather than re-reading the pressed cell.
 
-`npm run e2e:sheet` drives 295 checks in headless Chromium: seed formulas,
+`npm run e2e:sheet` drives 302 checks in headless Chromium: seed formulas,
 editing, formatting, aggregates, sort/dedupe, clipboard, undo/redo, sheets,
 save/open persistence, CSV download, view toggles, ribbon tabs, scroll
 virtualization, and 1440/1280/1000/800 layouts. Reports and screenshots land in

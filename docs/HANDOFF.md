@@ -43,7 +43,7 @@ npm run e2e:sheet
 
 Results:
 
-- `npm test`: **50 files / 259 tests passed**
+- `npm test`: **50 files / 260 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
@@ -55,7 +55,7 @@ Results:
   native text ≤ 2px, native pixels 1.94%)
 - `npm run parity:paint`: **PASS** (web Δ 0.00px, pixels 0.01%, PNG bytes equal,
   native text position ≤ 3px, native pixels 1.17%)
-- `npm run e2e:sheet`: **295/295 checks passed** (15 scenarios, headless
+- `npm run e2e:sheet`: **302/302 checks passed** (15 scenarios, headless
   Chromium, report in `docs/e2e/spreadsheet.md`)
 
 ## Local changes needed for a clean test run
