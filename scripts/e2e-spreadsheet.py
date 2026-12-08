@@ -347,11 +347,17 @@ def scenario_navigation(page: Page, r: Results) -> None:
     r.eq("select all status", status(page), "Used range selected")
 
     start = cell(page, "B2").bounding_box()
+    middle = cell(page, "C3").bounding_box()
     end = cell(page, "C4").bounding_box()
-    assert start and end
+    assert start and middle and end
     page.mouse.move(start["x"] + start["width"] / 2, start["y"] + start["height"] / 2)
     page.mouse.down()
-    page.mouse.move(end["x"] + end["width"] / 2, end["y"] + end["height"] / 2, steps=6)
+    page.mouse.move(middle["x"] + middle["width"] / 2, middle["y"] + middle["height"] / 2, steps=4)
+    page.wait_for_timeout(50)
+    r.eq("drag updates before release", name_box(page), "B2:C3")
+    page.mouse.move(end["x"] + end["width"] / 2, end["y"] + end["height"] / 2, steps=4)
+    page.wait_for_timeout(50)
+    r.eq("drag extends before release", name_box(page), "B2:C4")
     page.mouse.up()
     page.wait_for_timeout(40)
     r.eq("drag selection", name_box(page), "B2:C4")
@@ -898,6 +904,29 @@ def scenario_ribbons(page: Page, r: Results) -> None:
         for label in buttons:
             locator = page.get_by_role("button", name=label, exact=True)
             r.check(f"{tab} has {label}", locator.count() == 1 and locator.first.is_visible())
+
+    click_tab(page, "Home")
+    home_active = page.get_by_role("tab", name="Home", exact=True).evaluate(
+        """(element) => {
+          const style = getComputedStyle(element);
+          const label = getComputedStyle(element.querySelector('span'));
+          return [style.backgroundColor, style.borderColor, label.color, label.fontWeight];
+        }"""
+    )
+    file_inactive = page.get_by_role("tab", name="File", exact=True).evaluate(
+        "(element) => getComputedStyle(element).backgroundColor"
+    )
+    click_tab(page, "File")
+    file_active = page.get_by_role("tab", name="File", exact=True).evaluate(
+        """(element) => {
+          const style = getComputedStyle(element);
+          const label = getComputedStyle(element.querySelector('span'));
+          return [style.backgroundColor, style.borderColor, label.color, label.fontWeight];
+        }"""
+    )
+    r.eq("selected tab style is shared", file_active, home_active)
+    r.eq("inactive file tab is quiet", file_inactive, "rgba(0, 0, 0, 0)")
+    r.check("selected tabs have a tint", home_active[0] != "rgba(0, 0, 0, 0)", str(home_active))
 
     click_tab(page, "Insert")
     for label in ["Chart", "Picture", "Comment"]:

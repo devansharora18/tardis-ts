@@ -750,7 +750,6 @@ export function TabStrip(props: {
     },
     ...props.tabs.map((tab) => {
       const active = tab.toLowerCase() === props.active.toLowerCase()
-      const isFile = tab.toLowerCase() === 'file'
       return jsx(
         'div',
         {
@@ -764,11 +763,10 @@ export function TabStrip(props: {
             paddingLeft: 13,
             paddingRight: 13,
             justifyContent: 'center',
-            backgroundColor: isFile && active ? props.accent.main : 'transparent',
-            borderColor: isFile && active ? props.accent.main : active ? props.accent.main : 'transparent',
+            backgroundColor: active ? props.accent.tint : 'transparent',
+            borderColor: active ? props.accent.main : 'transparent',
             borderWidth: 1,
-            borderRadius: isFile ? 2 : 0,
-            marginBottom: isFile ? 1 : 0,
+            borderRadius: 2,
             flexShrink: 0,
           },
         },
@@ -777,8 +775,8 @@ export function TabStrip(props: {
           {
             style: {
               fontSize: 11.5,
-              color: isFile && active ? '#ffffff' : office.ink,
-              fontWeight: active && !isFile ? 600 : 400,
+              color: active ? props.accent.dark : office.ink,
+              fontWeight: active ? 600 : 400,
               whiteSpace: 'nowrap',
             },
           },

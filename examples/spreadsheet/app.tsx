@@ -277,9 +277,41 @@ const rows = Array.from({ length: ROWS }, (_, index) => index)
 const undoStack: Snapshot[] = []
 const redoStack: Snapshot[] = []
 let gridNodeId: number | null = null
+let pendingDrag: CellPos | null = null
+let dragFrame: number | null = null
 
 function focusGrid(): void {
   if (gridNodeId !== null) focusNode(gridNodeId)
+}
+
+function flushDrag(): void {
+  if (dragFrame !== null && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(dragFrame)
+  }
+  dragFrame = null
+  const target = pendingDrag
+  pendingDrag = null
+  if (target) selectCell(target.row, target.column, true)
+}
+
+function queueDrag(target: CellPos): void {
+  pendingDrag = target
+  if (dragFrame !== null) return
+  if (typeof requestAnimationFrame !== 'function') {
+    flushDrag()
+    return
+  }
+  dragFrame = requestAnimationFrame(() => {
+    dragFrame = null
+    const next = pendingDrag
+    pendingDrag = null
+    if (next) selectCell(next.row, next.column, true)
+  })
+}
+
+function endDrag(): void {
+  setDragging(false)
+  flushDrag()
 }
 
 function cellAtNode(id: number | undefined): CellPos | null {
@@ -441,12 +473,17 @@ function revealRow(row: number): void {
 
 function selectCell(row: number, column: number, extend = false): void {
   const next = clampCell(row, column)
+  const current = focusCell()
+  const sameFocus = current.row === next.row && current.column === next.column
   setEditing(false)
-  if (!extend) setAnchorCell(next)
-  setFocusCell(next)
+  if (!extend) {
+    const anchor = anchorCell()
+    if (anchor.row !== next.row || anchor.column !== next.column) setAnchorCell(next)
+  }
+  if (!sameFocus) setFocusCell(next)
   const base = extend ? anchorCell() : next
   setDraft(cells()[cellRef(base.row, base.column)] ?? '')
-  revealRow(next.row)
+  if (!sameFocus) revealRow(next.row)
 }
 
 function selectColumn(column: number): void {
@@ -1175,17 +1212,16 @@ function Cell(props: { row: number; column: number }): SceneNode {
         selectCell(props.row, props.column, event.mods?.shift ?? false)
       },
       onDoubleClick: () => {
-        setDragging(false)
+        endDrag()
         selectCell(props.row, props.column, false)
         beginEdit()
       },
       onPointerMove: (event: SceneEvent) => {
         if (!dragging()) return
         const target = cellAtNode(event.node)
-        if (!target) return
-        selectCell(target.row, target.column, true)
+        if (target) queueDrag(target)
       },
-      onPointerUp: () => setDragging(false),
+      onPointerUp: endDrag,
       style: () => {
         const f = format()
         const selected = inRange()
@@ -1356,7 +1392,7 @@ function Grid(): SceneNode {
         overflow: 'auto',
         backgroundColor: office.surface,
       },
-      onPointerUp: () => setDragging(false),
+      onPointerUp: endDrag,
       onKeyDown: onGridKey,
       onTab: (event: SceneEvent) => {
         event.defaultPrevented = true
