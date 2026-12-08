@@ -164,7 +164,7 @@ gridHeight = viewport.height
   - (headings ? 26 : 0)
 ```
 
-The ribbon is one 82 px row at 1180 px and wider, and two wrapped rows below
+The ribbon is one 82 px row at 1180 px and above, and two wrapped rows below
 that; every group stays reachable instead of clipping the right-hand commands.
 Ten columns share the grid width:
 
@@ -176,8 +176,9 @@ Double-click editing uses a real `dblclick` scene event (web DOM plus native
 mouse tracking). Tab handling moved to an `onTab` hook so a field can commit
 instead of losing focus. App-level Ctrl/Cmd shortcuts live on the `OfficeApp`
 root, so undo still works after clicking a ribbon command, and arrows or
-typing fall back to the grid once a non-text control has focus. Drag selection resolves the pointer's target node through
-`getNode()` rather than re-reading the pressed cell.
+typing fall back to the grid once a non-text control has focus. Drag selection
+resolves the pointer's target node through `getNode()` rather than re-reading
+the pressed cell.
 
 `npm run e2e:sheet` drives 301 checks in headless Chromium: seed formulas,
 editing, formatting, aggregates, sort/dedupe, clipboard, undo/redo, sheets,

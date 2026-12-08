@@ -54,7 +54,7 @@ Results:
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
   native text ≤ 2px, native pixels 1.94%)
 - `npm run parity:paint`: **PASS** (web Δ 0.00px, pixels 0.01%, PNG bytes equal,
-  native text position ≤ 3px, native pixels 1.17%)
+  native text position ≤ 3px, native pixels 1.21%)
 - `npm run e2e:sheet`: **301/301 checks passed** (15 scenarios, headless
   Chromium, report in `docs/e2e/spreadsheet.md`)
 
