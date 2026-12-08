@@ -450,6 +450,20 @@ def scenario_editing(page: Page, r: Results) -> None:
     page.wait_for_timeout(40)
     r.eq("double click escape", cell_text(page, "C2"), "50")
 
+    cell(page, "B3").click()
+    page.keyboard.press("F2")
+    page.keyboard.press("Control+a")
+    page.keyboard.type("42")
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(50)
+    r.eq("tab commits the edit", cell_text(page, "B3"), "42")
+    r.eq("tab moves right", name_box(page), "C3")
+    page.keyboard.press("Shift+Tab")
+    page.wait_for_timeout(50)
+    r.eq("shift tab moves left", name_box(page), "B3")
+    page.keyboard.press("Control+z")
+    page.wait_for_timeout(50)
+
     edit_formula(page, "D2", "=B2*C2+1")
     r.eq("formula bar edit", cell_text(page, "D2"), "$3,851.00")
     r.eq("formula bar moved down", name_box(page), "D3")
@@ -544,6 +558,26 @@ def scenario_formatting(page: Page, r: Results) -> None:
     page.keyboard.press("Control+z")
     page.wait_for_timeout(50)
     r.eq("format undo", text_style(page, "B2", "font-weight"), "400")
+
+    cell(page, "B2").click()
+    before_fill = style(page, "B2", "background-color")
+    click_button(page, "Fill")
+    r.check(
+        "fill command",
+        style(page, "B2", "background-color") != before_fill,
+        style(page, "B2", "background-color"),
+    )
+    select(page, "B2", "C2")
+    click_button(page, "Clear")
+    r.eq("clear range", [cell_text(page, "B2"), cell_text(page, "C2")], ["", ""])
+    r.eq("clear status", status(page), "Cleared B2:C2")
+    page.keyboard.press("Control+z")
+    page.wait_for_timeout(50)
+    r.check(
+        "clear undo",
+        cell_text(page, "B2") != "" and cell_text(page, "C2") != "",
+        f"{cell_text(page, 'B2')!r} / {cell_text(page, 'C2')!r}",
+    )
 
     page.screenshot(path=str(OUT / "spreadsheet-formatting.png"))
 

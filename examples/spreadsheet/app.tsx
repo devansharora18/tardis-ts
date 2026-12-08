@@ -1345,6 +1345,81 @@ function GridHeader(): SceneNode {
 }
 
 function Grid(): SceneNode {
+  const scroll = jsx(
+    'div',
+    {
+      style: {
+        flexGrow: 1,
+        minHeight: 0,
+        position: 'relative',
+        // A narrow window shrinks all ten columns instead of pushing the
+        // sheet sideways; below the floor the web host scrolls them.
+        overflow: 'auto',
+        backgroundColor: office.surface,
+      },
+      onPointerUp: () => setDragging(false),
+      onKeyDown: onGridKey,
+      onTab: (event: SceneEvent) => {
+        event.defaultPrevented = true
+        const position = focusCell()
+        selectCell(position.row, position.column + (event.mods?.shift ? -1 : 1))
+      },
+      tabIndex: 0,
+    },
+    jsx(VirtualList, {
+      items: rows,
+      rowHeight: ROW_HEIGHT,
+      height: gridHeight(),
+      overscan: 3,
+      scrollTop: () => scrollTop(),
+      onScroll: setScrollTop,
+      renderRow: (row: number) =>
+        jsx(
+          'div',
+          {
+            key: row,
+            style: {
+              height: ROW_HEIGHT,
+              flexDirection: 'row',
+              backgroundColor: office.surface,
+            },
+          },
+          showHeadings()
+            ? jsx(
+                'div',
+                {
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-label': `Select row ${row + 1}`,
+                  onClick: () => selectRow(row),
+                  style: () => ({
+                    width: ROW_HEADER,
+                    height: ROW_HEIGHT,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderColor: office.borderSoft,
+                    borderWidth: 1,
+                    backgroundColor:
+                      anchorCell().row === row ? ACCENT.tint : office.chrome,
+                  }),
+                },
+                jsx(
+                  'span',
+                  {
+                    style: () => ({
+                      fontSize: 10,
+                      color: anchorCell().row === row ? ACCENT.dark : office.dim,
+                    }),
+                  },
+                  String(row + 1)
+                )
+              )
+            : null,
+          ...COLUMNS.map((_, column) => jsx(Cell, { key: column, row, column }))
+        ),
+    }),
+    selectionBars()
+  )
   const node = jsx(
     'div',
     {
@@ -1362,85 +1437,9 @@ function Grid(): SceneNode {
       },
     },
     showHeadings() ? jsx(GridHeader, {}) : null,
-    jsx(
-      'div',
-      {
-        style: {
-          flexGrow: 1,
-          minHeight: 0,
-          position: 'relative',
-          // Ten fixed columns cannot fit a narrow window; the web host scrolls
-          // them instead of pushing the whole sheet off screen.
-          overflow: 'auto',
-          backgroundColor: office.surface,
-        },
-        onPointerUp: () => setDragging(false),
-        onKeyDown: onGridKey,
-        onTab: (event: SceneEvent) => {
-          event.defaultPrevented = true
-          const position = focusCell()
-          selectCell(position.row, position.column + (event.mods?.shift ? -1 : 1))
-        },
-        tabIndex: 0,
-      },
-      jsx(VirtualList, {
-        items: rows,
-        rowHeight: ROW_HEIGHT,
-        height: gridHeight(),
-        overscan: 3,
-        scrollTop: () => scrollTop(),
-        onScroll: setScrollTop,
-        renderRow: (row: number) =>
-          jsx(
-            'div',
-            {
-              key: row,
-              style: {
-                height: ROW_HEIGHT,
-                flexDirection: 'row',
-                backgroundColor: office.surface,
-              },
-            },
-            showHeadings()
-              ? jsx(
-                  'div',
-                  {
-                    role: 'button',
-                    tabIndex: 0,
-                    'aria-label': `Select row ${row + 1}`,
-                    onClick: () => selectRow(row),
-                    style: () => ({
-                      width: ROW_HEADER,
-                      height: ROW_HEIGHT,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderColor: office.borderSoft,
-                      borderWidth: 1,
-                      backgroundColor:
-                        anchorCell().row === row ? ACCENT.tint : office.chrome,
-                    }),
-                  },
-                  jsx(
-                    'span',
-                    {
-                      style: () => ({
-                        fontSize: 10,
-                        color: anchorCell().row === row ? ACCENT.dark : office.dim,
-                      }),
-                    },
-                    String(row + 1)
-                  )
-                )
-              : null,
-            ...COLUMNS.map((_, column) =>
-              jsx(Cell, { key: column, row, column })
-            )
-          ),
-      }),
-      selectionBars()
-    )
+    scroll
   )
-  gridNodeId = node.id
+  gridNodeId = scroll.id
   useEffect(() => focusGrid(), [])
   return node
 }
