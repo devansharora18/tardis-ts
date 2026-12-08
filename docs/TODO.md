@@ -34,8 +34,9 @@ npm run parity:todo
 - Pixel parity is verified in Chromium only. The native screenshot differs by
   ~1.9% for todo and ~1.2% for paint, mostly glyph antialiasing.
 - Paint drawing is verified with a mouse/pointer. A real touchscreen drag pass
-  is still needed; native save copies the PNG to the clipboard because there is
-  no file dialog.
+  is still needed; native save copies the 1920×1080 PNG to the clipboard because
+  there is no file dialog. QuickJS PNG export at 1080p takes several seconds;
+  a native PNG encoder is the next host-side optimization.
 - The React reference is one app (todo). Other examples still need their own
   oracle before claiming parity.
 - Physical touch events map to pointer events in the native window, but only a

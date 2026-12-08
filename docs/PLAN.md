@@ -470,6 +470,7 @@ Framework fixes from Paint:
 
 Paint fills the window and reflows; Todo stays fixed. `useViewport()` is shared
 by the native `Resized`/`ScaleFactorChanged` events and the web `resize` event.
-At 800×600 the old 0.7026 canvas scale is reproduced exactly; at 1440×900 both
-the React reference and Tardis fill the viewport. Live native resize needs a
-real window manager (Xvfb has none), tracked in `TODO.md`.
+Paint uses a 1920×1080 document surface from startup, so fullscreen downscales
+rather than enlarges. The frame is fill-mode (`flexGrow` + `alignSelf: stretch`)
+and live native resize is verified at 800×600 → 1200×800. Both the React
+reference and Tardis fill the viewport.

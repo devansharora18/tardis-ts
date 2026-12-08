@@ -135,14 +135,17 @@ the hook drives canvas scaling. The fill-mode frame itself uses
 `flexGrow: 1` + `alignSelf: stretch`, so the engine root resize reflows it even
 before a JS style patch lands.
 
-Paint scale is derived from the live viewport:
+Paint uses a fixed **1920×1080** document surface from startup, so fullscreen
+never upscales strokes. The initial image is a 1×1 blank data URL; the first
+stroke paints the full surface raw/full. Scale is derived from the live
+viewport:
 
 ```
 stageW = viewport.width  - 264
 stageH = viewport.height - 153
-scale  = max(0.1, min((stageW - 2) / 760, (stageH - 2) / 500))
+scale  = max(0.1, min((stageW - 2) / 1920, (stageH - 2) / 1080))
 ```
 
-At 800×600 this is the old 0.7026 scale, so parity is unchanged. The React
-reference uses the same formula and fills the viewport too; the Paint parity
-check now asserts a 1440×900 fill instead of an 800×600 center.
+At 800×600 the canvas displays 534×300 (downsampled), not upscaled. The React
+reference uses the same surface and formula; the Paint parity check asserts a
+1440×900 fill.
