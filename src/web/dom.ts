@@ -82,6 +82,26 @@ export class WebHost {
       this.flushFn
     ;(globalThis as unknown as Record<string, unknown>)['__tardis_ts_flush_patch'] =
       (patch: Patch): void => this.flushPatch(patch)
+    ;(globalThis as unknown as Record<string, unknown>)['__tardis_ts_image'] = (
+      id: number,
+      width: number,
+      height: number,
+      pixels: Uint8Array
+    ): boolean => {
+      const element = this.elements.get(id)
+      if (!(element instanceof HTMLCanvasElement)) return false
+      const context = element.getContext('2d')
+      if (!context) return false
+      if (element.width !== width) element.width = width
+      if (element.height !== height) element.height = height
+      const data = new Uint8ClampedArray(
+        pixels.buffer as ArrayBuffer,
+        pixels.byteOffset,
+        pixels.byteLength
+      )
+      context.putImageData(new ImageData(data, width, height), 0, 0)
+      return true
+    }
     this.installEvents()
   }
 

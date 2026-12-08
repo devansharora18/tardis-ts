@@ -136,6 +136,7 @@ const TAGS: Record<string, TagSpec> = {
     },
   },
   img: { kind: 'image', style: {} },
+  canvas: { kind: 'image', style: {} },
 }
 
 export function jsx(

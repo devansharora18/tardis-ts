@@ -12,11 +12,8 @@ export function setImagePixels(
 ): boolean {
   const host = (globalThis as unknown as Record<string, unknown>)['__tardis_ts_image']
   if (typeof host !== 'function') return false
-  ;(host as (id: number, width: number, height: number, pixels: Uint8Array) => void)(
-    node.id,
-    width,
-    height,
-    pixels
-  )
-  return true
+  const result = (
+    host as (id: number, width: number, height: number, pixels: Uint8Array) => boolean | void
+  )(node.id, width, height, pixels)
+  return result !== false
 }

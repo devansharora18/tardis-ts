@@ -25,6 +25,7 @@ export const TAG_ELEMENTS = new Set([
 ])
 
 export function semanticTag(kind: string, tag: string): string {
+  if (tag === 'canvas') return 'canvas'
   if (kind === 'image') return 'img'
   if (kind === 'fragment') return 'div'
   return TAG_ELEMENTS.has(tag) ? tag : 'div'
