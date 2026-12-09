@@ -16,7 +16,7 @@ the parity harness.
 | Tardis Directory | `examples/virtual-10k` | 10k-row virtual table, search, inspector |
 | Tardis Code | `examples/editor` | VS Code-like tabs, palette, minimap, syntax colors |
 | Tardis Sheet | `examples/spreadsheet` | ribbon, 100k × 10, formats, sort, sheets, CSV |
-| Tardis Word | `examples/word` | full-window page, ruler, tables, source pane, margins |
+| Tardis Word | `examples/word` | rich page editing, fonts/sizes/colors, tables, ruler |
 | Tardis Slides | `examples/slides` | themes, thumbnails, speaker notes, presenter |
 | Tardis Paint | `examples/paint` | responsive 1920×1080 canvas, brush/eraser, undo/redo, PNG export |
 | Tardis PDF | `examples/pdf-editor` | page thumbnails, reorder, rotate, annotate, export |
@@ -82,11 +82,10 @@ answers the keyboard.
   then sort, format, fill, aggregate, or copy it. Ctrl/Cmd shortcuts keep
   working after ribbon commands, and the ribbon wraps below 1180 px. Long notes
   run over empty cells. Run `npm run e2e:sheet` for the full browser pass.
-- **Word** — the page scrolls with a visible scrollbar; B/I/U open the markdown
-  source, focus it and insert in one click. Below 1200 px the source takes the
-  full reading area; below 1000 px navigation does the same. Search and the
-  document list are live, and the source editor scrolls without overlapping
-  wrapped lines.
+- **Word** — click anywhere on the page and type. Select text, then use the
+  ribbon for font family, size, color, bold/italic/underline, alignment, lists,
+  or built-in styles. Insert tables, links, code, and dividers. Search and the
+  document list are live; below 1000 px navigation becomes a full-width panel.
 - **Slides** — Present takes the keyboard immediately (arrows, Space, Escape).
 - **Board** — “My cards” filters to the current owner and the header counts
   update; the columns scroll below 1100 px.

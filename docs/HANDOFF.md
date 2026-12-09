@@ -13,7 +13,9 @@
   `components/` with one component per file, and `lib/` for pure logic.
 - Sheet and Word mirror Paint: `pages/{sheet,word}/main.tsx`,
   `components/ribbons/` per tab, and small `lib/` modules with a `store.ts`
-  barrel. Word adds `inline.ts`, `page.ts`, and `markdown.ts`.
+  barrel. Word adds `rich.ts`, `html.ts`, `inline.ts`, `page.ts`, and
+  `markdown.ts`; web editing is contenteditable, native renders the markdown
+  projection.
 
 ## What was restored
 
@@ -47,7 +49,7 @@ npm run e2e:word
 
 Results:
 
-- `npm test`: **50 files / 260 tests passed**
+- `npm test`: **50 files / 262 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
@@ -61,7 +63,7 @@ Results:
   native text position ≤ 3px, native pixels 1.21%)
 - `npm run e2e:sheet`: **307/307 checks passed** (15 scenarios, headless
   Chromium, report in `docs/e2e/spreadsheet.md`)
-- `npm run e2e:word`: **181/181 checks passed** (12 scenarios, headless
+- `npm run e2e:word`: **187/187 checks passed** (12 scenarios, headless
   Chromium, report in `docs/e2e/word.md`)
 
 ## Local changes needed for a clean test run

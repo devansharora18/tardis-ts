@@ -106,11 +106,12 @@ keeps its own dark VS Code-like shell.
   `keyboard`, and `formula` modules). The browser flow has its own end-to-end
   harness (`npm run e2e:sheet`). Compared with a Dioxus grid in
   [docs/SHEETS.md](docs/SHEETS.md).
-- **Tardis Word** (`examples/word`) — full-window Word-class page canvas with
-  ruler, navigation pane, tables, lists, quotes, links, margins/spacing, and a
-  scrolling live markdown source pane. It follows the Paint tree
-  (`pages/word`, `components/ribbons`, `lib/state`, `lib/actions`) and has its
-  own browser end-to-end harness (`npm run e2e:word`).
+- **Tardis Word** (`examples/word`) — full-window rich Word editor with direct
+  in-page editing, font family/size/color controls, bold/italic/underline,
+  alignment, lists, styles, tables, links, ruler, navigation, and `.doc`
+  export. It follows the Paint tree (`pages/word`, `components/ribbons`,
+  `lib/rich`, `lib/html`, `lib/state`) and has its own browser end-to-end
+  harness (`npm run e2e:word`).
 - **Tardis Slides** (`examples/slides`) — PowerPoint-class thumbnails, four
   themes, title/content layouts, speaker notes, and presentation mode.
 - **Tardis Paint** (`examples/paint`) — responsive 1080p monochrome canvas
@@ -326,7 +327,7 @@ Change the design in `site/landing-next/app/page.tsx`, copy it into
 | `npm run parity:todo` | React/Tardis todo parity: geometry, state, screenshots |
 | `npm run parity:paint` | React/Tardis paint parity: PNG bytes, strokes, screenshots |
 | `npm run e2e:sheet` | Spreadsheet end-to-end: 307 browser checks and screenshots |
-| `npm run e2e:word` | Word end-to-end: 181 browser checks and screenshots |
+| `npm run e2e:word` | Word end-to-end: 187 browser checks and screenshots |
 
 Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
 `--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.
@@ -368,9 +369,9 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
   multi-cursor, undo, Git, or terminal yet.
 - The spreadsheet has no column-width resizing or CSV import; charts, pictures,
   comments, and filters are staged ribbon controls rather than live actions.
-- Word caret placement in the page view is read-only; editing happens in the
-  markdown source pane. Pictures, charts, comments, and spelling are staged
-  ribbon controls.
+- Word rich-text editing is web-only; native renders the markdown projection
+  read-only. Pictures, charts, comments, and spelling are staged ribbon
+  controls.
 - Tailwind classes apply on web only; native uses the inline style objects.
 - Scaffolding defaults install dependencies; the alpha package is not published
   yet, so pass `--yes` or answer "no" to install locally.

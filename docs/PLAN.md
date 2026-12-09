@@ -324,7 +324,7 @@ known costs. No "better than Dioxus" claim without a fair head-to-head.
 - Rebuilt all 16 examples around it. The editor keeps its dark shell by design.
 - Spreadsheet: ranges, formats, fills, number formats, undo/redo, sort,
   duplicate removal, sheets, save/open, CSV.
-- Word: page canvas, ruler, navigation, tables, source pane, margins/spacing.
+- Word: rich page, ruler, navigation, tables, margins/spacing.
 - Slides: four themes, thumbnails, inspector, speaker notes, presenter.
 - Utility suite: calendar (month/agenda), contacts, board, chat, calculator,
   weather, photos, forms, directory, counter, PDF.
@@ -512,22 +512,25 @@ Screenshots and the check table are in `docs/e2e/spreadsheet.md`.
 
 ## Word end-to-end result (2026-12-09)
 
-Word now fills the window at 1440×900, 1280×800, 1000×700, and 800×600. Home
-keeps a two-row ribbon below 1180 px; the other tabs stay one row. The page
-scrolls inside the shell and the status bar is always visible.
+Word is now a direct rich-text editor instead of a markdown reading/source
+split. The web page is a real contenteditable surface mounted in the scene page
+host; clicking the page edits it immediately. The ribbon controls font family,
+font size, text color, bold, italic, underline, alignment, bullets, numbering,
+quotes, built-in styles, undo/redo, and clear formatting. Tables, links, code
+blocks, dividers, and paste insert at the caret. Documents persist HTML plus a
+markdown projection for counts and the native fallback.
 
-The source pane is scrollable and wraps without overlapping lines. Above
-1200 px it sits beside the page; between 1000 and 1199 px it shares the row
-with navigation; below 1000 px it takes the full content area. Navigation does
-the same below 1000 px. Document search, creation, selection, deletion, and
-persistence are live.
+The page fills the window at 1440×900, 1280×800, 1000×700, and 800×600. Home
+wraps below 1180 px; other tabs stay one row. Navigation is full-width below
+1000 px. The status bar is always visible.
 
-`npm run e2e:word` drives 181 checks in headless Chromium covering all ribbon
-tabs and disabled controls, every markdown block and inline style, formatting
-inserts, font size, margins, spacing, ruler, reading stats, view/focus modes,
-save/print/copy/export/paste, reload persistence, source editing, and the
-responsive layouts above.
+`npm run e2e:word` drives 187 checks in headless Chromium covering direct
+editing, undo/redo, selected-text formatting, font family/size/color,
+alignment, lists, title styles, clear formatting, insertions, margins, spacing,
+ruler, navigation, search, review stats, view modes, save/print/copy/export/
+paste, reload persistence, ribbon tabs, and responsive layouts.
 
 The example follows the Paint/Sheet tree: `pages/word/main.tsx`,
-`components/` plus `components/ribbons/`, and `lib/{model,state,actions,inline,
-page,markdown}.ts`. The `lib/store.ts` barrel is the component-facing import.
+`components/` plus `components/ribbons/`, and `lib/{model,state,actions,rich,
+html,inline,page,markdown}.ts`. The `lib/store.ts` barrel is the
+component-facing import.
