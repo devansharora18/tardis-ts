@@ -38,7 +38,14 @@ const choose = (slug: string): void => {
 if (typeof window !== 'undefined') {
   window.addEventListener('hashchange', () => {
     const slug = location.hash.replace('#', '')
-    if (sections.some((section) => section.slug === slug)) setSelected(slug)
+    if (sections.some((section) => section.slug === slug)) {
+      setSelected(slug)
+      const main = document.querySelector('.docs-main')
+      if (main) main.scrollTop = 0
+      return
+    }
+    const target = document.querySelector(`.docs-main .${slug}`)
+    target?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   })
 }
 
@@ -163,7 +170,7 @@ function App(): ReturnType<typeof jsx> {
           `${current().group}  /  ${current().title}`
         ),
         jsx('h1', { className: 'docs-title' }, current().title),
-        jsx(Markdown, { source: current().body }),
+        jsx(Markdown, { source: current().body, file: current().file }),
         jsx(
           'div',
           { className: 'docs-pager' },

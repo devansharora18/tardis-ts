@@ -45,7 +45,7 @@ export function parseDoc(source: string): Block[] {
         type: 'h',
         level: heading[1]!.length,
         text: heading[2]!,
-        id: `h-${blocks.length}`,
+        id: slugify(heading[2]!),
       })
       index += 1
       continue
@@ -100,7 +100,16 @@ export function parseDoc(source: string): Block[] {
   return blocks
 }
 
-function inline(text: string): SceneNode[] {
+function slugify(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'section'
+  )
+}
+
+function inline(text: string, file = ''): SceneNode[] {
   const parts: SceneNode[] = []
   const regex = /\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*/g
   let last = 0
@@ -110,7 +119,7 @@ function inline(text: string): SceneNode[] {
       parts.push(jsx('span', {}, text.slice(last, match.index)))
     }
     if (match[1]) {
-      const href = docHref(match[2]!)
+      const href = docHref(match[2]!, file)
       parts.push(
         jsx(
           'a',
@@ -135,13 +144,27 @@ function inline(text: string): SceneNode[] {
 
 // Repository-relative links become GitHub links; the docs site cannot serve
 // arbitrary files, and a dead link is worse than leaving the page.
-function docHref(target: string): string {
+function docHref(target: string, file = ''): string {
   if (/^https?:/i.test(target) || target.startsWith('#')) return target
-  const clean = target.replace(/^\.\//, '')
-  return `https://github.com/devansharora18/tardis-ts/blob/main/${clean}`
+  const [pathPart, hash] = target.split('#')
+  const parts = (file.includes('/') ? file.split('/').slice(0, -1) : []).concat(
+    (pathPart ?? '').split('/')
+  )
+  const resolved: string[] = []
+  for (const part of parts) {
+    if (part === '' || part === '.') continue
+    if (part === '..') resolved.pop()
+    else resolved.push(part)
+  }
+  const rel = resolved.join('/')
+  if (rel.endsWith('.md')) {
+    return `#${rel.replace(/\.md$/, '')}${hash ? `#${hash}` : ''}`
+  }
+  if (rel.endsWith('.png')) return `./${rel}`
+  return `https://github.com/devansharora18/tardis-ts/blob/main/${rel}`
 }
 
-export function Markdown(props: { source: string }): SceneNode {
+export function Markdown(props: { source: string; file?: string }): SceneNode {
   const blocks = parseDoc(props.source)
   return jsx(
     'div',
@@ -185,11 +208,11 @@ export function Markdown(props: { source: string }): SceneNode {
           'div',
           { key: index, className: 'doc-li' },
           jsx('span', { className: 'doc-bullet' }, '•'),
-          jsx('span', {}, ...inline(block.text))
+          jsx('span', {}, ...inline(block.text, props.file ?? ''))
         )
       }
       if (block.type === 'quote') {
-        return jsx('div', { key: index, className: 'doc-quote' }, ...inline(block.text))
+        return jsx('div', { key: index, className: 'doc-quote' }, ...inline(block.text, props.file ?? ''))
       }
       if (block.type === 'rule') {
         return jsx('div', { key: index, className: 'doc-rule' })
@@ -220,7 +243,7 @@ export function Markdown(props: { source: string }): SceneNode {
           )
         )
       }
-      return jsx('div', { key: index, className: 'doc-p' }, ...inline(block.text))
+      return jsx('div', { key: index, className: 'doc-p' }, ...inline(block.text, props.file ?? ''))
     })
   )
 }
