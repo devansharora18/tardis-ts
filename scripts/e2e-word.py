@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive every working Word feature in a real Chromium session."""
+"""Drive the rich Word editor and every ribbon command in Chromium."""
 
 from __future__ import annotations
 
@@ -103,9 +103,9 @@ class Results:
 
 def open_word(page: Page, base: str) -> None:
     page.goto(base, wait_until="networkidle")
-    page.wait_for_selector('[aria-label="Document page"]')
+    page.wait_for_selector('[aria-label="Document editor"]')
     page.wait_for_selector("#word-status")
-    page.wait_for_timeout(80)
+    page.wait_for_timeout(100)
 
 
 def open_fresh(browser, base: str, width: int = 1440, height: int = 900):
@@ -123,11 +123,6 @@ def open_fresh(browser, base: str, width: int = 1440, height: int = 900):
 
 def click_tab(page: Page, label: str) -> None:
     page.get_by_role("tab", name=label, exact=True).click()
-    page.wait_for_timeout(40)
-
-
-def click_button(page: Page, label: str) -> None:
-    page.get_by_role("button", name=label, exact=True).click()
     page.wait_for_timeout(50)
 
 
@@ -139,13 +134,6 @@ def stats(page: Page) -> str:
     return page.locator("#word-stats").inner_text().strip()
 
 
-def page_box(page: Page) -> dict[str, float]:
-    return page.eval_on_selector(
-        '[aria-label="Document page"]',
-        "(element) => element.getBoundingClientRect().toJSON()",
-    )
-
-
 def layout(page: Page) -> dict[str, object]:
     return page.evaluate(
         """() => {
@@ -154,10 +142,10 @@ def layout(page: Page) -> dict[str, object]:
           const appRect = app?.getBoundingClientRect();
           const status = document.querySelector('#word-status')?.parentElement;
           const statusRect = status?.getBoundingClientRect();
-          const page = document.querySelector('[aria-label="Document page"]');
-          const pageRect = page?.getBoundingClientRect();
-          const source = document.querySelector('[aria-label="Markdown source"]');
-          const sourceRect = source?.getBoundingClientRect();
+          const doc = document.querySelector('[aria-label="Document page"]');
+          const docRect = doc?.getBoundingClientRect();
+          const editor = document.querySelector('[aria-label="Document editor"]');
+          const editorRect = editor?.getBoundingClientRect();
           return {
             app: appRect ? [appRect.x, appRect.y, appRect.width, appRect.height] : null,
             scrollHeight: document.documentElement.scrollHeight,
@@ -165,16 +153,13 @@ def layout(page: Page) -> dict[str, object]:
             status: statusRect
               ? [statusRect.x, statusRect.y, statusRect.width, statusRect.height]
               : null,
-            page: pageRect
-              ? [pageRect.x, pageRect.y, pageRect.width, pageRect.height]
-              : null,
-            source: sourceRect
-              ? [sourceRect.x, sourceRect.y, sourceRect.width, sourceRect.height]
+            page: docRect ? [docRect.x, docRect.y, docRect.width, docRect.height] : null,
+            editor: editorRect
+              ? [editorRect.x, editorRect.y, editorRect.width, editorRect.height]
               : null,
             search: !!document.querySelector('[aria-label="Search documents"]'),
-            sourcePane: !!document.querySelector('[aria-label="Close source pane"]'),
             navClose: !!document.querySelector('[aria-label="Close navigation"]'),
-            ruler: document.querySelectorAll('[aria-label="Ruler"]').length,
+            ruler: document.querySelectorAll('[role="img"][aria-label="Ruler"]').length,
           };
         }"""
     )
@@ -185,43 +170,80 @@ def normalized(text: str) -> str:
     return re.sub(r"\s+([,.;:])", r"\1", compact)
 
 
-def page_text(page: Page) -> str:
-    return normalized(page.locator('[aria-label="Document page"]').inner_text())
+def editor_text(page: Page) -> str:
+    return normalized(page.locator('[aria-label="Document editor"]').inner_text())
 
 
-def source_text(page: Page) -> str:
-    locator = page.locator('[aria-label="Markdown source"]')
-    if locator.count() == 0:
-        return ""
-    return locator.inner_text()
+def editor_html(page: Page) -> str:
+    return page.eval_on_selector(
+        '[aria-label="Document editor"]', "(element) => element.innerHTML"
+    )
 
 
-def source_compact(page: Page) -> str:
-    return re.sub(r"\s+", "", source_text(page))
-
-
-def ensure_source(page: Page) -> None:
-    if page.get_by_role("textbox", name="Markdown source", exact=True).count() == 0:
-        page.locator("#source-toggle").click()
-        page.wait_for_timeout(80)
-
-
-def close_source(page: Page) -> None:
-    locator = page.get_by_role("button", name="Close source pane", exact=True)
-    if locator.count() > 0:
-        locator.click()
-        page.wait_for_timeout(60)
-
-
-def set_source(page: Page, text: str) -> None:
-    ensure_source(page)
-    field = page.get_by_role("textbox", name="Markdown source", exact=True)
-    field.click()
-    page.keyboard.press("Control+a")
-    page.evaluate("(value) => navigator.clipboard.writeText(value)", text)
-    page.wait_for_timeout(30)
-    page.keyboard.press("Control+v")
+def set_editor_html(page: Page, html: str) -> None:
+    page.eval_on_selector(
+        '[aria-label="Document editor"]',
+        """(element, value) => {
+          element.innerHTML = value;
+          element.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+        }""",
+        html,
+    )
     page.wait_for_timeout(120)
+
+
+def select_text(page: Page, word: str) -> bool:
+    return page.evaluate(
+        """(word) => {
+          const editor = document.querySelector('[aria-label="Document editor"]');
+          if (!editor) return false;
+          const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const index = node.nodeValue.indexOf(word);
+            if (index < 0) continue;
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + word.length);
+            const selection = getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            editor.focus();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            return true;
+          }
+          return false;
+        }""",
+        word,
+    )
+
+
+def selection_style(page: Page, prop: str) -> str:
+    return page.evaluate(
+        """(prop) => {
+          const selection = getSelection();
+          if (!selection || selection.rangeCount === 0) return '';
+          let node = selection.getRangeAt(0).startContainer;
+          if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+          if (!(node instanceof HTMLElement)) return '';
+          return getComputedStyle(node).getPropertyValue(prop);
+        }""",
+        prop,
+    )
+
+
+def block_style(page: Page, text: str, prop: str) -> str:
+    return page.evaluate(
+        """([text, prop]) => {
+          const editor = document.querySelector('[aria-label="Document editor"]');
+          const element = [...editor.querySelectorAll('p,h1,h2,h3,li,blockquote')].find(
+            (node) => node.textContent.includes(text)
+          );
+          return element ? getComputedStyle(element).getPropertyValue(prop) : '';
+        }""",
+        [text, prop],
+    )
 
 
 def set_search(page: Page, text: str) -> None:
@@ -232,7 +254,7 @@ def set_search(page: Page, text: str) -> None:
         page.keyboard.type(text)
     else:
         page.keyboard.press("Backspace")
-    page.wait_for_timeout(80)
+    page.wait_for_timeout(100)
 
 
 def scenario_layout(page: Page, r: Results) -> None:
@@ -245,169 +267,137 @@ def scenario_layout(page: Page, r: Results) -> None:
     r.eq("status bar bottom", round(status_box[1] + status_box[3]), 900)
     page_rect = info["page"]
     assert isinstance(page_rect, list)
-    r.eq("document page width", round(page_rect[2]), 620)
-    r.check("navigation is open", info["search"], str(info))
+    r.eq("document page width", round(page_rect[2]), 700)
+    r.check("rich editor is mounted", info["editor"] is not None)
+    r.eq("navigation is open", info["search"], True)
     r.eq("ruler is visible", info["ruler"], 1)
     r.eq("initial status", status(page), "Saved locally")
     r.eq("initial stats", stats(page), "Page 1 of 1 · 234 words · 2 min")
     r.eq("locale", page.locator("#word-locale").inner_text(), "English (United States)")
-    r.eq("document count", page.locator('[aria-label^="Open "]').count(), 3)
+    titles = page.eval_on_selector_all(
+        '[aria-label^="Open "]',
+        "(elements) => elements.map((element) => element.getAttribute('aria-label'))",
+    )
+    r.eq("document count", len(titles), 3)
+    r.check("docx titles", all(title.endswith(".docx") for title in titles), str(titles))
+    r.eq("no read mode", page.get_by_role("button", name="Reading view", exact=True).count(), 0)
+    r.eq("no source mode", page.get_by_role("button", name="Edit source", exact=True).count(), 0)
 
-    text = page_text(page)
+    text = editor_text(page)
     r.contains("heading renders", text, "Q4 Business Review")
     r.contains("paragraph renders", text, "Revenue closed at $24,196 for the quarter")
-    r.check("markdown bold is parsed", "**" not in text, text[:80])
-    r.eq("table renders", page.get_by_role("table", name="Document table").count(), 1)
-    r.eq("table cells", page.get_by_role("cell").count(), 15)
-    r.check("divider renders", page.get_by_role("separator").count() >= 1)
+    r.eq("seed table", page.locator('[aria-label="Document editor"] table').count(), 1)
+    r.eq("seed table rows", page.locator('[aria-label="Document editor"] tr').count(), 5)
+    r.eq("inline bold", page.locator('[aria-label="Document editor"] strong').count() >= 2, True)
 
+    for label in ["Bold", "Italic", "Underline", "Sans", "Serif", "Mono"]:
+        r.check(f"home has {label}", page.get_by_role("button", name=label, exact=True).count() == 1)
+    r.eq("color palette", page.locator('[aria-label^="Text color "]').count(), 8)
     page.screenshot(path=str(OUT / "word-initial.png"))
 
 
-def scenario_navigation(page: Page, r: Results) -> None:
-    set_search(page, "release")
-    r.eq("search filters documents", page.locator('[aria-label^="Open "]').count(), 1)
-    page.get_by_role("button", name="Open Release notes.md", exact=True).click()
-    page.wait_for_timeout(80)
-    r.eq("document opens", status(page), "Opened Release notes.md")
-    r.contains("selected document content", page_text(page), "Tardis TS 2.0")
-    r.eq("selected document stats", stats(page), "Page 1 of 1 · 51 words · 1 min")
+def scenario_direct_edit(page: Page, r: Results) -> None:
+    editor = page.locator('[aria-label="Document editor"]')
+    editor.click()
+    page.keyboard.press("Control+End")
+    page.keyboard.press("Enter")
+    page.keyboard.type("Direct edit works.")
+    page.wait_for_timeout(150)
+    r.contains("typing updates the page", editor_text(page), "Direct edit works.")
+    r.eq("typing saves", status(page), "Saved locally")
 
-    set_search(page, "zzz")
-    r.contains("empty search state", page_text(page), "Tardis TS 2.0")
-    r.eq("empty search message", page.get_by_text("No matching documents", exact=True).count(), 1)
-    set_search(page, "")
-    r.eq("search clears", page.locator('[aria-label^="Open "]').count(), 3)
-
-    page.get_by_label("New document").click()
-    page.wait_for_timeout(100)
-    r.eq("new document count", page.locator('[aria-label^="Open "]').count(), 4)
-    r.eq("new document opens source", layout(page)["sourcePane"], True)
-    r.contains("new document content", source_text(page), "# Untitled")
-    r.eq("new document status", status(page), "New document created")
-
-    close_source(page)
-    r.contains("new document page", page_text(page), "Untitled")
-    page.get_by_role("button", name="Delete Untitled.md", exact=True).click()
-    page.wait_for_timeout(80)
-    r.eq("document delete", page.locator('[aria-label^="Open "]').count(), 3)
-    r.eq("document delete status", status(page), "Document deleted")
-
-    page.get_by_role("button", name="Delete Q4 Business Review.md", exact=True).click()
-    page.wait_for_timeout(60)
-    page.get_by_role("button", name=re.compile("Delete .*"), exact=False).first.click()
-    page.wait_for_timeout(60)
-    page.get_by_role("button", name=re.compile("Delete .*"), exact=False).first.click()
-    page.wait_for_timeout(60)
-    r.eq("last document remains", page.locator('[aria-label^="Open "]').count(), 1)
-    r.eq("last document protected", status(page), "The last document cannot be deleted")
-
-
-def scenario_rendering(page: Page, r: Results) -> None:
-    fixture = """# Formatting
-
-Plain **bold** and *italic* with `code`, <u>under</u>, and [link](https://example.com).
-
-## Data
-
-| Name | Value |
-| --- | --- |
-| Alpha | 1 |
-| Beta | 2 |
-
-- bullet one
-
-1. number one
-
-> quoted line
-
-```
-code block
-```
-
----
-"""
-    set_source(page, fixture)
-    close_source(page)
-    text = page_text(page)
-    for piece in [
-        "Formatting",
-        "Plain bold and italic with code, under, and link.",
-        "Data",
-        "Alpha",
-        "Beta",
-        "bullet one",
-        "number one",
-        "quoted line",
-        "code block",
-    ]:
-        r.contains(f"renders {piece}", text, piece)
-
-    r.eq("fixture table", page.get_by_role("table", name="Document table").count(), 1)
-    r.eq("fixture table cells", page.get_by_role("cell").count(), 6)
-    r.check("fixture divider", page.get_by_role("separator").count() == 1)
-    r.eq("fixture link", page.get_by_role("link").count(), 1)
-
-    code = page.locator("span").filter(has_text=re.compile("^code$")).first
+    page.keyboard.press("Control+z")
+    page.wait_for_timeout(120)
     r.check(
-        "inline code is monospace",
-        "monospace" in code.evaluate("(element) => getComputedStyle(element).fontFamily").lower(),
-        code.evaluate("(element) => getComputedStyle(element).fontFamily"),
+        "browser undo removes the text",
+        "Direct edit works." not in editor_text(page),
+        editor_text(page)[-80:],
     )
-    underline = page.locator("span").filter(has_text="u̲n̲d̲e̲r̲").count()
-    r.check("underline uses combining marks", underline >= 1, str(underline))
+    page.keyboard.press("Control+y")
+    page.wait_for_timeout(120)
+    r.contains("browser redo restores the text", editor_text(page), "Direct edit works.")
 
-    page.get_by_role("link").first.click()
-    page.wait_for_timeout(60)
-    r.eq("link opens", page.evaluate("() => window.__opened"), ["https://example.com"])
-    r.eq("link status", status(page), "Opened https://example.com")
-    r.eq("source pane is closed", layout(page)["sourcePane"], False)
+    r.contains("status word count updates", stats(page), "words")
+    r.eq("source pane stays gone", page.get_by_label("Markdown source").count(), 0)
 
 
 def scenario_formatting(page: Page, r: Results) -> None:
-    set_source(page, "hello world")
-    ensure_source(page)
-    page.get_by_role("button", name="bold", exact=True).click()
-    page.wait_for_timeout(50)
-    r.contains("bold inserts markup", source_compact(page), "helloworld**bold**")
-    page.get_by_role("button", name="italic", exact=True).click()
-    page.wait_for_timeout(50)
-    r.contains("italic inserts markup", source_compact(page), "*italic*")
-    page.get_by_role("button", name="underline", exact=True).click()
-    page.wait_for_timeout(50)
-    r.contains("underline inserts markup", source_compact(page), "<u>underline</u>")
-    r.eq("formatting status", status(page), "Replace the placeholder text")
+    set_editor_html(page, "<p>Format me now</p>")
+    r.check("select format", select_text(page, "Format"))
+    page.get_by_role("button", name="Bold", exact=True).click()
+    page.wait_for_timeout(100)
+    r.check("bold applies", int(selection_style(page, "font-weight") or 400) >= 600, selection_style(page, "font-weight"))
+    r.check("bold markup", "<b>" in editor_html(page) or "strong" in editor_html(page))
 
-    set_source(page, "hello")
-    page.get_by_role("button", name="Title", exact=True).click()
-    page.wait_for_timeout(60)
-    r.contains("title style", source_compact(page), "#hello")
-    page.get_by_role("button", name="Normal", exact=True).click()
-    page.wait_for_timeout(60)
-    r.check("normal removes heading", "hello" in source_compact(page) and "#hello" not in source_compact(page))
+    select_text(page, "me")
+    page.get_by_role("button", name="Sans", exact=True).click()
+    page.wait_for_timeout(100)
+    r.contains("font family", selection_style(page, "font-family"), "Arial")
+
+    select_text(page, "now")
+    page.get_by_role("button", name="Increase font size", exact=True).click()
+    page.wait_for_timeout(100)
+    r.eq("font size", selection_style(page, "font-size"), "18px")
+    r.eq("font size readout", page.locator("#word-font-size").inner_text(), "18")
+
+    select_text(page, "now")
+    page.get_by_role("button", name="Text color #c00000", exact=True).click()
+    page.wait_for_timeout(100)
+    r.eq("text color", selection_style(page, "color"), "rgb(192, 0, 0)")
+
+    select_text(page, "now")
+    page.get_by_role("button", name="Align center", exact=True).click()
+    page.wait_for_timeout(80)
+    r.eq("alignment", block_style(page, "Format me now", "text-align"), "center")
+
+    set_editor_html(page, "<p>Alpha</p><p>Beta</p>")
+    select_text(page, "Alpha")
     page.get_by_role("button", name="Bullets", exact=True).click()
-    page.wait_for_timeout(60)
-    r.contains("bullet style", source_compact(page), "-hello")
-    page.get_by_role("button", name="Numbering", exact=True).click()
-    page.wait_for_timeout(60)
-    r.contains("number style", source_compact(page), "1.hello")
-    page.get_by_role("button", name="Quote", exact=True).click()
-    page.wait_for_timeout(60)
-    r.contains("quote style", source_compact(page), ">hello")
+    page.wait_for_timeout(80)
+    r.eq("bullets", page.locator('[aria-label="Document editor"] ul li').count(), 1)
 
-    size = page.locator("#body-size").inner_text()
-    page.get_by_role("button", name="plus", exact=True).click()
-    page.wait_for_timeout(40)
-    r.eq("font grows", page.locator("#body-size").inner_text(), str(int(size) + 1))
-    page.get_by_role("button", name="minus", exact=True).click()
-    page.wait_for_timeout(40)
-    r.eq("font shrinks", page.locator("#body-size").inner_text(), size)
+    set_editor_html(page, "<p>Chapter</p>")
+    select_text(page, "Chapter")
+    page.get_by_role("button", name="Title", exact=True).click()
+    page.wait_for_timeout(80)
+    r.eq("title style", page.locator('[aria-label="Document editor"] h1').count(), 1)
+    r.contains("title text", editor_text(page), "Chapter")
+
+    set_editor_html(page, "<p><b>Bold</b> <span style='color: rgb(192, 0, 0)'>red</span></p>")
+    select_text(page, "Bold")
+    page.get_by_role("button", name="Clear formatting", exact=True).click()
+    page.wait_for_timeout(80)
+    r.check("clear formatting", "<b>" not in editor_html(page), editor_html(page))
+
+
+def scenario_insert(page: Page, r: Results) -> None:
+    click_tab(page, "Insert")
+    page.locator('[aria-label="Document editor"]').click()
+    page.keyboard.press("Control+End")
+    page.get_by_role("button", name="Table", exact=True).click()
+    page.wait_for_timeout(120)
+    r.eq("insert table", page.locator('[aria-label="Document editor"] table').count(), 2)
+
+    page.get_by_role("button", name="Link", exact=True).click()
+    page.wait_for_timeout(100)
+    r.check(
+        "insert link",
+        page.locator('[aria-label="Document editor"] a[href="https://example.com"]').count() >= 1,
+    )
+
+    page.get_by_role("button", name="Code block", exact=True).click()
+    page.wait_for_timeout(100)
+    r.eq("insert code block", page.locator('[aria-label="Document editor"] pre').count(), 1)
+
+    page.get_by_role("button", name="Divider", exact=True).click()
+    page.wait_for_timeout(100)
+    r.eq("insert divider", page.locator('[aria-label="Document editor"] hr').count(), 2)
 
 
 def scenario_layout_ribbon(page: Page, r: Results) -> None:
     click_tab(page, "Layout")
     page.get_by_role("button", name="Narrow", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
     r.eq(
         "narrow margins",
         page.eval_on_selector('[aria-label="Document page"]', "(e) => getComputedStyle(e).paddingLeft"),
@@ -415,46 +405,72 @@ def scenario_layout_ribbon(page: Page, r: Results) -> None:
     )
     r.eq("narrow status", status(page), "Narrow margins")
     page.get_by_role("button", name="Wide", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
     r.eq(
         "wide margins",
         page.eval_on_selector('[aria-label="Document page"]', "(e) => getComputedStyle(e).paddingLeft"),
         "90px",
     )
     page.get_by_role("button", name="Normal", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
     r.eq(
         "normal margins",
         page.eval_on_selector('[aria-label="Document page"]', "(e) => getComputedStyle(e).paddingLeft"),
         "64px",
     )
 
-    def body_line_height() -> str:
-        return page.evaluate(
-            """() => {
-              const span = [...document.querySelectorAll('span')].find(
-                (element) => element.textContent?.trim() === 'Revenue'
-              );
-              return span ? getComputedStyle(span).lineHeight : '';
-            }"""
-        )
-
     page.get_by_role("button", name="1.0", exact=True).click()
-    page.wait_for_timeout(60)
-    r.eq("single spacing", body_line_height(), "24px")
+    page.wait_for_timeout(80)
+    r.eq("single spacing", block_style(page, "Revenue closed", "line-height"), "24px")
     page.get_by_role("button", name="1.5", exact=True).click()
-    page.wait_for_timeout(60)
-    r.eq("one and a half spacing", body_line_height(), "36px")
+    page.wait_for_timeout(80)
+    r.eq("one and a half spacing", block_style(page, "Revenue closed", "line-height"), "36px")
     page.get_by_role("button", name="1.15", exact=True).click()
-    page.wait_for_timeout(60)
-    r.eq("default spacing", body_line_height(), "28px")
+    page.wait_for_timeout(80)
+    r.eq("default spacing", block_style(page, "Revenue closed", "line-height"), "28px")
 
     r.eq("layout ruler", page.get_by_role("img", name="Ruler", exact=True).count(), 1)
     page.get_by_role("button", name="Ruler", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
     r.eq("layout hides ruler", page.get_by_role("img", name="Ruler", exact=True).count(), 0)
     page.get_by_role("button", name="Ruler", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
+
+
+def scenario_navigation(page: Page, r: Results) -> None:
+    set_search(page, "release")
+    r.eq("search filters documents", page.locator('[aria-label^="Open "]').count(), 1)
+    page.get_by_role("button", name="Open Release notes.docx", exact=True).click()
+    page.wait_for_timeout(120)
+    r.eq("document opens", status(page), "Opened Release notes.docx")
+    r.contains("selected document content", editor_text(page), "Tardis TS 2.0")
+    r.eq("selected document stats", stats(page), "Page 1 of 1 · 51 words · 1 min")
+
+    set_search(page, "zzz")
+    r.eq("empty search message", page.get_by_text("No matching documents", exact=True).count(), 1)
+    set_search(page, "")
+    r.eq("search clears", page.locator('[aria-label^="Open "]').count(), 3)
+
+    page.get_by_label("New document").click()
+    page.wait_for_timeout(120)
+    r.eq("new document count", page.locator('[aria-label^="Open "]').count(), 4)
+    r.contains("new document content", editor_text(page), "Start writing")
+    r.eq("new document status", status(page), "New document created")
+    r.eq("new document title", page.locator('[aria-label="Document editor"]').count(), 1)
+
+    page.get_by_role("button", name="Delete Untitled.docx", exact=True).click()
+    page.wait_for_timeout(100)
+    r.eq("document delete", page.locator('[aria-label^="Open "]').count(), 3)
+    r.eq("document delete status", status(page), "Document deleted")
+
+    page.get_by_role("button", name="Delete Q4 Business Review.docx", exact=True).click()
+    page.wait_for_timeout(80)
+    page.get_by_role("button", name=re.compile("Delete .*"), exact=False).first.click()
+    page.wait_for_timeout(80)
+    page.get_by_role("button", name=re.compile("Delete .*"), exact=False).first.click()
+    page.wait_for_timeout(80)
+    r.eq("last document remains", page.locator('[aria-label^="Open "]').count(), 1)
+    r.eq("last document protected", status(page), "The last document cannot be deleted")
 
 
 def scenario_review(page: Page, r: Results) -> None:
@@ -462,10 +478,10 @@ def scenario_review(page: Page, r: Results) -> None:
     words = page.get_by_role("button", name="234 words", exact=True)
     r.eq("review words button", words.count(), 1)
     words.click()
-    page.wait_for_timeout(40)
+    page.wait_for_timeout(50)
     r.eq("review words status", status(page), "234 words")
     page.get_by_role("button", name="2 min read", exact=True).click()
-    page.wait_for_timeout(40)
+    page.wait_for_timeout(50)
     r.eq("review reading status", status(page), "2 minute read")
     r.eq(
         "spelling disabled",
@@ -482,53 +498,20 @@ def scenario_review(page: Page, r: Results) -> None:
 def scenario_view(page: Page, r: Results) -> None:
     click_tab(page, "View")
     page.get_by_role("button", name="Navigation", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
     r.eq("navigation hidden", layout(page)["search"], False)
     page.get_by_role("button", name="Navigation", exact=True).click()
-    page.wait_for_timeout(60)
-    r.eq("navigation shown", layout(page)["search"], True)
-
-    page.get_by_role("button", name="Source", exact=True).click()
     page.wait_for_timeout(80)
-    r.eq("view opens source", layout(page)["sourcePane"], True)
-    r.eq("source does not overlap", source_rows_fit(page), True)
-    page.get_by_role("button", name="Source", exact=True).click()
-    page.wait_for_timeout(60)
-    r.eq("view closes source", layout(page)["sourcePane"], False)
-
-    page.locator("#source-toggle").click()
-    page.wait_for_timeout(60)
-    r.eq("toolbar opens source", layout(page)["sourcePane"], True)
-    r.eq("toolbar source status", status(page), "Markdown source open")
-    page.locator("#reading-toggle").click()
-    page.wait_for_timeout(60)
-    r.eq("toolbar reading closes source", layout(page)["sourcePane"], False)
-    r.eq("toolbar reading status", status(page), "Reading view")
-
+    r.eq("navigation shown", layout(page)["search"], True)
+    page.get_by_role("button", name="Ruler", exact=True).click()
+    page.wait_for_timeout(80)
+    r.eq("view hides ruler", page.get_by_role("img", name="Ruler", exact=True).count(), 0)
+    page.get_by_role("button", name="Ruler", exact=True).click()
+    page.wait_for_timeout(80)
     page.get_by_role("button", name="Focus mode", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
     r.eq("focus hides navigation", layout(page)["search"], False)
-    r.eq("focus hides source", layout(page)["sourcePane"], False)
     r.eq("focus status", status(page), "Focus mode — panes hidden")
-
-
-def source_rows_fit(page: Page) -> bool:
-    return page.evaluate(
-        """() => {
-          const field = document.querySelector('[aria-label="Markdown source"]');
-          if (!field) return false;
-          const rows = [...field.querySelectorAll('div')].filter((element) =>
-            element.style.cssText.includes('flex-direction: row') &&
-            element.style.cssText.includes('min-height')
-          );
-          return rows.every((row) => {
-            const spans = [...row.querySelectorAll('span')];
-            if (spans.length === 0) return true;
-            const used = Math.max(...spans.map((span) => span.getBoundingClientRect().height));
-            return row.getBoundingClientRect().height + 1 >= used;
-          });
-        }"""
-    )
 
 
 def scenario_file(page: Page, r: Results) -> None:
@@ -545,66 +528,89 @@ def scenario_file(page: Page, r: Results) -> None:
     page.get_by_role("button", name="Copy all", exact=True).click()
     page.wait_for_timeout(60)
     copied = page.evaluate("() => navigator.clipboard.readText()")
-    r.contains("copy all markdown", copied, "# Q4 Business Review")
+    r.contains("copy all text", copied, "Q4 Business Review")
     r.eq("copy all status", status(page), "Document copied")
 
     click_tab(page, "File")
     with page.expect_download() as download_info:
-        page.get_by_role("button", name="Export .md", exact=True).click()
+        page.get_by_role("button", name="Export .doc", exact=True).click()
     download = download_info.value
-    r.eq("export filename", download.suggested_filename, "Q4 Business Review.md")
+    r.eq("export filename", download.suggested_filename, "Q4 Business Review.doc")
     temp = Path(tempfile.mkdtemp()) / download.suggested_filename
     download.save_as(temp)
-    r.eq("export content", temp.read_text(), copied)
-    r.eq("export status", status(page), "Exported markdown")
+    exported = temp.read_text()
+    r.contains("export content", exported, "<h1>Q4 Business Review</h1>")
+    r.contains("export is word html", exported, "<html>")
+    r.eq("export status", status(page), "Exported Word document")
     shutil.rmtree(temp.parent, ignore_errors=True)
+
+    click_tab(page, "Home")
+    page.locator('[aria-label="Document editor"]').click()
+    page.keyboard.press("Control+End")
+    page.evaluate("() => navigator.clipboard.writeText('PASTED')")
+    page.get_by_role("button", name="Paste", exact=True).click()
+    page.wait_for_timeout(150)
+    r.contains("paste inserts text", editor_text(page), "PASTED")
 
     click_tab(page, "File")
     page.get_by_role("button", name="New", exact=True).click()
-    page.wait_for_timeout(80)
+    page.wait_for_timeout(100)
     r.eq("file new document", page.locator('[aria-label^="Open "]').count(), 4)
-    r.eq("file new opens source", layout(page)["sourcePane"], True)
-    close_source(page)
-    page.get_by_role("button", name="Delete Untitled.md", exact=True).click()
-    page.wait_for_timeout(60)
-
-    click_tab(page, "Home")
-    page.evaluate("() => navigator.clipboard.writeText('PASTED')")
-    page.get_by_role("button", name="Paste", exact=True).click()
-    page.wait_for_timeout(120)
-    r.contains("paste opens source", source_text(page), "PASTED")
-    close_source(page)
+    r.contains("file new content", editor_text(page), "Start writing")
 
 
 def scenario_persistence(page: Page, r: Results) -> None:
-    set_source(page, "# Persisted\n\nHello from storage.")
-    close_source(page)
-    page.wait_for_timeout(80)
+    set_editor_html(page, "<h1>Persisted</h1><p>Hello <strong>storage</strong>.</p>")
+    r.contains("edit persisted in page", editor_text(page), "Hello storage.")
     page.reload(wait_until="networkidle")
-    page.wait_for_selector('[aria-label="Document page"]')
-    page.wait_for_timeout(80)
-    text = page_text(page)
-    r.contains("reload keeps heading", text, "Persisted")
-    r.contains("reload keeps body", text, "Hello from storage.")
+    page.wait_for_selector('[aria-label="Document editor"]')
+    page.wait_for_timeout(120)
+    r.contains("reload keeps heading", editor_text(page), "Persisted")
+    r.contains("reload keeps body", editor_text(page), "Hello storage.")
+    r.eq("reload keeps bold", page.locator('[aria-label="Document editor"] strong').count(), 1)
     r.eq("reload keeps document count", page.locator('[aria-label^="Open "]').count(), 3)
 
     page.get_by_label("New document").click()
-    page.wait_for_timeout(80)
+    page.wait_for_timeout(100)
     r.eq("new document persisted", page.locator('[aria-label^="Open "]').count(), 4)
     page.reload(wait_until="networkidle")
-    page.wait_for_selector('[aria-label="Document page"]')
-    page.wait_for_timeout(80)
+    page.wait_for_selector('[aria-label="Document editor"]')
+    page.wait_for_timeout(100)
     r.eq("reload keeps new document", page.locator('[aria-label^="Open "]').count(), 4)
 
 
 def scenario_ribbons(page: Page, r: Results) -> None:
     expected = {
-        "File": ["New", "Save", "Print", "Export .md", "Copy all"],
-        "Home": ["Paste", "Copy all", "Title", "Heading 1", "Heading 2", "Bullets", "Numbering", "Quote"],
+        "File": ["New", "Save", "Print", "Export .doc", "Copy all"],
+        "Home": [
+            "Paste",
+            "Copy all",
+            "Bold",
+            "Italic",
+            "Underline",
+            "Clear formatting",
+            "Sans",
+            "Serif",
+            "Mono",
+            "Decrease font size",
+            "Increase font size",
+            "Align left",
+            "Align center",
+            "Align right",
+            "Bullets",
+            "Numbering",
+            "Quote",
+            "Normal",
+            "Title",
+            "Heading 1",
+            "Heading 2",
+            "Undo",
+            "Redo",
+        ],
         "Insert": ["Table", "Link", "Code block", "Divider", "Pictures", "Chart"],
         "Layout": ["Narrow", "Normal", "Wide", "1.0", "1.15", "1.5", "Ruler"],
         "Review": ["Spelling", "New comment"],
-        "View": ["Navigation", "Source", "Ruler", "Focus mode"],
+        "View": ["Navigation", "Ruler", "Focus mode"],
     }
     for tab, labels in expected.items():
         click_tab(page, tab)
@@ -621,7 +627,6 @@ def scenario_ribbons(page: Page, r: Results) -> None:
 
 
 def scenario_responsive(browser, base: str, r: Results) -> None:
-    # fresh 800 first: navigation starts collapsed
     context = browser.new_context(
         viewport={"width": 800, "height": 600},
         permissions=["clipboard-read", "clipboard-write"],
@@ -635,83 +640,35 @@ def scenario_responsive(browser, base: str, r: Results) -> None:
     r.eq("800 nav starts collapsed", info["search"], False)
     r.eq("800 status visible", round(info["status"][1] + info["status"][3]), 600)
     r.eq("800 no horizontal scroll", info["scrollWidth"], 800)
+    r.eq("800 page width", round(info["page"][2]), 700)
+    r.check("800 editor visible", info["editor"] is not None)
 
     click_tab(page, "View")
     page.get_by_role("button", name="Navigation", exact=True).click()
-    page.wait_for_timeout(80)
+    page.wait_for_timeout(100)
     r.eq("800 navigation panel", layout(page)["navClose"], True)
     page.get_by_role("button", name="Close navigation", exact=True).click()
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(80)
     r.eq("800 navigation closes", layout(page)["navClose"], False)
-
-    page.get_by_role("button", name="Source", exact=True).click()
-    page.wait_for_timeout(100)
-    info = layout(page)
-    r.eq("800 source full width", round(info["source"][2]), 766)
-    r.eq("800 source keeps status", round(info["status"][1] + info["status"][3]), 600)
-    r.eq("800 source rows fit", source_rows_fit(page), True)
-    page.get_by_role("button", name="Close source pane", exact=True).click()
-    page.wait_for_timeout(60)
-    r.eq("800 source closes", layout(page)["sourcePane"], False)
-
-    # mid-width source shares the row with the navigation pane
-    page.set_viewport_size({"width": 1100, "height": 800})
-    page.wait_for_timeout(120)
-    page.get_by_role("button", name="Navigation", exact=True).click()
-    page.wait_for_timeout(60)
-    page.get_by_role("button", name="Source", exact=True).click()
-    page.wait_for_timeout(100)
-    info = layout(page)
-    r.eq("1100 source keeps navigation", info["search"], True)
-    r.eq("1100 source width", round(info["source"][2]), 852)
-    r.eq("1100 no horizontal scroll", info["scrollWidth"], 1100)
-    page.get_by_role("button", name="Close source pane", exact=True).click()
-    page.wait_for_timeout(60)
-    page.get_by_role("button", name="Navigation", exact=True).click()
-    page.wait_for_timeout(60)
-
-    # desktop split: page and source side by side
-    page.set_viewport_size({"width": 1440, "height": 900})
-    page.wait_for_timeout(150)
-    click_tab(page, "Home")
-    page.locator("#source-toggle").click()
-    page.wait_for_timeout(100)
-    info = layout(page)
-    r.eq("desktop keeps page", round(info["page"][2]), 620)
-    r.check("desktop keeps source", info["source"] is not None)
-    r.check("desktop source starts after page", info["source"][0] > info["page"][0] + info["page"][2])
-    page.screenshot(path=str(OUT / "word-source.png"))
-    close_source(page)
 
     for width, height in [(1440, 900), (1280, 800), (1000, 700), (800, 600), (1440, 900)]:
         page.set_viewport_size({"width": width, "height": height})
-        page.wait_for_timeout(150)
+        page.wait_for_timeout(160)
         info = layout(page)
         r.eq(f"{width}x{height} fills", info["app"], [0, 0, width, height])
         r.eq(f"{width}x{height} scroll height", info["scrollHeight"], height)
         r.eq(f"{width}x{height} scroll width", info["scrollWidth"], width)
         r.eq(f"{width}x{height} status bottom", round(info["status"][1] + info["status"][3]), height)
+        r.eq(f"{width}x{height} page width", round(info["page"][2]), 700)
         r.eq(f"{width}x{height} ruler visible", info["ruler"], 1)
 
     page.set_viewport_size({"width": 800, "height": 600})
-    page.wait_for_timeout(150)
+    page.wait_for_timeout(160)
     page.screenshot(path=str(OUT / "word-narrow.png"))
     page.set_viewport_size({"width": 1440, "height": 900})
-    page.wait_for_timeout(150)
+    page.wait_for_timeout(160)
     page.screenshot(path=str(OUT / "word-final.png"))
     context.close()
-
-
-def scenario_drag_source(page: Page, r: Results) -> None:
-    ensure_source(page)
-    field = page.get_by_role("textbox", name="Markdown source", exact=True)
-    field.click()
-    page.keyboard.press("Control+Home")
-    page.keyboard.type("X")
-    page.wait_for_timeout(80)
-    r.contains("source typing updates document", page_text(page), "X# Q4 Business Review")
-    r.contains("source caret status", page.locator("#source-position").inner_text(), "Ln 1")
-    close_source(page)
 
 
 def write_report(results: Results, started: float) -> None:
@@ -750,8 +707,6 @@ def write_report(results: Results, started: float) -> None:
         "",
         "![Initial](word-initial.png)",
         "",
-        "![Source](word-source.png)",
-        "",
         "![Narrow](word-narrow.png)",
         "",
         "![Final](word-final.png)",
@@ -774,15 +729,15 @@ def main() -> int:
     results = Results()
     scenarios = [
         ("layout", scenario_layout),
-        ("navigation", scenario_navigation),
-        ("rendering", scenario_rendering),
+        ("direct editing", scenario_direct_edit),
         ("formatting", scenario_formatting),
+        ("insert", scenario_insert),
         ("layout ribbon", scenario_layout_ribbon),
+        ("navigation", scenario_navigation),
         ("review", scenario_review),
         ("view", scenario_view),
         ("file", scenario_file),
         ("persistence", scenario_persistence),
-        ("source editing", scenario_drag_source),
         ("ribbon tabs", scenario_ribbons),
     ]
     try:
