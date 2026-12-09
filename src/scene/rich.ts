@@ -436,8 +436,8 @@ export function RichTextEditor(props: RichTextEditorProps): SceneNode {
     const value = event.text ?? ''
     if (value === '') return
     const current = readValue(props.runs, [])
-    const start = Math.min(caret(), anchor())
-    const end = Math.max(caret(), anchor())
+    const start = event.replace ? 0 : Math.min(caret(), anchor())
+    const end = event.replace ? runsText(current).length : Math.max(caret(), anchor())
     const style = { ...styleAt(current, start), ...readValue(props.typingStyle, {}) }
     commit(insertText(current, start, end, value, style), start + value.length)
   }
