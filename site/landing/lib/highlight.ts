@@ -1,6 +1,5 @@
-// Small TSX highlighter shared by the Next.js reference and the Tardis TS port,
-// so both renders emit the same tokens. Not a parser: enough for the samples on
-// the landing page.
+// Small TSX/shell highlighter for the landing page samples. Not a parser:
+// enough for the one code block and install commands the page renders.
 
 export type TokenKind = 'plain' | 'key' | 'str' | 'com' | 'tag' | 'num' | 'fn' | 'attr' | 'punct'
 

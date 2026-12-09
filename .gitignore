@@ -12,9 +12,9 @@ native/target/
 archive/**/node_modules/
 archive/**/target/
 archive/**/.next/
-site/landing-next/.next/
-site/landing-next/out/
-site/landing-next/next-env.d.ts
+archive/landing-next/.next/
+archive/landing-next/out/
+archive/landing-next/next-env.d.ts
 archive/**/out/
 archive/**/dist/
 site/docs/content.generated.ts

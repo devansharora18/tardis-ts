@@ -43,7 +43,7 @@
     "dist",
     "native",
     "site/dist",
-    "site/landing-next",
+    "archive/landing-next",
     "examples-extra/react-todo-reference",
     "examples-extra/react-paint-reference"
   ]

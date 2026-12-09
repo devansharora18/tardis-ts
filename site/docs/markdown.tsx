@@ -1,5 +1,5 @@
 import { jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
-import { highlightCode } from '../landing/highlight'
+import { highlightCode } from '../landing/lib/highlight'
 
 type Block =
   | { type: 'h'; level: number; text: string; id: string }

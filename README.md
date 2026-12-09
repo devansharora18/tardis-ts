@@ -286,21 +286,18 @@ npx http-server site/dist   # any static server
 The landing page and docs site are Tardis TS apps; the docs content is generated
 from `docs/*.md` by `scripts/build-docs-content.mjs`.
 
-The landing page is ported pixel-for-pixel from a Next.js reference in
-`site/landing-next/`. Both sides share `site/landing/content.ts`,
-`site/landing/highlight.ts` and the stylesheet in
-`site/landing-next/app/globals.css` (the site build copies it out), and
-`scripts/e2e/parity.mjs` screenshots both at 1440, 1280 and 390 and fails on
-any differing pixel:
+The landing page is a Tardis app too: `site/landing/app.tsx` is the entry,
+`pages/landing/main.tsx` composes the page, `components/` holds one section per
+file, `lib/content.ts` holds the copy and data, and `landing.css` is the
+stylesheet the site build copies out. Edit those files and rebuild:
 
 ```sh
-(cd site/landing-next && npm install && npx next build)
 npm run build && node scripts/build-site.mjs
-node scripts/e2e/parity.mjs
 ```
 
-Change the design in `site/landing-next/app/page.tsx`, copy it into
-`site/landing/app.tsx`, and let the parity check prove the two agree.
+The old Next.js reference is archived at `archive/landing-next/`.
+`node scripts/e2e/landing.mjs` screenshots the page at 1440, 820 and 390 and
+fails on console errors or horizontal overflow.
 
 ## Commands
 
@@ -381,7 +378,7 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
 - [100k spreadsheet comparison](docs/SHEETS.md)
 - [Packaging and signing](docs/PACKAGING.md)
 - [Electron/React comparison](docs/ELECTRON.md)
-- [Docs site source](site/docs/app.tsx), [landing source](site/landing/app.tsx) and its [Next.js reference](site/landing-next/app/page.tsx)
+- [Docs site source](site/docs/app.tsx), [landing source](site/landing/pages/landing/main.tsx)
 - [Routing](docs/ROUTING.md): filesystem pages and the in-app router
 - [Pivot proposal](docs/PIVOT.md): a desktop runtime with HTML/CSS, no webview
 - [ADR 0003 — TSX-only v2](docs/adr/0003-tsx-only-v2.md)
