@@ -99,7 +99,7 @@ export function Dialog(props: DialogProps): SceneNode {
         left: 0,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(0,0,0,0.6)',
+        backgroundColor: '#00000099',
       }),
     },
     panel
