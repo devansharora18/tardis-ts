@@ -1,7 +1,7 @@
 ---
 title: hydrate
 description: Mount a client scene over server-rendered markup and warn on text differences.
-group: Reference
+group: API
 order: 10
 ---
 

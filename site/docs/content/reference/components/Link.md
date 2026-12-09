@@ -1,7 +1,7 @@
 ---
 title: Link
 description: Navigate a router with a clickable text link.
-group: Reference
+group: Components
 order: 31
 ---
 

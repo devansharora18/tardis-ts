@@ -1,7 +1,7 @@
 ---
 title: Dialog
 description: Show a modal panel with a focus trap and Escape handling.
-group: Reference
+group: Components
 order: 27
 ---
 

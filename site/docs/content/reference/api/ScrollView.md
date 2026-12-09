@@ -1,7 +1,7 @@
 ---
 title: ScrollView
 description: Clip and scroll content with an explicit content height.
-group: Reference
+group: API
 order: 10
 ---
 

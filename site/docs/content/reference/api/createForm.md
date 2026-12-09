@@ -1,7 +1,7 @@
 ---
 title: createForm
 description: Manage form values, validation, touched state, submit state, and reset.
-group: Reference
+group: API
 order: 10
 ---
 

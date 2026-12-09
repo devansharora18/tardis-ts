@@ -1,7 +1,7 @@
 ---
 title: RadioGroup
 description: Choose one value from a group with roving focus.
-group: Reference
+group: API
 order: 10
 ---
 

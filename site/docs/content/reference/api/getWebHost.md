@@ -1,7 +1,7 @@
 ---
 title: getWebHost
 description: function exported from `@devansharora18/tardis-ts/web`.
-group: Reference
+group: API
 order: 10
 ---
 

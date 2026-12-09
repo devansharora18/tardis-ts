@@ -1,7 +1,7 @@
 ---
 title: Router
 description: Render the route that matches the router path.
-group: Reference
+group: API
 order: 10
 ---
 

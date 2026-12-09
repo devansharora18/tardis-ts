@@ -1,7 +1,7 @@
 ---
 title: RichTextEditor
 description: Edit styled text runs with a caret and selection.
-group: Reference
+group: API
 order: 10
 ---
 

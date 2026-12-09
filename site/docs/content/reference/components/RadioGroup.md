@@ -1,7 +1,7 @@
 ---
 title: RadioGroup
 description: Choose one option from a group with roving focus.
-group: Reference
+group: Components
 order: 24
 ---
 

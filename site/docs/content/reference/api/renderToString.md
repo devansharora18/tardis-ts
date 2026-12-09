@@ -1,7 +1,7 @@
 ---
 title: renderToString
 description: Render a scene to an HTML string without a DOM.
-group: Reference
+group: API
 order: 10
 ---
 

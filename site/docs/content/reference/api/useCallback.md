@@ -1,7 +1,7 @@
 ---
 title: useCallback
 description: Stable callback; components run once, so this is the function itself.
-group: Reference
+group: API
 order: 10
 ---
 

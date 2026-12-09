@@ -1,7 +1,7 @@
 ---
 title: onCleanup
 description: Register a cleanup function for the current owner.
-group: Reference
+group: API
 order: 10
 ---
 

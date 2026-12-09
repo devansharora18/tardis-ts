@@ -1,7 +1,7 @@
 ---
 title: render
 description: Mount a scene into the current host.
-group: Reference
+group: API
 order: 10
 ---
 

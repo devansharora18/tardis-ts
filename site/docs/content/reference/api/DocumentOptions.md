@@ -1,7 +1,7 @@
 ---
 title: DocumentOptions
 description: interface exported from `@devansharora18/tardis-ts/ssr`.
-group: Reference
+group: API
 order: 10
 ---
 

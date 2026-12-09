@@ -1,7 +1,7 @@
 ---
 title: setImagePixels
 description: Replace an image node with raw RGBA pixels.
-group: Reference
+group: API
 order: 10
 ---
 

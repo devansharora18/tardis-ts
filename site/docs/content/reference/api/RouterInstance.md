@@ -1,7 +1,7 @@
 ---
 title: RouterInstance
 description: Renders the first route that matches the router's current path.
-group: Reference
+group: API
 order: 10
 ---
 

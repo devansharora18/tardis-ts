@@ -1,7 +1,7 @@
 ---
 title: createEffect
 description: Run a reactive effect outside a component.
-group: Reference
+group: API
 order: 10
 ---
 

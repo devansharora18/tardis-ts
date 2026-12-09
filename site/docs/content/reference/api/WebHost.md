@@ -1,7 +1,7 @@
 ---
 title: WebHost
 description: class exported from `@devansharora18/tardis-ts/web`.
-group: Reference
+group: API
 order: 10
 ---
 

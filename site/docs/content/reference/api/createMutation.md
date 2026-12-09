@@ -1,7 +1,7 @@
 ---
 title: createMutation
 description: Run an async mutation with loading, error, latest-call-wins, and abort.
-group: Reference
+group: API
 order: 10
 ---
 

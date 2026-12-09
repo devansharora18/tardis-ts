@@ -1,7 +1,7 @@
 ---
 title: wordRangeAt
 description: Word at a collapsed caret, or an empty range on whitespace.
-group: Reference
+group: API
 order: 10
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: batch
 description: Group signal writes so effects run once.
-group: Reference
+group: API
 order: 10
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: useEffect
 description: Run a side effect after mount and re-run it when a dependency getter changes.
-group: Reference
+group: API
 order: 10
 ---
 

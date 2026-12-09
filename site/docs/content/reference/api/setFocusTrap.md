@@ -1,7 +1,7 @@
 ---
 title: setFocusTrap
 description: Confine Tab traversal to a subtree (modal dialogs).
-group: Reference
+group: API
 order: 10
 ---
 

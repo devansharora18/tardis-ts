@@ -1,7 +1,7 @@
 ---
 title: useRef
 description: Mutable box that survives updates without triggering a render.
-group: Reference
+group: API
 order: 10
 ---
 

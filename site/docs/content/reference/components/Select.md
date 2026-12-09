@@ -1,7 +1,7 @@
 ---
 title: Select
 description: Choose one option from a combobox and listbox.
-group: Reference
+group: Components
 order: 23
 ---
 

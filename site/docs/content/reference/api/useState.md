@@ -1,7 +1,7 @@
 ---
 title: useState
 description: Store component state in a signal and return a callable value plus a setter.
-group: Reference
+group: API
 order: 10
 ---
 

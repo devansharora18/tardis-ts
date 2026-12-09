@@ -1,7 +1,7 @@
 ---
 title: Checkbox
 description: Toggle a boolean with a labelled checkbox.
-group: Reference
+group: API
 order: 10
 ---
 

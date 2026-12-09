@@ -1,7 +1,7 @@
 ---
 title: createMemo
 description: Create a lazy derived signal outside a component.
-group: Reference
+group: API
 order: 10
 ---
 

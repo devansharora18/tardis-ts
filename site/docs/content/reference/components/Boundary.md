@@ -1,7 +1,7 @@
 ---
 title: Boundary
 description: Catch render and effect errors and show a fallback.
-group: Reference
+group: Components
 order: 28
 ---
 

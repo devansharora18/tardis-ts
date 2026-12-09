@@ -1,7 +1,7 @@
 ---
 title: Link
 description: Render a focusable link that navigates a router.
-group: Reference
+group: API
 order: 10
 ---
 

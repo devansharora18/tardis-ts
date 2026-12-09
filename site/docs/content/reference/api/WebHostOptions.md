@@ -1,7 +1,7 @@
 ---
 title: WebHostOptions
 description: interface exported from `@devansharora18/tardis-ts/web`.
-group: Reference
+group: API
 order: 10
 ---
 

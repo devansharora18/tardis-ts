@@ -1,7 +1,7 @@
 ---
 title: bundleApp
 description: Bundle a TSX entry for native or web.
-group: Reference
+group: API
 order: 10
 ---
 

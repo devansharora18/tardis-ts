@@ -1,7 +1,7 @@
 ---
 title: Dialog
 description: Show a modal panel with a focus trap and focus restoration.
-group: Reference
+group: API
 order: 10
 ---
 

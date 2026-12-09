@@ -1,7 +1,7 @@
 ---
 title: cleanJsxText
 description: function exported from `@devansharora18/tardis-ts/compiler`.
-group: Reference
+group: API
 order: 10
 ---
 

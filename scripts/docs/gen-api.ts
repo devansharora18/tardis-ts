@@ -208,7 +208,7 @@ for (const name of names) {
     '---',
     `title: ${name}`,
     `description: ${purpose.replace(/\n/g, ' ')}`,
-    'group: Reference',
+    'group: API',
     'order: 10',
     '---',
     '',

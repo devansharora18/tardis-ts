@@ -1,7 +1,7 @@
 ---
 title: markSignal
 description: Mark a callable getter as a signal so host bindings can recognise it.
-group: Reference
+group: API
 order: 10
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: sliceRuns
 description: Slice a run list at UTF-16 offsets and keep the run styles.
-group: Reference
+group: API
 order: 10
 ---
 

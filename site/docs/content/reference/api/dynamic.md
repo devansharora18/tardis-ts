@@ -1,7 +1,7 @@
 ---
 title: dynamic
 description: Create a reactive region that re-evaluates a function.
-group: Reference
+group: API
 order: 10
 ---
 

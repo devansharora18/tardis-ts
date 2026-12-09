@@ -1,7 +1,7 @@
 ---
 title: VirtualList
 description: Mount only the visible window of a large list.
-group: Reference
+group: API
 order: 10
 ---
 

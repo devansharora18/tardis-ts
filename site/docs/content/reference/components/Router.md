@@ -1,7 +1,7 @@
 ---
 title: Router
 description: Render the route that matches the current router path.
-group: Reference
+group: Components
 order: 30
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: compileTsx
 description: Transform TSX into scene calls without bundling.
-group: Reference
+group: API
 order: 10
 ---
 

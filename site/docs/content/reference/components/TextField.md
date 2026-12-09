@@ -1,7 +1,7 @@
 ---
 title: TextField
 description: Edit a single-line or multiline plain text value.
-group: Reference
+group: Components
 order: 20
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: TextField
 description: Edit a plain text value with selection, clipboard, IME, and keyboard navigation.
-group: Reference
+group: API
 order: 10
 ---
 

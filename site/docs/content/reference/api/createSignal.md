@@ -1,7 +1,7 @@
 ---
 title: createSignal
 description: Create a signal outside a component.
-group: Reference
+group: API
 order: 10
 ---
 

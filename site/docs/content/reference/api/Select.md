@@ -1,7 +1,7 @@
 ---
 title: Select
 description: Choose one value from a combobox and listbox.
-group: Reference
+group: API
 order: 10
 ---
 

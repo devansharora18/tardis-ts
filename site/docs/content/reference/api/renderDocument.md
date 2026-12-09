@@ -1,7 +1,7 @@
 ---
 title: renderDocument
 description: Wrap a server fragment in a document with the required base styles.
-group: Reference
+group: API
 order: 10
 ---
 

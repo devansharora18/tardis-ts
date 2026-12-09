@@ -1,7 +1,7 @@
 ---
 title: createResource
 description: Fetch async data with loading, error, refetch, abort, and last-request-wins.
-group: Reference
+group: API
 order: 10
 ---
 

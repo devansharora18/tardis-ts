@@ -1,7 +1,7 @@
 ---
 title: focusNext
 description: Move focus to the next (`direction` 1) or previous tabbable node.
-group: Reference
+group: API
 order: 10
 ---
 

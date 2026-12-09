@@ -1,7 +1,7 @@
 ---
 title: pasteClipboard
 description: function exported from `@devansharora18/tardis-ts`.
-group: Reference
+group: API
 order: 10
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: useMemo
 description: Cache a derived value and recompute it when a tracked getter changes.
-group: Reference
+group: API
 order: 10
 ---
 

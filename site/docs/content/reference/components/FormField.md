@@ -1,7 +1,7 @@
 ---
 title: FormField
 description: Render a label, control, and error or hint.
-group: Reference
+group: Components
 order: 29
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: jsx
 description: Create a scene node from a tag or component.
-group: Reference
+group: API
 order: 10
 ---
 

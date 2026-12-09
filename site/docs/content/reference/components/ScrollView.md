@@ -1,7 +1,7 @@
 ---
 title: ScrollView
 description: Clip and scroll arbitrary content with an explicit content height.
-group: Reference
+group: Components
 order: 26
 ---
 

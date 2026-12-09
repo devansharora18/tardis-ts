@@ -1,7 +1,7 @@
 ---
 title: createRouter
 description: Create a path signal with navigate, back, forward, and optional browser history.
-group: Reference
+group: API
 order: 10
 ---
 

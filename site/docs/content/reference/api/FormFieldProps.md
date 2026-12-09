@@ -1,7 +1,7 @@
 ---
 title: FormFieldProps
 description: interface exported from `@devansharora18/tardis-ts`.
-group: Reference
+group: API
 order: 10
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: applyMark
 description: Apply a mark to a selected range; text outside it keeps its style.
-group: Reference
+group: API
 order: 10
 ---
 
