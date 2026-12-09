@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const ENTRY_CANDIDATES = [
@@ -72,4 +73,18 @@ export function findNativeBinary(cwd: string): string {
       '    cargo build --manifest-path native/Cargo.toml\n' +
       '  Or set TARDIS_TS_NATIVE_BIN to the binary path.'
   )
+}
+
+/** Feature list reported by the native binary; empty for an old build. */
+export function nativeFeatures(binary: string): string[] {
+  try {
+    const out = execFileSync(binary, ['--features'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 1000,
+    })
+    return out.trim().split(',')
+  } catch {
+    return []
+  }
 }

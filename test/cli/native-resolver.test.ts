@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { nativeBinaryCandidates } from '../../src/cli/lib/native'
-import { nativeRunArgs } from '../../src/cli/commands/run'
+import { nativeRunArgs, webviewRunArgs } from '../../src/cli/commands/run'
 
 describe('native binary resolution', () => {
   it('finds the platform package next to an installed scope', () => {
@@ -47,6 +47,25 @@ describe('native run arguments', () => {
       '2',
       '--backend',
       'wgpu',
+    ])
+  })
+
+  it('runs the web build in a webview', () => {
+    expect(
+      webviewRunArgs('http://localhost:4174', {
+        width: 1440,
+        height: 900,
+        title: 'Tardis Word',
+      })
+    ).toEqual([
+      '--webview',
+      'http://localhost:4174',
+      '--width',
+      '1440',
+      '--height',
+      '900',
+      '--title',
+      'Tardis Word',
     ])
   })
 })

@@ -48,6 +48,7 @@
     "build:lib": "rollup -c",
     "build:bin": "rollup -c rollup.cli.config.js && node -e \"if(process.platform!=='win32')require('node:fs').chmodSync('dist/bin/tardis-ts.js',0o755)\"",
     "build:native": "cargo build --manifest-path native/Cargo.toml --release",
+    "build:native:webview": "cargo build --manifest-path native/Cargo.toml --release -p tardis-ts-native --features webview",
     "build": "npm run clean && npm run build:lib && npm run build:bin",
     "pretest": "node scripts/build-docs-content.mjs",
     "test": "vitest run",

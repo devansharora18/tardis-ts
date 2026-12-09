@@ -21,6 +21,14 @@ accesskit_winit = { version = "0.19", optional = true }
 wgpu = { version = "0.20", optional = true }
 pollster = { version = "0.3", optional = true }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+tao = { version = "0.38", optional = true, features = ["x11"] }
+wry = { version = "0.58", optional = true }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+tao = { version = "0.38", optional = true }
+wry = { version = "0.58", optional = true }
+
 [features]
 default = ["window"]
 window = [
@@ -31,3 +39,4 @@ window = [
   "dep:accesskit_winit",
 ]
 wgpu = ["dep:wgpu", "dep:pollster"]
+webview = ["dep:tao", "dep:wry"]

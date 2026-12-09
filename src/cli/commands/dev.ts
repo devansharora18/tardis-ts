@@ -2,21 +2,37 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import path from 'node:path'
 import chokidar from 'chokidar'
 import { buildApp, type BuildOptions } from './build'
-import { findNativeBinary } from '../lib/native'
+import { webviewRunArgs } from './run'
+import { readAppConfig } from '../lib/config'
+import { findEntry, findNativeBinary, nativeFeatures } from '../lib/native'
 import { serveDirectory } from '../lib/server'
 
 export interface DevOptions extends BuildOptions {
   width?: number
   height?: number
   port?: number
+  /** Force the desktop webview or the native renderer; `undefined` follows tardis.json. */
+  webview?: boolean
 }
 
 export async function devApp(
   cwd = process.cwd(),
   options: DevOptions = {}
 ): Promise<void> {
+  const entry = findEntry(cwd, options.entry)
+  const config = readAppConfig(entry)
+  const webview = options.webview ?? config.desktop === 'webview'
+  const width = options.width ?? config.width ?? 800
+  const height = options.height ?? config.height ?? 600
+  const title = options.title ?? config.title
+
   if (options.target === 'web') {
-    await devWeb(cwd, options)
+    await devWeb(cwd, { ...options, entry })
+    return
+  }
+
+  if (webview) {
+    await devWebview(cwd, { ...options, entry, width, height, title })
     return
   }
 
@@ -33,7 +49,7 @@ export async function devApp(
     }
     building = true
     try {
-      const built = await buildApp(cwd, options)
+      const built = await buildApp(cwd, { ...options, entry })
       if (stopping) return
       child?.kill('SIGTERM')
       child = spawn(
@@ -42,9 +58,9 @@ export async function devApp(
           '--bundle',
           built.outfile,
           '--width',
-          String(options.width ?? 800),
+          String(width),
           '--height',
-          String(options.height ?? 600),
+          String(height),
         ],
         { stdio: 'inherit' }
       )
@@ -96,6 +112,105 @@ export async function devApp(
   })
 }
 
+async function devWebview(
+  cwd: string,
+  options: DevOptions & { entry: string; width: number; height: number }
+): Promise<void> {
+  const binary = findNativeBinary(cwd)
+  if (!nativeFeatures(binary).includes('webview')) {
+    throw new Error(
+      'This native binary has no webview host.\n' +
+        '  Rebuild it with: npm run build:native:webview'
+    )
+  }
+  let child: ChildProcess | null = null
+  let stopping = false
+  let building = false
+  let again = false
+  const outfile = path.resolve(cwd, 'dist/webview/app.js')
+
+  const build = async (): Promise<void> => {
+    if (building || stopping) {
+      again = true
+      return
+    }
+    building = true
+    try {
+      const built = await buildApp(cwd, {
+        ...options,
+        entry: options.entry,
+        target: 'web',
+        out: outfile,
+      })
+      if (stopping) return
+      server.bump()
+      console.log(
+        `tardis-ts: built ${path.relative(cwd, built.outfile)} (${built.bytes} bytes)`
+      )
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      console.error(`tardis-ts: build failed\n${message}`)
+    } finally {
+      building = false
+      if (again && !stopping) {
+        again = false
+        void build()
+      }
+    }
+  }
+
+  const first = await buildApp(cwd, {
+    ...options,
+    entry: options.entry,
+    target: 'web',
+    out: outfile,
+  })
+  const server = await serveDirectory({
+    dir: path.dirname(first.outfile),
+    port: options.port ?? 4174,
+    reload: true,
+  }).catch((err: unknown) => {
+    const message = err instanceof Error ? err.message : String(err)
+    throw new Error(
+      `cannot start the webview server on port ${options.port ?? 4174}: ${message}\n` +
+        '  Close the other process or pass --port <port>.'
+    )
+  })
+  console.log(`tardis-ts: webview at ${server.url}`)
+
+  child = spawn(binary, webviewRunArgs(server.url, options), { stdio: 'inherit' })
+  child.once('exit', (code) => {
+    if (!stopping) {
+      console.log(`tardis-ts: app exited (${code ?? 0}); watching for changes`)
+    }
+  })
+
+  const watcher = chokidar.watch(['**/*.tsx', '**/*.ts'], {
+    cwd,
+    ignoreInitial: true,
+    ignored: ['**/node_modules/**', '**/dist/**', '**/native/**'],
+  })
+  let timer: ReturnType<typeof setTimeout> | null = null
+  watcher.on('all', () => {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => void build(), 120)
+  })
+  console.log('tardis-ts: watching for changes (ctrl-c to stop)')
+
+  await new Promise<void>((resolve) => {
+    const stop = (): void => {
+      if (stopping) return
+      stopping = true
+      if (timer) clearTimeout(timer)
+      void watcher.close()
+      child?.kill('SIGTERM')
+      void server.close().then(() => resolve())
+    }
+    process.once('SIGINT', stop)
+    process.once('SIGTERM', stop)
+  })
+}
+
 async function devWeb(cwd: string, options: DevOptions): Promise<void> {
   const first = await buildApp(cwd, { ...options, target: 'web' })
   const dir = path.dirname(first.outfile)
@@ -118,6 +233,7 @@ async function devWeb(cwd: string, options: DevOptions): Promise<void> {
     building = true
     try {
       const built = await buildApp(cwd, { ...options, target: 'web' })
+      if (stopping) return
       server.bump()
       console.log(
         `tardis-ts: built ${path.relative(cwd, built.outfile)} (${built.bytes} bytes)`
@@ -152,8 +268,7 @@ async function devWeb(cwd: string, options: DevOptions): Promise<void> {
       stopping = true
       if (timer) clearTimeout(timer)
       void watcher.close()
-      void server.close()
-      resolve()
+      void server.close().then(() => resolve())
     }
     process.once('SIGINT', stop)
     process.once('SIGTERM', stop)

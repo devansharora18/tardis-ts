@@ -247,8 +247,9 @@ export, print, clipboard, and local persistence all operate on the page.
 selected-text bold/italic/underline, font family, font size, text color,
 alignment, bullets, title styles, clear formatting, table/link/code/divider
 insertion, layout controls, navigation, search, review stats, view modes, file
-actions, persistence, ribbon tabs, and 800/1000/1280/1440 layouts. Native direct
-editing and block formatting are verified on the 800×600 host window.
+actions, persistence, ribbon tabs, and 800/1000/1280/1440 layouts. Desktop now
+hosts the same editor in a WebView; the 800×600 block editor remains a
+`--native` fallback.
 
 The ScrollView scrollbar sits in a full-width absolute row that is
 `pointer-events: none`; only the thumb accepts input. Native hit testing honours
@@ -270,3 +271,23 @@ Event props and arrow callbacks stay functions. Complex reactive regions are
 written as expression children (`{cond ? <A/> : null}`) rather than wrapping
 `dynamic()` again; the compiler already turns each expression child into a
 dynamic region.
+
+## 2026-12-09 — Word desktop runs the web build in a system WebView
+
+The native scene renderer has no `contenteditable` equivalent. `TextField`
+edits one block at a time, so desktop Word could not match web caret placement,
+drag selection, inline marks, mixed formatting inside a paragraph, or editable
+tables. More block-editor work would still not close that gap.
+
+`examples/word/tardis.json` sets `"desktop": "webview"`. `tardis-ts run` then
+builds the web bundle, serves it on `127.0.0.1:4174`, and opens it in a
+`wry`/WebKit window at the configured 1440×900. Desktop and web now run the
+same DOM, the same `RichEditor`, and the same persistence code. The window uses
+physical pixels so GTK's Xft DPI cannot make the page larger than the window.
+
+The `webview` Cargo feature is opt-in: CI and the default native build do not
+need GTK/WebKit development packages. Release builds and
+`npm run build:native:webview` enable it. The `BlockEditor` stays reachable with
+`--native` as a fallback, not as a parity claim. This is an example-level host;
+other examples keep the native renderer, so ADR 0005's framework strategy is
+unchanged.

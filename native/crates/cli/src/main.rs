@@ -11,6 +11,8 @@ use tardis_ts_js::JsHost;
 mod a11y;
 #[cfg(all(feature = "window", feature = "wgpu"))]
 mod gpu;
+#[cfg(feature = "webview")]
+mod webview;
 
 struct Args {
     bundle: PathBuf,
@@ -23,6 +25,8 @@ struct Args {
     dump: Option<PathBuf>,
     click: Option<(f32, f32)>,
     wheel: Option<(f32, f32, f32)>,
+    webview: Option<String>,
+    title: String,
 }
 
 fn main() -> ExitCode {
@@ -36,7 +40,30 @@ fn main() -> ExitCode {
 }
 
 fn run() -> Result<(), String> {
+    if env::args().any(|arg| arg == "--features") {
+        #[allow(unused_mut)]
+        let mut features = String::from("window");
+        #[cfg(feature = "wgpu")]
+        features.push_str(",wgpu");
+        #[cfg(feature = "webview")]
+        features.push_str(",webview");
+        println!("{features}");
+        return Ok(());
+    }
     let args = parse_args()?;
+    if let Some(url) = &args.webview {
+        #[cfg(feature = "webview")]
+        {
+            return webview::run(url, &args.title, args.width, args.height);
+        }
+        #[cfg(not(feature = "webview"))]
+        {
+            let _ = url;
+            return Err(
+                "this build has no webview host; rebuild with --features webview".to_string(),
+            );
+        }
+    }
     let bundle = fs::read_to_string(&args.bundle)
         .map_err(|err| format!("read {}: {err}", args.bundle.display()))?;
     let host = JsHost::new(args.width, args.height, &bundle)?;
@@ -109,6 +136,8 @@ fn parse_args() -> Result<Args, String> {
         dump: None,
         click: None,
         wheel: None,
+        webview: None,
+        title: "Tardis".to_string(),
     };
     let mut iter = env::args().skip(1);
     while let Some(arg) = iter.next() {
@@ -118,6 +147,17 @@ fn parse_args() -> Result<Args, String> {
                     iter.next()
                         .ok_or_else(|| "--bundle needs a value".to_string())?,
                 );
+            }
+            "--webview" => {
+                args.webview = Some(
+                    iter.next()
+                        .ok_or_else(|| "--webview needs a URL".to_string())?,
+                );
+            }
+            "--title" => {
+                args.title = iter
+                    .next()
+                    .ok_or_else(|| "--title needs a value".to_string())?;
             }
             "--width" => {
                 args.width = iter

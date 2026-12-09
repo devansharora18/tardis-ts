@@ -514,7 +514,9 @@ Screenshots and the check table are in `docs/e2e/spreadsheet.md`.
 
 Word is now a direct rich-text editor instead of a markdown reading/source
 split. The web page is a real contenteditable surface mounted in the scene page
-host; clicking the page edits it immediately. Native uses a block editor where
+host; clicking the page edits it immediately. Desktop runs the same web bundle
+in a system WebView, so the same caret, selection, inline marks, and tables are
+available there. The native `--native` fallback uses a block editor where
 paragraphs, headings, lists, quotes, and code are live fields with the same
 ribbon controls applied to the active block. The ribbon controls font family,
 font size, text color, bold, italic, underline, alignment, bullets, numbering,
@@ -549,3 +551,18 @@ Shared office components accept getter props from the compiler:
 `RibbonGroup` and `ScrollView` accept one child or an array. Expression children
 are written directly (`{status()}`, `{open ? <Pane/> : null}`) because the
 compiler already creates the dynamic region.
+
+## Word desktop parity (2026-12-09)
+
+Desktop Word is now the web app in a native WebView, not a second editor.
+`tardis-ts run examples/word/app.tsx` reads `examples/word/tardis.json`, builds
+the web bundle, serves it locally, and opens 1440×900 in WebKit. Clicking places
+the real DOM caret; typing, selection, fonts, inline marks, tables, navigation,
+and persistence match the browser because they are the same code path.
+
+The native binary gained an opt-in `webview` feature (`wry` + `tao`) and a
+`--webview <url>` mode; `--features` reports whether a build can host one. The
+CLI gained `tardis.json` support, `--webview`/`--native` overrides, and a
+webview dev loop that reloads the page when the bundle rebuilds. `--native`
+still opens the block editor, which remains block-level and read-only for
+tables.

@@ -2,9 +2,10 @@
 
 ```
 app.tsx                       root entry for `/`
+tardis.json                   desktop host config: webview at 1440x900
 pages/word/main.tsx           office shell, ruler, page scroll, ribbon routing
-components/RichEditor.tsx     contenteditable page editor mounted on web
-components/BlockEditor.tsx    native editable block page
+components/RichEditor.tsx     contenteditable page editor (web and desktop)
+components/BlockEditor.tsx    block editor fallback for `--native`
 components/PageTable.tsx      native tables
 components/Ruler.tsx          page ruler
 components/NavigationPane.tsx document search, selection, and deletion
@@ -23,8 +24,20 @@ lib/store.ts                  barrel over state/actions
 
 `app.tsx` is the `/` entry and mounts `pages/word/main.tsx`. On web, the page
 is a real `contenteditable` editor mounted inside the scene page host, so text,
-fonts, sizes, colors, tables, lists, and links are edited directly. Native uses
-`BlockEditor`: every paragraph, heading, list item, quote, and code block is a
-live `TextField`, and the ribbon applies block-level font, size, color, marks,
-alignment, and style changes. The markdown/HTML projections are kept for
-counts, export, and persistence.
+fonts, sizes, colors, tables, lists, and links are edited directly.
+
+On desktop, `tardis.json` selects the webview host. `tardis-ts run` builds the
+web bundle, serves it on `127.0.0.1`, and opens it in a system WebView, so the
+desktop editor is the same DOM and the same `RichEditor` as the browser.
+`--native` selects the `BlockEditor` fallback: every paragraph, heading, list
+item, quote, and code block is a live `TextField`, and the ribbon applies
+block-level font, size, color, marks, alignment, and style changes.
+
+Build the WebView host once:
+
+```
+npm run build:native:webview
+node dist/bin/tardis-ts.js run examples/word/app.tsx
+```
+
+The markdown/HTML projections are kept for counts, export, and persistence.

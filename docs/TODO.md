@@ -30,10 +30,12 @@ node dist/bin/tardis-ts.js run examples/spreadsheet/app.tsx --width 800 --height
 # verify: ribbon wraps to two rows, status bar is visible, double-click edits,
 # wheel scrolls the 100k rows, and the ten columns fill the window
 
-# Native Word
-node dist/bin/tardis-ts.js run examples/word/app.tsx --width 800 --height 600
-# verify: click a paragraph and type; use Sans/Serif/Mono, size +/- and color
-# swatches; navigation starts collapsed and the status bar stays visible
+# Word desktop (web build in a WebView)
+npm run build:native:webview
+node dist/bin/tardis-ts.js run examples/word/app.tsx
+# verify: click anywhere in a paragraph and type; selection, fonts, colors,
+# inline marks, tables, navigation, and the status bar match the web app
+# `--native` opens the block editor fallback
 
 # Playwright parity and spreadsheet e2e in CI
 python3 -m pip install playwright
@@ -56,10 +58,11 @@ npm run e2e:word
   double-click is verified by mouse, not by a real touch double-tap.
 - Native text shaping has regular and bold faces only; the spreadsheet's Italic
   button is web-only until italic Liberation faces are bundled and mapped.
-- Word web formatting is selection-level through contenteditable. Native uses
-  a block editor, so font/size/color/marks apply to the active paragraph or
-  heading, and native table cells are read-only. Native has no file dialog, so
-  Word export falls back to the clipboard and links report their URL instead of
-  opening a browser.
+- Word web and desktop share the contenteditable editor; desktop hosts the same
+  bundle in a system WebView. The native `--native` fallback still uses a block
+  editor, so font/size/color/marks apply to the active paragraph or heading and
+  native table cells are read-only. Native has no file dialog, so Word export
+  falls back to the clipboard and links report their URL instead of opening a
+  browser.
 - Physical touch events map to pointer events in the native window, but only a
   real touchscreen pass can confirm gesture timing and scale handling.

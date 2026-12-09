@@ -109,9 +109,11 @@ keeps its own dark VS Code-like shell.
 - **Tardis Word** (`examples/word`) — full-window rich Word editor with direct
   in-page editing, font family/size/color controls, bold/italic/underline,
   alignment, lists, styles, tables, links, ruler, navigation, and `.doc`
-  export. It follows the Paint tree (`pages/word`, `components/ribbons`,
-  `lib/rich`, `lib/html`, `lib/state`) and has its own browser end-to-end
-  harness (`npm run e2e:word`).
+  export. Web and desktop run the same contenteditable editor; desktop hosts
+  the web bundle in a system WebView (`tardis.json`), with `--native` keeping a
+  block-editor fallback. It follows the Paint tree (`pages/word`,
+  `components/ribbons`, `lib/rich`, `lib/html`, `lib/state`) and has its own
+  browser end-to-end harness (`npm run e2e:word`).
 - **Tardis Slides** (`examples/slides`) — PowerPoint-class thumbnails, four
   themes, title/content layouts, speaker notes, and presentation mode.
 - **Tardis Paint** (`examples/paint`) — responsive 1080p monochrome canvas

@@ -2,7 +2,14 @@ import { useEffect, type SceneNode } from '@devansharora18/tardis-ts/scene'
 import { updateHtml } from '../lib/actions'
 import { PAGE_WIDTH } from '../lib/model'
 import { active, bodySize, margin, setMeasuredPage, spacing } from '../lib/store'
-import { attachRichEditor, detachRichEditor, queryFormat, richSelectionChanged } from '../lib/rich'
+import {
+  attachRichEditor,
+  detachRichEditor,
+  queryFormat,
+  richRedo,
+  richSelectionChanged,
+  richUndo,
+} from '../lib/rich'
 
 const STYLE_ID = 'tardis-word-editor-style'
 const CSS = `
@@ -152,6 +159,21 @@ export function RichEditor(): SceneNode {
         updateHtml(editor.innerHTML)
         measure()
       }
+      // WebKitGTK does not run the browser default for Ctrl+Z inside this
+      // host, so route the editor shortcuts through the same execCommand path
+      // as the ribbon buttons.
+      const onKeyDown = (event: KeyboardEvent): void => {
+        if (!(event.ctrlKey || event.metaKey)) return
+        const key = event.key.toLowerCase()
+        if (key === 'z') {
+          event.preventDefault()
+          if (event.shiftKey) richRedo()
+          else richUndo()
+        } else if (key === 'y') {
+          event.preventDefault()
+          richRedo()
+        }
+      }
       const onSelection = (): void => {
         richSelectionChanged()
       }
@@ -159,6 +181,7 @@ export function RichEditor(): SceneNode {
         measure()
       }
       editor.addEventListener('input', onInput)
+      editor.addEventListener('keydown', onKeyDown)
       editor.addEventListener('keyup', onKey)
       editor.addEventListener('mouseup', onSelection)
       document.addEventListener('selectionchange', onSelection)
@@ -174,6 +197,7 @@ export function RichEditor(): SceneNode {
         cancelRaf(measureFrame)
         observer?.disconnect()
         editor.removeEventListener('input', onInput)
+        editor.removeEventListener('keydown', onKeyDown)
         editor.removeEventListener('keyup', onKey)
         editor.removeEventListener('mouseup', onSelection)
         document.removeEventListener('selectionchange', onSelection)

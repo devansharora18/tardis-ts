@@ -137,28 +137,38 @@ export function createProgram(): Command {
 	program
 		.command('run [entry]')
 		.description('Build and open the native window')
-		.option('--width <px>', 'window width', '800')
-		.option('--height <px>', 'window height', '600')
+		.option('--width <px>', 'window width')
+		.option('--height <px>', 'window height')
 		.option('--scale <factor>', 'device pixel ratio')
 		.option('--backend <name>', 'softbuffer or wgpu', 'softbuffer')
+		.option('--webview', 'open the web build in a desktop webview')
+		.option('--native', 'force the native renderer')
+		.option('--port <port>', 'webview port')
 		.action(
 			async (
 				entry: string | undefined,
 				options: {
-					width: string
-					height: string
+					width?: string
+					height?: string
 					scale?: string
 					backend: string
+					webview?: boolean
+					native?: boolean
+					port?: string
 				}
 			) => {
 				const code = await runApp(process.cwd(), {
 					entry,
-					width: parseSize(options.width, 'width'),
-					height: parseSize(options.height, 'height'),
+					width: options.width ? parseSize(options.width, 'width') : undefined,
+					height: options.height
+						? parseSize(options.height, 'height')
+						: undefined,
 					scale: options.scale
 						? Number.parseFloat(options.scale)
 						: undefined,
 					backend: options.backend,
+					webview: options.webview ? true : options.native ? false : undefined,
+					port: options.port ? parseSize(options.port, 'port') : undefined,
 				})
 				if (code !== 0) process.exitCode = code
 			}
@@ -204,25 +214,32 @@ export function createProgram(): Command {
 		.command('dev [entry]')
 		.description('Build and run, restarting on file changes')
 		.option('--target <target>', 'native or web', 'native')
-		.option('--width <px>', 'native window width', '800')
-		.option('--height <px>', 'native window height', '600')
-		.option('--port <port>', 'web dev port', '4173')
+		.option('--width <px>', 'native window width')
+		.option('--height <px>', 'native window height')
+		.option('--port <port>', 'web dev port')
+		.option('--webview', 'open the web build in a desktop webview')
+		.option('--native', 'force the native renderer')
 		.action(
 			async (
 				entry: string | undefined,
 				options: {
 					target: string
-					width: string
-					height: string
-					port: string
+					width?: string
+					height?: string
+					port?: string
+					webview?: boolean
+					native?: boolean
 				}
 			) => {
 				await devApp(process.cwd(), {
 					entry,
 					target: parseTarget(options.target),
-					width: parseSize(options.width, 'width'),
-					height: parseSize(options.height, 'height'),
-					port: parseSize(options.port, 'port'),
+					width: options.width ? parseSize(options.width, 'width') : undefined,
+					height: options.height
+						? parseSize(options.height, 'height')
+						: undefined,
+					port: options.port ? parseSize(options.port, 'port') : undefined,
+					webview: options.webview ? true : options.native ? false : undefined,
 				})
 			}
 		)
