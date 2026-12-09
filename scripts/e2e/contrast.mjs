@@ -48,6 +48,13 @@ for (const target of targets) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   await page.goto(`http://127.0.0.1:${port}${target}`, { waitUntil: 'load' })
   await page.waitForTimeout(700)
+  if (process.env.CONTRAST_THEME === 'light') {
+    const toggle = page.getByRole('button', { name: 'Use light theme' })
+    if ((await toggle.count()) > 0) {
+      await toggle.click()
+      await page.waitForTimeout(250)
+    }
+  }
   const report = await page.evaluate(() => {
     const parse = (value) => {
       const match = /rgba?\(([^)]+)\)/.exec(value)

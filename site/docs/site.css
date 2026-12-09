@@ -1,14 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=Outfit:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
 
 :root {
-  --paper: #100d1b;
-  --paper-2: #171327;
-  --panel: #1c1832;
-  --ink: #f3effc;
-  --muted: #a89cc7;
-  --accent: #a78bfa;
-  --graphite: #1c1832;
-  --line: rgba(243, 239, 252, 0.12);
+  --paper: #0e0f12;
+  --paper-2: #16181d;
+  --panel: #16181d;
+  --ink: #e8e9ec;
+  --muted: #9097a3;
+  --accent: #5b8cff;
+  --graphite: #16181d;
+  --line: #2a2d35;
 }
 
 * { box-sizing: border-box; }
@@ -16,7 +16,7 @@ html, body, #app { height: 100%; margin: 0; }
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: 'Onest', sans-serif;
+  font-family: 'Geist', sans-serif;
   font-size: 16px;
 }
 span, div, p, h1, h2, h3, h4 { font-family: inherit; }
@@ -35,11 +35,11 @@ span[role="link"], span[role="button"] { cursor: pointer; }
 }
 .brand { display: flex; align-items: baseline; gap: 10px; }
 .brand-mark {
-  font-family: 'Outfit', sans-serif; font-weight: 700;
+  font-family: 'Geist', sans-serif; font-weight: 700;
   font-size: 19px; letter-spacing: -0.02em; color: var(--ink);
 }
 .brand-version {
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  font-family: 'Geist Mono', monospace; font-size: 10px;
   color: var(--muted); border: 1px solid var(--line); padding: 2px 5px;
 }
 .top-nav { display: flex; gap: 18px; flex: 1; }
@@ -67,18 +67,18 @@ span[role="link"], span[role="button"] { cursor: pointer; }
   border-left: 2px solid transparent; line-height: 1.35;
 }
 .side-link:hover { color: var(--accent); }
-.side-link-active { color: var(--accent); border-left-color: var(--accent); background: rgba(167,139,250,0.14); }
+.side-link-active { color: var(--accent); border-left-color: var(--accent); background: rgba(91,140,255,0.16); }
 .side-empty { color: var(--muted); font-size: 12px; }
 
-/* panes scroll on their own; keep the bars quiet and violet */
+/* panes scroll on their own; keep the bars quiet */
 .docs-side::-webkit-scrollbar, .docs-toc::-webkit-scrollbar, .docs-main::-webkit-scrollbar {
   width: 8px; height: 8px;
 }
 .docs-side::-webkit-scrollbar-thumb, .docs-toc::-webkit-scrollbar-thumb, .docs-main::-webkit-scrollbar-thumb {
-  background: rgba(243, 239, 252, 0.18); border-radius: 999px;
+  background: rgba(232, 233, 236, 0.18); border-radius: 999px;
 }
 .docs-side::-webkit-scrollbar-thumb:hover, .docs-toc::-webkit-scrollbar-thumb:hover, .docs-main::-webkit-scrollbar-thumb:hover {
-  background: rgba(243, 239, 252, 0.32);
+  background: rgba(232, 233, 236, 0.32);
 }
 .docs-side::-webkit-scrollbar-track, .docs-toc::-webkit-scrollbar-track, .docs-main::-webkit-scrollbar-track {
   background: transparent;
@@ -92,16 +92,16 @@ span[role="link"], span[role="button"] { cursor: pointer; }
   min-width: 0; min-height: 0; max-width: 900px;
 }
 .docs-crumb {
-  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+  font-family: 'Geist Mono', monospace; font-size: 10.5px;
   color: var(--muted); margin-bottom: 10px;
 }
 .docs-title {
-  font-family: 'Outfit', sans-serif; font-weight: 700;
+  font-family: 'Geist', sans-serif; font-weight: 700;
   font-size: 42px; line-height: 1.04; margin: 0 0 22px; letter-spacing: -0.02em;
 }
 .doc-body { display: block; max-width: 72ch; }
 .doc-body h2, .doc-body h3, .doc-body h4 {
-  font-family: 'Outfit', sans-serif; letter-spacing: -0.01em;
+  font-family: 'Geist', sans-serif; letter-spacing: -0.01em;
   color: var(--ink); scroll-margin-top: 78px;
 }
 .doc-body h2 { font-size: 27px; line-height: 1.15; margin: 38px 0 10px; padding-top: 6px; }
@@ -123,16 +123,16 @@ span[role="link"], span[role="button"] { cursor: pointer; }
 }
 .doc-rule { height: 1px; background: var(--line); margin: 30px 0; }
 .code-block {
-  display: block; background: var(--panel); color: #e7e1f7;
-  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.65;
+  display: block; background: var(--panel); color: var(--ink);
+  font-family: 'Geist Mono', monospace; font-size: 12.5px; line-height: 1.65;
   padding: 16px 18px; margin: 16px 0 22px; overflow-x: auto; white-space: pre;
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
 }
 .inline-code {
-  display: inline; font-family: 'IBM Plex Mono', monospace; font-size: 0.88em;
-  background: rgba(167, 139, 250, 0.16); border: 1px solid rgba(167, 139, 250, 0.34);
+  display: inline; font-family: 'Geist Mono', monospace; font-size: 0.88em;
+  background: rgba(91, 140, 255, 0.16); border: 1px solid rgba(91, 140, 255, 0.34);
   border-radius: 4px; padding: 1px 5px;
-  color: #e5dcff;
+  color: var(--ink);
 }
 .table-wrap { overflow-x: auto; margin: 18px 0 24px; }
 .doc-table { display: flex; flex-direction: column; min-width: 520px; border-top: 1px solid var(--line); }
@@ -151,6 +151,8 @@ span[role="link"], span[role="button"] { cursor: pointer; }
 .pager-title { font-size: 14px; color: var(--ink); }
 .docs-edit { margin-top: 26px; font-size: 12px; }
 .doc-link { color: var(--accent); }
+.doc-link-inline { display: inline !important; color: var(--accent); text-decoration: none; }
+.doc-link-inline:hover { text-decoration: underline; }
 .docs-toc {
   width: 210px; min-width: 210px; padding: 34px 18px 40px 6px;
   display: flex; flex-direction: column; gap: 5px;
@@ -218,7 +220,7 @@ body {
 .docs-title, .doc-body h2, .doc-body h3, .doc-body h4 { color: var(--ink) !important; }
 .doc-p, .doc-p span:not(.inline-code), .doc-li, .doc-li span, .doc-quote,
 .doc-row span, .doc-table, .pager-title { color: var(--ink) !important; }
-.doc-p .inline-code { color: #e5dcff !important; }
+.doc-p .inline-code { color: var(--ink) !important; }
 .side-link { color: var(--ink) !important; }
 .side-link-active { color: var(--accent) !important; }
 .toc-link { color: var(--muted) !important; }
@@ -229,11 +231,11 @@ body {
 .code-block { overflow-x: auto; }
 .cl { display: block !important; white-space: pre !important; }
 .cl > * { display: inline !important; white-space: pre !important; }
-.tok-key { color: #c4b5fd; }
-.tok-str { color: #efeaff; }
+.tok-key { color: var(--accent); }
+.tok-str { color: var(--ink); }
 .tok-com { color: var(--muted); font-style: italic; }
 .tok-tag { color: #ffffff; font-weight: 500; }
-.tok-num { color: #bfa8ff; }
+.tok-num { color: var(--accent); }
 .tok-fn { color: #ffffff; font-weight: 500; }
-.tok-attr { color: #a78bfa; }
-.tok-punct { color: #b9aed6; }
+.tok-attr { color: #8fb0ff; }
+.tok-punct { color: var(--muted); }

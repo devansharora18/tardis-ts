@@ -77,6 +77,62 @@ for (const [name, width, height] of widths) {
   await page.close()
 }
 
+// Supporting pages. 1440 is the widest target; the shared chrome is checked
+// at the smaller widths on the landing page.
+for (const route of ['how-it-works', 'benchmarks', 'status', 'get-started', 'faq']) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(String(error)))
+  const response = await page.goto(`http://127.0.0.1:${port}/${route}/`, { waitUntil: 'load' })
+  await page.waitForTimeout(500)
+  const size = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }))
+  const overflow = size.scrollWidth > size.clientWidth
+  await page.screenshot({ path: path.join(out, `${route}.png`), fullPage: true })
+  const pass = (response?.status() ?? 0) === 200 && errors.length === 0 && !overflow
+  if (!pass) failures += 1
+  console.log(
+    `${pass ? '✓' : '✗'} ${route}: ` +
+      `status=${response?.status() ?? 0} ` +
+      `overflow=${overflow ? `${size.scrollWidth - size.clientWidth}px` : 'no'} ` +
+      `errors=${errors.length ? errors.join(' | ') : 'none'}`
+  )
+  await page.close()
+}
+
+// Light theme uses the same tokens and must render without overflow or errors.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(String(error)))
+  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' })
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  await page.waitForTimeout(300)
+  const size = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    bg: getComputedStyle(document.querySelector('.page')).backgroundColor,
+  }))
+  const overflow = size.scrollWidth > size.clientWidth
+  const pass = errors.length === 0 && !overflow
+  if (!pass) failures += 1
+  await page.screenshot({ path: path.join(out, 'light.png'), fullPage: true })
+  console.log(
+    `${pass ? '✓' : '✗'} light theme: bg=${size.bg} ` +
+      `overflow=${overflow ? `${size.scrollWidth - size.clientWidth}px` : 'no'} ` +
+      `errors=${errors.length ? errors.join(' | ') : 'none'}`
+  )
+  await page.close()
+}
+
 await browser.close()
 server.close()
 process.exit(failures === 0 ? 0 : 1)

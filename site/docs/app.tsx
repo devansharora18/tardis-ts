@@ -86,7 +86,7 @@ function App(): ReturnType<typeof jsx> {
         'div',
         { className: 'brand' },
         jsx('span', { className: 'brand-mark' }, 'tardis-ts'),
-        jsx('span', { className: 'brand-version' }, '2.0 alpha')
+        jsx('span', { className: 'brand-version' }, 'pre-alpha')
       ),
       jsx(
         'nav',

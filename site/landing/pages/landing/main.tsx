@@ -1,29 +1,34 @@
-import { Apps } from '../../components/Apps'
-import { Architecture } from '../../components/Architecture'
+import { SiteFooter } from '../../../shared/SiteFooter'
+import { SiteHeader } from '../../../shared/SiteHeader'
+import { light } from '../../../shared/theme'
 import { Benchmarks } from '../../components/Benchmarks'
+import { Box } from '../../components/Box'
+import { BuiltWith } from '../../components/BuiltWith'
 import { Closing } from '../../components/Closing'
-import { Docs } from '../../components/Docs'
 import { Hero } from '../../components/Hero'
-import { Metrics } from '../../components/Metrics'
-import { Quickstart } from '../../components/Quickstart'
-import { SiteFooter } from '../../components/SiteFooter'
-import { SiteHeader } from '../../components/SiteHeader'
+import { Hosts } from '../../components/Hosts'
+import { NoVirtualDom } from '../../components/NoVirtualDom'
+import { NotDone } from '../../components/NotDone'
+import { Tested } from '../../components/Tested'
+import { Tooling } from '../../components/Tooling'
 
 export function LandingPage() {
   return (
-    <main className="page">
+    <main className={`page${light() ? ' light' : ''}`}>
+      <SiteHeader base="./" />
       <div className="shell">
-        <SiteHeader />
         <Hero />
-        <Metrics />
-        <Apps />
-        <Architecture />
+        <NoVirtualDom />
+        <Hosts />
+        <BuiltWith />
         <Benchmarks />
-        <Quickstart />
-        <Docs />
+        <Box />
+        <Tooling />
+        <NotDone />
+        <Tested />
         <Closing />
-        <SiteFooter />
       </div>
+      <SiteFooter base="./" />
     </main>
   )
 }

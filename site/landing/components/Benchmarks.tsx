@@ -1,45 +1,36 @@
-import { BENCHMARKS, DOCS } from '../lib/content'
-import { SectionHead } from './SectionHead'
+import { SectionHead } from '../../shared/SectionHead'
+import { BENCHMARKS, BENCHMARKS_PAGE } from '../lib/content'
 
 export function Benchmarks() {
   return (
     <section className="section" id="benchmarks">
-      <SectionHead index="03" title="Measured. Published." note="Linux / CI hardware" />
-      <div className="bench">
+      <SectionHead index="04" title="Benchmarks" note="Losses published" />
+      <p className="section-lede">We publish the losses too.</p>
+      <div className="table benchmark-table">
+        <div className="table-row table-head">
+          <span>Workload</span>
+          <span>Tardis TS</span>
+          <span>Dioxus</span>
+          <span>Result</span>
+        </div>
         {BENCHMARKS.map((item) => (
-          <div className="bench-row" key={item.name}>
-            <div className="bench-head">
-              <span className="bench-name">{item.name}</span>
-              <span className={`verdict verdict-${item.verdict}`}>{item.verdict}</span>
-            </div>
-            <div className="bench-line">
-              <span className="bench-label">Tardis</span>
-              <span className="bench-track">
-                <span
-                  className="bench-bar bench-tardis-bar"
-                  style={{ width: `${item.ratio}%` }}
-                />
+          <div className="table-row" key={item.name}>
+            <span className="table-key">{item.name}</span>
+            <span className="number">{item.tardis}</span>
+            <span className="number table-muted">{item.dioxus}</span>
+            <span>
+              <span className={`result result-${item.result.toLowerCase()}`}>
+                {item.result}
               </span>
-              <span className="bench-value">{item.tardis}</span>
-            </div>
-            <div className="bench-line">
-              <span className="bench-label">Dioxus</span>
-              <span className="bench-track">
-                <span
-                  className="bench-bar bench-base-bar"
-                  style={{ width: `${item.baseRatio}%` }}
-                />
-              </span>
-              <span className="bench-value">{item.baseline}</span>
-            </div>
+            </span>
           </div>
         ))}
       </div>
-      <p className="section-foot">
-        The 10k mounted-row stress case is slower than Dioxus and stays on the
-        page. Workloads and hardware are recorded in{' '}
-        <a href={`${DOCS}#benchmarks`}>the benchmarks document</a>.
+      <p className="section-body">
+        Large data belongs in VirtualList, which mounts only the visible rows. A
+        fully mounted 10k-node tree is a stress test, and right now we lose it.
       </p>
+      <a className="text-link" href={BENCHMARKS_PAGE}>See the method →</a>
     </section>
   )
 }

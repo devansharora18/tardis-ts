@@ -1,59 +1,53 @@
-import { DOCS, GITHUB } from '../lib/content'
+import { CodeBlock } from '../../shared/CodeBlock'
+import { GET_STARTED, HOW_IT_WORKS, QUICKSTART } from '../lib/content'
 
 export function Hero() {
   return (
     <section className="hero">
-      <div className="hero-copy">
-        <div className="hero-kicker">TSX-native desktop + web</div>
-        <h1>
-          <span>One codebase.</span>
-          <span className="soft">Two machines.</span>
+      <div className="hero-head">
+        <p className="eyebrow">PRE-ALPHA · 2.0.0-alpha.0</p>
+        <h1 className="hero-title">
+          <span>One TSX codebase.</span>
+          <span>Native windows and the web.</span>
         </h1>
-        <p className="hero-sub">
-          Word, Sheet, Paint and Todo are real apps on one retained scene tree.
-          A Rust renderer draws them natively. A DOM host applies the same patch
-          stream in the browser.
-        </p>
-        <div className="hero-actions">
-          <a className="button button-primary" href={DOCS}>Read the docs</a>
-          <a className="button" href={GITHUB}>View source</a>
+      </div>
+
+      <div className="hero-row">
+        <div className="hero-copy">
+          <p className="hero-lede">
+            Tardis TS builds a retained scene tree from TSX. Signals update only
+            the nodes that changed. A Rust renderer draws it natively. A DOM host
+            draws it in the browser.
+          </p>
+          <div className="hero-actions">
+            <a className="button button-primary" href={GET_STARTED}>Get started</a>
+            <a className="button" href={HOW_IT_WORKS}>How it works</a>
+          </div>
         </div>
-        <div className="install">
-          <span className="install-prompt">$</span>
-          <span className="install-code">npx @devansharora18/tardis-ts create</span>
+
+        <div className="hero-shot">
+          <div className="shot-pair">
+            <div className="shot">
+              <img
+                src="./assets/counter-native.png"
+                aria-label="Counter running in a native Tardis TS window"
+              />
+              <span className="shot-label">Native</span>
+            </div>
+            <div className="shot">
+              <img
+                src="./assets/counter-web.png"
+                aria-label="Counter running in a browser through the DOM host"
+              />
+              <span className="shot-label">Web</span>
+            </div>
+          </div>
+          <p className="caption">Same file. Native window on the left, browser on the right.</p>
         </div>
       </div>
 
-      <div className="diagram" aria-hidden="true">
-        <div className="diagram-top">
-          <span>Application</span>
-          <span>1 entry</span>
-        </div>
-        <div className="diagram-body">
-          <span className="diagram-source">{'render(<App />)'}</span>
-          <div className="diagram-split">
-            <div className="diagram-lane">
-              <span className="lane-tag">Native</span>
-              <div className="lane-box">
-                <span>Rust</span>
-                <span>QuickJS</span>
-                <span>taffy</span>
-              </div>
-            </div>
-            <div className="diagram-lane">
-              <span className="lane-tag">Web</span>
-              <div className="lane-box">
-                <span>DOM</span>
-                <span>CSS</span>
-                <span>ARIA</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="diagram-foot">
-          <span>Scene tree</span>
-          <span>One patch stream</span>
-        </div>
+      <div className="hero-code">
+        <CodeBlock source={QUICKSTART} filename="app.tsx" />
       </div>
     </section>
   )

@@ -45,6 +45,10 @@ npm run parity:todo
 npm run parity:paint
 npm run e2e:sheet
 npm run e2e:word
+node scripts/build-site.mjs
+node scripts/e2e/landing.mjs
+node scripts/e2e/contrast.mjs site/dist / /how-it-works/ /benchmarks/ /status/ /get-started/ /faq/ /docs/
+CONTRAST_THEME=light node scripts/e2e/contrast.mjs site/dist / /how-it-works/ /benchmarks/ /status/ /get-started/ /faq/
 ```
 
 Results:
@@ -58,9 +62,12 @@ Results:
 - screenshot smoke: wrote `/tmp/word.png` (Word app)
 - `node scripts/build-site.mjs`: landing, docs, and four routes (`/word`,
   `/sheet`, `/paint`, `/todo`)
-- `node scripts/e2e/landing.mjs`: **PASS** at 1440, 820 and 390, no horizontal
-  overflow or console errors
-- `node scripts/e2e/contrast.mjs site/dist`: **PASS** for `/` and `/docs/`
+- `node scripts/e2e/landing.mjs`: **PASS** at 1440, 820 and 390, plus the
+  supporting pages and light theme; no horizontal overflow or console errors
+- `node scripts/e2e/contrast.mjs site/dist`: **PASS** for `/`, `/docs/`, and the
+  supporting pages
+- `CONTRAST_THEME=light node scripts/e2e/contrast.mjs ...`: **PASS** for the
+  landing and supporting pages
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
   native text ≤ 2px, native pixels 1.94%)
 - `npm run parity:paint`: **PASS** (web Δ 0.00px, pixels 0.01%, PNG bytes equal,

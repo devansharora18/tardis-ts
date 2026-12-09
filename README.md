@@ -288,15 +288,22 @@ from `docs/*.md` by `scripts/build-docs-content.mjs`.
 The landing page is a Tardis app too: `site/landing/app.tsx` is the entry,
 `pages/landing/main.tsx` composes the page, `components/` holds one section per
 file, `lib/content.ts` holds the copy and data, and `landing.css` is the
-stylesheet the site build copies out. Edit those files and rebuild:
+stylesheet the site build copies out. Shared chrome and tokens live in
+`site/shared/`; the supporting pages live in `site/support-pages/`. Edit those
+files and rebuild:
 
 ```sh
 npm run site:build
 ```
 
 The old Next.js reference is archived at `archive/landing-next/`.
-`node scripts/e2e/landing.mjs` screenshots the page at 1440, 820 and 390 and
-fails on console errors or horizontal overflow.
+`node scripts/e2e/landing.mjs` screenshots the landing at 1440, 820 and 390,
+checks the supporting pages and the light theme, and fails on console errors or
+horizontal overflow. Light-theme contrast:
+
+```sh
+CONTRAST_THEME=light node scripts/e2e/contrast.mjs site/dist / /status/
+```
 
 ## Commands
 
