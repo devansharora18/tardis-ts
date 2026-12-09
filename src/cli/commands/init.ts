@@ -53,7 +53,7 @@ const TSCONFIG = `{
 
 const TAILWIND_CONFIG = `/** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./app.tsx'],
+  content: ['./app.tsx', './pages/**/*.tsx', './components/**/*.tsx'],
   theme: {
     extend: {
       colors: { canvas: '#0a0a0a', panel: '#111111', line: '#222222' },
@@ -84,29 +84,42 @@ body {
 }
 `
 
-function counterState(): string {
-  return `import { createSignal } from '@devansharora18/tardis-ts/scene'
+function entry(component: string, from: string): string {
+  return `import '@devansharora18/tardis-ts/web'
+import { render } from '@devansharora18/tardis-ts/scene'
+import { ${component} } from '${from}'
 
-// State lives on its own: signals and actions, no JSX, so it can be tested.
-export const [count, setCount] = createSignal(0)
+render(<${component} />)
+`
+}
 
-export function increment(): void {
-  setCount((n) => n + 1)
+function counterPage(tailwind: boolean): string {
+  const className = tailwind ? ' className="min-h-screen p-8 text-white"' : ''
+  return `import { Counter } from '../../components/Counter'
+
+// The page composes components and holds layout, not state.
+export function HomePage() {
+  return (
+    <main${className} style={{ padding: 32, gap: 12 }}>
+      <h1>Hello, Tardis</h1>
+      <Counter />
+    </main>
+  )
 }
 `
 }
 
-function counterView(tailwind: boolean): string {
-  const className = tailwind ? ' className="counter"' : ''
-  return `import { dynamic, jsx } from '@devansharora18/tardis-ts/scene'
-import { count, increment } from './state'
+function counterComponent(): string {
+  return `import { useState } from '@devansharora18/tardis-ts/scene'
 
 // One component per file, named after the component.
 export function Counter() {
+  const [count, setCount] = useState(0)
+
   return (
-    <div${className} style={{ gap: 12 }}>
-      {jsx('p', {}, 'Count: ', dynamic(() => count()))}
-      <button style={{ width: 180 }} onClick={increment}>
+    <div style={{ gap: 12 }}>
+      <p>Count: {count}</p>
+      <button style={{ width: 180 }} onClick={() => setCount(count + 1)}>
         Increment
       </button>
     </div>
@@ -115,70 +128,59 @@ export function Counter() {
 `
 }
 
-function counterApp(tailwind: boolean): string {
+function formPage(tailwind: boolean): string {
   const className = tailwind ? ' className="min-h-screen p-8 text-white"' : ''
-  return `import '@devansharora18/tardis-ts/web'
-import { render } from '@devansharora18/tardis-ts/scene'
-import { Counter } from './counter'
+  return `import { SignupForm } from '../../components/SignupForm'
 
-// Entry: the screen and the render call. State is in state.ts, UI in counter.tsx.
-function App() {
+export function SignupPage() {
   return (
-    <div${className} style={{ padding: 32, gap: 12 }}>
-      <h1>Hello, Tardis</h1>
-      <Counter />
-    </div>
+    <main${className} style={{ padding: 32 }}>
+      <SignupForm />
+    </main>
   )
 }
-
-render(() => <App />)
 `
 }
 
-function formApp(tailwind: boolean): string {
-  const className = tailwind ? ' className="min-h-screen p-8 text-white"' : ''
-  return `import '@devansharora18/tardis-ts/web'
-import {
+function formComponent(): string {
+  return `import {
   Checkbox,
   createForm,
-  createSignal,
   FormField,
-  render,
   TextField,
+  useState,
 } from '@devansharora18/tardis-ts/scene'
+import { validateSignup, type SignupValues } from '../lib/validation'
 
-function App() {
-  const [subscribed, setSubscribed] = createSignal(false)
-  const form = createForm({
+export function SignupForm() {
+  const [subscribed, setSubscribed] = useState(false)
+  const form = createForm<SignupValues>({
     initial: { name: '', email: '' },
-    validate: (values) => {
-      const errors: Record<string, string> = {}
-      if (!values.name.trim()) errors.name = 'Name is required'
-      if (!values.email.includes('@')) errors.email = 'Enter a valid email'
-      return errors
-    },
+    validate: validateSignup,
     onSubmit: async (values) => {
       await new Promise((resolve) => setTimeout(resolve, 300))
       console.log('submitted', values, { subscribed: subscribed() })
     },
   })
+  const name = form.field('name')
+  const email = form.field('email')
 
   return (
-    <div${className} style={{ padding: 32, gap: 16, width: 420 }}>
+    <div style={{ gap: 16, width: 420 }}>
       <h1>Sign up</h1>
-      <FormField label="Name" error={form.field('name').error}>
+      <FormField label="Name" error={() => name.error()}>
         <TextField
-          value={form.field('name').value}
-          onChange={form.field('name').onChange}
-          onBlur={form.field('name').onBlur}
+          value={name.value}
+          onChange={name.onChange}
+          onBlur={name.onBlur}
           placeholder="Ada Lovelace"
         />
       </FormField>
-      <FormField label="Email" error={form.field('email').error}>
+      <FormField label="Email" error={() => email.error()}>
         <TextField
-          value={form.field('email').value}
-          onChange={form.field('email').onChange}
-          onBlur={form.field('email').onBlur}
+          value={email.value}
+          onChange={email.onChange}
+          onBlur={email.onBlur}
           placeholder="ada@example.com"
         />
       </FormField>
@@ -197,53 +199,62 @@ function App() {
     </div>
   )
 }
-
-render(() => <App />)
 `
 }
 
-function sheetApp(tailwind: boolean): string {
+function validationModule(): string {
+  return `export type SignupValues = {
+  name: string
+  email: string
+}
+
+export type SignupErrors = Partial<Record<keyof SignupValues, string>>
+
+export function validateSignup(values: SignupValues): SignupErrors {
+  const errors: SignupErrors = {}
+  if (!values.name.trim()) errors.name = 'Name is required'
+  if (!values.email.includes('@')) errors.email = 'Enter a valid email'
+  return errors
+}
+`
+}
+
+function sheetPage(tailwind: boolean): string {
   const className = tailwind ? ' className="min-h-screen p-6 text-white"' : ''
-  return `import '@devansharora18/tardis-ts/web'
-import { render, VirtualList } from '@devansharora18/tardis-ts/scene'
+  return `import { VirtualList } from '@devansharora18/tardis-ts/scene'
+import { COLUMNS, ROWS, ROW_HEIGHT } from '../../lib/sheet'
 
-const ROWS = 100_000
-const HEIGHT = 32
-const rows = Array.from({ length: ROWS }, (_, index) => index + 1)
-const columns = ['A', 'B', 'C', 'D', 'E', 'F']
-
-function App() {
+export function SheetPage() {
   return (
-    <div${className} style={{ padding: 24, gap: 12 }}>
+    <main${className} style={{ padding: 24, gap: 12 }}>
       <h1>100,000 rows</h1>
       <div style={{ flexDirection: 'row', gap: 1 }}>
         <span style={{ width: 56, color: '#8b949e' }}>#</span>
-        {columns.map((column) => (
+        {COLUMNS.map((column) => (
           <span key={column} style={{ width: 110, color: '#8b949e' }}>
             {column}
           </span>
         ))}
       </div>
       <VirtualList
-        items={() => rows}
-        rowHeight={HEIGHT}
+        items={ROWS}
+        rowHeight={ROW_HEIGHT}
         height={620}
         overscan={8}
         renderRow={(row) => (
           <div
             style={{
-              height: HEIGHT,
+              height: ROW_HEIGHT,
               flexDirection: 'row',
               gap: 1,
               backgroundColor: row % 2 === 0 ? '#111111' : '#0e0e0e',
             }}
           >
             <span style={{ width: 56, color: '#666666' }}>{row}</span>
-            {columns.map((column) => (
-              <span
-                key={column}
-                style={{ width: 110, color: '#ededed' }}
-              >{column + row}</span>
+            {COLUMNS.map((column) => (
+              <span key={column} style={{ width: 110, color: '#ededed' }}>
+                {column + row}
+              </span>
             ))}
           </div>
         )}
@@ -251,18 +262,40 @@ function App() {
       <p style={{ color: '#666666' }}>
         Wheel to scroll. Virtualized: only visible rows mount.
       </p>
-    </div>
+    </main>
   )
 }
-
-render(() => <App />)
 `
 }
 
-function appFor(template: Template, tailwind: boolean): string {
-  if (template === 'form') return formApp(tailwind)
-  if (template === 'sheet') return sheetApp(tailwind)
-  return counterApp(tailwind)
+function sheetModule(): string {
+  return `export const ROW_HEIGHT = 32
+export const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F']
+export const ROWS = Array.from({ length: 100_000 }, (_, index) => index + 1)
+`
+}
+
+function templateFiles(template: Template, tailwind: boolean): Array<[string, string]> {
+  if (template === 'form') {
+    return [
+      ['app.tsx', entry('SignupPage', './pages/signup/main')],
+      ['pages/signup/main.tsx', formPage(tailwind)],
+      ['components/SignupForm.tsx', formComponent()],
+      ['lib/validation.ts', validationModule()],
+    ]
+  }
+  if (template === 'sheet') {
+    return [
+      ['app.tsx', entry('SheetPage', './pages/sheet/main')],
+      ['pages/sheet/main.tsx', sheetPage(tailwind)],
+      ['lib/sheet.ts', sheetModule()],
+    ]
+  }
+  return [
+    ['app.tsx', entry('HomePage', './pages/home/main')],
+    ['pages/home/main.tsx', counterPage(tailwind)],
+    ['components/Counter.tsx', counterComponent()],
+  ]
 }
 
 function readme(name: string, options: ResolvedScaffold): string {
@@ -276,6 +309,11 @@ function readme(name: string, options: ResolvedScaffold): string {
     `- Platforms: **${options.platform}**`,
     `- Styling: **${options.styling}**`,
     `- Template: **${options.template}**`,
+    '',
+    '## Structure',
+    '',
+    '`app.tsx` is the entry. Pages live in `pages/<name>/main.tsx`, components in',
+    '`components/`, and pure logic in `lib/`.',
     '',
   ]
   if (web) {
@@ -484,10 +522,8 @@ async function writeProject(
   }
 
   const tailwind = options.styling === 'tailwind'
-  await write('app.tsx', appFor(options.template, tailwind))
-  if (options.template === 'counter') {
-    await write('state.ts', counterState())
-    await write('counter.tsx', counterView(tailwind))
+  for (const [relative, content] of templateFiles(options.template, tailwind)) {
+    await write(relative, content)
   }
   await write('package.json', packageJson(options.name, options))
   await write('tsconfig.json', TSCONFIG)

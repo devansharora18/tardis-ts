@@ -42,6 +42,16 @@ npm run dev        # native, if selected
 npm run dev:web    # browser, if selected
 ```
 
+The generated app uses the same layout as `examples/`: `app.tsx` is the entry,
+pages live in `pages/<name>/main.tsx`, components in `components/`, and pure
+logic in `lib/`. The default counter is:
+
+```
+app.tsx
+pages/home/main.tsx
+components/Counter.tsx
+```
+
 No Rust is needed for the web target. `tardis-ts build --target web` writes
 `dist/web/app.js` plus a generated `index.html`; `tardis-ts preview` serves it.
 npm installs a prebuilt native runtime through optional platform packages; if
