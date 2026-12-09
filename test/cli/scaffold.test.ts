@@ -34,6 +34,8 @@ describe('scaffolder', () => {
     expect(result.files).toContain('app.tsx')
     expect(result.files).toContain('pages/sheet/main.tsx')
     expect(result.files).toContain('lib/sheet.ts')
+    expect(result.files).toContain('AGENTS.md')
+    expect(result.files).toContain('CLAUDE.md')
     expect(result.files).toContain('tailwind.config.js')
     expect(result.files).toContain('src/styles.css')
     const pkg = JSON.parse(
@@ -52,6 +54,9 @@ describe('scaffolder', () => {
     )
     expect(page).toContain('VirtualList')
     expect(page).toContain('className')
+    expect(
+      fs.readFileSync(path.join(dir, 'sheet-app', 'CLAUDE.md'), 'utf8').trim()
+    ).toBe('Read AGENTS.md.')
     const sheet = fs.readFileSync(path.join(dir, 'sheet-app', 'lib/sheet.ts'), 'utf8')
     expect(sheet).toContain('100_000')
 

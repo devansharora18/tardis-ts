@@ -503,6 +503,60 @@ function packageJson(name: string, options: ResolvedScaffold): string {
   )}\n`
 }
 
+function agentsFile(name: string): string {
+  return `# AGENTS.md
+
+${name} is a Tardis TS app. Components run once and return a retained scene tree.
+Signals update only the nodes that read them and emit a JSON patch.
+A Rust renderer draws the scene natively; a DOM host draws it on web.
+There is no virtual DOM and no second codebase. Version: 2.0.0-alpha.0.
+
+## Commands
+
+- \`npm run dev\` — native window.
+- \`npm run dev:web\` — browser.
+- \`npm run build\` / \`npm run build:web\`.
+- \`npx tardis-ts screenshot app.tsx -o shot.png\`.
+- Read the full guide: https://devansharora18.github.io/tardis-ts/llms.txt
+
+## Rules
+
+1. Components run once. Put reactive branches in JSX.
+   Wrong: \`if (open()) return <Panel />\`
+   Right: \`return <div>{open() ? <Panel /> : <Closed />}</div>\`
+2. \`useState\` returns \`[value, set]\`. The value is callable.
+   Wrong: \`setCount(count)\`
+   Right: \`setCount(count + 1)\`
+3. Braced component props compile to getters. Read them lazily.
+   Wrong: \`const title = props.title\`
+   Right: \`return <h1>{props.title}</h1>\`
+4. Hooks share React names, not React semantics. \`deps\` are getters.
+   Wrong: \`useEffect(fn, [count()])\`
+   Right: \`useEffect(fn, [count])\`
+5. \`onClick\` and \`onPress\` are the same.
+6. Styles are typed objects and flexbox only. \`className\` is web-only.
+   Wrong: \`style={{ display: "grid" }}\`
+   Right: \`style={{ flexDirection: "row", gap: 8 }}\`
+7. Dynamic arrays rebuild. Do not keep caret, focus, scroll, or local state in rows.
+8. \`ScrollView\` needs \`contentHeight\`. \`VirtualList\` needs a fixed \`rowHeight\`.
+9. Mixed inline text wraps per span, not as one paragraph.
+10. Native has no horizontal scroll, grid, z-index, transforms, shadows, or animations.
+11. Patches are atomic. A bad frame keeps the last good tree.
+12. \`hydrate\` is a verified remount, not server-node adoption.
+
+## Before you write code
+
+- Read \`docs/llms.txt\` and check the limits page for missing features.
+- Use \`TextField\`, \`Checkbox\`, \`Select\`, \`RadioGroup\`, \`VirtualList\`, \`ScrollView\`, \`Dialog\`, \`Router\`, and \`Link\`.
+- Wrap state values when a component reads once: \`value={value()}\`, \`checked={on()}\`, \`open={open()}\`.
+- Never invent APIs or imports. Check \`site/docs/content/reference/api/\`.
+`
+}
+
+function claudeFile(): string {
+  return 'Read AGENTS.md.\n'
+}
+
 async function writeProject(
   dir: string,
   options: ResolvedScaffold,
@@ -529,6 +583,8 @@ async function writeProject(
   await write('tsconfig.json', TSCONFIG)
   await write('.gitignore', 'node_modules\ndist\n*.png\n')
   await write('README.md', readme(options.name, options))
+  await write('AGENTS.md', agentsFile(options.name))
+  await write('CLAUDE.md', claudeFile())
   if (tailwind) {
     await write('tailwind.config.js', TAILWIND_CONFIG)
     await write('postcss.config.js', POSTCSS_CONFIG)
