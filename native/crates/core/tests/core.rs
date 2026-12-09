@@ -181,6 +181,23 @@ fn fragments_do_not_block_hits_on_their_children() {
 }
 
 #[test]
+fn resolves_italic_and_named_font_families() {
+    let mut engine = Engine::new(300.0, 200.0);
+    apply(
+        &mut engine,
+        r##"[
+          {"op":"create","id":1,"kind":"text","parent":0,"index":0},
+          {"op":"text","id":1,"value":"Styled"},
+          {"op":"style","id":1,"props":{"fontSize":18,"fontFamily":"Georgia","fontStyle":"italic"}}
+        ]"##,
+    );
+    engine.dump().unwrap();
+    let resolved = engine.scene.resolved_text(1);
+    assert_eq!(resolved.family.as_deref(), Some("Georgia"));
+    assert!(resolved.italic);
+}
+
+#[test]
 fn pointer_events_none_passes_hits_through() {
     let mut engine = Engine::new(300.0, 200.0);
     apply(
@@ -534,17 +551,17 @@ fn focus_op_tracks_and_validates_the_focused_node() {
 #[test]
 fn ellipsis_truncates_to_the_available_width() {
     let mut text = tardis_ts_core::TextEngine::new();
-    let short = text.ellipsize("Hi", 16.0, 400, None, 100.0);
+    let short = text.ellipsize("Hi", 16.0, 400, None, false, 100.0);
     assert_eq!(short, "Hi");
 
-    let long = text.ellipsize("Hello wonderful world", 16.0, 400, None, 60.0);
+    let long = text.ellipsize("Hello wonderful world", 16.0, 400, None, false, 60.0);
     assert!(
         long.ends_with('\u{2026}'),
         "expected ellipsis, got {long:?}"
     );
     assert!(long.chars().count() < "Hello wonderful world".chars().count());
 
-    let narrow = text.ellipsize("Hello", 16.0, 400, None, 1.0);
+    let narrow = text.ellipsize("Hello", 16.0, 400, None, false, 1.0);
     assert_eq!(narrow, "\u{2026}");
 }
 

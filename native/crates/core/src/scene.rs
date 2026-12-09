@@ -202,6 +202,7 @@ pub struct Style {
     pub overflow_hidden: bool,
     pub font_size: Option<f32>,
     pub font_weight: Option<u16>,
+    pub font_style: Option<String>,
     pub font_family: Option<String>,
     pub color: Option<Color>,
     pub line_height: Option<f32>,
@@ -242,6 +243,7 @@ impl Default for Style {
             overflow_hidden: false,
             font_size: None,
             font_weight: None,
+            font_style: None,
             font_family: None,
             color: None,
             line_height: None,
@@ -394,6 +396,7 @@ impl Style {
             }
             "fontSize" => self.font_size = number().filter(|v| *v > 0.0),
             "fontWeight" => self.font_weight = number().map(|v| v as u16),
+            "fontStyle" => self.font_style = string().map(|value| value.to_string()),
             "fontFamily" => self.font_family = string().map(str::to_string),
             "lineHeight" => self.line_height = number().filter(|v| *v > 0.0),
             "textAlign" => {
@@ -512,6 +515,7 @@ pub struct ResolvedText {
     pub size: f32,
     pub line_height: f32,
     pub weight: u16,
+    pub italic: bool,
     pub family: Option<String>,
     pub color: Color,
     pub align: TextAlign,
@@ -554,6 +558,7 @@ impl Scene {
             size: 16.0,
             line_height: 16.0 * 1.14,
             weight: 400,
+            italic: false,
             family: None,
             color: Color::rgb(0xed, 0xed, 0xed),
             align: TextAlign::Left,
@@ -573,6 +578,9 @@ impl Scene {
             }
             if let Some(weight) = node.style.font_weight {
                 style.weight = weight;
+            }
+            if node.style.font_style.as_deref() == Some("italic") {
+                style.italic = true;
             }
             if let Some(family) = &node.style.font_family {
                 style.family = Some(family.clone());

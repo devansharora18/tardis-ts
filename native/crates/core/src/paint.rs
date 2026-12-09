@@ -17,7 +17,7 @@ use tiny_skia::{
 
 use crate::layout::{ComputedLayout, Rect};
 use crate::scene::{Color, NodeKind, Scene, TextAlign, TextOverflow, WhiteSpace};
-use crate::text::TextEngine;
+use crate::text::{TextEngine, TextFace};
 
 pub struct RenderOptions {
     /// Logical viewport width.
@@ -426,6 +426,7 @@ fn draw_text(
             style.size * scale,
             style.weight,
             style.family.as_deref(),
+            style.italic,
             rect.width,
         )
     } else {
@@ -444,8 +445,11 @@ fn draw_text(
         &content,
         style.size * scale,
         style.line_height * scale,
-        style.weight,
-        style.family.as_deref(),
+        TextFace {
+            weight: style.weight,
+            family: style.family.as_deref(),
+            italic: style.italic,
+        },
         layout_width,
     );
     let TextEngine {
