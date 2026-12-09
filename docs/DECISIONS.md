@@ -300,3 +300,18 @@ so the gap that forced the WebView is now an engine milestone: ADR 0008.
 paragraph once with per-run `cosmic-text` attributes, and paints each glyph with
 its run's color. The WebView remains the interim default until the editable
 controller and Word integration reach parity; it is no longer the design target.
+
+## 2026-12-09 — native Word editor is the default
+
+The native engine reached the editor milestone: inline runs render in one shaped
+paragraph, click and drag map to UTF-16 offsets, the Rust core paints selection
+and caret, and `RichTextEditor` handles typing, arrows, Home/End,
+Backspace/Delete, Enter split, Backspace-at-start merge, Ctrl+A/Z/Y/C/X/V, and
+IME commits. Word's `BlockEditor` uses it per block and routes the ribbon to
+`nativeApply` or `formatBlockCommand`.
+
+`examples/word/tardis.json` now selects `"desktop": "native"`. `--webview`
+still opens the browser bundle for comparison/fallback, and the `webview` Cargo
+feature remains opt-in. Native limits are documented rather than hidden:
+selection is per block, table cells are read-only, clipboard text is plain, and
+IME has no preedit overlay.

@@ -575,8 +575,15 @@ a bold word or colored phrase wraps as part of the paragraph instead of as a
 separate flex item. Paint maps each glyph's byte range to its run for color and
 underline. The web and SSR hosts render the same runs as spans.
 
-First slice is in place: a static paragraph with bold, italic, colored, sized,
-and underlined runs renders natively in one wrapped block. Tests cover the JS
-protocol, the DOM host, SSR serialization, and Rust run measurement. Next is the
-editable controller: caret/anchor state, click offsets from the shaped buffer,
-selection painting, and keyboard/IME input.
+The editable controller is in place. `RichTextEditor` owns run edits, click and
+drag offsets, selection/caret state, arrows, Home/End, Backspace/Delete,
+Enter split, Backspace-at-start merge, Ctrl+A/Z/Y/C/X/V, and IME commits. The
+core paints selection and caret from UTF-16 offsets and exposes text queries for
+vertical moves and line edges. Word's native `BlockEditor` uses one editor per
+block, maps inline marks through `RichRun`, and routes the ribbon to the
+selection or the next typing style. `examples/word/tardis.json` now selects the
+native host; `--webview` remains the browser fallback.
+
+Known native limits: selection is per block, table cells are read-only, the
+clipboard is plain text, and IME composition has no preedit overlay. These are
+tracked in `docs/TODO.md`.

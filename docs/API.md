@@ -74,6 +74,35 @@ Theme props for light surfaces: `backgroundColor`, `color`, `placeholderColor`,
 `fontSize`, `lineHeight`, `padding`, `height`. The defaults preserve the
 original dark field.
 
+### RichTextEditor
+
+```ts
+RichTextEditor({
+  runs, caret?, anchor?, focused?, onChange, onSelection?, onFocus?, onBlur?,
+  onSplit?, onMerge?, onNavigate?, onCommand?, onUndo?, onRedo?, onTab?,
+  multiline?, typingStyle?, style?, ariaLabel?, selectionColor?, caretColor?,
+  tabIndex?, onNode?
+})
+```
+
+Editable rich text over `RichRun[]` (`{ text, bold?, italic?, underline?,
+family?, size?, color? }`). The native host shapes the whole run list as one
+paragraph, maps pointer positions to UTF-16 offsets, and paints selection and
+caret. `onChange(runs, caret, anchor)` receives run edits; `onSelection` keeps
+the caller's cursor in sync. `onSplit`/`onMerge` let the parent split or join
+blocks; `onCommand` receives `b`, `i`, or `u` from Ctrl/Cmd shortcuts.
+`style` sets the paragraph font and width; `typingStyle` overrides the format
+for new text.
+
+The editor handles arrows, Home/End, Backspace/Delete, Enter, Ctrl/Cmd+A/Z/Y/
+C/X/V, click/drag selection, double-click word selection, and IME commits.
+Native limits: selection is per block, table cells are read-only, clipboard
+text is plain, and IME preedit is not drawn. Web Word keeps using the
+`contenteditable` editor.
+
+Run helpers exported for block editors: `runsText`, `sliceRuns`, `insertText`,
+`deleteRange`, `applyMark`, `styleAt`, `wordStart`, `wordEnd`.
+
 ### Checkbox, Select, RadioGroup
 
 ```ts

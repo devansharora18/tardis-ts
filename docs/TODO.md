@@ -1,6 +1,5 @@
 # TODO
 
-## RUN ON HOST
 
 These need hardware or a desktop session this environment does not have.
 
@@ -30,12 +29,12 @@ node dist/bin/tardis-ts.js run examples/spreadsheet/app.tsx --width 800 --height
 # verify: ribbon wraps to two rows, status bar is visible, double-click edits,
 # wheel scrolls the 100k rows, and the ten columns fill the window
 
-# Word desktop (web build in a WebView)
-npm run build:native:webview
+# Word desktop (native rich-text engine)
+npm run build:native
 node dist/bin/tardis-ts.js run examples/word/app.tsx
-# verify: click anywhere in a paragraph and type; selection, fonts, colors,
-# inline marks, tables, navigation, and the status bar match the web app
-# `--native` opens the block editor fallback
+# verify: click mid-paragraph and type; drag-select and apply bold/color;
+# Enter splits, Backspace at the new block start merges, Ctrl+Z/Y works
+# `--webview` (after build:native:webview) opens the web fallback
 
 # Playwright parity and spreadsheet e2e in CI
 python3 -m pip install playwright
@@ -58,12 +57,21 @@ npm run e2e:word
   double-click is verified by mouse, not by a real touch double-tap.
 - Native text shaping has regular and bold faces only; the spreadsheet's Italic
   button is web-only until italic Liberation faces are bundled and mapped.
-- Word desktop currently hosts the web bundle in a system WebView while the
-  native rich-text engine (ADR 0008) is built. The engine has the static run
-  primitive; caret/selection, editing, and Word integration are the next
-  milestones. The native `--native` fallback still uses a block editor, so
-  font/size/color/marks apply to the active paragraph or heading and native
-  table cells are read-only. Native has no file dialog, so Word export falls
-  back to the clipboard and links report their URL instead of opening a browser.
+- Word desktop uses the native rich-text engine (ADR 0008): inline runs,
+  click-to-caret, painted selection/caret, keyboard editing, split/merge, and
+  selection-level marks. Native limits: selection is per block, table cells are
+  read-only, the clipboard is plain text, and IME composition is committed on
+  completion without a preedit overlay. Native has no file dialog, so Word
+  export falls back to the clipboard and links report their URL instead of
+  opening a browser. `--webview` keeps the browser editor as a fallback host.
 - Physical touch events map to pointer events in the native window, but only a
   real touchscreen pass can confirm gesture timing and scale handling.
+
+## RUN ON HOST
+
+- Word native input: run `npm run build:native` then
+  `node dist/bin/tardis-ts.js run examples/word/app.tsx` on the real desktop.
+  Confirm drag-selection timing, a full keyboard pass (arrows, Home/End,
+  Backspace/Delete, Enter, Ctrl+A/Z/Y/C/X/V), and IME composition on the real
+  input method. The Xvfb pass verifies rendering, click-to-caret, selection,
+  split/merge, and formatting.

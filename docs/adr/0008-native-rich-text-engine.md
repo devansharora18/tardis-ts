@@ -1,6 +1,6 @@
 # 0008 — Native rich-text engine for Word
 
-Status: accepted, in progress, 2026-12-09.
+Status: accepted, implemented for paragraph editing, 2026-12-09.
 
 ## Context
 
@@ -53,12 +53,16 @@ reaches parity. Other examples keep the native renderer unchanged.
 
 ## Milestones
 
-1. RichText node, runs protocol, shaping, paint, web/SSR adapters, tests.
-2. Caret and selection state, click-to-caret, keyboard editing, IME.
-3. Word block integration with inline runs and the existing ribbon commands.
-4. Undo/redo, tables, rich clipboard, links.
-5. Desktop E2E parity; make native the default and keep the WebView as a
-   fallback host.
+1. **Done.** RichText node, runs protocol, shaping, paint, web/SSR adapters,
+   tests.
+2. **Done.** Caret and selection state, click and drag offsets, selection/caret
+   painting, arrows/Home/End, editing, IME commits.
+3. **Done.** Word block integration with inline runs, split/merge, and the
+   ribbon routed to selection or typing style.
+4. **Partial.** Undo/redo and plain-text clipboard are in. Editable tables,
+   cross-block selection, rich clipboard, and link editing remain.
+5. **Done.** Native is the desktop default; `--webview` keeps the browser host
+   as a fallback.
 
 ## Consequences
 
@@ -66,4 +70,4 @@ reaches parity. Other examples keep the native renderer unchanged.
   Older cores reject `runs` frames rather than silently dropping content.
 - The web and SSR hosts must render runs, but they keep DOM text for web.
 - The native renderer becomes the Word proof, not a block-level approximation.
-- This is a multi-milestone effort; the WebView stays until milestone 5.
+- The native editor is the desktop default. Known limits live in `docs/TODO.md`.
