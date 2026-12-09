@@ -250,12 +250,12 @@ fn run_attrs(run: &RichRun, base: &ResolvedText, scale: f32) -> Attrs<'static> {
     let base_size = (base.size * scale).max(1.0);
     let size = (run.size.unwrap_or(base.size) * scale).max(1.0);
     let line_height = (base.line_height * scale * (size / base_size)).max(1.0);
-    let weight = if run.bold || base.weight >= 600 {
+    let weight = if run.bold.unwrap_or(base.weight >= 600) {
         Weight::BOLD
     } else {
         Weight::NORMAL
     };
-    let italic = run.italic || base.italic;
+    let italic = run.italic.unwrap_or(base.italic);
     Attrs::new()
         .family(Family::Name(family_name(
             run.family.as_deref().or(base.family.as_deref()),
@@ -263,6 +263,70 @@ fn run_attrs(run: &RichRun, base: &ResolvedText, scale: f32) -> Attrs<'static> {
         .weight(weight)
         .style(if italic { Style::Italic } else { Style::Normal })
         .metrics(Metrics::new(size, line_height))
+}
+
+pub fn caret_x(run: &cosmic_text::LayoutRun<'_>, local: usize) -> f32 {
+    for glyph in run.glyphs {
+        if local >= glyph.start && local <= glyph.end {
+            if local >= glyph.end {
+                return glyph.x + glyph.w;
+            }
+            return glyph.x;
+        }
+    }
+    run.glyphs
+        .last()
+        .map(|glyph| glyph.x + glyph.w)
+        .unwrap_or(0.0)
+}
+
+/// Concatenated text for offset mapping and hit testing.
+pub fn rich_text(runs: &[RichRun]) -> String {
+    let mut text = String::new();
+    for run in runs {
+        text.push_str(&run.text);
+    }
+    text
+}
+
+/// JS strings index UTF-16 code units; cosmic-text indexes UTF-8 bytes.
+pub fn utf16_to_byte(text: &str, offset: usize) -> usize {
+    let mut utf16 = 0;
+    for (byte, ch) in text.char_indices() {
+        if utf16 >= offset {
+            return byte;
+        }
+        utf16 += ch.len_utf16();
+        if utf16 > offset {
+            return byte + ch.len_utf8();
+        }
+    }
+    text.len()
+}
+
+pub fn byte_to_utf16(text: &str, byte: usize) -> usize {
+    let mut utf16 = 0;
+    for (index, ch) in text.char_indices() {
+        if index >= byte {
+            return utf16;
+        }
+        utf16 += ch.len_utf16();
+    }
+    utf16
+}
+
+/// Byte ranges for `\n`-separated lines.
+pub fn line_ranges(text: &str) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    for (index, ch) in text.char_indices() {
+        if ch == '\n' {
+            out.push((start, index));
+            start = index + 1;
+        }
+    }
+    out.push((start, text.len()));
+    out
 }
 
 #[cfg(test)]
@@ -285,23 +349,36 @@ mod tests {
     }
 
     #[test]
+    fn utf16_offsets_match_javascript_strings() {
+        assert_eq!(utf16_to_byte("a😀b", 3), 5);
+        assert_eq!(utf16_to_byte("a😀b", 1), 1);
+        assert_eq!(byte_to_utf16("a😀b", 5), 3);
+        assert_eq!(byte_to_utf16("a😀b", 1), 1);
+    }
+
+    #[test]
+    fn line_ranges_split_on_newlines() {
+        assert_eq!(line_ranges("one\ntwo\n"), vec![(0, 3), (4, 7), (8, 8)]);
+    }
+
+    #[test]
     fn rich_runs_measure_and_wrap_as_one_paragraph() {
         let mut engine = TextEngine::new();
         let runs = vec![
             RichRun {
                 text: "Revenue closed at ".into(),
-                bold: true,
-                italic: false,
-                underline: false,
+                bold: Some(true),
+                italic: Some(false),
+                underline: Some(false),
                 family: None,
                 size: None,
                 color: None,
             },
             RichRun {
                 text: "$24,196 for the quarter. Gross margin held at 38%.".into(),
-                bold: false,
-                italic: true,
-                underline: false,
+                bold: Some(false),
+                italic: Some(true),
+                underline: Some(false),
                 family: None,
                 size: Some(18.0),
                 color: Some("#185abd".into()),

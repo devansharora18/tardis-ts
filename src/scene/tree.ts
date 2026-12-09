@@ -4,7 +4,7 @@
 // a `create` op can only reference a parent the host already knows, so the
 // subtree is emitted from the root down when it is attached, never bottom-up.
 
-import type { HostOp, NodeKind, Patch, RichRun, SceneNode, Style } from './types'
+import type { HostOp, NodeKind, Patch, RichRun, RichSelection, SceneNode, Style } from './types'
 
 export const ROOT_ID = 0
 export const rootNode: SceneNode = {
@@ -17,6 +17,7 @@ export const rootNode: SceneNode = {
   style: {},
   text: '',
   runs: [],
+  selection: null,
   src: '',
   fit: null,
   key: null,
@@ -117,6 +118,7 @@ export function createNode(kind: NodeKind, tag = ''): SceneNode {
     style: {},
     text: '',
     runs: [],
+    selection: null,
     src: '',
     fit: null,
     key: null,
@@ -162,6 +164,13 @@ function emitTree(node: SceneNode): void {
   }
   if (node.kind === 'richText' && node.runs.length > 0) {
     emit({ op: 'runs', id: node.id, runs: node.runs })
+  }
+  if (node.kind === 'richText' && node.selection) {
+    emit({
+      op: 'selection',
+      id: node.id,
+      ...node.selection,
+    })
   }
   if (node.kind === 'image' && node.src) {
     emit({ op: 'image', id: node.id, src: node.src, fit: node.fit ?? 'cover' })
@@ -238,6 +247,32 @@ export function setRuns(node: SceneNode, value: readonly RichRun[]): void {
   if (sameRuns(node.runs, next)) return
   node.runs = next
   if (node.attached) emit({ op: 'runs', id: node.id, runs: next })
+}
+
+export function setSelection(node: SceneNode, value: RichSelection): void {
+  const prev = node.selection
+  if (
+    prev &&
+    prev.anchor === value.anchor &&
+    prev.caret === value.caret &&
+    prev.focused === value.focused &&
+    prev.selectionColor === value.selectionColor &&
+    prev.caretColor === value.caretColor
+  ) {
+    return
+  }
+  node.selection = { ...value }
+  if (node.attached) {
+    emit({
+      op: 'selection',
+      id: node.id,
+      anchor: value.anchor,
+      caret: value.caret,
+      focused: value.focused,
+      ...(value.selectionColor ? { selectionColor: value.selectionColor } : {}),
+      ...(value.caretColor ? { caretColor: value.caretColor } : {}),
+    })
+  }
 }
 
 export function replaceStyle(node: SceneNode, next: Style): void {

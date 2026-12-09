@@ -109,6 +109,20 @@ impl JsHost {
                 .set("__tardis_ts_storage_remove", storage_remove)
                 .map_err(|err| format!("install storage remove: {err}"))?;
 
+            let query_engine = engine.clone();
+            let text_query = Function::new(ctx.clone(), move |json: String| -> String {
+                match query_engine.try_borrow_mut() {
+                    Ok(mut engine) => engine.text_query(&json).unwrap_or_else(|err| {
+                        serde_json::json!({ "error": err }).to_string()
+                    }),
+                    Err(_) => "{\"error\":\"engine busy\"}".to_string(),
+                }
+            })
+            .map_err(|err| format!("host text query: {err}"))?;
+            globals
+                .set("__tardis_ts_text_query", text_query)
+                .map_err(|err| format!("install text query: {err}"))?;
+
             let image_engine = engine.clone();
             let image = Function::new(
                 ctx.clone(),

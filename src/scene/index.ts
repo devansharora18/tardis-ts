@@ -5,6 +5,18 @@ export type { ScrollViewProps } from './scroll'
 export { Boundary } from './boundary'
 export type { BoundaryProps } from './boundary'
 export { TextField } from './input'
+export { RichTextEditor } from './rich'
+export {
+  applyMark,
+  deleteRange,
+  insertText,
+  runsText,
+  sliceRuns,
+  styleAt,
+  wordEnd,
+  wordStart,
+} from './rich'
+export type { RichTextEditorProps } from './rich'
 export { Select } from './select'
 export type { SelectOption, SelectProps } from './select'
 export { RadioGroup } from './radio'
@@ -89,6 +101,7 @@ export type {
   Style,
   DynamicValue,
   RichRun,
+  RichSelection,
 } from './types'
 export type { RenderHandle } from './render'
 

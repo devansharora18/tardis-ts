@@ -12,6 +12,7 @@ import {
   setA11y,
   setImage,
   setRuns,
+  setSelection,
   setText,
 } from './tree'
 import { isDynamic, isPrimitive, mountChildren, resolveReactive } from './mount'
@@ -20,6 +21,7 @@ import type {
   EventHandler,
   NodeKind,
   RichRun,
+  RichSelection,
   SceneNode,
   Style,
 } from './types'
@@ -285,12 +287,35 @@ function richTextHost(tag: string, spec: TagSpec, props: Record<string, unknown>
   applyA11y(node, props)
   bindStyle(node, props['style'], spec.style)
   bindRuns(node, props['runs'])
+  bindSelection(node, props['selection'])
   return node
 }
 
 function bindRuns(node: SceneNode, value: unknown): void {
   const apply = (next: unknown): void => {
     setRuns(node, Array.isArray(next) ? (next as RichRun[]) : [])
+  }
+  if (typeof value === 'function') {
+    createEffect(() => apply((value as () => unknown)()))
+  } else {
+    apply(value)
+  }
+}
+
+function bindSelection(node: SceneNode, value: unknown): void {
+  const apply = (next: unknown): void => {
+    if (!next || typeof next !== 'object') return
+    const entry = next as Partial<RichSelection>
+    const caret = Number.isFinite(entry.caret) ? Number(entry.caret) : 0
+    setSelection(node, {
+      anchor: Number.isFinite(entry.anchor) ? Number(entry.anchor) : caret,
+      caret,
+      focused: entry.focused === true,
+      ...(typeof entry.selectionColor === 'string'
+        ? { selectionColor: entry.selectionColor }
+        : {}),
+      ...(typeof entry.caretColor === 'string' ? { caretColor: entry.caretColor } : {}),
+    })
   }
   if (typeof value === 'function') {
     createEffect(() => apply((value as () => unknown)()))

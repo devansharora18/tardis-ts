@@ -70,12 +70,13 @@ fn run() -> Result<(), String> {
 
     if args.headless {
         if let Some((x, y)) = args.click {
-            let (node, local_x, local_y) = hit_point(&host, x, y);
+            let (node, local_x, local_y, text_offset) = hit_point(&host, x, y);
+            let offset = offset_json(text_offset);
             let down = format!(
-                r#"{{"type":"pointer","phase":"down","x":{x},"y":{y},"localX":{local_x},"localY":{local_y},"node":{node}}}"#
+                r#"{{"type":"pointer","phase":"down","x":{x},"y":{y},"localX":{local_x},"localY":{local_y},"node":{node},"textOffset":{offset}}}"#
             );
             let up = format!(
-                r#"{{"type":"pointer","phase":"up","x":{x},"y":{y},"localX":{local_x},"localY":{local_y},"node":{node}}}"#
+                r#"{{"type":"pointer","phase":"up","x":{x},"y":{y},"localX":{local_x},"localY":{local_y},"node":{node},"textOffset":{offset}}}"#
             );
             host.dispatch(&down)?;
             host.dispatch(&up)?;
@@ -114,7 +115,7 @@ fn run() -> Result<(), String> {
 
     #[cfg(feature = "window")]
     {
-        window::run(host, args.width, args.height, &args.backend)?;
+        window::run(host, args.width, args.height, &args.backend, &args.title)?;
         Ok(())
     }
     #[cfg(not(feature = "window"))]
@@ -273,9 +274,9 @@ fn print_help() {
     );
 }
 
-fn hit_point(host: &JsHost, x: f32, y: f32) -> (String, f32, f32) {
+fn hit_point(host: &JsHost, x: f32, y: f32) -> (String, f32, f32, Option<usize>) {
     let engine = host.engine();
-    let engine = engine.borrow();
+    let mut engine = engine.borrow_mut();
     let hit = engine.hit_test(x, y);
     let local = hit
         .and_then(|id| {
@@ -286,12 +287,20 @@ fn hit_point(host: &JsHost, x: f32, y: f32) -> (String, f32, f32) {
                 .map(|rect| (x - rect.x, y - rect.y))
         })
         .unwrap_or((x, y));
+    let text_offset = hit.and_then(|id| engine.text_offset(id, local.0, local.1));
     (
         hit.map(|id| id.to_string())
             .unwrap_or_else(|| "null".to_string()),
         local.0,
         local.1,
+        text_offset,
     )
+}
+
+fn offset_json(value: Option<usize>) -> String {
+    value
+        .map(|offset| offset.to_string())
+        .unwrap_or_else(|| "null".to_string())
 }
 
 #[cfg(feature = "window")]
@@ -310,7 +319,7 @@ mod window {
     use winit::keyboard::{Key, NamedKey};
     use winit::window::WindowBuilder;
 
-    use super::hit_point;
+    use super::{hit_point, offset_json};
 
     #[derive(Debug)]
     enum UserEvent {
@@ -402,14 +411,20 @@ mod window {
         }
     }
 
-    pub fn run(host: JsHost, width: u32, height: u32, backend: &str) -> Result<(), String> {
+    pub fn run(
+        host: JsHost,
+        width: u32,
+        height: u32,
+        backend: &str,
+        title: &str,
+    ) -> Result<(), String> {
         let _ = backend;
         let event_loop = EventLoopBuilder::<UserEvent>::with_user_event()
             .build()
             .map_err(|err| format!("event loop: {err}"))?;
         let window = Arc::new(
             WindowBuilder::new()
-                .with_title("Tardis")
+                .with_title(title)
                 .with_inner_size(winit::dpi::LogicalSize::new(width, height))
                 .with_visible(false)
                 .build(&event_loop)
@@ -528,10 +543,11 @@ mod window {
                                 (position.y / scale) as f32,
                             );
                             if mouse_down {
-                                let (node, local_x, local_y) =
+                                let (node, local_x, local_y, text_offset) =
                                     hit_point(&host, cursor.0, cursor.1);
+                                let offset = offset_json(text_offset);
                                 let event_json = format!(
-                                    r#"{{"type":"pointer","phase":"move","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node}}}"#,
+                                    r#"{{"type":"pointer","phase":"move","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node},"textOffset":{offset}}}"#,
                                     cursor.0, cursor.1
                                 );
                                 if let Err(err) = host.dispatch(&event_json) {
@@ -634,10 +650,11 @@ mod window {
                                 (touch.location.y / scale) as f32,
                             );
                             mouse_down = pressed;
-                            let (node, local_x, local_y) =
+                            let (node, local_x, local_y, text_offset) =
                                 hit_point(&host, cursor.0, cursor.1);
+                            let offset = offset_json(text_offset);
                             let event_json = format!(
-                                r#"{{"type":"pointer","phase":"{phase}","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node}}}"#,
+                                r#"{{"type":"pointer","phase":"{phase}","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node},"textOffset":{offset}}}"#,
                                 cursor.0, cursor.1
                             );
                             if let Err(err) = host.dispatch(&event_json) {
@@ -656,10 +673,11 @@ mod window {
                             } else {
                                 "up"
                             };
-                            let (node, local_x, local_y) =
+                            let (node, local_x, local_y, text_offset) =
                                 hit_point(&host, cursor.0, cursor.1);
+                            let offset = offset_json(text_offset);
                             let event_json = format!(
-                                r#"{{"type":"pointer","phase":"{phase}","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node}}}"#,
+                                r#"{{"type":"pointer","phase":"{phase}","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node},"textOffset":{offset}}}"#,
                                 cursor.0, cursor.1
                             );
                             if let Err(err) = host.dispatch(&event_json) {
@@ -679,8 +697,9 @@ mod window {
                                     Some((std::time::Instant::now(), cursor))
                                 };
                                 if double {
+                                    let offset = offset_json(text_offset);
                                     let dbl_json = format!(
-                                        r#"{{"type":"dblclick","x":{},"y":{},"node":{node}}}"#,
+                                        r#"{{"type":"dblclick","x":{},"y":{},"localX":{local_x},"localY":{local_y},"node":{node},"textOffset":{offset}}}"#,
                                         cursor.0, cursor.1
                                     );
                                     if let Err(err) = host.dispatch(&dbl_json) {

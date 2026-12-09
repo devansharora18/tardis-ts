@@ -1,5 +1,7 @@
 // Tardis native core: scene, patch decoding, flexbox layout, text, raster.
 
+use serde::Deserialize;
+
 pub mod layout;
 pub mod paint;
 pub mod patch;
@@ -215,6 +217,93 @@ impl Engine {
         hit_node(&self.scene, layout, self.scene.root, x, y)
     }
 
+    /// Pointer-to-offset for a rich text node. Coordinates are local to the
+    /// node's box. The result is a UTF-16 offset, matching JS strings.
+    pub fn text_offset(&mut self, id: u32, x: f32, y: f32) -> Option<usize> {
+        let (buffer, _, _) = self.rich_buffer(id)?;
+        let runs = self.scene.nodes.get(&id)?.runs.clone();
+        let text = crate::text::rich_text(&runs);
+        let lines = crate::text::line_ranges(&text);
+        let (line, index) = match buffer.hit(x, y) {
+            Some(cursor) => (cursor.line, cursor.index),
+            None => (lines.len().saturating_sub(1), text.len()),
+        };
+        let line_start = lines.get(line).map(|range| range.0).unwrap_or(0);
+        Some(crate::text::byte_to_utf16(
+            &text,
+            line_start + index.min(text.len().saturating_sub(line_start)),
+        ))
+    }
+
+    /// Move the caret one visual line up or down, keeping its x position.
+    pub fn text_vertical(&mut self, id: u32, offset: usize, direction: i8) -> Option<usize> {
+        let (buffer, style, _) = self.rich_buffer(id)?;
+        let runs = self.scene.nodes.get(&id)?.runs.clone();
+        let text = crate::text::rich_text(&runs);
+        let byte = crate::text::utf16_to_byte(&text, offset);
+        let (x, y, height) =
+            caret_point(&buffer, &text, byte).unwrap_or((0.0, 0.0, style.line_height));
+        let target = if direction < 0 {
+            y - 1.0
+        } else {
+            y + height + 1.0
+        };
+        let cursor = buffer.hit(x, target)?;
+        let lines = crate::text::line_ranges(&text);
+        let line_start = lines.get(cursor.line).map(|range| range.0).unwrap_or(0);
+        Some(crate::text::byte_to_utf16(
+            &text,
+            line_start + cursor.index.min(text.len().saturating_sub(line_start)),
+        ))
+    }
+
+    /// Visual line start/end for Home and End.
+    pub fn text_line_edge(&mut self, id: u32, offset: usize, start: bool) -> Option<usize> {
+        let (buffer, style, rect) = self.rich_buffer(id)?;
+        let runs = self.scene.nodes.get(&id)?.runs.clone();
+        let text = crate::text::rich_text(&runs);
+        let byte = crate::text::utf16_to_byte(&text, offset);
+        let (_, y, _) = caret_point(&buffer, &text, byte).unwrap_or((0.0, 0.0, style.line_height));
+        let x = if start { 0.0 } else { rect.width };
+        let cursor = buffer.hit(x, y + 1.0)?;
+        let lines = crate::text::line_ranges(&text);
+        let line_start = lines.get(cursor.line).map(|range| range.0).unwrap_or(0);
+        Some(crate::text::byte_to_utf16(
+            &text,
+            line_start + cursor.index.min(text.len().saturating_sub(line_start)),
+        ))
+    }
+
+    pub fn text_query(&mut self, json: &str) -> Result<String, String> {
+        let query: TextQuery =
+            serde_json::from_str(json).map_err(|err| format!("text query: {err}"))?;
+        let offset = match query {
+            TextQuery::Hit { id, x, y } => self.text_offset(id, x, y),
+            TextQuery::Vertical {
+                id,
+                offset,
+                direction,
+            } => self.text_vertical(id, offset, direction),
+            TextQuery::Line { id, offset, edge } => self.text_line_edge(id, offset, edge != "end"),
+        };
+        Ok(serde_json::json!({ "offset": offset }).to_string())
+    }
+
+    fn rich_buffer(
+        &mut self,
+        id: u32,
+    ) -> Option<(cosmic_text::Buffer, crate::scene::ResolvedText, Rect)> {
+        let node = self.scene.nodes.get(&id)?;
+        if node.kind != NodeKind::RichText {
+            return None;
+        }
+        let rect = *self.layout.as_ref()?.rects.get(&id)?;
+        let style = self.scene.resolved_text(id);
+        let runs = node.runs.clone();
+        let buffer = self.text.buffer_runs(&runs, &style, rect.width + 1.0, 1.0);
+        Some((buffer, style, rect))
+    }
+
     pub fn dump(&self) -> Result<SceneDump, String> {
         let layout = self
             .layout
@@ -249,4 +338,41 @@ fn hit_node(scene: &Scene, layout: &ComputedLayout, id: u32, x: f32, y: f32) -> 
     } else {
         Some(id)
     }
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum TextQuery {
+    Hit {
+        id: u32,
+        x: f32,
+        y: f32,
+    },
+    Vertical {
+        id: u32,
+        offset: usize,
+        direction: i8,
+    },
+    Line {
+        id: u32,
+        offset: usize,
+        edge: String,
+    },
+}
+
+fn caret_point(buffer: &cosmic_text::Buffer, text: &str, byte: usize) -> Option<(f32, f32, f32)> {
+    let lines = crate::text::line_ranges(text);
+    for run in buffer.layout_runs() {
+        let (start, end) = *lines.get(run.line_i)?;
+        if byte < start || byte > end {
+            continue;
+        }
+        let local = byte.saturating_sub(start);
+        return Some((
+            crate::text::caret_x(&run, local),
+            run.line_top,
+            run.line_height,
+        ));
+    }
+    None
 }

@@ -67,3 +67,61 @@ describe('rich text node', () => {
     })
   })
 })
+
+import {
+  applyMark,
+  deleteRange,
+  insertText,
+  runsText,
+  sliceRuns,
+  styleAt,
+  wordEnd,
+  wordStart,
+} from '../../src/scene/index'
+
+describe('rich text run editing', () => {
+  const runs = [
+    { text: 'Revenue ', bold: true },
+    { text: 'closed', italic: true, color: '#ff0000' },
+    { text: ' today.' },
+  ]
+
+  it('slices across run boundaries without losing styles', () => {
+    expect(sliceRuns(runs, 3, 13)).toEqual([
+      { text: 'enue ', bold: true },
+      { text: 'close', italic: true, color: '#ff0000' },
+    ])
+  })
+
+  it('inserts text between runs', () => {
+    const next = insertText(runs, 8, 8, 'XY', { underline: true })
+    expect(runsText(next)).toBe('Revenue XYclosed today.')
+    expect(next[1]).toMatchObject({ text: 'XY', underline: true })
+  })
+
+  it('deletes a range and merges adjacent runs', () => {
+    expect(runsText(deleteRange(runs, 7, 14))).toBe('Revenue today.')
+  })
+
+  it('applies a mark only to the selected range', () => {
+    const next = applyMark(runs, 8, 14, { bold: true })
+    expect(next).toEqual([
+      { text: 'Revenue ', bold: true },
+      { text: 'closed', italic: true, color: '#ff0000', bold: true },
+      { text: ' today.' },
+    ])
+  })
+
+  it('reports the style at a caret boundary', () => {
+    expect(styleAt(runs, 10)).toMatchObject({ italic: true })
+    expect(styleAt(runs, 7)).toMatchObject({ bold: true })
+  })
+
+  it('finds word boundaries for navigation and double-click', () => {
+    const text = 'one two three'
+    expect(wordStart(text, 6)).toBe(4)
+    expect(wordEnd(text, 6)).toBe(7)
+    expect(wordStart(text, 0)).toBe(0)
+    expect(wordEnd(text, text.length)).toBe(text.length)
+  })
+})

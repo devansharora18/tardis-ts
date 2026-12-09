@@ -6,7 +6,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::scene::{Node, NodeKind, RichRun, Scene, Style};
+use crate::scene::{Color, Node, NodeKind, RichRun, RichSelection, Scene, Style};
 
 #[derive(Debug, Deserialize)]
 pub struct Patch {
@@ -50,6 +50,19 @@ pub enum Op {
         id: u32,
         runs: Vec<RichRun>,
     },
+    Selection {
+        id: u32,
+        #[serde(default)]
+        anchor: Option<usize>,
+        #[serde(default)]
+        caret: Option<usize>,
+        #[serde(default)]
+        focused: bool,
+        #[serde(default)]
+        selection_color: Option<String>,
+        #[serde(default)]
+        caret_color: Option<String>,
+    },
     Image {
         id: u32,
         src: String,
@@ -81,6 +94,7 @@ enum Prepared {
     A11y(u32, serde_json::Map<String, Value>),
     Text(u32, String),
     Runs(u32, Vec<RichRun>),
+    Selection(u32, Option<RichSelection>),
     Image(u32, String),
     Scroll(u32, f32, f32),
     Focus(Option<u32>),
@@ -146,6 +160,29 @@ pub fn apply_patch(scene: &mut Scene, patch: Patch) -> Result<ChangeSet, String>
                 }
                 prepared.push(Prepared::Runs(id, runs));
             }
+            Op::Selection {
+                id,
+                anchor,
+                caret,
+                focused,
+                selection_color,
+                caret_color,
+            } => {
+                if !scene.nodes.contains_key(&id) {
+                    return Err(format!("selection: id {id} does not exist"));
+                }
+                let selection = match (anchor, caret) {
+                    (Some(anchor), Some(caret)) => Some(RichSelection {
+                        anchor,
+                        caret,
+                        focused,
+                        selection_color: selection_color.as_deref().and_then(Color::parse),
+                        caret_color: caret_color.as_deref().and_then(Color::parse),
+                    }),
+                    _ => None,
+                };
+                prepared.push(Prepared::Selection(id, selection));
+            }
             Op::Image { id, src, .. } => {
                 if !scene.nodes.contains_key(&id) {
                     return Err(format!("image: id {id} does not exist"));
@@ -202,6 +239,11 @@ pub fn apply_patch(scene: &mut Scene, patch: Patch) -> Result<ChangeSet, String>
                 if let Some(node) = scene.nodes.get_mut(&id) {
                     node.runs = runs;
                     changes.texted.push(id);
+                }
+            }
+            Prepared::Selection(id, selection) => {
+                if let Some(node) = scene.nodes.get_mut(&id) {
+                    node.selection = selection;
                 }
             }
             Prepared::Image(id, src) => {
@@ -344,6 +386,29 @@ fn apply_op(scene: &mut Scene, op: Op) -> Result<(), String> {
                 .get_mut(&id)
                 .ok_or_else(|| format!("runs: id {id} does not exist"))?;
             node.runs = runs;
+        }
+        Op::Selection {
+            id,
+            anchor,
+            caret,
+            focused,
+            selection_color,
+            caret_color,
+        } => {
+            let node = scene
+                .nodes
+                .get_mut(&id)
+                .ok_or_else(|| format!("selection: id {id} does not exist"))?;
+            node.selection = match (anchor, caret) {
+                (Some(anchor), Some(caret)) => Some(RichSelection {
+                    anchor,
+                    caret,
+                    focused,
+                    selection_color: selection_color.as_deref().and_then(Color::parse),
+                    caret_color: caret_color.as_deref().and_then(Color::parse),
+                }),
+                _ => None,
+            };
         }
         Op::Image { id, src, .. } => {
             let node = scene

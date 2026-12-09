@@ -17,7 +17,7 @@ use tiny_skia::{
 
 use crate::layout::{ComputedLayout, Rect};
 use crate::scene::{Color, NodeKind, RichRun, Scene, TextAlign, TextOverflow, WhiteSpace};
-use crate::text::{TextEngine, TextFace};
+use crate::text::{caret_x, line_ranges, rich_text, utf16_to_byte, TextEngine, TextFace};
 
 pub struct RenderOptions {
     /// Logical viewport width.
@@ -497,7 +497,7 @@ fn draw_rich_text(
     clip: Clip,
     scale: f32,
 ) {
-    if runs.is_empty() || rect.width <= 0.0 || rect.height <= 0.0 || !clip.intersects(rect) {
+    if rect.width <= 0.0 || rect.height <= 0.0 || !clip.intersects(rect) {
         return;
     }
     let style = scene.resolved_text(node_id);
@@ -520,6 +520,63 @@ fn draw_rich_text(
         );
     }
 
+    let full_text = rich_text(runs);
+    let selection = scene
+        .nodes
+        .get(&node_id)
+        .and_then(|node| node.selection.as_ref());
+    let lines = line_ranges(&full_text);
+
+    // One pixel of slack matches draw_text and stops the last glyph of a
+    // measured line from wrapping into a hidden second line.
+    let buffer = text_engine.buffer_runs(runs, &style, rect.width + 1.0, scale);
+    let TextEngine {
+        font_system,
+        swash_cache,
+    } = text_engine;
+
+    if let Some(selection) = selection {
+        let start = utf16_to_byte(&full_text, selection.anchor.min(selection.caret));
+        let end = utf16_to_byte(&full_text, selection.anchor.max(selection.caret));
+        if start < end {
+            let color = selection
+                .selection_color
+                .unwrap_or(Color::rgb(0xb4, 0xd9, 0xc7))
+                .with_opacity(opacity * 0.55);
+            for run in buffer.layout_runs() {
+                let Some((line_start, line_end)) = lines.get(run.line_i).copied() else {
+                    continue;
+                };
+                if end <= line_start || start >= line_end {
+                    continue;
+                }
+                let local_start = start.saturating_sub(line_start).min(run.text.len());
+                let local_end = end.saturating_sub(line_start).min(run.text.len());
+                let cursor_start = cosmic_text::Cursor::new(run.line_i, local_start);
+                let cursor_end = cosmic_text::Cursor::new(run.line_i, local_end);
+                if let Some((x, width)) = run.highlight(cursor_start, cursor_end) {
+                    let align = match style.align {
+                        TextAlign::Left => 0.0,
+                        TextAlign::Center => (rect.width - run.line_w).max(0.0) / 2.0,
+                        TextAlign::Right => (rect.width - run.line_w).max(0.0),
+                    };
+                    draw_rect(
+                        pixmap,
+                        Rect {
+                            x: rect.x + align + x,
+                            y: rect.y + run.line_top,
+                            width,
+                            height: run.line_height,
+                        },
+                        color,
+                        0.0,
+                        clip,
+                    );
+                }
+            }
+        }
+    }
+
     struct Range {
         start: usize,
         end: usize,
@@ -539,18 +596,10 @@ fn draw_rich_text(
                 .and_then(Color::parse)
                 .unwrap_or(base_color)
                 .with_opacity(opacity),
-            underline: run.underline,
+            underline: run.underline.unwrap_or(false),
         });
         start = end;
     }
-
-    // One pixel of slack matches draw_text and stops the last glyph of a
-    // measured line from wrapping into a hidden second line.
-    let buffer = text_engine.buffer_runs(runs, &style, rect.width + 1.0, scale);
-    let TextEngine {
-        font_system,
-        swash_cache,
-    } = text_engine;
 
     for run in buffer.layout_runs() {
         let offset = match style.align {
@@ -584,6 +633,58 @@ fn draw_rich_text(
                 };
                 draw_rect(pixmap, underline, color, 0.0, clip);
             }
+        }
+    }
+
+    if let Some(selection) = selection.filter(|selection| selection.focused) {
+        let caret_byte = utf16_to_byte(&full_text, selection.caret);
+        let color = selection
+            .caret_color
+            .unwrap_or(Color::rgb(0x26, 0x26, 0x26))
+            .with_opacity(opacity);
+        let mut placed = false;
+        for run in buffer.layout_runs() {
+            let Some((line_start, line_end)) = lines.get(run.line_i).copied() else {
+                continue;
+            };
+            if caret_byte < line_start || caret_byte > line_end {
+                continue;
+            }
+            let local = caret_byte.saturating_sub(line_start).min(run.text.len());
+            let x = caret_x(&run, local);
+            let align = match style.align {
+                TextAlign::Left => 0.0,
+                TextAlign::Center => (rect.width - run.line_w).max(0.0) / 2.0,
+                TextAlign::Right => (rect.width - run.line_w).max(0.0),
+            };
+            draw_rect(
+                pixmap,
+                Rect {
+                    x: rect.x + align + x,
+                    y: rect.y + run.line_top,
+                    width: 2.0,
+                    height: run.line_height,
+                },
+                color,
+                0.0,
+                clip,
+            );
+            placed = true;
+            break;
+        }
+        if !placed {
+            draw_rect(
+                pixmap,
+                Rect {
+                    x: rect.x,
+                    y: rect.y,
+                    width: 2.0,
+                    height: style.line_height * scale,
+                },
+                color,
+                0.0,
+                clip,
+            );
         }
     }
 }

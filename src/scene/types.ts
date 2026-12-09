@@ -12,6 +12,14 @@ export interface RichRun {
   color?: string
 }
 
+export interface RichSelection {
+  anchor: number
+  caret: number
+  focused: boolean
+  selectionColor?: string
+  caretColor?: string
+}
+
 export interface SceneEvent {
   type: string
   phase?: 'down' | 'up' | 'move'
@@ -20,6 +28,8 @@ export interface SceneEvent {
   y?: number
   localX?: number
   localY?: number
+  /** UTF-16 caret offset when the pointer hits a rich text node. */
+  textOffset?: number
   button?: number
   key?: string
   value?: string
@@ -56,6 +66,7 @@ export interface SceneNode {
   style: Record<string, unknown>
   text: string
   runs: RichRun[]
+  selection: RichSelection | null
   src: string
   fit: string | null
   key: string | number | null
@@ -86,6 +97,15 @@ export type HostOp =
   | { op: 'style'; id: number; props: Record<string, unknown> }
   | { op: 'text'; id: number; value: string }
   | { op: 'runs'; id: number; runs: RichRun[] }
+  | {
+      op: 'selection'
+      id: number
+      anchor: number
+      caret: number
+      focused: boolean
+      selectionColor?: string
+      caretColor?: string
+    }
   | { op: 'image'; id: number; src: string; fit: string }
   | { op: 'scroll'; id: number; x: number; y: number }
 

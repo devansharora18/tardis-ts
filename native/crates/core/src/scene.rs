@@ -51,17 +51,28 @@ impl NodeKind {
 pub struct RichRun {
     pub text: String,
     #[serde(default)]
-    pub bold: bool,
+    pub bold: Option<bool>,
     #[serde(default)]
-    pub italic: bool,
+    pub italic: Option<bool>,
     #[serde(default)]
-    pub underline: bool,
+    pub underline: Option<bool>,
     #[serde(default)]
     pub family: Option<String>,
     #[serde(default)]
     pub size: Option<f32>,
     #[serde(default)]
     pub color: Option<String>,
+}
+
+/// Caret and anchor offsets are UTF-16 code units, matching JavaScript
+/// strings. Painting converts them to bytes when it walks the shaped buffer.
+#[derive(Debug, Clone)]
+pub struct RichSelection {
+    pub anchor: usize,
+    pub caret: usize,
+    pub focused: bool,
+    pub selection_color: Option<Color>,
+    pub caret_color: Option<Color>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -497,6 +508,7 @@ pub struct Node {
     pub style: Style,
     pub text: String,
     pub runs: Vec<RichRun>,
+    pub selection: Option<RichSelection>,
     pub src: Option<String>,
     pub raw: Option<RawImage>,
     pub scroll: (f32, f32),
@@ -516,6 +528,7 @@ impl Node {
             style: Style::default(),
             text: String::new(),
             runs: Vec::new(),
+            selection: None,
             src: None,
             raw: None,
             scroll: (0.0, 0.0),
