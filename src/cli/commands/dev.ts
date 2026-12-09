@@ -61,6 +61,7 @@ export async function devApp(
           String(width),
           '--height',
           String(height),
+          ...(title ? ['--title', title] : []),
         ],
         { stdio: 'inherit' }
       )

@@ -48,6 +48,20 @@ export const [tab, setTab] = createSignal('home')
 export const [richReady, setRichReady] = createSignal(false)
 export const [activeBlock, setActiveBlock] = createSignal<number | null>(null)
 export const [blockVersion, setBlockVersion] = createSignal(0)
+
+export interface NativeCursor {
+  block: number
+  anchor: number
+  caret: number
+  focused: boolean
+}
+
+export const [nativeCursor, setNativeCursor] = createSignal<NativeCursor>({
+  block: 0,
+  anchor: 0,
+  caret: 0,
+  focused: false,
+})
 export const [formatState, setFormatState] = createSignal<RichFormat>({
   bold: false,
   italic: false,

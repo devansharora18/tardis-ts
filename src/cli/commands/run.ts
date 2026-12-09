@@ -26,6 +26,7 @@ export function nativeRunArgs(outfile: string, options: RunOptions): string[] {
   ]
   if (options.scale !== undefined) args.push('--scale', String(options.scale))
   if (options.backend) args.push('--backend', options.backend)
+  if (options.title) args.push('--title', options.title)
   return args
 }
 
@@ -116,6 +117,6 @@ export async function runApp(
     target: 'native',
   })
   const binary = findNativeBinary(cwd)
-  const args = nativeRunArgs(built.outfile, { ...options, width, height })
+  const args = nativeRunArgs(built.outfile, { ...options, width, height, title })
   return await waitForChild(binary, args)
 }

@@ -1,4 +1,5 @@
 import { accents, type Accent } from '../../shared/office'
+import type { RichRun } from '@devansharora18/tardis-ts/scene'
 import { escapeHtml, markdownToHtml } from './html'
 import { parseMarkdown, type BlockType } from './markdown'
 
@@ -15,6 +16,7 @@ export interface BlockStyle {
 export interface NativeBlock {
   type: BlockType
   text: string
+  runs?: RichRun[]
   marker?: string
   rows?: string[][]
   style?: BlockStyle
@@ -130,32 +132,130 @@ delivery capacity toward the two regions with the strongest demand.
   },
 ]
 
-function plainInline(text: string): string {
-  return text
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/<u>([^<]+)<\/u>/g, '$1')
+const INLINE =
+  /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|<u>[^<]+<\/u>|\[[^\]]+\]\([^)]+\))/g
+
+function sameRunStyle(a: RichRun, b: RichRun): boolean {
+  return (
+    a.bold === b.bold &&
+    a.italic === b.italic &&
+    a.underline === b.underline &&
+    a.family === b.family &&
+    a.size === b.size &&
+    a.color === b.color
+  )
+}
+
+function mergeRuns(runs: RichRun[]): RichRun[] {
+  const out: RichRun[] = []
+  for (const run of runs) {
+    if (run.text === '') continue
+    const previous = out[out.length - 1]
+    if (previous && sameRunStyle(previous, run)) previous.text += run.text
+    else out.push({ ...run })
+  }
+  return out
+}
+
+/** Splits the markdown dialect into inline runs for the native editor. */
+export function parseInlineRuns(text: string): RichRun[] {
+  const out: RichRun[] = []
+  let last = 0
+  let match: RegExpExecArray | null
+  INLINE.lastIndex = 0
+  while ((match = INLINE.exec(text))) {
+    if (match.index > last) out.push({ text: text.slice(last, match.index) })
+    const token = match[0]
+    if (token.startsWith('**')) {
+      out.push({ text: token.slice(2, -2), bold: true })
+    } else if (token.startsWith('`')) {
+      out.push({ text: token.slice(1, -1), family: MONO, color: '#24292f' })
+    } else if (token.startsWith('<u>')) {
+      out.push({ text: token.slice(3, -4), underline: true })
+    } else if (token.startsWith('[')) {
+      const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token)
+      if (link) out.push({ text: link[1]!, color: '#185abd', underline: true })
+    } else {
+      out.push({ text: token.slice(1, -1), italic: true })
+    }
+    last = match.index + token.length
+  }
+  if (last < text.length) out.push({ text: text.slice(last) })
+  return mergeRuns(out)
+}
+
+export function runsText(runs: readonly RichRun[]): string {
+  return runs.map((run) => run.text).join('')
+}
+
+export function runsOf(block: NativeBlock): RichRun[] {
+  if (block.runs && block.runs.length > 0) return block.runs
+  return block.text ? [{ text: block.text }] : []
+}
+
+export function runsToMarkdown(runs: readonly RichRun[]): string {
+  return runs
+    .map((run) => {
+      let text = run.text
+      if (run.italic) text = `*${text}*`
+      if (run.bold) text = `**${text}**`
+      if (run.underline) text = `<u>${text}</u>`
+      if (run.family === MONO) text = `\`${run.text}\``
+      return text
+    })
+    .join('')
+}
+
+export function runsToHtml(runs: readonly RichRun[]): string {
+  return runs
+    .map((run) => {
+      let html = escapeHtml(run.text).replace(/\n/g, '<br>')
+      if (run.family === MONO) html = `<code>${html}</code>`
+      if (run.underline) html = `<u>${html}</u>`
+      if (run.italic) html = `<em>${html}</em>`
+      if (run.bold) html = `<strong>${html}</strong>`
+      const css = [
+        run.family && run.family !== MONO ? `font-family:${run.family}` : '',
+        run.size ? `font-size:${run.size}px` : '',
+        run.color ? `color:${run.color}` : '',
+        run.bold === false ? 'font-weight:400' : '',
+        run.italic === false ? 'font-style:normal' : '',
+        run.underline === false ? 'text-decoration:none' : '',
+      ]
+        .filter(Boolean)
+        .join(';')
+      if (css) html = `<span style="${css}">${html}</span>`
+      return html
+    })
+    .join('')
 }
 
 export function blocksFromMarkdown(source: string): NativeBlock[] {
-  return parseMarkdown(source).map((block) => ({
-    type: block.type,
-    text: plainInline(block.text),
-    marker: block.marker,
-    rows: block.rows,
-  }))
+  return parseMarkdown(source).map((block) => {
+    const runs =
+      block.type === 'code'
+        ? block.text
+          ? [{ text: block.text }]
+          : []
+        : parseInlineRuns(block.text)
+    return {
+      type: block.type,
+      text: runsText(runs),
+      runs,
+      marker: block.marker,
+      rows: block.rows,
+    }
+  })
 }
 
 export function blocksToMarkdown(blocks: NativeBlock[]): string {
   return blocks
     .map((block) => {
-      if (block.type === 'h1') return `# ${block.text}`
-      if (block.type === 'h2') return `## ${block.text}`
-      if (block.type === 'h3') return `### ${block.text}`
-      if (block.type === 'li') return `- ${block.text}`
-      if (block.type === 'quote') return `> ${block.text}`
+      if (block.type === 'h1') return `# ${runsToMarkdown(runsOf(block))}`
+      if (block.type === 'h2') return `## ${runsToMarkdown(runsOf(block))}`
+      if (block.type === 'h3') return `### ${runsToMarkdown(runsOf(block))}`
+      if (block.type === 'li') return `- ${runsToMarkdown(runsOf(block))}`
+      if (block.type === 'quote') return `> ${runsToMarkdown(runsOf(block))}`
       if (block.type === 'code') return `\`\`\`\n${block.text}\n\`\`\``
       if (block.type === 'rule') return '---'
       if (block.type === 'table')
@@ -165,7 +265,7 @@ export function blocksToMarkdown(blocks: NativeBlock[]): string {
             return index === 0 ? `${line}\n| ${row.map(() => '---').join(' | ')} |` : line
           })
           .join('\n')
-      return block.text
+      return runsToMarkdown(runsOf(block))
     })
     .join('\n\n')
     .trim()
@@ -183,10 +283,7 @@ export function blocksToHtml(blocks: NativeBlock[]): string {
       ]
         .filter(Boolean)
         .join(';')
-      let body = escapeHtml(block.text).replace(/\n/g, '<br>')
-      if (style.bold) body = `<strong>${body}</strong>`
-      if (style.italic) body = `<em>${body}</em>`
-      if (style.underline) body = `<u>${body}</u>`
+      const body = runsToHtml(runsOf(block))
       const attr = css ? ` style="${css}"` : ''
       if (block.type === 'h1') return `<h1${attr}>${body}</h1>`
       if (block.type === 'h2') return `<h2${attr}>${body}</h2>`
@@ -246,7 +343,15 @@ export function load(): Doc[] {
             : markdownToHtml(doc.content),
         blocks:
           Array.isArray(doc.blocks) && doc.blocks.length > 0
-            ? doc.blocks
+            ? doc.blocks.map((block) => ({
+                ...block,
+                runs:
+                  Array.isArray(block.runs) && block.runs.length > 0
+                    ? block.runs
+                    : block.text
+                      ? [{ text: block.text }]
+                      : [],
+              }))
             : blocksFromMarkdown(doc.content),
       }))
   } catch {

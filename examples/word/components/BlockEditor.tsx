@@ -1,47 +1,126 @@
-import { TextField, untrack, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import {
+  createEffect,
+  focusNode,
+  RichTextEditor,
+  type SceneNode,
+} from '@devansharora18/tardis-ts/scene'
 import { office } from '../../shared/office'
-import { focusBlock, updateBlock } from '../lib/actions'
+import {
+  formatBlockCommand,
+  mergeNativeBlock,
+  navigateNativeBlock,
+  redoNativeBlocks,
+  splitNativeBlock,
+  syncFormatFromCursor,
+  undoNativeBlocks,
+  updateBlockRuns,
+} from '../lib/actions'
 import { resolvedBlockStyle } from '../lib/blocks'
-import { PAGE_WIDTH, type NativeBlock } from '../lib/model'
-import { active, blockVersion, margin, spacing } from '../lib/store'
+import { PAGE_WIDTH, runsOf, type NativeBlock } from '../lib/model'
+import {
+  active,
+  blockVersion,
+  formatState,
+  margin,
+  nativeCursor,
+  setActiveBlock,
+  setNativeCursor,
+  spacing,
+} from '../lib/store'
 import { PageTable } from './PageTable'
 
-function blockField(block: NativeBlock, index: number, widthOffset: number): SceneNode {
+const nodeIds = new Map<number, number>()
+
+function blockField(
+  block: NativeBlock,
+  index: number,
+  widthOffset: number,
+  multiline = false
+): SceneNode {
+  const style = () => {
+    blockVersion()
+    return resolvedBlockStyle(active().blocks[index] ?? block)
+  }
+  const lineHeight = (): number => {
+    const current = style()
+    const entry = active().blocks[index] ?? block
+    return entry.type === 'p' || entry.type === 'li' || entry.type === 'quote'
+      ? Math.round(current.size * 1.5 * spacing())
+      : current.lineHeight
+  }
   return (
-    <TextField
-      defaultValue={() => active().blocks[index]?.text ?? ''}
-      onChange={(value: string) => updateBlock(index, value)}
-      onFocus={() => focusBlock(index)}
-      caretOnFocus="end"
-      ariaLabel={`Edit block ${index + 1}`}
-      multiline={true}
-      rows={1}
-      width={() => PAGE_WIDTH - margin() * 2 - 2 - widthOffset}
-      padding={2}
-      lineHeight={() => {
-        const style = resolvedBlockStyle(active().blocks[index] ?? block)
-        return block.type === 'p' || block.type === 'li' || block.type === 'quote'
-          ? Math.round(style.size * 1.5 * spacing())
-          : style.lineHeight
+    <RichTextEditor
+      runs={() => {
+        blockVersion()
+        return runsOf(active().blocks[index] ?? block)
       }}
-      fontSize={() => resolvedBlockStyle(active().blocks[index] ?? block).size}
-      fontWeight={() => (resolvedBlockStyle(active().blocks[index] ?? block).bold ? 650 : 400)}
-      fontStyle={() =>
-        resolvedBlockStyle(active().blocks[index] ?? block).italic ? 'italic' : 'normal'
+      caret={() => {
+        const cursor = nativeCursor()
+        return cursor.block === index ? cursor.caret : 0
+      }}
+      anchor={() => {
+        const cursor = nativeCursor()
+        return cursor.block === index ? cursor.anchor : 0
+      }}
+      focused={() => {
+        const cursor = nativeCursor()
+        return cursor.block === index && cursor.focused
+      }}
+      onChange={(runs, caret, anchor) =>
+        updateBlockRuns(index, runs, caret, anchor)
       }
-      textAlign={() => resolvedBlockStyle(active().blocks[index] ?? block).align}
-      fontFamily={() => resolvedBlockStyle(active().blocks[index] ?? block).family}
-      color={() => resolvedBlockStyle(active().blocks[index] ?? block).color}
-      backgroundColor="transparent"
-      placeholderColor={office.dim}
+      onSelection={(caret, anchor) => {
+        setActiveBlock(index)
+        setNativeCursor({ block: index, caret, anchor, focused: true })
+        syncFormatFromCursor()
+      }}
+      onFocus={() => {
+        setActiveBlock(index)
+        setNativeCursor({ ...nativeCursor(), block: index, focused: true })
+        syncFormatFromCursor()
+      }}
+      onBlur={() => {
+        if (nativeCursor().block === index) {
+          setNativeCursor({ ...nativeCursor(), focused: false })
+        }
+      }}
+      onSplit={(offset) => splitNativeBlock(index, offset)}
+      onMerge={(direction) => mergeNativeBlock(index, direction)}
+      onNavigate={(direction) => navigateNativeBlock(index, direction)}
+      onCommand={(command) => {
+        setActiveBlock(index)
+        const name =
+          command === 'b'
+            ? 'bold'
+            : command === 'i'
+              ? 'italic'
+              : command === 'u'
+                ? 'underline'
+                : command
+        formatBlockCommand(name)
+      }}
+      onUndo={undoNativeBlocks}
+      onRedo={redoNativeBlocks}
+      multiline={multiline}
+      typingStyle={() => formatState()}
+      style={() => ({
+        width: PAGE_WIDTH - margin() * 2 - 2 - widthOffset,
+        fontSize: style().size,
+        lineHeight: lineHeight(),
+        fontFamily: style().family,
+        color: style().color,
+        textAlign: style().align,
+        fontWeight: style().bold ? 650 : 400,
+        fontStyle: style().italic ? 'italic' : 'normal',
+      })}
+      ariaLabel={`Edit block ${index + 1}`}
       selectionColor="#cfe8dc"
-      caretColor={office.ink}
-      borderWidth={0}
-      borderColor="transparent"
-      borderRadius={0}
+      caretColor="#1b1b1b"
+      onNode={(id) => nodeIds.set(index, id)}
     />
   )
 }
+
 function blockNode(block: NativeBlock, index: number): SceneNode {
   if (block.type === 'rule') {
     return (
@@ -97,7 +176,7 @@ function blockNode(block: NativeBlock, index: number): SceneNode {
           backgroundColor: '#f8f8f8',
         }}
       >
-        {blockField(block, index, 22)}
+        {blockField(block, index, 22, true)}
       </div>
     )
   }
@@ -128,7 +207,6 @@ function blockNode(block: NativeBlock, index: number): SceneNode {
       </div>
     )
   }
-  const multiline = block.text.includes('\n')
   return (
     <div
       key={index}
@@ -142,7 +220,14 @@ function blockNode(block: NativeBlock, index: number): SceneNode {
     </div>
   )
 }
+
 export function BlockEditor(): SceneNode {
+  createEffect(() => {
+    const cursor = nativeCursor()
+    if (!cursor.focused) return
+    const id = nodeIds.get(cursor.block)
+    if (id !== undefined) focusNode(id)
+  })
   return (
     <div
       role="document"
@@ -159,7 +244,7 @@ export function BlockEditor(): SceneNode {
     >
       {(() => {
         blockVersion()
-        const blocks = untrack(() => active().blocks)
+        const blocks = active().blocks
         return blocks.map((block, index) => blockNode(block, index))
       })()}
     </div>

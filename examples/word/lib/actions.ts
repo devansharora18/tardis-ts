@@ -1,4 +1,4 @@
-import { writeClipboard } from '@devansharora18/tardis-ts/scene'
+import { applyMark, sliceRuns, styleAt, writeClipboard, type RichRun } from '@devansharora18/tardis-ts/scene'
 import { htmlText, htmlToMarkdown, markdownToHtml } from './html'
 import { resolvedBlockStyle } from './blocks'
 import {
@@ -6,6 +6,8 @@ import {
   blocksFromMarkdown,
   blocksToHtml,
   blocksToMarkdown,
+  runsOf,
+  runsText,
   type BlockStyle,
   type Doc,
   type NativeBlock,
@@ -16,11 +18,14 @@ import {
   activeId,
   blockVersion,
   docs,
+  formatState,
+  nativeCursor,
   setActiveBlock,
   setActiveId,
   setBlockVersion,
   setDocs,
   setFormatState,
+  setNativeCursor,
   setStatus,
 } from './state'
 
@@ -98,6 +103,203 @@ export function focusBlock(index: number): void {
     size: style.size,
     color: style.color,
   })
+  if (typeof document === 'undefined') {
+    const cursor = nativeCursor()
+    setNativeCursor({
+      block: index,
+      caret: cursor.block === index ? cursor.caret : 0,
+      anchor: cursor.block === index ? cursor.anchor : 0,
+      focused: true,
+    })
+  }
+}
+
+const lastEdit = new Map<string, number>()
+
+function pushUndoEdit(id: string, blocks: NativeBlock[]): void {
+  const now = Date.now()
+  if (now - (lastEdit.get(id) ?? 0) > 700) pushUndo(id, blocks)
+  lastEdit.set(id, now)
+}
+
+export function syncFormatFromCursor(): void {
+  const cursor = nativeCursor()
+  const block = active().blocks[cursor.block]
+  if (!block) return
+  const base = resolvedBlockStyle(block)
+  const run = styleAt(runsOf(block), cursor.caret)
+  setFormatState({
+    bold: run.bold ?? base.bold,
+    italic: run.italic ?? base.italic,
+    underline: run.underline ?? base.underline,
+    align: base.align,
+    family: run.family ?? base.family,
+    size: run.size ?? base.size,
+    color: run.color ?? base.color,
+  })
+}
+
+export function updateBlockRuns(
+  index: number,
+  runs: RichRun[],
+  caret: number,
+  anchor: number
+): void {
+  const doc = active()
+  const block = doc.blocks[index]
+  if (!block) return
+  const text = runsText(runs)
+  const same =
+    block.text === text &&
+    JSON.stringify(block.runs ?? []) === JSON.stringify(runs)
+  if (!same) {
+    pushUndoEdit(doc.id, doc.blocks)
+    const blocks = doc.blocks.map((entry, position) =>
+      position === index ? { ...entry, runs, text } : entry
+    )
+    persistBlocks(blocks)
+    setBlockVersion(blockVersion() + 1)
+  }
+  setActiveBlock(index)
+  setNativeCursor({ block: index, caret, anchor, focused: true })
+  syncFormatFromCursor()
+}
+
+export function nativeApply(patch: Partial<RichRun>): boolean {
+  const cursor = nativeCursor()
+  const block = active().blocks[cursor.block]
+  if (!block) return false
+  const start = Math.min(cursor.caret, cursor.anchor)
+  const end = Math.max(cursor.caret, cursor.anchor)
+  if (start === end) {
+    setFormatState({ ...formatState(), ...patch })
+    setNativeCursor({ ...nativeCursor(), focused: true })
+    return true
+  }
+  const runs = applyMark(runsOf(block), start, end, patch)
+  updateBlockRuns(cursor.block, runs, start, end)
+  return true
+}
+
+function nativeMark(key: 'bold' | 'italic' | 'underline'): boolean {
+  const cursor = nativeCursor()
+  const block = active().blocks[cursor.block]
+  if (!block) return false
+  const start = Math.min(cursor.caret, cursor.anchor)
+  const base = resolvedBlockStyle(block)
+  const run = styleAt(runsOf(block), start)
+  return nativeApply({ [key]: !(run[key] ?? base[key]) })
+}
+
+export function nativeClearFormat(): boolean {
+  const cursor = nativeCursor()
+  const block = active().blocks[cursor.block]
+  if (!block) return false
+  const start = Math.min(cursor.caret, cursor.anchor)
+  const end = Math.max(cursor.caret, cursor.anchor)
+  if (start === end) {
+    const style = resolvedBlockStyle(block)
+    setFormatState({
+      bold: style.bold,
+      italic: style.italic,
+      underline: style.underline,
+      align: style.align,
+      family: style.family,
+      size: style.size,
+      color: style.color,
+    })
+    setNativeCursor({ ...nativeCursor(), focused: true })
+    return true
+  }
+  return nativeApply({
+    bold: false,
+    italic: false,
+    underline: false,
+    family: undefined,
+    size: undefined,
+    color: undefined,
+  })
+}
+
+export function splitNativeBlock(index: number, offset: number): void {
+  const doc = active()
+  const block = doc.blocks[index]
+  if (!block) return
+  const runs = runsOf(block)
+  const text = runsText(runs)
+  const at = Math.max(0, Math.min(offset, text.length))
+  const left = sliceRuns(runs, 0, at)
+  const right = sliceRuns(runs, at, text.length)
+  pushUndo(doc.id, doc.blocks)
+  lastEdit.delete(doc.id)
+  const nextType = block.type === 'li' ? 'li' : 'p'
+  const updated = doc.blocks.map((entry, position) =>
+    position === index ? { ...entry, runs: left, text: runsText(left) } : entry
+  )
+  const next: NativeBlock = {
+    type: nextType,
+    text: runsText(right),
+    runs: right,
+    ...(nextType === 'li' ? { marker: '•' } : {}),
+  }
+  const blocks = [
+    ...updated.slice(0, index + 1),
+    next,
+    ...updated.slice(index + 1),
+  ]
+  persistBlocks(blocks)
+  setBlockVersion(blockVersion() + 1)
+  setActiveBlock(index + 1)
+  setNativeCursor({ block: index + 1, caret: 0, anchor: 0, focused: true })
+}
+
+export function mergeNativeBlock(
+  index: number,
+  direction: 'back' | 'forward'
+): void {
+  const doc = active()
+  const block = doc.blocks[index]
+  const targetIndex = direction === 'back' ? index - 1 : index + 1
+  const target = doc.blocks[targetIndex]
+  if (!block || !target) return
+  if (target.type === 'table' || target.type === 'rule') return
+  const left = direction === 'back' ? target : block
+  const right = direction === 'back' ? block : target
+  const leftRuns = runsOf(left)
+  const rightRuns = runsOf(right)
+  const caretAt = runsText(leftRuns).length
+  const merged = [...leftRuns, ...rightRuns]
+  const at = direction === 'back' ? index - 1 : index
+  pushUndo(doc.id, doc.blocks)
+  lastEdit.delete(doc.id)
+  const blocks = doc.blocks
+    .filter((_, position) => position !== (direction === 'back' ? index : targetIndex))
+    .map((entry, position) =>
+      position === at ? { ...entry, runs: merged, text: runsText(merged) } : entry
+    )
+  persistBlocks(blocks)
+  setBlockVersion(blockVersion() + 1)
+  setActiveBlock(at)
+  setNativeCursor({ block: at, caret: caretAt, anchor: caretAt, focused: true })
+}
+
+export function navigateNativeBlock(
+  index: number,
+  direction: 'up' | 'down' | 'left' | 'right'
+): void {
+  const blocks = active().blocks
+  const delta = direction === 'up' || direction === 'left' ? -1 : 1
+  let position = index + delta
+  while (position >= 0 && position < blocks.length) {
+    const block = blocks[position]
+    if (block && block.type !== 'table' && block.type !== 'rule') {
+      const at = delta < 0 ? runsText(runsOf(block)).length : 0
+      setActiveBlock(position)
+      setNativeCursor({ block: position, caret: at, anchor: at, focused: true })
+      return
+    }
+    position += delta
+  }
 }
 
 export function updateBlock(index: number, text: string): void {
@@ -164,7 +366,15 @@ function setBlockType(type: NativeBlock['type'], marker?: string): boolean {
 }
 
 export function formatBlockCommand(command: string, value?: string): boolean {
-  const index = activeBlock()
+  if (typeof document === 'undefined') {
+    if (command === 'bold' || command === 'italic' || command === 'underline') {
+      return nativeMark(command)
+    }
+    if (command === 'removeFormat') return nativeClearFormat()
+  }
+  const index =
+    activeBlock() ??
+    (typeof document === 'undefined' ? nativeCursor().block : null)
   if (index === null) {
     setStatus('Click a document block first')
     return false
@@ -200,6 +410,7 @@ export function insertNativeBlock(block: NativeBlock): boolean {
   setActiveBlock(index)
   setBlockVersion(blockVersion() + 1)
   focusBlock(index)
+  setNativeCursor({ block: index, caret: 0, anchor: 0, focused: true })
   return true
 }
 
@@ -217,6 +428,10 @@ export function undoNativeBlocks(): void {
   undoBlocks.set(id, stack)
   persistBlocks(previous)
   setBlockVersion(blockVersion() + 1)
+  lastEdit.delete(id)
+  const cursor = nativeCursor()
+  setNativeCursor({ ...cursor, block: Math.min(cursor.block, previous.length - 1), focused: true })
+  syncFormatFromCursor()
   setStatus('Undo')
 }
 
@@ -234,12 +449,17 @@ export function redoNativeBlocks(): void {
   redoBlocks.set(id, stack)
   persistBlocks(next)
   setBlockVersion(blockVersion() + 1)
+  lastEdit.delete(id)
+  const cursor = nativeCursor()
+  setNativeCursor({ ...cursor, block: Math.min(cursor.block, next.length - 1), focused: true })
+  syncFormatFromCursor()
   setStatus('Redo')
 }
 
 export function selectDoc(id: string): void {
   setActiveId(id)
   setActiveBlock(null)
+  setNativeCursor({ block: 0, caret: 0, anchor: 0, focused: false })
   defaultFormat()
   const doc = docs().find((entry) => entry.id === id)
   setStatus(doc ? `Opened ${doc.title}` : 'Document selected')
@@ -258,6 +478,7 @@ export function newDoc(): void {
   persist([...docs(), doc], 'New document created')
   setActiveId(id)
   setActiveBlock(null)
+  setNativeCursor({ block: 0, caret: 0, anchor: 0, focused: false })
   defaultFormat()
 }
 

@@ -2,6 +2,7 @@ import {
   clearBlockStyle,
   formatBlockCommand,
   insertNativeBlock,
+  nativeApply,
   redoNativeBlocks,
   undoNativeBlocks,
   updateBlockStyle,
@@ -178,7 +179,8 @@ function styleSelection(styles: Record<string, string>): boolean {
 
 export function richFamily(family: string): void {
   if (!editor) {
-    updateBlockStyle({ family })
+    if (typeof document === 'undefined') nativeApply({ family })
+    else updateBlockStyle({ family })
     return
   }
   if (styleSelection({ 'font-family': family })) return
@@ -187,7 +189,8 @@ export function richFamily(family: string): void {
 
 export function richSize(size: number): void {
   if (!editor) {
-    updateBlockStyle({ size })
+    if (typeof document === 'undefined') nativeApply({ size })
+    else updateBlockStyle({ size })
     return
   }
   if (styleSelection({ 'font-size': `${size}px` })) return
@@ -196,7 +199,8 @@ export function richSize(size: number): void {
 
 export function richColor(color: string): void {
   if (!editor) {
-    updateBlockStyle({ color })
+    if (typeof document === 'undefined') nativeApply({ color })
+    else updateBlockStyle({ color })
     return
   }
   if (styleSelection({ color })) return
@@ -205,7 +209,8 @@ export function richColor(color: string): void {
 
 export function richHighlight(color: string): void {
   if (!editor) {
-    updateBlockStyle({ color })
+    if (typeof document === 'undefined') nativeApply({ color })
+    else updateBlockStyle({ color })
     return
   }
   if (styleSelection({ 'background-color': color })) return

@@ -1,5 +1,5 @@
 {
-  "desktop": "webview",
+  "desktop": "native",
   "width": 1440,
   "height": 900,
   "title": "Tardis Word"
