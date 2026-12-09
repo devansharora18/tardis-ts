@@ -59,5 +59,5 @@ No built-in tab component. Use roles and focus states.
 
 ## See also
 
-- [Examples catalog](../../../start/first-app.md)
-- [Limits](../../limits.md)
+- [Examples catalog](../start/first-app.md)
+- [Limits](../limits.md)

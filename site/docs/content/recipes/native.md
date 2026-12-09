@@ -53,5 +53,5 @@ macOS and Windows GUI smoke are host checks.
 
 ## See also
 
-- [Examples catalog](../../../start/first-app.md)
-- [Limits](../../limits.md)
+- [Examples catalog](../start/first-app.md)
+- [Limits](../limits.md)

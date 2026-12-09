@@ -74,8 +74,8 @@ for (const [index, [slug, title, goal, walkthrough, variations, limits]] of reci
     '',
     '## See also',
     '',
-    '- [Examples catalog](../../../start/first-app.md)',
-    '- [Limits](../../limits.md)',
+    '- [Examples catalog](../start/first-app.md)',
+    '- [Limits](../limits.md)',
   ]
   fs.writeFileSync(path.join(content, `${slug}.md`), lines.join('\n') + '\n')
 }

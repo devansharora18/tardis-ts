@@ -60,5 +60,5 @@ Checkbox, Select, and RadioGroup read a getter once. Call the value in the prop.
 
 ## See also
 
-- [Examples catalog](../../../start/first-app.md)
-- [Limits](../../limits.md)
+- [Examples catalog](../start/first-app.md)
+- [Limits](../limits.md)

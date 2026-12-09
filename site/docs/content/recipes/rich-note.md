@@ -76,5 +76,5 @@ Native rich text has no cross-block selection, links, tables, or IME preedit.
 
 ## See also
 
-- [Examples catalog](../../../start/first-app.md)
-- [Limits](../../limits.md)
+- [Examples catalog](../start/first-app.md)
+- [Limits](../limits.md)

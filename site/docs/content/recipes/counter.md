@@ -53,5 +53,5 @@ The value is callable. Use `{count}` in JSX and `count + 1` in handlers.
 
 ## See also
 
-- [Examples catalog](../../../start/first-app.md)
-- [Limits](../../limits.md)
+- [Examples catalog](../start/first-app.md)
+- [Limits](../limits.md)

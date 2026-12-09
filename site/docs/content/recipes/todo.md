@@ -92,5 +92,5 @@ Dynamic arrays rebuild. Keep editable state outside the list rows.
 
 ## See also
 
-- [Examples catalog](../../../start/first-app.md)
-- [Limits](../../limits.md)
+- [Examples catalog](../start/first-app.md)
+- [Limits](../limits.md)

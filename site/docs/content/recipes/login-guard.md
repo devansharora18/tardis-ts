@@ -74,5 +74,5 @@ Route guards run during render. Keep the auth signal module-level.
 
 ## See also
 
-- [Examples catalog](../../../start/first-app.md)
-- [Limits](../../limits.md)
+- [Examples catalog](../start/first-app.md)
+- [Limits](../limits.md)
