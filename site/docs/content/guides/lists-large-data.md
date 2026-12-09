@@ -17,7 +17,7 @@ Keep the scene small. Mount only visible rows. Give scroll containers explicit s
 
 ```tsx
 import '@devansharora18/tardis-ts/web'
-import { render, useState, VirtualList } from '@devansharora18/tardis-ts/scene'
+import { render, TextField, useState, VirtualList } from '@devansharora18/tardis-ts/scene'
 
 const ROWS = Array.from({ length: 100_000 }, (_, index) => ({
   id: index + 1,
@@ -35,11 +35,11 @@ function App() {
   return (
     <main style={{ padding: 24, gap: 12 }}>
       <h1>100,000 rows</h1>
-      <input
+      <TextField
         value={query}
-        onChange={(event) => setQuery(event.text ?? "")}
+        onChange={setQuery}
         placeholder="Filter rows"
-        style={{ width: 280 }}
+        width={280}
       />
       <VirtualList
         items={visible}
