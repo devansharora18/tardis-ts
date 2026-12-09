@@ -1,19 +1,8 @@
-import { jsx, useEffect, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import { useEffect, type SceneNode } from '@devansharora18/tardis-ts/scene'
 import { updateHtml } from '../lib/actions'
 import { PAGE_WIDTH } from '../lib/model'
-import {
-  active,
-  bodySize,
-  margin,
-  setMeasuredPage,
-  spacing,
-} from '../lib/store'
-import {
-  attachRichEditor,
-  detachRichEditor,
-  queryFormat,
-  richSelectionChanged,
-} from '../lib/rich'
+import { active, bodySize, margin, setMeasuredPage, spacing } from '../lib/store'
+import { attachRichEditor, detachRichEditor, queryFormat, richSelectionChanged } from '../lib/rich'
 
 const STYLE_ID = 'tardis-word-editor-style'
 const CSS = `
@@ -102,17 +91,14 @@ const CSS = `
 }
 .tardis-word-editor a { color: #185abd; text-decoration: underline; }
 `
-
 const raf = (fn: () => void): number => {
   if (typeof requestAnimationFrame === 'function') return requestAnimationFrame(fn)
   queueMicrotask(fn)
   return 0
 }
-
 const cancelRaf = (id: number): void => {
   if (id > 0 && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id)
 }
-
 function ensureStyles(): void {
   if (document.getElementById(STYLE_ID)) return
   const style = document.createElement('style')
@@ -120,33 +106,31 @@ function ensureStyles(): void {
   style.textContent = CSS
   document.head.appendChild(style)
 }
-
 export function RichEditor(): SceneNode {
-  const host = jsx('div', {
-    role: 'document',
-    'aria-label': 'Document page',
-    style: () => ({
-      width: PAGE_WIDTH,
-      minHeight: 860,
-      padding: margin(),
-      backgroundColor: '#ffffff',
-      borderWidth: 1,
-      borderColor: '#d2d0ce',
-      fontFamily: 'Georgia, serif',
-      fontSize: bodySize(),
-      lineHeight: Math.round(bodySize() * 1.5 * spacing()),
-      color: '#262626',
-    }),
-  })
-
+  const host = (
+    <div
+      role="document"
+      aria-label="Document page"
+      style={() => ({
+        width: PAGE_WIDTH,
+        minHeight: 860,
+        padding: margin(),
+        backgroundColor: '#ffffff',
+        borderWidth: 1,
+        borderColor: '#d2d0ce',
+        fontFamily: 'Georgia, serif',
+        fontSize: bodySize(),
+        lineHeight: Math.round(bodySize() * 1.5 * spacing()),
+        color: '#262626',
+      })}
+    />
+  )
   useEffect(() => {
     if (typeof document === 'undefined') return
     ensureStyles()
     let cleanup: (() => void) | null = null
     let frame = raf(() => {
-      const element = document.querySelector<HTMLElement>(
-        `[data-tardis-ts="${host.id}"]`
-      )
+      const element = document.querySelector<HTMLElement>(`[data-tardis-ts="${host.id}"]`)
       if (!element) return
       const editor = document.createElement('div')
       editor.className = 'tardis-word-editor'
@@ -157,7 +141,6 @@ export function RichEditor(): SceneNode {
       editor.setAttribute('aria-multiline', 'true')
       editor.innerHTML = active().html
       element.appendChild(editor)
-
       let measureFrame = 0
       const measure = (): void => {
         cancelRaf(measureFrame)
@@ -179,8 +162,7 @@ export function RichEditor(): SceneNode {
       editor.addEventListener('keyup', onKey)
       editor.addEventListener('mouseup', onSelection)
       document.addEventListener('selectionchange', onSelection)
-      const observer =
-        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
       observer?.observe(element)
       attachRichEditor(editor, () => {
         updateHtml(editor.innerHTML)
@@ -188,7 +170,6 @@ export function RichEditor(): SceneNode {
       })
       measure()
       queryFormat()
-
       cleanup = () => {
         cancelRaf(measureFrame)
         observer?.disconnect()
@@ -200,7 +181,6 @@ export function RichEditor(): SceneNode {
         editor.remove()
       }
     })
-
     return () => {
       cancelRaf(frame)
       cleanup?.()

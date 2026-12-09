@@ -1,4 +1,4 @@
-import { dynamic, jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import { type SceneNode } from '@devansharora18/tardis-ts/scene'
 import { OfficeApp } from '../../../shared/office'
 import { FormulaBar } from '../../components/FormulaBar'
 import { Grid } from '../../components/Grid'
@@ -20,52 +20,49 @@ import {
   tab,
   viewport,
 } from '../../lib/store'
-
 function renderRibbon(tabName: string): SceneNode {
-  if (tabName === 'file') return jsx(FileRibbon, {})
-  if (tabName === 'insert') return jsx(InsertRibbon, {})
-  if (tabName === 'formulas') return jsx(FormulasRibbon, {})
-  if (tabName === 'data') return jsx(DataRibbon, {})
-  if (tabName === 'view') return jsx(ViewRibbon, {})
-  return jsx(HomeRibbon, {})
+  if (tabName === 'file') return <FileRibbon />
+  if (tabName === 'insert') return <InsertRibbon />
+  if (tabName === 'formulas') return <FormulasRibbon />
+  if (tabName === 'data') return <DataRibbon />
+  if (tabName === 'view') return <ViewRibbon />
+  return <HomeRibbon />
 }
-
-export function SheetPage(): ReturnType<typeof jsx> {
-  return jsx(OfficeApp, {
-    app: 'Tardis Sheet',
-    initial: 'S',
-    file: 'Q4 Budget.xlsx',
-    accent: ACCENT,
-    fill: true,
-    height: () => viewport.height(),
-    tabs: ['File', 'Home', 'Insert', 'Formulas', 'Data', 'View'],
-    activeTab: () => tab(),
-    onTab: (name) => setTab(name),
-    onKeyDown: onAppKey,
-    renderRibbon,
-    statusLeft: jsx(
-      'span',
-      { id: 'sheet-status', style: { color: '#ffffff', fontSize: 10.5 } },
-      dynamic(() => status())
-    ),
-    statusCenter: jsx(
-      'span',
-      { id: 'sheet-stats', style: { color: '#ffffff', fontSize: 10.5 } },
-      dynamic(() => statsText())
-    ),
-    statusRight: jsx(
-      'span',
-      { id: 'sheet-count', style: { color: '#ffffff', fontSize: 10.5 } },
-      dynamic(() => `${sheets().length} sheet${sheets().length === 1 ? '' : 's'}`)
-    ),
-    children: [
-      jsx(
-        'div',
-        { style: { flexGrow: 1, flexDirection: 'column', minHeight: 0 } },
-        dynamic(() => (showFormulaBar() ? jsx(FormulaBar, {}) : null)),
-        dynamic(() => jsx(Grid, {})),
-        dynamic(() => jsx(SheetTabs, {}))
-      ),
-    ],
-  })
+export function SheetPage(): SceneNode {
+  return (
+    <OfficeApp
+      app="Tardis Sheet"
+      initial="S"
+      file="Q4 Budget.xlsx"
+      accent={ACCENT}
+      fill
+      height={() => viewport.height()}
+      tabs={['File', 'Home', 'Insert', 'Formulas', 'Data', 'View']}
+      activeTab={() => tab()}
+      onTab={(name) => setTab(name)}
+      onKeyDown={(event) => onAppKey(event)}
+      renderRibbon={(name) => renderRibbon(name)}
+      statusLeft={
+        <span id="sheet-status" style={{ color: '#ffffff', fontSize: 10.5 }}>
+          {status()}
+        </span>
+      }
+      statusCenter={
+        <span id="sheet-stats" style={{ color: '#ffffff', fontSize: 10.5 }}>
+          {statsText()}
+        </span>
+      }
+      statusRight={
+        <span id="sheet-count" style={{ color: '#ffffff', fontSize: 10.5 }}>
+          {`${sheets().length} sheet${sheets().length === 1 ? '' : 's'}`}
+        </span>
+      }
+    >
+      <div style={{ flexGrow: 1, flexDirection: 'column', minHeight: 0 }}>
+        {showFormulaBar() ? <FormulaBar /> : null}
+        {<Grid />}
+        {<SheetTabs />}
+      </div>
+    </OfficeApp>
+  )
 }
