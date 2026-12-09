@@ -225,11 +225,19 @@ is always editable.
 
 On web, `RichEditor` mounts a real `contenteditable` page inside the scene page
 host. The document persists both the editor HTML (rich fidelity) and a markdown
-projection (word counts and the native read-only renderer). Toolbar commands
-restore the last editor selection before applying `execCommand`, then wrap the
-selection in styled spans for family, size, color, and highlight. Font tags are
-normalized to spans. Table, code, and divider insertion place block nodes after
-the current block instead of relying on `insertHTML` inside a paragraph.
+projection. Toolbar commands restore the last editor selection before applying
+`execCommand`, then wrap the selection in styled spans for family, size, color,
+and highlight. Font tags are normalized to spans. Table, code, and divider
+insertion place block nodes after the current block instead of relying on
+`insertHTML` inside a paragraph.
+
+Native uses `BlockEditor`: every paragraph, heading, list item, quote, and code
+block is a live `TextField`, while tables and rules render beside them. Clicking
+a field sets `activeBlock`; the ribbon writes a `BlockStyle` (family, size,
+color, marks, alignment) and persists regenerated markdown and HTML. The same
+`rich.ts` commands route to selection editing on web and block formatting on
+native. Native text now bundles italic faces and maps Georgia/Serif,
+Courier New/Mono, and Arial/Sans to the bundled families.
 
 The page is 700 px wide with a 64 px default margin. Margins, line spacing,
 ruler, navigation, focus mode, document search, creation, deletion, `.doc`
@@ -239,7 +247,8 @@ export, print, clipboard, and local persistence all operate on the page.
 selected-text bold/italic/underline, font family, font size, text color,
 alignment, bullets, title styles, clear formatting, table/link/code/divider
 insertion, layout controls, navigation, search, review stats, view modes, file
-actions, persistence, ribbon tabs, and 800/1000/1280/1440 layouts.
+actions, persistence, ribbon tabs, and 800/1000/1280/1440 layouts. Native direct
+editing and block formatting are verified on the 800×600 host window.
 
 The ScrollView scrollbar sits in a full-width absolute row that is
 `pointer-events: none`; only the thumb accepts input. Native hit testing honours

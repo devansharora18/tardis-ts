@@ -32,8 +32,8 @@ node dist/bin/tardis-ts.js run examples/spreadsheet/app.tsx --width 800 --height
 
 # Native Word
 node dist/bin/tardis-ts.js run examples/word/app.tsx --width 800 --height 600
-# verify: navigation starts collapsed, the markdown projection renders, and
-# the status bar stays visible. Rich in-page editing is web-only for now.
+# verify: click a paragraph and type; use Sans/Serif/Mono, size +/- and color
+# swatches; navigation starts collapsed and the status bar stays visible
 
 # Playwright parity and spreadsheet e2e in CI
 python3 -m pip install playwright
@@ -56,9 +56,10 @@ npm run e2e:word
   double-click is verified by mouse, not by a real touch double-tap.
 - Native text shaping has regular and bold faces only; the spreadsheet's Italic
   button is web-only until italic Liberation faces are bundled and mapped.
-- Word rich editing is implemented with browser contenteditable; native renders
-  the markdown projection read-only. Native has no file dialog, so Word export
-  falls back to the clipboard and links report their URL instead of opening a
-  browser.
+- Word web formatting is selection-level through contenteditable. Native uses
+  a block editor, so font/size/color/marks apply to the active paragraph or
+  heading, and native table cells are read-only. Native has no file dialog, so
+  Word export falls back to the clipboard and links report their URL instead of
+  opening a browser.
 - Physical touch events map to pointer events in the native window, but only a
   real touchscreen pass can confirm gesture timing and scale handling.

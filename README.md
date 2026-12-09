@@ -369,8 +369,10 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
   multi-cursor, undo, Git, or terminal yet.
 - The spreadsheet has no column-width resizing or CSV import; charts, pictures,
   comments, and filters are staged ribbon controls rather than live actions.
-- Word rich-text editing is web-only; native renders the markdown projection
-  read-only. Pictures, charts, comments, and spelling are staged ribbon
+- Word is selection-level rich text on web. Native uses an editable block page:
+  paragraphs, headings, lists, quotes, and code are live fields with
+  block-level font, size, color, marks, alignment, and styles; table cells are
+  read-only there. Pictures, charts, comments, and spelling are staged ribbon
   controls.
 - Tailwind classes apply on web only; native uses the inline style objects.
 - Scaffolding defaults install dependencies; the alpha package is not published

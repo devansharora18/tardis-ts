@@ -57,7 +57,8 @@ native window's mouse tracking.
 ```ts
 TextField({
   id?, value?, onChange?, placeholder?, ariaLabel?, width?, disabled?,
-  multiline?, rows?, fontFamily?, tabInserts?, autoIndent?, wrap?,
+  multiline?, rows?, fontFamily?, fontWeight?, fontStyle?, textAlign?,
+  tabInserts?, autoIndent?, wrap?,
   onCaretChange?, highlightLine?, lineStyle?, onKeyDown?, onTab?, onSubmit?,
   onBlur?, onFocus?
 })

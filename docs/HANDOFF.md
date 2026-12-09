@@ -13,9 +13,9 @@
   `components/` with one component per file, and `lib/` for pure logic.
 - Sheet and Word mirror Paint: `pages/{sheet,word}/main.tsx`,
   `components/ribbons/` per tab, and small `lib/` modules with a `store.ts`
-  barrel. Word adds `rich.ts`, `html.ts`, `inline.ts`, `page.ts`, and
-  `markdown.ts`; web editing is contenteditable, native renders the markdown
-  projection.
+  barrel. Word adds `rich.ts`, `html.ts`, `blocks.ts`, `page.ts`, and
+  `markdown.ts`; web editing is contenteditable, native uses editable block
+  fields with block-level formatting.
 
 ## What was restored
 
@@ -54,7 +54,7 @@ Results:
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
   `tsconfig.apps.json` excludes
-- `cargo test --workspace`: **33 tests passed** (27 core + 3 js + 3 cli)
+- `cargo test --workspace`: **34 tests passed** (28 core + 3 js + 3 cli)
 - native release build: passed
 - screenshot smoke: wrote `/tmp/forms.png` (800×600 forms app)
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
