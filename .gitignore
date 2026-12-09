@@ -3,6 +3,7 @@ dist/
 node/*.node
 .autopilot-stop
 .docs-check/
+.doc-snippets/
 .env
 *.log
 .DS_Store

@@ -4,7 +4,7 @@
 // created inside the content register this boundary as their error context, so
 // later effect failures also switch to the fallback instead of only logging.
 
-import { dynamic, jsx } from './jsx'
+import { Fragment, dynamic, jsx } from './jsx'
 import { createSignal, withErrorContext } from './signals'
 import type { DynamicValue, SceneNode } from './types'
 
@@ -32,7 +32,7 @@ function message(error: Error): SceneNode {
   )
 }
 
-export function Boundary(props: BoundaryProps): DynamicValue {
+export function Boundary(props: BoundaryProps): SceneNode {
   const [error, setError] = createSignal<Error | null>(null)
   const [nonce, setNonce] = createSignal(0)
 
@@ -42,7 +42,7 @@ export function Boundary(props: BoundaryProps): DynamicValue {
     props.onReset?.()
   }
 
-  return dynamic(() => {
+  return jsx(Fragment, {}, dynamic(() => {
     nonce()
     const current = error()
     if (current) {
@@ -60,5 +60,5 @@ export function Boundary(props: BoundaryProps): DynamicValue {
     } catch (reason) {
       return fail(reason)
     }
-  })
+  }))
 }

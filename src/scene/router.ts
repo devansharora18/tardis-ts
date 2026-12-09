@@ -4,7 +4,7 @@
 // native uses an in-memory stack. Routes use `:param` segments and `*` as a
 // terminal catch-all.
 
-import { dynamic, jsx } from './jsx'
+import { Fragment, dynamic, jsx } from './jsx'
 import { createSignal } from './signals'
 import type { DynamicValue, SceneNode } from './types'
 
@@ -181,13 +181,13 @@ export interface RouterProps {
 }
 
 /** Renders the first route that matches the router's current path. */
-export function Router(props: RouterProps): DynamicValue {
+export function Router(props: RouterProps): SceneNode {
   const [version, setVersion] = createSignal(0)
   const loaded = new Map<string, RouteRenderer>()
   const pending = new Set<string>()
   const failures = new Map<string, Error>()
 
-  return dynamic(() => {
+  return jsx(Fragment, {}, dynamic(() => {
     version()
     const router = read(props.router, null as unknown as Router)
     if (!router) return null
@@ -246,13 +246,13 @@ export function Router(props: RouterProps): DynamicValue {
       return renderer(params)
     }
     return props.fallback ? props.fallback() : null
-  })
+  }))
 }
 
 export interface LinkProps {
   router: MaybeGetter<Router>
   to: MaybeGetter<string>
-  children?: unknown[]
+  children?: unknown
   style?: unknown
 }
 
@@ -271,6 +271,6 @@ export function Link(props: LinkProps): SceneNode {
         read(props.router, null as unknown as Router)?.navigate(read(props.to, '/'))
       },
     },
-    ...(props.children ?? [])
+    ...(Array.isArray(props.children) ? props.children : props.children === undefined ? [] : [props.children])
   )
 }
