@@ -25,7 +25,9 @@ import {
   nativeCursor,
   setActiveBlock,
   setNativeCursor,
+  setTypingStyle,
   spacing,
+  typingStyle,
 } from '../lib/store'
 import { PageTable } from './PageTable'
 
@@ -70,6 +72,7 @@ function blockField(
         updateBlockRuns(index, runs, caret, anchor)
       }
       onSelection={(caret, anchor) => {
+        setTypingStyle(null)
         setActiveBlock(index)
         setNativeCursor({ block: index, caret, anchor, focused: true })
         syncFormatFromCursor()
@@ -102,7 +105,7 @@ function blockField(
       onUndo={undoNativeBlocks}
       onRedo={redoNativeBlocks}
       multiline={multiline}
-      typingStyle={() => formatState()}
+      typingStyle={() => typingStyle() ?? formatState()}
       style={() => ({
         width: PAGE_WIDTH - margin() * 2 - 2 - widthOffset,
         fontSize: style().size,

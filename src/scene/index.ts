@@ -14,6 +14,7 @@ export {
   sliceRuns,
   styleAt,
   wordEnd,
+  wordRangeAt,
   wordStart,
 } from './rich'
 export type { RichTextEditorProps } from './rich'

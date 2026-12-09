@@ -1,4 +1,11 @@
-import { applyMark, sliceRuns, styleAt, writeClipboard, type RichRun } from '@devansharora18/tardis-ts/scene'
+import {
+  applyMark,
+  sliceRuns,
+  styleAt,
+  wordRangeAt,
+  writeClipboard,
+  type RichRun,
+} from '@devansharora18/tardis-ts/scene'
 import { htmlText, htmlToMarkdown, markdownToHtml } from './html'
 import { resolvedBlockStyle } from './blocks'
 import {
@@ -27,6 +34,8 @@ import {
   setFormatState,
   setNativeCursor,
   setStatus,
+  setTypingStyle,
+  typingStyle,
 } from './state'
 
 export function persist(next: Doc[], message = 'Saved locally'): void {
@@ -128,14 +137,15 @@ export function syncFormatFromCursor(): void {
   if (!block) return
   const base = resolvedBlockStyle(block)
   const run = styleAt(runsOf(block), cursor.caret)
+  const override = typingStyle()
   setFormatState({
-    bold: run.bold ?? base.bold,
-    italic: run.italic ?? base.italic,
-    underline: run.underline ?? base.underline,
+    bold: override?.bold ?? run.bold ?? base.bold,
+    italic: override?.italic ?? run.italic ?? base.italic,
+    underline: override?.underline ?? run.underline ?? base.underline,
     align: base.align,
-    family: run.family ?? base.family,
-    size: run.size ?? base.size,
-    color: run.color ?? base.color,
+    family: override?.family ?? run.family ?? base.family,
+    size: override?.size ?? run.size ?? base.size,
+    color: override?.color ?? run.color ?? base.color,
   })
 }
 
@@ -162,6 +172,7 @@ export function updateBlockRuns(
   }
   setActiveBlock(index)
   setNativeCursor({ block: index, caret, anchor, focused: true })
+  setTypingStyle(null)
   syncFormatFromCursor()
 }
 
@@ -172,8 +183,18 @@ export function nativeApply(patch: Partial<RichRun>): boolean {
   const start = Math.min(cursor.caret, cursor.anchor)
   const end = Math.max(cursor.caret, cursor.anchor)
   if (start === end) {
-    setFormatState({ ...formatState(), ...patch })
-    setNativeCursor({ ...nativeCursor(), focused: true })
+    const current = runsOf(block)
+    const [wordStart, wordEnd] = wordRangeAt(runsText(current), cursor.caret)
+    if (wordStart < wordEnd) {
+      const runs = applyMark(current, wordStart, wordEnd, patch)
+      updateBlockRuns(cursor.block, runs, cursor.caret, cursor.anchor)
+      setTypingStyle(patch)
+      syncFormatFromCursor()
+    } else {
+      setFormatState({ ...formatState(), ...patch })
+      setTypingStyle(patch)
+      setNativeCursor({ ...nativeCursor(), focused: true })
+    }
     return true
   }
   const runs = applyMark(runsOf(block), start, end, patch)
@@ -195,29 +216,14 @@ export function nativeClearFormat(): boolean {
   const cursor = nativeCursor()
   const block = active().blocks[cursor.block]
   if (!block) return false
-  const start = Math.min(cursor.caret, cursor.anchor)
-  const end = Math.max(cursor.caret, cursor.anchor)
-  if (start === end) {
-    const style = resolvedBlockStyle(block)
-    setFormatState({
-      bold: style.bold,
-      italic: style.italic,
-      underline: style.underline,
-      align: style.align,
-      family: style.family,
-      size: style.size,
-      color: style.color,
-    })
-    setNativeCursor({ ...nativeCursor(), focused: true })
-    return true
-  }
+  const base = resolvedBlockStyle(block)
   return nativeApply({
-    bold: false,
-    italic: false,
-    underline: false,
-    family: undefined,
-    size: undefined,
-    color: undefined,
+    bold: base.bold,
+    italic: base.italic,
+    underline: base.underline,
+    family: base.family,
+    size: base.size,
+    color: base.color,
   })
 }
 

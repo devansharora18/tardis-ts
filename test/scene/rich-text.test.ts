@@ -115,6 +115,8 @@ describe('rich text run editing', () => {
   it('reports the style at a caret boundary', () => {
     expect(styleAt(runs, 10)).toMatchObject({ italic: true })
     expect(styleAt(runs, 7)).toMatchObject({ bold: true })
+    expect(styleAt(runs, 8)).toMatchObject({ bold: true })
+    expect(styleAt(runs, 14)).toMatchObject({ italic: true })
   })
 
   it('finds word boundaries for navigation and double-click', () => {

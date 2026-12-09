@@ -161,7 +161,10 @@ export function styleAt(
   let previous: RichRun | null = null
   for (const run of runs) {
     const end = cursor + run.text.length
-    if (offset >= cursor && offset < end) return { ...run, text: undefined }
+    if (offset > cursor && offset < end) return { ...run, text: undefined }
+    if (offset === cursor) {
+      return { ...(previous ?? run), text: undefined }
+    }
     if (offset === end) previous = run
     cursor = end
   }
@@ -210,6 +213,23 @@ export function wordEnd(text: string, offset: number): number {
 
 function wordRange(text: string, offset: number): [number, number] {
   return [wordStart(text, offset), wordEnd(text, offset)]
+}
+
+/** Word at a collapsed caret, or an empty range on whitespace. */
+export function wordRangeAt(text: string, offset: number): [number, number] {
+  const at = offset < text.length ? text[offset] : ''
+  const before = offset > 0 ? text[offset - 1] : ''
+  if (!isWordChar(at ?? '') && !isWordChar(before ?? '')) return [offset, offset]
+  if (isWordChar(at ?? '')) {
+    let start = offset
+    while (start > 0 && isWordChar(text[start - 1] ?? '')) start -= 1
+    let end = offset
+    while (end < text.length && isWordChar(text[end] ?? '')) end += 1
+    return [start, end]
+  }
+  let start = offset
+  while (start > 0 && isWordChar(text[start - 1] ?? '')) start -= 1
+  return [start, offset]
 }
 
 interface TextQuery {

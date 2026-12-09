@@ -96,6 +96,10 @@ export function HomeRibbon(): SceneNode {
               onClick={() => richSize(nextSize(-1))}
             />
             <div
+              role="button"
+              tabIndex={0}
+              aria-label="Next font size"
+              onClick={() => richSize(nextSize(1))}
               style={{
                 width: 30,
                 height: 22,

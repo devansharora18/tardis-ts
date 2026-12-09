@@ -1,4 +1,5 @@
 import { createSignal, useViewport } from '@devansharora18/tardis-ts/scene'
+import type { RichRun } from '@devansharora18/tardis-ts/scene'
 import { ribbonHeight } from '../../shared/office'
 import { load, type Doc } from './model'
 
@@ -62,6 +63,9 @@ export const [nativeCursor, setNativeCursor] = createSignal<NativeCursor>({
   caret: 0,
   focused: false,
 })
+
+/** Format chosen with a collapsed caret; applies to the next typed text. */
+export const [typingStyle, setTypingStyle] = createSignal<Partial<RichRun> | null>(null)
 export const [formatState, setFormatState] = createSignal<RichFormat>({
   bold: false,
   italic: false,
