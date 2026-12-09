@@ -34,6 +34,13 @@ for (const [entry, out, css, title] of [
   )
 }
 
+// Raw markdown for every docs page.
+fs.cpSync(path.join(root, 'site/docs/content'), path.join(dist, 'docs'), {
+  recursive: true,
+  filter: (source) => !source.split(path.sep).includes('_notes'),
+})
+execFileSync(process.execPath, ['scripts/docs/build-llms.mjs'], { stdio: 'inherit' })
+
 // Supporting pages get the shared site stylesheet.
 execFileSync(
   process.execPath,
