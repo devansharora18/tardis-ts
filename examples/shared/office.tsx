@@ -2,6 +2,7 @@
 // Layout follows the familiar ribbon/title/status model; all artwork is drawn
 // from primitives here, not copied from any vendor.
 
+import { read } from './read'
 import {
   createSignal,
   dynamic,
@@ -195,10 +196,11 @@ export function Icon(props: {
   accent?: string
   size?: number
 }): SceneNode {
-  const size = props.size ?? 20
-  const color = props.color ?? office.ink
-  const accent = props.accent ?? accents.excel.main
-  const glyph = GLYPHS[props.name]
+  const size = read(props.size ?? 20)
+  const color = read(props.color ?? office.ink)
+  const accent = read(props.accent ?? accents.excel.main)
+  const name = read(props.name)
+  const glyph = GLYPHS[name]
   if (glyph) {
     return jsx(
       'span',
@@ -208,10 +210,10 @@ export function Icon(props: {
           height: size,
           lineHeight: size,
           textAlign: 'center',
-          fontSize: props.name === 'formula' ? Math.max(10, size * 0.58) : size * 0.78,
-          fontFamily: props.name === 'formula' ? 'serif' : 'sans-serif',
-          fontStyle: props.name === 'formula' ? 'italic' : undefined,
-          fontWeight: props.name === 'formula' ? 600 : 400,
+          fontSize: name === 'formula' ? Math.max(10, size * 0.58) : size * 0.78,
+          fontFamily: name === 'formula' ? 'serif' : 'sans-serif',
+          fontStyle: name === 'formula' ? 'italic' : undefined,
+          fontWeight: name === 'formula' ? 600 : 400,
           color,
         },
       },
@@ -262,7 +264,7 @@ export function Icon(props: {
       },
       value
     )
-  switch (props.name) {
+  switch (name) {
     case 'bold':
       return text('B', { fontWeight: 700 })
     case 'italic':
@@ -622,6 +624,7 @@ export function TitleBar(props: {
   accent: Accent
   subtitle?: string
 }): SceneNode {
+  const accent = read(props.accent)
   return jsx(
     'div',
     {
@@ -647,7 +650,7 @@ export function TitleBar(props: {
           borderRadius: 3,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: props.accent.main,
+          backgroundColor: accent.main,
         },
       },
       jsx(
@@ -733,6 +736,8 @@ export function TabStrip(props: {
   onSelect: (tab: string) => void
   accent: Accent
 }): SceneNode {
+  const accent = read(props.accent)
+  const tabs = read(props.tabs)
   return jsx(
     'div',
     {
@@ -748,7 +753,7 @@ export function TabStrip(props: {
         borderWidth: 1,
       },
     },
-    ...props.tabs.map((tab) => {
+    ...tabs.map((tab) => {
       const active = tab.toLowerCase() === props.active.toLowerCase()
       return jsx(
         'div',
@@ -763,8 +768,8 @@ export function TabStrip(props: {
             paddingLeft: 13,
             paddingRight: 13,
             justifyContent: 'center',
-            backgroundColor: active ? props.accent.tint : 'transparent',
-            borderColor: active ? props.accent.main : 'transparent',
+            backgroundColor: active ? accent.tint : 'transparent',
+            borderColor: active ? accent.main : 'transparent',
             borderWidth: 1,
             borderRadius: 2,
             flexShrink: 0,
@@ -775,7 +780,7 @@ export function TabStrip(props: {
           {
             style: {
               fontSize: 11.5,
-              color: active ? props.accent.dark : office.ink,
+              color: active ? accent.dark : office.ink,
               fontWeight: active ? 600 : 400,
               whiteSpace: 'nowrap',
             },
@@ -789,8 +794,9 @@ export function TabStrip(props: {
 
 export function RibbonGroup(props: {
   label: string
-  children: unknown[]
+  children: unknown | unknown[]
 }): SceneNode {
+  const label = read(props.label)
   return jsx(
     'div',
     {
@@ -826,7 +832,7 @@ export function RibbonGroup(props: {
             height: 58,
           },
         },
-        ...(props.children as SceneNode[])
+        ...(Array.isArray(props.children) ? props.children : [props.children])
       ),
       jsx(
         'span',
@@ -837,7 +843,7 @@ export function RibbonGroup(props: {
             textAlign: 'center',
           },
         },
-        props.label
+        label
       )
     )
   )
@@ -861,12 +867,15 @@ export function BigCommand(props: {
   active?: boolean | (() => boolean)
   disabled?: boolean | (() => boolean)
 }): SceneNode {
+  const label = read(props.label)
+  const icon = read(props.icon)
+  const accent = read(props.accent)
   return jsx(
     'div',
     {
       role: 'button',
       tabIndex: 0,
-      'aria-label': props.label,
+      'aria-label': label,
       'aria-disabled': () => (flag(props.disabled) ? 'true' : 'false'),
       onClick: () => {
         if (!flag(props.disabled)) props.onClick?.()
@@ -879,15 +888,15 @@ export function BigCommand(props: {
         gap: 3,
         padding: 2,
         borderRadius: 3,
-        backgroundColor: flag(props.active) ? props.accent.tint : 'transparent',
+        backgroundColor: flag(props.active) ? accent.tint : 'transparent',
         borderWidth: 1,
-        borderColor: flag(props.active) ? props.accent.main : 'transparent',
+        borderColor: flag(props.active) ? accent.main : 'transparent',
         opacity: flag(props.disabled) ? 0.42 : 1,
       }),
     },
     jsx(Icon, {
-      name: props.icon,
-      accent: props.accent.main,
+      name: icon,
+      accent: accent.main,
       size: 22,
     }),
     jsx(
@@ -900,7 +909,7 @@ export function BigCommand(props: {
           lineHeight: 11,
         },
       },
-      props.label
+      label
     )
   )
 }
@@ -915,18 +924,23 @@ export function SmallCommand(props: {
   disabled?: boolean | (() => boolean)
   width?: number
 }): SceneNode {
+  const label = read(props.label)
+  const ariaLabel = read(props.ariaLabel ?? label ?? read(props.icon))
+  const icon = read(props.icon)
+  const accent = read(props.accent)
+  const width = read(props.width)
   return jsx(
     'div',
     {
       role: 'button',
       tabIndex: 0,
-      'aria-label': props.ariaLabel ?? props.label ?? props.icon,
+      'aria-label': ariaLabel,
       'aria-disabled': () => (flag(props.disabled) ? 'true' : 'false'),
       onClick: () => {
         if (!flag(props.disabled)) props.onClick?.()
       },
       style: () => ({
-        width: props.width,
+        width,
         height: 22,
         minWidth: 22,
         flexShrink: 0,
@@ -936,22 +950,22 @@ export function SmallCommand(props: {
         paddingLeft: 3,
         paddingRight: 4,
         borderRadius: 3,
-        backgroundColor: flag(props.active) ? props.accent.tint : 'transparent',
+        backgroundColor: flag(props.active) ? accent.tint : 'transparent',
         borderWidth: 1,
-        borderColor: flag(props.active) ? props.accent.main : 'transparent',
+        borderColor: flag(props.active) ? accent.main : 'transparent',
         opacity: flag(props.disabled) ? 0.42 : 1,
       }),
     },
     jsx(Icon, {
-      name: props.icon,
-      accent: props.accent.main,
+      name: icon,
+      accent: accent.main,
       size: 15,
     }),
-    props.label
+    label
       ? jsx(
           'span',
           { style: { fontSize: 10, color: office.ink, whiteSpace: 'nowrap' } },
-          props.label
+          label
         )
       : null
   )
@@ -971,21 +985,23 @@ export function Ribbon(props: {
   wrap?: boolean
 }): SceneNode {
   const viewport = useViewport()
+  const wrap = read(props.wrap ?? true)
+  const accent = read(props.accent)
   return jsx(
     'div',
     {
       style: () => ({
-        height: ribbonHeight(viewport.width(), props.wrap !== false),
-        minHeight: ribbonHeight(viewport.width(), props.wrap !== false),
+        height: ribbonHeight(viewport.width(), wrap),
+        minHeight: ribbonHeight(viewport.width(), wrap),
         flexDirection: 'row',
-        flexWrap: props.wrap !== false ? 'wrap' : 'nowrap',
+        flexWrap: wrap ? 'wrap' : 'nowrap',
         alignItems: 'stretch',
         alignContent: 'flex-start',
         paddingLeft: 6,
         paddingTop: 1,
         // A dense command set can wrap instead of clipping the right-hand
         // commands; a compact ribbon scrolls when it gets too narrow.
-        overflow: props.wrap !== false ? 'hidden' : 'auto',
+        overflow: wrap ? 'hidden' : 'auto',
         backgroundColor: office.chromeAlt,
         borderColor: office.borderSoft,
         borderWidth: 1,
@@ -1004,18 +1020,22 @@ export function ToolbarButton(props: {
   disabled?: boolean | (() => boolean)
   width?: number
 }): SceneNode {
+  const label = read(props.label)
+  const icon = read(props.icon)
+  const accent = read(props.accent)
+  const width = read(props.width)
   return jsx(
     'div',
     {
       role: 'button',
       tabIndex: 0,
-      'aria-label': props.label,
+      'aria-label': label,
       'aria-disabled': () => (flag(props.disabled) ? 'true' : 'false'),
       onClick: () => {
         if (!flag(props.disabled)) props.onClick?.()
       },
       style: () => ({
-        width: props.width,
+        width,
         height: 27,
         minWidth: 27,
         flexShrink: 0,
@@ -1025,14 +1045,14 @@ export function ToolbarButton(props: {
         paddingLeft: 6,
         paddingRight: 7,
         borderRadius: 3,
-        backgroundColor: flag(props.active) ? props.accent.tint : 'transparent',
+        backgroundColor: flag(props.active) ? accent.tint : 'transparent',
         borderWidth: 1,
-        borderColor: flag(props.active) ? props.accent.main : 'transparent',
+        borderColor: flag(props.active) ? accent.main : 'transparent',
         opacity: flag(props.disabled) ? 0.42 : 1,
       }),
     },
-    jsx(Icon, { name: props.icon, accent: props.accent.main, size: 16 }),
-    props.label
+    jsx(Icon, { name: icon, accent: accent.main, size: 16 }),
+    label
       ? jsx(
           'span',
           { style: { fontSize: 11, color: office.ink, whiteSpace: 'nowrap' } },
@@ -1044,9 +1064,10 @@ export function ToolbarButton(props: {
 
 export function Toolbar(props: {
   accent: Accent
-  children: SceneNode[]
+  children: SceneNode | SceneNode[]
   label?: string
 }): SceneNode {
+  const label = read(props.label)
   return jsx(
     'div',
     {
@@ -1063,7 +1084,7 @@ export function Toolbar(props: {
         borderWidth: 1,
       },
     },
-    props.label
+    label
       ? jsx(
           'span',
           {
@@ -1074,10 +1095,10 @@ export function Toolbar(props: {
               textTransform: 'uppercase',
             },
           },
-          props.label
+          label
         )
       : null,
-    ...props.children
+    ...(Array.isArray(props.children) ? props.children : [props.children])
   )
 }
 
@@ -1098,6 +1119,7 @@ export function DesktopApp(props: {
   children: SceneNode | SceneNode[]
 }): SceneNode {
   setDocumentTitle(props.app)
+  const accent = read(props.accent)
   const height = (): number | undefined =>
     typeof props.height === 'function' ? props.height() : props.height
   return jsx(
@@ -1121,7 +1143,7 @@ export function DesktopApp(props: {
       app: props.app,
       initial: props.initial,
       file: props.file,
-      accent: props.accent,
+      accent,
     }),
     props.toolbar ?? null,
     jsx(
@@ -1137,7 +1159,7 @@ export function DesktopApp(props: {
       ...(Array.isArray(props.children) ? props.children : [props.children])
     ),
     jsx(StatusBar, {
-      accent: props.accent,
+      accent,
       left: props.statusLeft,
       center: props.statusCenter,
       right: props.statusRight,
@@ -1153,6 +1175,7 @@ export function StatusBar(props: {
   right?: SceneNode | string
   zoom?: number | (() => number)
 }): SceneNode {
+  const accent = read(props.accent)
   const content = (value: SceneNode | string | undefined): SceneNode => {
     if (value === undefined) return jsx('span', {})
     if (typeof value === 'string') {
@@ -1171,7 +1194,7 @@ export function StatusBar(props: {
         gap: 18,
         paddingLeft: 12,
         paddingRight: 10,
-        backgroundColor: props.accent.main,
+        backgroundColor: accent.main,
       },
     },
     content(props.left),
@@ -1233,6 +1256,8 @@ export function OfficeApp(props: {
   children: SceneNode | SceneNode[]
 }): SceneNode {
   setDocumentTitle(props.app)
+  const accent = read(props.accent)
+  const tabs = read(props.tabs)
   const height = (): number | undefined =>
     typeof props.height === 'function' ? props.height() : props.height
   return jsx(
@@ -1256,14 +1281,14 @@ export function OfficeApp(props: {
       app: props.app,
       initial: props.initial,
       file: props.file,
-      accent: props.accent,
+      accent,
     }),
     dynamic(() =>
       jsx(TabStrip, {
-        tabs: props.tabs,
+        tabs,
         active: props.activeTab(),
         onSelect: props.onTab,
-        accent: props.accent,
+        accent,
       })
     ),
     dynamic(() => props.renderRibbon(props.activeTab())),
@@ -1280,7 +1305,7 @@ export function OfficeApp(props: {
       ...(Array.isArray(props.children) ? props.children : [props.children])
     ),
     jsx(StatusBar, {
-      accent: props.accent,
+      accent,
       left: props.statusLeft,
       center: props.statusCenter,
       right: props.statusRight,

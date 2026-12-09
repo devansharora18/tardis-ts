@@ -22,7 +22,7 @@ export interface ScrollViewProps {
   scrollTop?: MaybeGetter<number>
   onScroll?: (value: number) => void
   showScrollbar?: MaybeGetter<boolean>
-  children?: unknown[]
+  children?: unknown | unknown[]
 }
 
 export function ScrollView(props: ScrollViewProps): SceneNode {
@@ -101,7 +101,11 @@ export function ScrollView(props: ScrollViewProps): SceneNode {
           top: -scroll(),
         }),
       },
-      ...(props.children ?? [])
+      ...(props.children === undefined
+        ? []
+        : Array.isArray(props.children)
+          ? props.children
+          : [props.children])
     ),
     jsx(
       'div',
