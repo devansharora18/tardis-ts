@@ -29,6 +29,7 @@ body { background: var(--paper) !important; }
 
 .pg {
   display: block !important;
+  width: 100% !important;
   flex-direction: column !important;
   min-height: 100vh !important;
   background: var(--paper) !important;

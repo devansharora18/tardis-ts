@@ -65,15 +65,15 @@ export default function Page() {
           <div>
             <div className="eyebrow">TSX-native desktop + web</div>
             <h1 className="h1">
-              <span className="l">One TSX file.</span>
+              <span className="l">Four apps.</span>
               <span className="l">
-                Two <em>hosts</em>.
+                One TSX <em>codebase</em>.
               </span>
             </h1>
             <p className="sub">
-              Signals bind your components once to a retained scene tree. A Rust
-              renderer draws it natively; a DOM host applies the same ops in the
-              browser. No virtual DOM, no second codebase.
+              Word, Sheet, Paint and Todo are real apps on one retained scene
+              tree. A Rust renderer draws them natively; a DOM host applies the
+              same ops in the browser. No virtual DOM, no second codebase.
             </p>
             <div className="actions">
               <a className="btn btn-primary" href={DOCS}>
@@ -174,7 +174,7 @@ export default function Page() {
         </section>
 
         <section className="section" id="examples">
-          <SectionHead index="04" title="Sixteen examples" note="16 live routes" />
+          <SectionHead index="04" title="Four flagship apps" note="4 live routes" />
           <div className="examples">
             {EXAMPLES.map(([name, what, slug], index) => (
               <a
@@ -189,6 +189,9 @@ export default function Page() {
               </a>
             ))}
           </div>
+          <p className="bench-note">
+            Tardis Code — a VS Code-class E2E app — is next.
+          </p>
         </section>
 
         <section className="section" id="docs">

@@ -49,14 +49,18 @@ npm run e2e:word
 
 Results:
 
-- `npm test`: **50 files / 262 tests passed**
+- `npm test`: **53 files / 260 tests passed**
 - `npm run build`: passed
 - `npm run typecheck`: passed
 - `npm run typecheck:apps`: passed after adding `site/landing-next` to
   `tsconfig.apps.json` excludes
 - `cargo test --workspace`: **34 tests passed** (28 core + 3 js + 3 cli)
 - native release build: passed
-- screenshot smoke: wrote `/tmp/forms.png` (800×600 forms app)
+- screenshot smoke: wrote `/tmp/word.png` (Word app)
+- `node scripts/build-site.mjs`: landing, docs, and four routes (`/word`,
+  `/sheet`, `/paint`, `/todo`)
+- `node scripts/e2e/parity.mjs`: **PASS** at 1440, 1280 and 390 (13–15 pixels)
+- `node scripts/e2e/contrast.mjs site/dist`: **PASS** for `/` and `/docs/`
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
   native text ≤ 2px, native pixels 1.94%)
 - `npm run parity:paint`: **PASS** (web Δ 0.00px, pixels 0.01%, PNG bytes equal,

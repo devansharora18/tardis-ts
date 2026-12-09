@@ -91,13 +91,13 @@ function Page(): SceneNode {
           jsx(
             'h1',
             { className: 'h1' },
-            jsx('span', { className: 'l' }, 'One TSX file.'),
-            jsx('span', { className: 'l' }, 'Two ', jsx('em', {}, 'hosts'), '.')
+            jsx('span', { className: 'l' }, 'Four apps.'),
+            jsx('span', { className: 'l' }, 'One TSX ', jsx('em', {}, 'codebase'), '.')
           ),
           jsx(
             'p',
             { className: 'sub' },
-            'Signals bind your components once to a retained scene tree. A Rust renderer draws it natively; a DOM host applies the same ops in the browser. No virtual DOM, no second codebase.'
+            'Word, Sheet, Paint and Todo are real apps on one retained scene tree. A Rust renderer draws them natively; a DOM host applies the same ops in the browser. No virtual DOM, no second codebase.'
           ),
           jsx(
             'div',
@@ -225,7 +225,7 @@ function Page(): SceneNode {
       jsx(
         'section',
         { className: 'section', id: 'examples' },
-        jsx(SectionHead, { index: '04', title: 'Sixteen examples', note: '16 live routes' }),
+        jsx(SectionHead, { index: '04', title: 'Four flagship apps', note: '4 live routes' }),
         jsx(
           'div',
           { className: 'examples' },
@@ -239,6 +239,11 @@ function Page(): SceneNode {
               jsx('span', { className: 'ex-arrow' }, '→')
             )
           )
+        ),
+        jsx(
+          'p',
+          { className: 'bench-note' },
+          'Tardis Code — a VS Code-class E2E app — is next.'
         )
       ),
       jsx(

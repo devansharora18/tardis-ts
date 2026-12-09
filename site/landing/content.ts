@@ -30,10 +30,10 @@ export const COMMANDS = [
 ]
 
 export const METRICS: Array<[string, string]> = [
-  ['60.2 fps', '100k-row sheet, against Dioxus 60.3'],
-  ['410 ms', 'editor startup, against Zed 624 ms'],
-  ['45 MiB', 'editor resident memory, against Zed 363 MiB'],
-  ['16', 'examples, 15 of them on both hosts'],
+  ['4', 'flagship apps, one TSX codebase'],
+  ['2', 'targets: native and web'],
+  ['100k', 'rows in the sheet'],
+  ['60.2 fps', '100k-row sheet, tied with Dioxus'],
 ]
 
 export const LAYERS: Array<[string, string, string]> = [
@@ -48,29 +48,15 @@ export const LAYERS: Array<[string, string, string]> = [
 
 export const BENCHMARKS: Array<[string, string, string, string]> = [
   ['100k-row sheet', '60.2 fps', 'Dioxus 60.3 fps', 'tie'],
-  ['Editor startup', '410 ms', 'Zed 624 ms', 'faster'],
-  ['Editor resident memory', '45 MiB', 'Zed 363 MiB', 'smaller'],
-  ['10k mounted rows, stress', '8.3 fps', 'Dioxus 60 fps', 'loss'],
+  ['Native startup', '451 ms', 'Dioxus 625 ms', 'faster'],
+  ['10k mounted rows (web)', '8.3 fps', 'Dioxus 60 fps', 'loss'],
 ]
 
 export const EXAMPLES: Array<[string, string, string]> = [
-  ['Tardis Code', 'VS Code-style editor', 'code'],
-  ['Tardis Sheet', '100,000 × 10 spreadsheet', 'sheet'],
-  ['Tardis Paint', 'PNG brush canvas', 'paint'],
-  ['Tardis Word', 'Page canvas + markdown', 'word'],
-  ['Tardis Slides', 'Presentation mode', 'slides'],
-  ['Tardis Board', 'Planner-style kanban', 'board'],
-  ['Tardis Calendar', 'Month view + events', 'calendar'],
-  ['Tardis Weather', 'Live Open-Meteo API', 'weather'],
-  ['Tardis Chat', 'OpenAI-compatible API', 'chat'],
-  ['Tardis Contacts', 'CRUD + CSV export', 'contacts'],
-  ['Tardis Photos', 'Filmstrip + zoom', 'photos'],
-  ['Tardis Calculator', 'Expression parser', 'calculator'],
-  ['Tardis PDF', 'PDF.js, web only', 'pdf'],
-  ['Tardis Forms', 'Validation + submits', 'forms'],
-  ['Tardis 10k', 'Virtualized list', 'list'],
-  ['Tardis Counter', 'Minimal starter', 'counter'],
-  ['Tardis Starter', 'Multi-file structure', 'starter'],
+  ['Tardis Word', 'Native rich-text editor', 'word'],
+  ['Tardis Sheet', '100,000-row spreadsheet', 'sheet'],
+  ['Tardis Paint', '1920×1080 canvas', 'paint'],
+  ['Tardis Todo', 'Hooks + controlled input', 'todo'],
 ]
 
 export const DOCS_LINKS: Array<[string, string]> = [
