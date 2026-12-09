@@ -278,9 +278,8 @@ streaming yet.
 Build the landing page and documentation site into `site/dist`:
 
 ```sh
-npm run build
-node scripts/build-site.mjs
-npx http-server site/dist   # any static server
+npm run site          # build and serve at http://127.0.0.1:4173
+npm run site:build    # build only, into site/dist
 ```
 
 The landing page and docs site are Tardis TS apps; the docs content is generated
@@ -292,7 +291,7 @@ file, `lib/content.ts` holds the copy and data, and `landing.css` is the
 stylesheet the site build copies out. Edit those files and rebuild:
 
 ```sh
-npm run build && node scripts/build-site.mjs
+npm run site:build
 ```
 
 The old Next.js reference is archived at `archive/landing-next/`.
@@ -317,7 +316,7 @@ fails on console errors or horizontal overflow.
 
 Options: `--target native|web`, `--out`, `--minify`, `--css`, `--title`, `--width`,
 `--height`, `--scale`, `--backend softbuffer|wgpu`, `--port`, `--dump`.
-`npm run site` builds the landing page + docs site into `site/dist`.
+`npm run site` builds the landing page + docs site into `site/dist` and serves it at `http://127.0.0.1:4173`.
 
 Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
 
