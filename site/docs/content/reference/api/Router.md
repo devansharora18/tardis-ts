@@ -12,7 +12,7 @@ Render the route that matches the router path.
 ## Signature
 
 ```ts
-function Router(props: RouterProps): DynamicValue
+function Router(props: RouterProps): SceneNode
 ```
 
 ## Parameters

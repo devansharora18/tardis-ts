@@ -12,7 +12,7 @@ Catch render and effect errors and show a fallback.
 ## Signature
 
 ```ts
-function Boundary(props: BoundaryProps): DynamicValue
+function Boundary(props: BoundaryProps): SceneNode
 ```
 
 ## Parameters

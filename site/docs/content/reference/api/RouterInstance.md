@@ -12,7 +12,7 @@ Renders the first route that matches the router's current path.
 ## Signature
 
 ```ts
-function Router(props: RouterProps): DynamicValue
+function Router(props: RouterProps): SceneNode
 ```
 
 ## Parameters
