@@ -315,6 +315,36 @@ pub fn byte_to_utf16(text: &str, byte: usize) -> usize {
     utf16
 }
 
+/// Visual caret position for a byte offset, including wrapped lines. A
+/// `LayoutRun` is one visual line, but its `line_i` is the original paragraph
+/// line, so the glyph range decides which wrapped line owns the offset.
+pub fn caret_point(
+    buffer: &cosmic_text::Buffer,
+    text: &str,
+    byte: usize,
+) -> Option<(f32, f32, f32)> {
+    let lines = line_ranges(text);
+    let mut fallback = None;
+    for run in buffer.layout_runs() {
+        let (start, end) = *lines.get(run.line_i)?;
+        if byte < start || byte > end {
+            continue;
+        }
+        let local = byte.saturating_sub(start);
+        if run.glyphs.is_empty() {
+            fallback = Some((0.0, run.line_top, run.line_height));
+            continue;
+        }
+        let first = run.glyphs.first().map(|glyph| glyph.start).unwrap_or(0);
+        let last = run.glyphs.last().map(|glyph| glyph.end).unwrap_or(0);
+        if local >= first && local <= last {
+            return Some((caret_x(&run, local), run.line_top, run.line_height));
+        }
+        fallback.get_or_insert((0.0, run.line_top, run.line_height));
+    }
+    fallback
+}
+
 /// Byte ranges for `\n`-separated lines.
 pub fn line_ranges(text: &str) -> Vec<(usize, usize)> {
     let mut out = Vec::new();

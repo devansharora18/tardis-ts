@@ -651,6 +651,19 @@ fn draw_rich_text(
                 continue;
             }
             let local = caret_byte.saturating_sub(line_start).min(run.text.len());
+            let covered = run
+                .glyphs
+                .first()
+                .map(|glyph| local >= glyph.start)
+                .unwrap_or(false)
+                && run
+                    .glyphs
+                    .last()
+                    .map(|glyph| local <= glyph.end)
+                    .unwrap_or(false);
+            if !covered {
+                continue;
+            }
             let x = caret_x(&run, local);
             let align = match style.align {
                 TextAlign::Left => 0.0,

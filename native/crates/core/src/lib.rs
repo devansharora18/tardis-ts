@@ -242,7 +242,7 @@ impl Engine {
         let text = crate::text::rich_text(&runs);
         let byte = crate::text::utf16_to_byte(&text, offset);
         let (x, y, height) =
-            caret_point(&buffer, &text, byte).unwrap_or((0.0, 0.0, style.line_height));
+            crate::text::caret_point(&buffer, &text, byte).unwrap_or((0.0, 0.0, style.line_height));
         let target = if direction < 0 {
             y - 1.0
         } else {
@@ -263,7 +263,8 @@ impl Engine {
         let runs = self.scene.nodes.get(&id)?.runs.clone();
         let text = crate::text::rich_text(&runs);
         let byte = crate::text::utf16_to_byte(&text, offset);
-        let (_, y, _) = caret_point(&buffer, &text, byte).unwrap_or((0.0, 0.0, style.line_height));
+        let (_, y, _) =
+            crate::text::caret_point(&buffer, &text, byte).unwrap_or((0.0, 0.0, style.line_height));
         let x = if start { 0.0 } else { rect.width };
         let cursor = buffer.hit(x, y + 1.0)?;
         let lines = crate::text::line_ranges(&text);
@@ -358,21 +359,4 @@ enum TextQuery {
         offset: usize,
         edge: String,
     },
-}
-
-fn caret_point(buffer: &cosmic_text::Buffer, text: &str, byte: usize) -> Option<(f32, f32, f32)> {
-    let lines = crate::text::line_ranges(text);
-    for run in buffer.layout_runs() {
-        let (start, end) = *lines.get(run.line_i)?;
-        if byte < start || byte > end {
-            continue;
-        }
-        let local = byte.saturating_sub(start);
-        return Some((
-            crate::text::caret_x(&run, local),
-            run.line_top,
-            run.line_height,
-        ));
-    }
-    None
 }
