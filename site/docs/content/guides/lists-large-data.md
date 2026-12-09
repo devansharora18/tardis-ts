@@ -69,21 +69,6 @@ function App() {
 render(<App />)
 ```
 
-`<input>` is not a Tardis tag. Use `TextField` from the scene package. The example above is intentionally wrong so the linter catches it.
-
-## Correct input
-
-```tsx
-import { TextField } from '@devansharora18/tardis-ts/scene'
-
-<TextField
-  value={query}
-  onChange={setQuery}
-  placeholder="Filter rows"
-  width={280}
-/>
-```
-
 ## Walkthrough
 
 `VirtualList` needs `items`, `rowHeight`, `height`, and `renderRow`.
