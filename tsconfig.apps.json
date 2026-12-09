@@ -44,7 +44,7 @@
     "native",
     "site/dist",
     "site/landing-next",
-    "examples/react-todo-reference",
-    "examples/react-paint-reference"
+    "examples-extra/react-todo-reference",
+    "examples-extra/react-paint-reference"
   ]
 }

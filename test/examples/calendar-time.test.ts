@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_DAY, normalizeTime, sortTime } from '../../examples/calendar/date'
+import { ALL_DAY, normalizeTime, sortTime } from '../../examples-extra/calendar/date'
 
 describe('calendar times', () => {
   it('normalizes 24-hour times and rejects anything else', () => {

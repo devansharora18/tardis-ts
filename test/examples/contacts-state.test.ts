@@ -40,7 +40,7 @@ function click(dom: JSDOM, element: Element): void {
 
 describe('contacts app', () => {
   it('shows an empty state after the last contact is deleted', async () => {
-    const { dom, app } = await mount('examples/contacts/app.tsx')
+    const { dom, app } = await mount('examples-extra/contacts/app.tsx')
     expect(app.textContent).toContain('Ada Lovelace')
 
     for (let i = 0; i < 4; i++) click(dom, button(dom, 'Delete contact'))
@@ -56,7 +56,7 @@ describe('contacts app', () => {
   }, 120_000)
 
   it('hides the detail panes when the search matches nothing', async () => {
-    const { dom, app } = await mount('examples/contacts/app.tsx')
+    const { dom, app } = await mount('examples-extra/contacts/app.tsx')
     const search = app.querySelector<HTMLElement>('[aria-label="Search contacts"]')!
     click(dom, search)
     for (const key of 'zzz') {

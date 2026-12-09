@@ -32,7 +32,7 @@ function click(dom: JSDOM, element: Element): void {
 
 describe('forms validation', () => {
   it('puts the caret on the first invalid field after a failed submit', async () => {
-    const { dom, app } = await mount('examples/forms/app.tsx')
+    const { dom, app } = await mount('examples-extra/forms/app.tsx')
     const submit = app.querySelector<HTMLElement>('[role="button"][aria-label="Submit"]')!
     click(dom, submit)
     await new Promise((resolve) => setTimeout(resolve, 800))

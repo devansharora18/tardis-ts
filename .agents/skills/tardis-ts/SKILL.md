@@ -24,7 +24,7 @@ Mobile is deferred.
 | `reference/forms-data.md` | createForm, createResource, createMutation, errors |
 | `reference/routing-ssr.md` | guards, lazy routes, SSR and structural hydration |
 | `reference/native-web.md` | host differences, wgpu, storage, fetch, native a11y |
-| `reference/examples.md` | the 16 example apps and how to build them |
+| `reference/examples.md` | the four active apps and how to build them |
 | `reference/testing-benchmarks.md` | test suites and benchmark commands/results |
 | `reference/pitfalls.md` | known traps and limitations |
 
@@ -38,7 +38,8 @@ Mobile is deferred.
 - `native/crates/core` — patch decode, taffy, text, raster
 - `native/crates/js` — QuickJS host, `localStorage` and `fetch` bridges
 - `native/crates/cli` — headless PNG + winit/softbuffer/wgpu
-- `examples/` — 15 cross-platform apps + web-only PDF editor
+- `examples/` — Word, Sheet, Paint, Todo, and `shared/`
+- `examples-extra/` — inactive apps and the React references
 - `examples/shared/office.tsx` — original light office shell used by the examples
 - `site/` — landing page and docs site (built with Tardis TS)
 - `docs/` — architecture, protocol, benchmarks, comparisons, ADRs

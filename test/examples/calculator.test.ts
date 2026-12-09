@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculate } from '../../examples/calculator/calc'
+import { calculate } from '../../examples-extra/calculator/calc'
 
 describe('calculator', () => {
   it('evaluates precedence and parentheses', () => {

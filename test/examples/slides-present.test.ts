@@ -36,7 +36,7 @@ function key(dom: JSDOM, value: string): void {
 
 describe('slides presentation', () => {
   it('advances slides with arrow keys and exits with Escape', async () => {
-    const { dom, app } = await mount('examples/slides/app.tsx')
+    const { dom, app } = await mount('examples-extra/slides/app.tsx')
     const present = app.querySelector<HTMLElement>('[role="button"][aria-label="Present"]')!
     click(dom, present)
     // The surface focuses itself on the next microtask.

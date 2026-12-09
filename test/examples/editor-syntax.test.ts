@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { tokenize } from '../../examples/editor/syntax'
+import { tokenize } from '../../examples-extra/editor/syntax'
 
 describe('editor syntax highlighter', () => {
   it('colors keywords, strings, numbers, and comments', () => {

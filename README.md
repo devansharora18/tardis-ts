@@ -55,8 +55,8 @@ See [docs/PACKAGING.md](docs/PACKAGING.md).
 npm install
 npm run build
 cargo build --manifest-path native/Cargo.toml
-node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx
-node dist/bin/tardis-ts.js dev examples/native-counter/app.tsx --target web
+node dist/bin/tardis-ts.js dev examples/react-todo/app.tsx
+node dist/bin/tardis-ts.js dev examples/react-todo/app.tsx --target web
 ```
 
 ## One app, two hosts
@@ -93,19 +93,8 @@ same scene patches.
 
 ## Example applications
 
-Seventeen apps live in `examples/`. Most share one original light desktop system
-(`examples/shared/office.tsx`): title bar, ribbon or toolbar, status bar, drawn
-icons, and a per-app accent. No vendor icons or artwork are copied. The editor
-keeps its own dark VS Code-like shell.
+Four apps live in `examples/`, all on both hosts:
 
-- **Tardis Sheet** (`examples/spreadsheet`) — full-window Excel-class ribbon,
-  100,000 × 10 virtualized grid, in-cell and formula-bar editing, range
-  selection, number formats, fill, undo/redo, sorting, duplicate removal,
-  multiple sheets, save/open, and CSV export. It uses the Paint-style tree
-  (`pages/sheet`, `components/ribbons`, and separate `lib/state`, `actions`,
-  `keyboard`, and `formula` modules). The browser flow has its own end-to-end
-  harness (`npm run e2e:sheet`). Compared with a Dioxus grid in
-  [docs/SHEETS.md](docs/SHEETS.md).
 - **Tardis Word** (`examples/word`) — full-window rich Word editor with direct
   in-page editing, font family/size/color controls, bold/italic/underline,
   alignment, lists, styles, tables, links, ruler, navigation, and `.doc`
@@ -114,46 +103,34 @@ keeps its own dark VS Code-like shell.
   a fallback host. It follows the Paint tree (`pages/word`,
   `components/ribbons`, `lib/rich`, `lib/html`, `lib/state`) and has its own
   browser end-to-end harness (`npm run e2e:word`).
-- **Tardis Slides** (`examples/slides`) — PowerPoint-class thumbnails, four
-  themes, title/content layouts, speaker notes, and presentation mode.
+- **Tardis Sheet** (`examples/spreadsheet`) — full-window Excel-class ribbon,
+  100,000 × 10 virtualized grid, in-cell and formula-bar editing, range
+  selection, number formats, fill, undo/redo, sorting, duplicate removal,
+  multiple sheets, save/open, and CSV export. It uses the Paint-style tree
+  (`pages/sheet`, `components/ribbons`, and separate `lib/state`, `actions`,
+  `keyboard`, and `formula` modules). The browser flow has its own end-to-end
+  harness (`npm run e2e:sheet`). Compared with a Dioxus grid in
+  [docs/SHEETS.md](docs/SHEETS.md).
 - **Tardis Paint** (`examples/paint`) — responsive 1080p monochrome canvas
-  that fills the window, CPU brush/eraser sizes, undo/redo, and PNG export. `app.tsx` is
-  the `/` entry, `pages/paint/main.tsx` the page, `components/` one file per
-  component, and `lib/` the shared engine/spec. The React reference and parity
-  harness match Todo.
-- **Tardis PDF** (`examples/pdf-editor`, web only) — page thumbnails, reorder,
-  rotate, delete, zoom, annotation, and pdf-lib export.
-- **Tardis Calendar** (`examples/calendar`) — Outlook-style month/agenda views,
-  calendar filters, event inspector, and persistence.
-- **Tardis Contacts** (`examples/contacts`) — People list, contact card, inline
-  editor, search, and CSV export.
-- **Tardis Board** (`examples/kanban`) — Planner-style columns, priorities,
-  owner chips, card inspector, and local persistence.
-- **Tardis Chat** (`examples/chat`) — conversation sidebar, message bubbles,
-  suggestions, connection inspector, OpenAI-compatible endpoint, and a local
-  demo reply.
-- **Tardis Calculator** (`examples/calculator`) — standard keypad, memory keys,
-  expression parser, history, and keyboard input.
-- **Tardis Weather** (`examples/weather`) — live Open-Meteo current conditions,
-  seven-day forecast, saved places, and °C/°F units.
-- **Tardis Photos** (`examples/image-viewer`) — filmstrip, zoom, fit/fill,
-  metadata inspector, and generated PNG samples.
-- **Tardis Forms** (`examples/forms`) — createForm validation, plan selection,
-  checkboxes, async submit, progress steps, and a success state.
-- **Tardis Directory** (`examples/virtual-10k`) — 10,000-row virtualized table
-  with search, row inspector, and only the visible window mounted.
-- **Tardis Counter** (`examples/native-counter`) — React-shaped `useState` starter in
-  a terminal shell, with the same both-host note.
+  that fills the window, CPU brush/eraser sizes, undo/redo, and PNG export.
+  `app.tsx` is the `/` entry, `pages/paint/main.tsx` the page, `components/`
+  one file per component, and `lib/` the shared engine/spec. The React
+  reference and parity harness match Todo.
 - **Tardis Todo** (`examples/react-todo`) — controlled `TextField`, `useState`
   arrays, `useMemo` filtering and add/toggle/remove in the terminal shell. The
-  real React 18 reference in `examples/react-todo-reference` is its oracle.
-- **`npm run parity:todo`** / **`npm run parity:paint`** — build the React
-  oracle and the Tardis port, run the same browser scenario, and compare
-  geometry, state, image bytes and screenshots. Reports land in
-  `docs/parity/todo.md` and `docs/parity/paint.md`.
-- **Tardis Code** (`examples/editor`) — VS Code-like activity bar, explorer,
-  tabs, breadcrumbs, command palette, minimap, and syntax colors. Compared with
-  Zed in [docs/EDITORS.md](docs/EDITORS.md).
+  real React 18 reference in `examples-extra/react-todo-reference` is its
+  oracle. Run `npm run parity:todo` to compare geometry, state, pixels, and
+  screenshots; Paint has the same harness in `npm run parity:paint`.
+
+The four share `examples/shared/office.tsx`, an original light Fluent-class
+shell: title bar, ribbon or toolbar, status bar, drawn icons, and a per-app
+accent. No vendor icons or artwork are copied.
+
+Everything else — Slides, the old editor, PDF, Calendar, Contacts, Board, Chat,
+Calculator, Weather, Photos, Forms, Directory, Counter, Starter, and both React
+references — lives in `examples-extra/` and is no longer part of the site.
+Tardis Code, a VS Code-class app built in Tardis TS, is the planned fifth
+example.
 
 ## How it works
 

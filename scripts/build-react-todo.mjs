@@ -10,7 +10,7 @@ fs.rmSync(outdir, { recursive: true, force: true })
 fs.mkdirSync(outdir, { recursive: true })
 
 await build({
-  entryPoints: [path.join(root, 'examples/react-todo-reference/app.tsx')],
+  entryPoints: [path.join(root, 'examples-extra/react-todo-reference/app.tsx')],
   outfile: path.join(outdir, 'app.js'),
   bundle: true,
   platform: 'browser',
@@ -22,7 +22,7 @@ await build({
 })
 
 fs.copyFileSync(
-  path.join(root, 'examples/react-todo-reference/index.html'),
+  path.join(root, 'examples-extra/react-todo-reference/index.html'),
   path.join(outdir, 'index.html')
 )
 

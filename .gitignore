@@ -12,6 +12,9 @@ native/target/
 archive/**/node_modules/
 archive/**/target/
 archive/**/.next/
+site/landing-next/.next/
+site/landing-next/out/
+site/landing-next/next-env.d.ts
 archive/**/out/
 archive/**/dist/
 site/docs/content.generated.ts
@@ -23,7 +26,7 @@ bench/desktop/pack.tar.gz
 bench/desktop/*.AppImage
 __pycache__/
 bench/desktop/*.rpm
-examples/editor/pack/
+examples-extra/editor/pack/
 
 bench/desktop/dioxus/target/
 

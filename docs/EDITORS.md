@@ -2,7 +2,8 @@
 
 Both apps were run on the same machine under Xvfb with software rendering
 (Tardis uses its CPU rasterizer; Zed uses llvmpipe via `ZED_ALLOW_EMULATED_GPU=1`).
-Zed 1.30.2 is the official Linux build. Tardis Code is `examples/editor`.
+Zed 1.30.2 is the official Linux build. The old editor is `examples-extra/editor`; its replacement, Tardis Code, is the
+planned fifth active example.
 
 ![Tardis Code](assets/editor.png)
 ![Zed](assets/zed.png)
@@ -53,8 +54,8 @@ To reproduce:
 
 ```sh
 npm run build
-node dist/bin/tardis-ts.js build examples/editor/app.tsx --out /tmp/editor-app.js
+node dist/bin/tardis-ts.js build examples-extra/editor/app.tsx --out /tmp/editor-app.js
 bash bench/measure-startup.sh 40 env -u WAYLAND_DISPLAY WINIT_UNIX_BACKEND=x11 \
   native/target/release/tardis-ts-native --bundle /tmp/editor-app.js --width 1024 --height 768
-node dist/bin/tardis-ts.js run examples/editor/app.tsx --width 1280 --height 800
+node dist/bin/tardis-ts.js run examples-extra/editor/app.tsx --width 1280 --height 800
 ```

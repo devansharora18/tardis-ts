@@ -38,7 +38,7 @@ function click(dom: JSDOM, element: Element): void {
 
 describe('chat composer', () => {
   it('keeps the same composer node when a reply arrives', async () => {
-    const { dom, app } = await mount('examples/chat/app.tsx')
+    const { dom, app } = await mount('examples-extra/chat/app.tsx')
     const composer = labelled(dom, 'Message')
     expect(app.querySelector('[aria-label="Transcript"]')).not.toBeNull()
 

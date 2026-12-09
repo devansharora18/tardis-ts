@@ -24,7 +24,7 @@ describe('cli build', () => {
     const dir = temp()
     const out = path.join(dir, 'app.js')
     const result = await buildApp(root, {
-      entry: 'examples/native-counter/app.tsx',
+      entry: 'examples-extra/native-counter/app.tsx',
       target: 'web',
       out,
     })
@@ -42,7 +42,7 @@ describe('cli build', () => {
     const dir = temp()
     const out = path.join(dir, 'app.js')
     const result = await buildApp(root, {
-      entry: 'examples/native-counter/app.tsx',
+      entry: 'examples-extra/native-counter/app.tsx',
       target: 'native',
       out,
     })

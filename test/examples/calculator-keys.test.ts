@@ -44,7 +44,7 @@ function key(dom: JSDOM, value: string): void {
 
 describe('calculator keyboard', () => {
   it('evaluates once when Enter is pressed with a key button focused', async () => {
-    const { dom, app } = await mount('examples/calculator/app.tsx')
+    const { dom, app } = await mount('examples-extra/calculator/app.tsx')
     click(dom, button(dom, '7'))
     key(dom, '+')
     key(dom, '2')
@@ -55,7 +55,7 @@ describe('calculator keyboard', () => {
   }, 120_000)
 
   it('presses the focused key with Space and keeps routing typed keys', async () => {
-    const { dom, app } = await mount('examples/calculator/app.tsx')
+    const { dom, app } = await mount('examples-extra/calculator/app.tsx')
     click(dom, button(dom, '7'))
     key(dom, '+')
     key(dom, ' ')

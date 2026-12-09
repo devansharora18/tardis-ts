@@ -10,18 +10,18 @@ does not have.
 npm ci
 npm run build
 cargo build --release --manifest-path native/Cargo.toml
-node dist/bin/tardis-ts.js run examples/native-counter/app.tsx
+node dist/bin/tardis-ts.js run examples/react-todo/app.tsx
 # verify: window opens, clicks/keys/IME work, resize/scale relayouts,
 # and a screen reader reads the AccessKit tree
 
 # Web in Safari and Firefox (Chrome 155 and jsdom are verified here)
-node dist/bin/tardis-ts.js build examples/native-counter/app.tsx --target web
+node dist/bin/tardis-ts.js build examples/react-todo/app.tsx --target web
 node dist/bin/tardis-ts.js preview
-# open the URL, click Increment, Tab through controls, open a Dialog
+# open the URL, add a todo, Tab through controls
 
 # Platform binary smoke after the first publish
 npm i @devansharora18/tardis-ts@alpha
-npx tardis-ts screenshot examples/native-counter/app.tsx -o check.png
+npx tardis-ts screenshot examples/react-todo/app.tsx -o check.png
 # must not require Rust or cargo
 ```
 
@@ -143,7 +143,7 @@ console errors, no horizontal overflow at 800×600, and no hit target under
 # Check the narrow-window behaviour on a real desktop session
 cargo build --release --manifest-path native/Cargo.toml
 node dist/bin/tardis-ts.js run examples/spreadsheet/app.tsx --width 800 --height 600
-node dist/bin/tardis-ts.js run examples/kanban/app.tsx --width 800 --height 600
+node dist/bin/tardis-ts.js run examples/react-todo/app.tsx --width 800 --height 600
 node dist/bin/tardis-ts.js run examples/paint/app.tsx --width 800 --height 600
 # then the same three at --width 1440 --height 900
 ```
@@ -168,7 +168,7 @@ Shipped: `tardis-ts build --pages <dir>` builds every `<dir>/<route>/main.tsx` t
 ### Not done
 
 - **Examples are still single-file apps** (200–2,100 lines), except
-  `examples/starter/` which is the reference structure. Migrate in this order,
+  `examples-extra/starter/` which is the reference structure. Migrate in this order,
   one example per commit, each verified with `npm run typecheck:apps`, the
   example's tests and its `/route` in the site:
   1. `calculator` (509) — done: `state.ts`, and one component per file
@@ -233,7 +233,7 @@ and a globally installed Playwright.
 - [x] Callable/coercible state getters and recursive JSX unwrapping.
 - [x] `render(<App />)`.
 - [x] JSX-valued props stay static.
-- [x] `examples/native-counter` and `examples/react-todo` converted to JSX +
+- [x] `examples-extra/native-counter` and `examples/react-todo` converted to JSX +
   hooks and verified native/web.
 - [ ] Convert the remaining examples from raw `jsx()` to JSX; do it app by app,
   keeping the native/web screenshots unchanged.

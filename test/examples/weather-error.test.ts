@@ -30,7 +30,7 @@ async function mount(entry: string): Promise<{ dom: JSDOM; app: HTMLElement }> {
 
 describe('weather errors', () => {
   it('shows a retry banner when the live request fails', async () => {
-    const { dom, app } = await mount('examples/weather/app.tsx')
+    const { dom, app } = await mount('examples-extra/weather/app.tsx')
     // The stubbed fetch rejects, so the automatic request fails.
     await new Promise((resolve) => setTimeout(resolve, 50))
 

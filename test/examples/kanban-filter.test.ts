@@ -40,7 +40,7 @@ function click(dom: JSDOM, element: Element): void {
 
 describe('kanban views', () => {
   it('filters the board to the current owner and back', async () => {
-    const { dom, app } = await mount('examples/kanban/app.tsx')
+    const { dom, app } = await mount('examples-extra/kanban/app.tsx')
     expect(app.textContent).toContain('Design tokens')
     expect(app.textContent).toContain('Docs site')
 

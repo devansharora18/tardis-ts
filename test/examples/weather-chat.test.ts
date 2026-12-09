@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchWeather, formatTemp, weatherLabel } from '../../examples/weather/api'
-import { complete } from '../../examples/chat/api'
+import { fetchWeather, formatTemp, weatherLabel } from '../../examples-extra/weather/api'
+import { complete } from '../../examples-extra/chat/api'
 
 afterEach(() => {
   vi.unstubAllGlobals()

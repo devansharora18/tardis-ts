@@ -58,7 +58,7 @@ describe('native end to end', () => {
   it('compiles tsx, runs quickjs, lays out, clicks, and re-renders', async () => {
     const bundle = path.join(temp, 'app.js')
     const built = await bundleApp({
-      entry: path.join(root, 'examples/native-counter/app.tsx'),
+      entry: path.join(root, 'examples-extra/native-counter/app.tsx'),
       outfile: bundle,
       minify: false,
     })
@@ -242,7 +242,7 @@ describe('native end to end', () => {
   it('mounts only a window of a 10k virtual list and scrolls', async () => {
     const bundle = path.join(temp, 'virtual.js')
     await bundleApp({
-      entry: path.join(root, 'examples/virtual-10k/app.tsx'),
+      entry: path.join(root, 'examples-extra/virtual-10k/app.tsx'),
       outfile: bundle,
     })
 
@@ -298,7 +298,7 @@ describe('native end to end', () => {
   it('renders accessible form fields and a checkbox natively', async () => {
     const bundle = path.join(temp, 'forms.js')
     await bundleApp({
-      entry: path.join(root, 'examples/forms/app.tsx'),
+      entry: path.join(root, 'examples-extra/forms/app.tsx'),
       outfile: bundle,
     })
     const dumpPath = path.join(temp, 'forms.json')

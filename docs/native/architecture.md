@@ -166,7 +166,7 @@ tardis-ts/
     scene/           signals + runtime patches
     web/             DOM host
     cli/             native end-to-end + static server
-  examples/native-counter/
+  examples-extra/native-counter/
   docs/
 ```
 

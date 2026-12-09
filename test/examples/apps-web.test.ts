@@ -40,7 +40,7 @@ function click(dom: JSDOM, element: Element): void {
 
 describe('editor app', () => {
   it('mounts, switches tabs, and accepts typing in the editor', async () => {
-    const { dom, app } = await mount('examples/editor/app.tsx')
+    const { dom, app } = await mount('examples-extra/editor/app.tsx')
     expect(app.textContent).toContain('Tardis Code')
     expect(app.textContent).toContain('WELCOME.md')
     expect(app.textContent).toContain('EXPLORER')
@@ -88,14 +88,14 @@ describe('word app', () => {
 
 describe('office interactions', () => {
   it('enters presentation mode from the slides ribbon', async () => {
-    const { dom, app } = await mount('examples/slides/app.tsx')
+    const { dom, app } = await mount('examples-extra/slides/app.tsx')
     click(dom, leaf(dom, 'Present'))
     expect(app.textContent).toContain('SLIDE SHOW')
     expect(app.textContent).toContain('Exit')
   }, 120_000)
 
   it('toggles the terms checkbox in the form', async () => {
-    const { dom, app } = await mount('examples/forms/app.tsx')
+    const { dom, app } = await mount('examples-extra/forms/app.tsx')
     const boxes = app.querySelectorAll<HTMLElement>('[role="checkbox"]')
     expect(boxes.length).toBe(2)
     click(dom, boxes[1]!)
@@ -148,13 +148,16 @@ describe('office and utility examples', () => {
   }, 120_000)
 
   it('increments the useState counter', async () => {
-    const { dom, app } = await mount('examples/native-counter/app.tsx')
+    const { dom, app } = await mount('examples-extra/native-counter/app.tsx')
     click(dom, leaf(dom, 'increment'))
     expect(app.textContent).toContain('count = 1')
   }, 120_000)
 
   it.each(cases)('%s mounts with its shell', async (entry, texts) => {
-    const { app } = await mount(`examples/${entry}/app.tsx`)
+    const base = ['paint', 'react-todo', 'spreadsheet', 'word'].includes(entry)
+      ? 'examples'
+      : 'examples-extra'
+    const { app } = await mount(`${base}/${entry}/app.tsx`)
     for (const text of texts) {
       expect(app.textContent).toContain(text)
     }

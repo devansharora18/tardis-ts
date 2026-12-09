@@ -62,4 +62,4 @@ effect errors from effects created inside the content.
 ## Canvas-like work
 
 There is no canvas node yet. Paint uses `<img src="data:image/png;base64,...">`
-with a pure-TS PNG encoder. Reuse `examples/paint/png.ts` for bitmap apps.
+with a pure-TS PNG encoder. Reuse `examples/paint/lib/png.ts` for bitmap apps.

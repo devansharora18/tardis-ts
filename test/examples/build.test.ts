@@ -12,8 +12,8 @@ const entries = fs
   .filter((file) => fs.existsSync(file))
 
 describe('example apps', () => {
-  it('finds at least 15 examples', () => {
-    expect(entries.length).toBeGreaterThanOrEqual(15)
+  it('finds the four flagship examples', () => {
+    expect(entries).toHaveLength(4)
   })
 
   it.each(entries.map((file) => [path.basename(path.dirname(file)), file]))(

@@ -20,7 +20,7 @@ describe('web bundle', () => {
   it('builds a shell and runs the same counter app in jsdom', async () => {
     const outfile = path.join(dir, 'app.js')
     const result = await bundleApp({
-      entry: path.join(root, 'examples/native-counter/app.tsx'),
+      entry: path.join(root, 'examples-extra/native-counter/app.tsx'),
       outfile,
       target: 'web',
     })
@@ -61,7 +61,7 @@ describe('web bundle', () => {
   it('does not write a shell for the native target', async () => {
     const outfile = path.join(dir, 'native.js')
     const result = await bundleApp({
-      entry: path.join(root, 'examples/native-counter/app.tsx'),
+      entry: path.join(root, 'examples-extra/native-counter/app.tsx'),
       outfile,
       target: 'native',
     })
@@ -76,7 +76,7 @@ describe('web shell stylesheet', () => {
     try {
       const outfile = path.join(dir, 'app.js')
       const result = await bundleApp({
-        entry: path.join(root, 'examples/native-counter/app.tsx'),
+        entry: path.join(root, 'examples-extra/native-counter/app.tsx'),
         outfile,
         target: 'web',
         css: path.join(dir, 'app.css'),
