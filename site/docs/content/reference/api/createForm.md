@@ -1,13 +1,13 @@
 ---
 title: createForm
-description: function exported from `@devansharora18/tardis-ts`.
+description: Manage form values, validation, touched state, submit state, and reset.
 group: Reference
 order: 10
 ---
 
 # createForm
 
-function exported from `@devansharora18/tardis-ts`.
+Manage form values, validation, touched state, submit state, and reset.
 
 ## Signature
 

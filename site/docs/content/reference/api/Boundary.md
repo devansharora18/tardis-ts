@@ -1,13 +1,13 @@
 ---
 title: Boundary
-description: function exported from `@devansharora18/tardis-ts`.
+description: Catch render and effect errors and show a fallback.
 group: Reference
 order: 10
 ---
 
 # Boundary
 
-function exported from `@devansharora18/tardis-ts`.
+Catch render and effect errors and show a fallback.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [Boundary component guide](../components/Boundary.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/boundary.ts`. Package: `@devansharora18/tardis-ts`.

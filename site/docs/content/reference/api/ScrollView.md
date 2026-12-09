@@ -1,13 +1,13 @@
 ---
 title: ScrollView
-description: function exported from `@devansharora18/tardis-ts`.
+description: Clip and scroll content with an explicit content height.
 group: Reference
 order: 10
 ---
 
 # ScrollView
 
-function exported from `@devansharora18/tardis-ts`.
+Clip and scroll content with an explicit content height.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [ScrollView component guide](../components/ScrollView.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/scroll.ts`. Package: `@devansharora18/tardis-ts`.

@@ -1,13 +1,13 @@
 ---
 title: renderToString
-description: Render a component factory to an HTML fragment.
+description: Render a scene to an HTML string without a DOM.
 group: Reference
 order: 10
 ---
 
 # renderToString
 
-Render a component factory to an HTML fragment.
+Render a scene to an HTML string without a DOM.
 
 ## Signature
 

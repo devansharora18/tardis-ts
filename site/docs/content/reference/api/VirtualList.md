@@ -1,13 +1,13 @@
 ---
 title: VirtualList
-description: function exported from `@devansharora18/tardis-ts`.
+description: Mount only the visible window of a large list.
 group: Reference
 order: 10
 ---
 
 # VirtualList
 
-function exported from `@devansharora18/tardis-ts`.
+Mount only the visible window of a large list.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [VirtualList component guide](../components/VirtualList.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/virtual.ts`. Package: `@devansharora18/tardis-ts`.

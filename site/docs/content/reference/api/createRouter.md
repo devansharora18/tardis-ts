@@ -1,13 +1,13 @@
 ---
 title: createRouter
-description: function exported from `@devansharora18/tardis-ts`.
+description: Create a path signal with navigate, back, forward, and optional browser history.
 group: Reference
 order: 10
 ---
 
 # createRouter
 
-function exported from `@devansharora18/tardis-ts`.
+Create a path signal with navigate, back, forward, and optional browser history.
 
 ## Signature
 

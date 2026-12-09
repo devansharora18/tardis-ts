@@ -1,13 +1,13 @@
 ---
 title: bundleApp
-description: function exported from `@devansharora18/tardis-ts/compiler`.
+description: Bundle a TSX entry for native or web.
 group: Reference
 order: 10
 ---
 
 # bundleApp
 
-function exported from `@devansharora18/tardis-ts/compiler`.
+Bundle a TSX entry for native or web.
 
 ## Signature
 

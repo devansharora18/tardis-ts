@@ -1,13 +1,13 @@
 ---
 title: Dialog
-description: function exported from `@devansharora18/tardis-ts`.
+description: Show a modal panel with a focus trap and focus restoration.
 group: Reference
 order: 10
 ---
 
 # Dialog
 
-function exported from `@devansharora18/tardis-ts`.
+Show a modal panel with a focus trap and focus restoration.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [Dialog component guide](../components/Dialog.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/dialog.ts`. Package: `@devansharora18/tardis-ts`.

@@ -1,13 +1,13 @@
 ---
 title: Link
-description: A clickable text link that navigates the given router.
+description: Render a focusable link that navigates a router.
 group: Reference
 order: 10
 ---
 
 # Link
 
-A clickable text link that navigates the given router.
+Render a focusable link that navigates a router.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [Link component guide](../components/Link.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts`.

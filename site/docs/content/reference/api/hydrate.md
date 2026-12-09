@@ -1,13 +1,13 @@
 ---
 title: hydrate
-description: function exported from `@devansharora18/tardis-ts/ssr`.
+description: Mount a client scene over server-rendered markup and warn on text differences.
 group: Reference
 order: 10
 ---
 
 # hydrate
 
-function exported from `@devansharora18/tardis-ts/ssr`.
+Mount a client scene over server-rendered markup and warn on text differences.
 
 ## Signature
 

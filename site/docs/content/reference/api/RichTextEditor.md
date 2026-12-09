@@ -1,13 +1,13 @@
 ---
 title: RichTextEditor
-description: function exported from `@devansharora18/tardis-ts`.
+description: Edit styled text runs with a caret and selection.
 group: Reference
 order: 10
 ---
 
 # RichTextEditor
 
-function exported from `@devansharora18/tardis-ts`.
+Edit styled text runs with a caret and selection.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [RichTextEditor component guide](../components/RichTextEditor.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts`.

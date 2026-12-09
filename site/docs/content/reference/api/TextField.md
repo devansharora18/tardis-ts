@@ -1,13 +1,13 @@
 ---
 title: TextField
-description: function exported from `@devansharora18/tardis-ts`.
+description: Edit a plain text value with selection, clipboard, IME, and keyboard navigation.
 group: Reference
 order: 10
 ---
 
 # TextField
 
-function exported from `@devansharora18/tardis-ts`.
+Edit a plain text value with selection, clipboard, IME, and keyboard navigation.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [TextField component guide](../components/TextField.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/input.ts`. Package: `@devansharora18/tardis-ts`.

@@ -1,13 +1,13 @@
 ---
 title: FormField
-description: Label + control + error/hint, with the same layout on both hosts.
+description: Render a label, control, and error or hint.
 group: Reference
 order: 10
 ---
 
 # FormField
 
-Label + control + error/hint, with the same layout on both hosts.
+Render a label, control, and error or hint.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [FormField component guide](../components/FormField.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts`.

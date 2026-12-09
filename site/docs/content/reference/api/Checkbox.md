@@ -1,13 +1,13 @@
 ---
 title: Checkbox
-description: function exported from `@devansharora18/tardis-ts`.
+description: Toggle a boolean with a labelled checkbox.
 group: Reference
 order: 10
 ---
 
 # Checkbox
 
-function exported from `@devansharora18/tardis-ts`.
+Toggle a boolean with a labelled checkbox.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [Checkbox component guide](../components/Checkbox.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/checkbox.ts`. Package: `@devansharora18/tardis-ts`.

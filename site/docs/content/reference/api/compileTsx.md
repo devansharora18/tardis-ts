@@ -1,13 +1,13 @@
 ---
 title: compileTsx
-description: function exported from `@devansharora18/tardis-ts/compiler`.
+description: Transform TSX into scene calls without bundling.
 group: Reference
 order: 10
 ---
 
 # compileTsx
 
-function exported from `@devansharora18/tardis-ts/compiler`.
+Transform TSX into scene calls without bundling.
 
 ## Signature
 

@@ -1,13 +1,13 @@
 ---
 title: RadioGroup
-description: function exported from `@devansharora18/tardis-ts`.
+description: Choose one value from a group with roving focus.
 group: Reference
 order: 10
 ---
 
 # RadioGroup
 
-function exported from `@devansharora18/tardis-ts`.
+Choose one value from a group with roving focus.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [RadioGroup component guide](../components/RadioGroup.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/radio.ts`. Package: `@devansharora18/tardis-ts`.

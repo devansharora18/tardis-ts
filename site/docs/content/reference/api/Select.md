@@ -1,13 +1,13 @@
 ---
 title: Select
-description: function exported from `@devansharora18/tardis-ts`.
+description: Choose one value from a combobox and listbox.
 group: Reference
 order: 10
 ---
 
 # Select
 
-function exported from `@devansharora18/tardis-ts`.
+Choose one value from a combobox and listbox.
 
 ## Signature
 
@@ -44,6 +44,7 @@ None specific beyond the rules in the mental model.
 
 ## See also
 
+- [Select component guide](../components/Select.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/scene/select.ts`. Package: `@devansharora18/tardis-ts`.

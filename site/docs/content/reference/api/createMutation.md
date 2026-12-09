@@ -1,13 +1,13 @@
 ---
 title: createMutation
-description: function exported from `@devansharora18/tardis-ts`.
+description: Run an async mutation with loading, error, latest-call-wins, and abort.
 group: Reference
 order: 10
 ---
 
 # createMutation
 
-function exported from `@devansharora18/tardis-ts`.
+Run an async mutation with loading, error, latest-call-wins, and abort.
 
 ## Signature
 

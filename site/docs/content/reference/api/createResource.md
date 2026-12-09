@@ -1,13 +1,13 @@
 ---
 title: createResource
-description: function exported from `@devansharora18/tardis-ts`.
+description: Fetch async data with loading, error, refetch, abort, and last-request-wins.
 group: Reference
 order: 10
 ---
 
 # createResource
 
-function exported from `@devansharora18/tardis-ts`.
+Fetch async data with loading, error, refetch, abort, and last-request-wins.
 
 ## Signature
 
