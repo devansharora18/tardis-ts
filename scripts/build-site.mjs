@@ -41,6 +41,15 @@ fs.cpSync(path.join(root, 'site/docs/content'), path.join(dist, 'docs'), {
 })
 execFileSync(process.execPath, ['scripts/docs/build-llms.mjs'], { stdio: 'inherit' })
 
+const recipeShots = path.join(root, 'examples/docs/recipes')
+for (const name of fs.readdirSync(recipeShots)) {
+  const shot = path.join(recipeShots, name, 'screenshot.png')
+  if (fs.existsSync(shot)) {
+    fs.mkdirSync(path.join(dist, 'docs/recipes'), { recursive: true })
+    fs.copyFileSync(shot, path.join(dist, 'docs/recipes', `${name}.png`))
+  }
+}
+
 // Supporting pages get the shared site stylesheet.
 execFileSync(
   process.execPath,
