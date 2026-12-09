@@ -536,3 +536,16 @@ The example follows the Paint/Sheet tree: `pages/word/main.tsx`,
 `components/` plus `components/ribbons/`, and `lib/{model,blocks,state,actions,
 rich,html,page,markdown}.ts`. The `lib/store.ts` barrel is the component-facing
 import.
+
+## TSX tag consistency (2026-12-09)
+
+Word and Sheet were converted from hand-written `jsx('div', …)` calls to JSX
+tags. All their components, pages, and ribbons now read like Paint/Todo:
+`<div>`, `<Ribbon>`, `<TextField>`, `.map()` children, and conditional
+children. No `jsx()` call remains in either example.
+
+Shared office components accept getter props from the compiler:
+`examples/shared/read.ts` unwraps `accent`, `tabs`, labels, widths, and sizes;
+`RibbonGroup` and `ScrollView` accept one child or an array. Expression children
+are written directly (`{status()}`, `{open ? <Pane/> : null}`) because the
+compiler already creates the dynamic region.

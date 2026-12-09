@@ -255,3 +255,18 @@ The ScrollView scrollbar sits in a full-width absolute row that is
 `pointerEvents`, so the row cannot steal page or link clicks. The thumb is
 right-aligned by flex instead of a bare `right` inset, which native taffy
 treated as `left: 0`.
+
+## 2026-12-09 — office examples use TSX tags
+
+Word and Sheet components are written with JSX tags (`<div>`, `<Ribbon>`,
+`<TextField>`), matching Paint and Todo. No `jsx('div', …)` calls remain in
+those examples. The compiler still emits `jsx()` internally.
+
+Braced component props become getters (`<Ribbon accent={ACCENT}>` passes
+`() => ACCENT`), so shared office components unwrap value props with the
+`examples/shared/read.ts` helper. `RibbonGroup` and `ScrollView` accept one
+child or an array, so React-style composition does not need `children={[…]}`.
+Event props and arrow callbacks stay functions. Complex reactive regions are
+written as expression children (`{cond ? <A/> : null}`) rather than wrapping
+`dynamic()` again; the compiler already turns each expression child into a
+dynamic region.
