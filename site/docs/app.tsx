@@ -5,6 +5,7 @@ import {
   jsx,
   render,
   TextField,
+  writeClipboard,
   type SceneNode,
 } from '@devansharora18/tardis-ts/scene'
 import { sections, type DocSection } from './content.generated'
@@ -67,6 +68,8 @@ function App(): ReturnType<typeof jsx> {
     return sections.filter(
       (section) =>
         section.title.toLowerCase().includes(text) ||
+        section.description.toLowerCase().includes(text) ||
+        section.headings.join(' ').toLowerCase().includes(text) ||
         section.body.toLowerCase().includes(text)
     )
   }
@@ -86,7 +89,7 @@ function App(): ReturnType<typeof jsx> {
         'div',
         { className: 'brand' },
         jsx('span', { className: 'brand-mark' }, 'tardis-ts'),
-        jsx('span', { className: 'brand-version' }, 'pre-alpha')
+        jsx('span', { className: 'brand-version' }, '2.0.0-alpha.0 · pre-alpha')
       ),
       jsx(
         'nav',
@@ -186,11 +189,19 @@ function App(): ReturnType<typeof jsx> {
           { className: 'docs-edit' },
           jsx(Link, {
             label: 'Edit this page on GitHub',
-            href: `https://github.com/devansharora18/tardis-ts/blob/main/${
-              current().file.startsWith('README') ? 'README.md' : `docs/${current().file}`
-            }`,
+            href: `https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/${current().file}`,
             className: 'doc-link',
-          })
+          }),
+          jsx('a', { className: 'doc-link', href: `./${current().file}` }, 'View markdown'),
+          jsx(
+            'button',
+            {
+              className: 'doc-copy',
+              type: 'button',
+              onClick: () => writeClipboard(current().body),
+            },
+            'Copy as markdown'
+          )
         )
       )),
       dynamic(() =>

@@ -149,7 +149,14 @@ span[role="link"], span[role="button"] { cursor: pointer; }
 .pager-next { text-align: right; align-items: flex-end; }
 .pager-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .pager-title { font-size: 14px; color: var(--ink); }
-.docs-edit { margin-top: 26px; font-size: 12px; }
+.docs-edit {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+  margin-top: 26px; font-size: 12px;
+}
+.doc-copy {
+  background: transparent; border: 0; padding: 0; cursor: pointer;
+  color: var(--accent); font: inherit; font-size: 12px;
+}
 .doc-link { color: var(--accent); }
 .doc-link-inline { display: inline !important; color: var(--accent); text-decoration: none; }
 .doc-link-inline:hover { text-decoration: underline; }
