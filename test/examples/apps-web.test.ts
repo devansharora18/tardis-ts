@@ -72,15 +72,16 @@ describe('spreadsheet app', () => {
 
 
 describe('word app', () => {
-  it('mounts the page and opens the markdown source', async () => {
-    const { dom, app } = await mount('examples/word/app.tsx')
-    expect(app.textContent).toContain('Q4 Business Review.md')
+  it('mounts the rich document editor with the seed document', async () => {
+    const { app } = await mount('examples/word/app.tsx')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(app.textContent).toContain('Q4 Business Review.docx')
     expect(app.textContent).toContain('Executive summary')
     expect(app.textContent).toContain('Revenue closed at')
-
-    click(dom, leaf(dom, 'Edit source'))
-    expect(app.textContent).toContain('MARKDOWN SOURCE')
-    expect(app.textContent).toContain('# Q4 Business Review')
+    const editor = app.querySelector<HTMLElement>('[aria-label="Document editor"]')
+    expect(editor).not.toBeNull()
+    expect(editor!.innerHTML).toContain('<h1>Q4 Business Review</h1>')
+    expect(app.textContent).not.toContain('MARKDOWN SOURCE')
   }, 120_000)
 })
 

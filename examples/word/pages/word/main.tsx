@@ -7,9 +7,8 @@ import {
 import { OfficeApp, office } from '../../../shared/office'
 import { NavigationPane } from '../../components/NavigationPane'
 import { PageContent } from '../../components/PageContent'
-import { PageToolbar } from '../../components/PageToolbar'
+import { RichEditor } from '../../components/RichEditor'
 import { Ruler } from '../../components/Ruler'
-import { SourcePane } from '../../components/SourcePane'
 import { FileRibbon } from '../../components/ribbons/FileRibbon'
 import { HomeRibbon } from '../../components/ribbons/HomeRibbon'
 import { InsertRibbon } from '../../components/ribbons/InsertRibbon'
@@ -21,6 +20,7 @@ import { ACCENT, PAGE_WIDTH } from '../../lib/model'
 import { pageHeight } from '../../lib/page'
 import {
   active,
+  activeId,
   currentRibbonHeight,
   margin,
   measuredPage,
@@ -28,12 +28,12 @@ import {
   navOpen,
   rulerOn,
   setTab,
-  sourceOpen,
-  sourceSplit,
   status,
   tab,
   viewport,
 } from '../../lib/store'
+
+const WEB = typeof document !== 'undefined'
 
 function renderRibbon(tab: string): SceneNode {
   if (tab === 'file') return jsx(FileRibbon, {})
@@ -49,10 +49,7 @@ export function WordPage(): ReturnType<typeof jsx> {
     Math.max(
       160,
       viewport.height() -
-        (86 +
-          currentRibbonHeight() +
-          31 +
-          (rulerOn() ? 24 : 0))
+        (86 + currentRibbonHeight() + (rulerOn() ? 24 : 0))
     )
   return jsx(OfficeApp, {
     app: 'Tardis Word',
@@ -94,7 +91,6 @@ export function WordPage(): ReturnType<typeof jsx> {
         ),
         dynamic(() => {
           if (navOpen() && navCompact()) return null
-          if (sourceOpen() && !sourceSplit()) return jsx(SourcePane, { full: true })
           return jsx(
             'div',
             {
@@ -105,7 +101,6 @@ export function WordPage(): ReturnType<typeof jsx> {
                 backgroundColor: '#e6e6e6',
               },
             },
-            dynamic(() => jsx(PageToolbar, {})),
             dynamic(() =>
               rulerOn()
                 ? jsx(
@@ -131,38 +126,39 @@ export function WordPage(): ReturnType<typeof jsx> {
                   'div',
                   {
                     style: {
-                      paddingTop: 14,
-                      paddingBottom: 26,
+                      paddingTop: 16,
+                      paddingBottom: 28,
                       alignItems: 'center',
                     },
                   },
-                  jsx(
-                    'div',
-                    {
-                      role: 'document',
-                      'aria-label': 'Document page',
-                      style: {
-                        width: PAGE_WIDTH,
-                        minHeight: 760,
-                        padding: margin(),
-                        gap: 2,
-                        backgroundColor: office.surface,
-                        borderWidth: 1,
-                        borderColor: office.border,
-                      },
-                    },
-                    dynamic(() => jsx(PageContent, {}))
-                  )
+                  WEB
+                    ? dynamic(() => {
+                        const id = activeId()
+                        return jsx(RichEditor, { key: id })
+                      })
+                    : jsx(
+                        'div',
+                        {
+                          role: 'document',
+                          'aria-label': 'Document page',
+                          style: {
+                            width: PAGE_WIDTH,
+                            minHeight: 760,
+                            padding: margin(),
+                            gap: 2,
+                            backgroundColor: office.surface,
+                            borderWidth: 1,
+                            borderColor: office.border,
+                          },
+                        },
+                        dynamic(() => jsx(PageContent, {}))
+                      )
                 ),
               ],
             })
           )
-        }),
-        dynamic(() =>
-          sourceOpen() && sourceSplit() && !(navOpen() && navCompact())
-            ? jsx(SourcePane, {})
-            : null
-        )
+        })
       ),
-    ],  })
+    ],
+  })
 }

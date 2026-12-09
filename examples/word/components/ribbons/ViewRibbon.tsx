@@ -12,9 +12,7 @@ import {
   rulerOn,
   setNavOpen,
   setRulerOn,
-  setSourceOpen,
   setStatus,
-  sourceOpen,
 } from '../../lib/store'
 
 export function ViewRibbon(): SceneNode {
@@ -34,17 +32,6 @@ export function ViewRibbon(): SceneNode {
               const next = !navOpen()
               setNavOpen(next)
               setStatus(next ? 'Navigation shown' : 'Navigation closed')
-            },
-          }),
-          jsx(BigCommand, {
-            icon: 'page',
-            label: 'Source',
-            accent: ACCENT,
-            active: () => sourceOpen(),
-            onClick: () => {
-              const next = !sourceOpen()
-              setSourceOpen(next)
-              setStatus(next ? 'Markdown source open' : 'Reading view')
             },
           }),
           jsx(BigCommand, {
@@ -69,7 +56,6 @@ export function ViewRibbon(): SceneNode {
             accent: ACCENT,
             onClick: () => {
               setNavOpen(false)
-              setSourceOpen(false)
               setStatus('Focus mode — panes hidden')
             },
           }),

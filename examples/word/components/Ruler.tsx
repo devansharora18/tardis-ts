@@ -24,7 +24,7 @@ export function Ruler(): SceneNode {
         {
           key: tick,
           style: {
-            width: 24,
+            width: PAGE_WIDTH / ticks.length,
             height: 20,
             justifyContent: 'flex-end',
             alignItems: 'center',

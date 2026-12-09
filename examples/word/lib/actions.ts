@@ -1,17 +1,13 @@
-import { focusNode, writeClipboard } from '@devansharora18/tardis-ts/scene'
+import { writeClipboard } from '@devansharora18/tardis-ts/scene'
+import { htmlText, htmlToMarkdown, markdownToHtml } from './html'
 import { STORAGE_KEY, type Doc } from './model'
 import {
   active,
   activeId,
-  caret,
   docs,
   setActiveId,
-  setCaret,
   setDocs,
-  setSourceOpen,
   setStatus,
-  sourceOpen,
-  sourceRef,
 } from './state'
 
 export function persist(next: Doc[], message = 'Saved locally'): void {
@@ -24,27 +20,34 @@ export function persist(next: Doc[], message = 'Saved locally'): void {
   }
 }
 
-export function update(content: string): void {
+export function updateHtml(html: string): void {
   persist(
-    docs().map((doc) => (doc.id === activeId() ? { ...doc, content } : doc)),
+    docs().map((doc) =>
+      doc.id === activeId()
+        ? { ...doc, html, content: htmlToMarkdown(html) }
+        : doc
+    ),
     'Saved locally'
   )
 }
 
 export function selectDoc(id: string): void {
   setActiveId(id)
-  setCaret(0)
   const doc = docs().find((entry) => entry.id === id)
   setStatus(doc ? `Opened ${doc.title}` : 'Document selected')
 }
 
 export function newDoc(): void {
   const id = `doc-${Date.now()}`
-  const doc: Doc = { id, title: 'Untitled.md', content: '# Untitled\n\nStart writing…' }
+  const content = '# Untitled\n\nStart writing…'
+  const doc: Doc = {
+    id,
+    title: 'Untitled.docx',
+    content,
+    html: markdownToHtml(content),
+  }
   persist([...docs(), doc], 'New document created')
   setActiveId(id)
-  setCaret(0)
-  setSourceOpen(true)
 }
 
 export function removeDoc(id: string): void {
@@ -57,70 +60,12 @@ export function removeDoc(id: string): void {
   if (activeId() === id) setActiveId(next[0]!.id)
 }
 
-// A formatting command needs the source pane open. Open it, focus the editor
-// and carry on in the same click instead of asking for a second one.
-export function ensureSource(): boolean {
-  if (sourceOpen()) return true
-  setSourceOpen(true)
-  queueMicrotask(() => {
-    if (sourceRef.node) focusNode(sourceRef.node.id)
-  })
-  return true
-}
-
-export function insertAtCaret(text: string): void {
-  if (!ensureSource()) return
-  const doc = active()
-  // With no caret yet, append at the end so the marker is easy to find.
-  const at = caret() > 0 ? Math.min(caret(), doc.content.length) : doc.content.length
-  update(doc.content.slice(0, at) + text + doc.content.slice(at))
-  setCaret(at + text.length)
-}
-
-export function wrapAtCaret(marker: string, placeholder: string): void {
-  insertAtCaret(`${marker}${placeholder}${marker}`)
-  setStatus('Replace the placeholder text')
-}
-
-export function currentLine(): { start: number; end: number; text: string } {
-  const text = active().content
-  const at = Math.min(caret(), text.length)
-  const start = text.lastIndexOf('\n', Math.max(0, at - 1)) + 1
-  const next = text.indexOf('\n', at)
-  const end = next === -1 ? text.length : next
-  return { start, end, text: text.slice(start, end) }
-}
-
-export function applyLinePrefix(prefix: string): void {
-  if (!ensureSource()) return
-  const doc = active()
-  const line = currentLine()
-  const bare = line.text.replace(/^(#{1,3}\s+|[-*+]\s+|\d+\.\s+|>\s?)/, '')
-  const next =
-    doc.content.slice(0, line.start) +
-    prefix +
-    bare +
-    doc.content.slice(line.end)
-  update(next)
-  setCaret(line.start + prefix.length)
-  setStatus(prefix === '' ? 'Normal style applied' : `${prefix.trim()} style applied`)
-}
-
-export function insertBlock(text: string): void {
-  insertAtCaret(`\n\n${text}\n\n`)
-  setStatus('Block inserted')
-}
-
-export function activeStyle(): string {
-  const line = currentLine().text
-  if (/^###\s/.test(line)) return 'h3'
-  if (/^##\s/.test(line)) return 'h2'
-  if (/^#\s/.test(line)) return 'h1'
-  return 'normal'
-}
-
 export function copyAll(): void {
-  writeClipboard(active().content)
+  const text = htmlText(active().html)
+  writeClipboard(text)
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    void navigator.clipboard.writeText(text).catch(() => {})
+  }
   setStatus('Document copied')
 }
 
@@ -135,14 +80,25 @@ export function save(): void {
 
 export function exportDoc(): void {
   const doc = active()
-  writeClipboard(doc.content)
+  const body = `<!doctype html>
+<html><head><meta charset="utf-8"><title>${doc.title}</title>
+<style>
+body { font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #262626; }
+h1 { font-size: 32px; } h2 { font-size: 23px; color: #185abd; }
+table { border-collapse: collapse; } th, td { border: 1px solid #d2d0ce; padding: 5px 7px; }
+blockquote { border-left: 2px solid #185abd; padding-left: 14px; color: #605e5c; }
+</style></head><body>${doc.html}</body></html>`
+  const name = doc.title.replace(/\.docx?$/i, '.doc')
   if (typeof document !== 'undefined') {
     const anchor = document.createElement('a')
-    anchor.href = `data:text/markdown;charset=utf-8,${encodeURIComponent(doc.content)}`
-    anchor.download = doc.title
+    anchor.href = `data:application/msword;charset=utf-8,${encodeURIComponent(body)}`
+    anchor.download = name
     anchor.click()
+    setStatus('Exported Word document')
+  } else {
+    writeClipboard(htmlText(doc.html))
+    setStatus('Word HTML copied to clipboard')
   }
-  setStatus('Exported markdown')
 }
 
 export function printDoc(): void {

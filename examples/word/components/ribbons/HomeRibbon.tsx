@@ -1,32 +1,44 @@
-import { jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import { dynamic, jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
 import {
   BigCommand,
   Ribbon,
   RibbonGroup,
   SmallCommand,
-  office,
 } from '../../../shared/office'
+import { escapeHtml } from '../../lib/html'
 import { ACCENT } from '../../lib/model'
-import { pasteClipboard } from '@devansharora18/tardis-ts/scene'
 import {
-  activeStyle,
-  applyLinePrefix,
-  copyAll,
-  ensureSource,
-  insertAtCaret,
-  wrapAtCaret,
-} from '../../lib/actions'
+  insertRichHtml,
+  richClear,
+  richCommand,
+  richFamily,
+  richRedo,
+  richSize,
+  richUndo,
+} from '../../lib/rich'
+import { copyAll } from '../../lib/actions'
 import {
-  bodySize,
-  setBodySize,
-  setSourceOpen,
-  setStatus,
-  sourceOpen,
+  FONT_FAMILIES,
+  FONT_SIZES,
+  formatState,
 } from '../../lib/store'
+import { ColorSwatches } from '../ColorSwatches'
+
+function nextSize(direction: -1 | 1): number {
+  const current = formatState().size
+  let index = 0
+  for (let i = 0; i < FONT_SIZES.length; i += 1) {
+    if (Math.abs(FONT_SIZES[i]! - current) < Math.abs(FONT_SIZES[index]! - current)) {
+      index = i
+    }
+  }
+  return FONT_SIZES[Math.min(FONT_SIZES.length - 1, Math.max(0, index + direction))]!
+}
 
 export function HomeRibbon(): SceneNode {
   return jsx(Ribbon, {
     accent: ACCENT,
+    wrap: true,
     children: [
       jsx(RibbonGroup, {
         label: 'Clipboard',
@@ -35,10 +47,13 @@ export function HomeRibbon(): SceneNode {
             icon: 'paste',
             label: 'Paste',
             accent: ACCENT,
-            onClick: () =>
-              pasteClipboard((text) => {
-                insertAtCaret(text)
-              }),
+            onClick: () => {
+              if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
+                void navigator.clipboard.readText().then((text) => {
+                  insertRichHtml(escapeHtml(text).replace(/\n/g, '<br>'))
+                })
+              }
+            },
           }),
           jsx(SmallCommand, {
             icon: 'copy',
@@ -53,57 +68,141 @@ export function HomeRibbon(): SceneNode {
         children: [
           jsx(
             'div',
-            { style: { flexDirection: 'column', gap: 2 } },
+            { style: { flexDirection: 'column', gap: 3, alignItems: 'center' } },
             jsx(
               'div',
               { style: { flexDirection: 'row', gap: 1 } },
               jsx(SmallCommand, {
                 icon: 'bold',
-                onClick: () => wrapAtCaret('**', 'bold'),
+                ariaLabel: 'Bold',
                 accent: ACCENT,
+                active: () => formatState().bold,
+                onClick: () => richCommand('bold'),
               }),
               jsx(SmallCommand, {
                 icon: 'italic',
-                onClick: () => wrapAtCaret('*', 'italic'),
+                ariaLabel: 'Italic',
                 accent: ACCENT,
+                active: () => formatState().italic,
+                onClick: () => richCommand('italic'),
               }),
               jsx(SmallCommand, {
                 icon: 'underline',
-                onClick: () => {
-                  if (!ensureSource()) return
-                  insertAtCaret('<u>underline</u>')
-                  setStatus('Replace the placeholder text')
-                },
+                ariaLabel: 'Underline',
                 accent: ACCENT,
+                active: () => formatState().underline,
+                onClick: () => richCommand('underline'),
+              }),
+              jsx(SmallCommand, {
+                icon: 'close',
+                ariaLabel: 'Clear formatting',
+                accent: ACCENT,
+                onClick: richClear,
               })
             ),
             jsx(
               'div',
               { style: { flexDirection: 'row', gap: 1, alignItems: 'center' } },
+              ...FONT_FAMILIES.map((font) =>
+                jsx(SmallCommand, {
+                  icon: 'font',
+                  label: font.label,
+                  accent: ACCENT,
+                  active: () => formatState().family === font.value,
+                  onClick: () => richFamily(font.value),
+                  width: 50,
+                })
+              ),
               jsx(SmallCommand, {
                 icon: 'minus',
-                onClick: () => setBodySize((value) => Math.max(12, value - 1)),
+                ariaLabel: 'Decrease font size',
                 accent: ACCENT,
+                onClick: () => richSize(nextSize(-1)),
               }),
               jsx(
                 'div',
                 {
                   style: {
-                    width: 24,
-                    height: 20,
+                    width: 30,
+                    height: 22,
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: 1,
-                    borderColor: office.border,
-                    backgroundColor: office.surface,
+                    borderColor: '#d2d0ce',
+                    backgroundColor: '#ffffff',
                   },
                 },
-                jsx('span', { id: 'body-size', style: { fontSize: 10, color: office.ink } }, String(bodySize()))
+                jsx(
+                  'span',
+                  { id: 'word-font-size', style: { fontSize: 10.5 } },
+                  dynamic(() => String(formatState().size))
+                )
               ),
               jsx(SmallCommand, {
                 icon: 'plus',
-                onClick: () => setBodySize((value) => Math.min(24, value + 1)),
+                ariaLabel: 'Increase font size',
                 accent: ACCENT,
+                onClick: () => richSize(nextSize(1)),
+              })
+            )
+          ),
+        ],
+      }),
+      jsx(RibbonGroup, {
+        label: 'Color',
+        children: [jsx(ColorSwatches, {})],
+      }),
+      jsx(RibbonGroup, {
+        label: 'Paragraph',
+        children: [
+          jsx(
+            'div',
+            { style: { flexDirection: 'column', gap: 1 } },
+            jsx(
+              'div',
+              { style: { flexDirection: 'row', gap: 1 } },
+              jsx(SmallCommand, {
+                icon: 'alignLeft',
+                ariaLabel: 'Align left',
+                accent: ACCENT,
+                active: () => formatState().align === 'left',
+                onClick: () => richCommand('justifyLeft'),
+              }),
+              jsx(SmallCommand, {
+                icon: 'alignCenter',
+                ariaLabel: 'Align center',
+                accent: ACCENT,
+                active: () => formatState().align === 'center',
+                onClick: () => richCommand('justifyCenter'),
+              }),
+              jsx(SmallCommand, {
+                icon: 'alignRight',
+                ariaLabel: 'Align right',
+                accent: ACCENT,
+                active: () => formatState().align === 'right',
+                onClick: () => richCommand('justifyRight'),
+              })
+            ),
+            jsx(
+              'div',
+              { style: { flexDirection: 'row', gap: 1 } },
+              jsx(SmallCommand, {
+                icon: 'list',
+                ariaLabel: 'Bullets',
+                accent: ACCENT,
+                onClick: () => richCommand('insertUnorderedList'),
+              }),
+              jsx(SmallCommand, {
+                icon: 'list',
+                ariaLabel: 'Numbering',
+                accent: ACCENT,
+                onClick: () => richCommand('insertOrderedList'),
+              }),
+              jsx(SmallCommand, {
+                icon: 'comment',
+                ariaLabel: 'Quote',
+                accent: ACCENT,
+                onClick: () => richCommand('formatBlock', '<blockquote>'),
               })
             )
           ),
@@ -112,76 +211,62 @@ export function HomeRibbon(): SceneNode {
       jsx(RibbonGroup, {
         label: 'Styles',
         children: [
-          jsx(SmallCommand, {
-            icon: 'page',
-            label: 'Normal',
-            accent: ACCENT,
-            onClick: () => applyLinePrefix(''),
-            active: () => activeStyle() === 'normal',
-            width: 66,
-          }),
-          jsx(SmallCommand, {
-            icon: 'font',
-            label: 'Title',
-            accent: ACCENT,
-            onClick: () => applyLinePrefix('# '),
-            active: () => activeStyle() === 'h1',
-            width: 58,
-          }),
-          jsx(SmallCommand, {
-            icon: 'font',
-            label: 'Heading 1',
-            accent: ACCENT,
-            onClick: () => applyLinePrefix('## '),
-            active: () => activeStyle() === 'h2',
-            width: 76,
-          }),
-          jsx(SmallCommand, {
-            icon: 'font',
-            label: 'Heading 2',
-            accent: ACCENT,
-            onClick: () => applyLinePrefix('### '),
-            active: () => activeStyle() === 'h3',
-            width: 76,
-          }),
+          jsx(
+            'div',
+            { style: { flexDirection: 'column', gap: 1 } },
+            jsx(
+              'div',
+              { style: { flexDirection: 'row', gap: 1 } },
+              jsx(SmallCommand, {
+                icon: 'page',
+                label: 'Normal',
+                accent: ACCENT,
+                onClick: () => richCommand('formatBlock', '<p>'),
+                width: 66,
+              }),
+              jsx(SmallCommand, {
+                icon: 'font',
+                label: 'Title',
+                accent: ACCENT,
+                onClick: () => richCommand('formatBlock', '<h1>'),
+                width: 58,
+              })
+            ),
+            jsx(
+              'div',
+              { style: { flexDirection: 'row', gap: 1 } },
+              jsx(SmallCommand, {
+                icon: 'font',
+                label: 'Heading 1',
+                accent: ACCENT,
+                onClick: () => richCommand('formatBlock', '<h2>'),
+                width: 78,
+              }),
+              jsx(SmallCommand, {
+                icon: 'font',
+                label: 'Heading 2',
+                accent: ACCENT,
+                onClick: () => richCommand('formatBlock', '<h3>'),
+                width: 78,
+              })
+            )
+          ),
         ],
       }),
       jsx(RibbonGroup, {
-        label: 'Paragraph',
-        children: [
-          jsx(SmallCommand, {
-            icon: 'list',
-            label: 'Bullets',
-            accent: ACCENT,
-            onClick: () => applyLinePrefix('- '),
-          }),
-          jsx(SmallCommand, {
-            icon: 'list',
-            label: 'Numbering',
-            accent: ACCENT,
-            onClick: () => applyLinePrefix('1. '),
-          }),
-          jsx(SmallCommand, {
-            icon: 'comment',
-            label: 'Quote',
-            accent: ACCENT,
-            onClick: () => applyLinePrefix('> '),
-          }),
-        ],
-      }),
-      jsx(RibbonGroup, {
-        label: 'Editing',
+        label: 'History',
         children: [
           jsx(BigCommand, {
-            icon: 'page',
-            label: sourceOpen() ? 'Close source' : 'Edit source',
+            icon: 'undo',
+            label: 'Undo',
             accent: ACCENT,
-            onClick: () => {
-              const next = !sourceOpen()
-              setSourceOpen(next)
-              setStatus(next ? 'Markdown source open' : 'Reading view')
-            },
-            active: () => sourceOpen(),
+            onClick: richUndo,
+          }),
+          jsx(BigCommand, {
+            icon: 'redo',
+            label: 'Redo',
+            accent: ACCENT,
+            onClick: richRedo,
           }),
         ],
       }),

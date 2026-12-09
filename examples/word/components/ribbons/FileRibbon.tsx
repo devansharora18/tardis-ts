@@ -31,7 +31,7 @@ export function FileRibbon(): SceneNode {
       jsx(RibbonGroup, {
         label: 'Export',
         children: [
-          jsx(BigCommand, { icon: 'table', label: 'Export .md', accent: ACCENT, onClick: exportDoc }),
+          jsx(BigCommand, { icon: 'table', label: 'Export .doc', accent: ACCENT, onClick: exportDoc }),
           jsx(SmallCommand, { icon: 'copy', label: 'Copy all', accent: ACCENT, onClick: copyAll }),
         ],
       }),

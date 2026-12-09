@@ -7,7 +7,12 @@ import {
   office,
 } from '../../../shared/office'
 import { ACCENT } from '../../lib/model'
-import { insertAtCaret, insertBlock } from '../../lib/actions'
+import {
+  insertRichCode,
+  insertRichDivider,
+  richLink,
+  insertRichTable,
+} from '../../lib/rich'
 
 export function InsertRibbon(): SceneNode {
   return jsx(Ribbon, {
@@ -21,10 +26,7 @@ export function InsertRibbon(): SceneNode {
             icon: 'table',
             label: 'Table',
             accent: ACCENT,
-            onClick: () =>
-              insertBlock(
-                '| Column | Value | Notes |\n| --- | --- | --- |\n| Revenue | 0 | |\n| Margin | 0% | |'
-              ),
+            onClick: insertRichTable,
           }),
         ],
       }),
@@ -35,19 +37,19 @@ export function InsertRibbon(): SceneNode {
             icon: 'page',
             label: 'Link',
             accent: ACCENT,
-            onClick: () => insertAtCaret('[link text](https://example.com)'),
+            onClick: () => richLink('https://example.com'),
           }),
           jsx(SmallCommand, {
             icon: 'formula',
             label: 'Code block',
             accent: ACCENT,
-            onClick: () => insertBlock('```\ncode\n```'),
+            onClick: insertRichCode,
           }),
           jsx(SmallCommand, {
             icon: 'minus',
             label: 'Divider',
             accent: ACCENT,
-            onClick: () => insertBlock('---'),
+            onClick: insertRichDivider,
           }),
         ],
       }),

@@ -1,21 +1,23 @@
 import { accents, type Accent } from '../../shared/office'
+import { markdownToHtml } from './html'
 
 export interface Doc {
   id: string
   title: string
   content: string
+  html: string
 }
 
 export const ACCENT: Accent = accents.word
-export const STORAGE_KEY = 'tardis-ts.word.documents.v2'
+export const STORAGE_KEY = 'tardis-ts.word.documents.v3'
 export const MONO = 'monospace'
 export const SERIF = 'serif'
-export const PAGE_WIDTH = 620
+export const PAGE_WIDTH = 700
 
-export const seed: Doc[] = [
+const seed: Array<Omit<Doc, 'html'>> = [
   {
     id: 'review',
-    title: 'Q4 Business Review.md',
+    title: 'Q4 Business Review.docx',
     content: `# Q4 Business Review
 
 Prepared for the leadership team · November 2026
@@ -65,7 +67,7 @@ delivery capacity toward the two regions with the strongest demand.
   },
   {
     id: 'release',
-    title: 'Release notes.md',
+    title: 'Release notes.docx',
     content: `# Tardis TS 2.0
 
 ## Alpha 2
@@ -84,7 +86,7 @@ delivery capacity toward the two regions with the strongest demand.
   },
   {
     id: 'meeting',
-    title: 'Meeting notes.md',
+    title: 'Meeting notes.docx',
     content: `# Product review
 
 ## Agenda
@@ -102,27 +104,40 @@ delivery capacity toward the two regions with the strongest demand.
 ## Actions
 
 - [ ] Review the ribbon spacing at 1280 px
-- [ ] Add the Word source pane
+- [ ] Add direct page editing
 - [ ] Check native rendering on Linux
 `,
   },
 ]
 
+const seedDocs: Doc[] = seed.map((doc) => ({
+  ...doc,
+  html: markdownToHtml(doc.content),
+}))
+
 export function load(): Doc[] {
-  if (typeof localStorage === 'undefined') return seed
+  if (typeof localStorage === 'undefined') return seedDocs
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (!stored) return seed
+    if (!stored) return seedDocs
     const parsed = JSON.parse(stored) as Doc[]
-    if (!Array.isArray(parsed) || parsed.length === 0) return seed
-    return parsed.filter(
-      (doc) =>
-        doc &&
-        typeof doc.id === 'string' &&
-        typeof doc.title === 'string' &&
-        typeof doc.content === 'string'
-    )
+    if (!Array.isArray(parsed) || parsed.length === 0) return seedDocs
+    return parsed
+      .filter(
+        (doc) =>
+          doc &&
+          typeof doc.id === 'string' &&
+          typeof doc.title === 'string' &&
+          typeof doc.content === 'string'
+      )
+      .map((doc) => ({
+        ...doc,
+        html:
+          typeof doc.html === 'string' && doc.html !== ''
+            ? doc.html
+            : markdownToHtml(doc.content),
+      }))
   } catch {
-    return seed
+    return seedDocs
   }
 }
