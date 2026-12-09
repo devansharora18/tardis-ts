@@ -78,6 +78,7 @@ A 100k-row list keeps a few dozen scene nodes.
 For arbitrary content, use `ScrollView`. It needs `height` and `contentHeight`.
 
 ```tsx
+// fragment
 <ScrollView height={400} contentHeight={1600}>
   <div style={{ gap: 12, padding: 16 }}>
     {items().map((item) => <p key={item}>{item}</p>)}

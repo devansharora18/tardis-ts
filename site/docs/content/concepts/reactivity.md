@@ -17,6 +17,7 @@ A write marks dependents dirty and queues effects. Effects flush once per batch.
 ## Signals
 
 ```tsx
+// fragment
 import { createSignal } from '@devansharora18/tardis-ts/scene'
 
 const [count, setCount] = createSignal(0)
@@ -33,6 +34,7 @@ The value is callable and coerces to the current value.
 JSX unwraps it.
 
 ```tsx
+// fragment
 const [count, setCount] = useState(0)
 setCount(count + 1)
 ```
@@ -42,6 +44,7 @@ setCount(count + 1)
 `useMemo` and `createMemo` compute a value lazily and cache it until a dependency changes.
 
 ```tsx
+// fragment
 const double = useMemo(() => count * 2, [count])
 ```
 
@@ -50,6 +53,7 @@ const double = useMemo(() => count * 2, [count])
 `useEffect` runs after mount. With `deps`, it reads those getters and re-runs when one changes.
 
 ```tsx
+// fragment
 useEffect(() => {
   console.log(count())
   return () => console.log("cleanup")
@@ -63,6 +67,7 @@ useEffect(() => {
 `batch` groups writes so effects run once.
 
 ```ts
+// fragment
 batch(() => {
   setCount(1)
   setName("Ada")
@@ -75,6 +80,7 @@ Components and dynamic regions create owners. `onCleanup` registers a function f
 When the region is replaced, its owner runs every cleanup.
 
 ```ts
+// fragment
 onCleanup(() => controller.abort())
 ```
 

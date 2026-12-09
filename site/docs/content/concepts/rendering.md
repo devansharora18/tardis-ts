@@ -19,10 +19,12 @@ The host draws the tree; the runtime does not re-run the component.
 The compiler rewrites JSX and reactive expressions.
 
 ```tsx
+// fragment
 <div title={name()}>Count: {count()}</div>
 ```
 
 ```ts
+// fragment
 _tjsx("div", { title: () => name() }, "Count: ", _tdynamic(() => count()))
 ```
 
@@ -44,6 +46,7 @@ Event props stay functions. `key` and `ref` stay static. Braced component props 
 An expression child becomes a dynamic region. A signal write re-evaluates only that region.
 
 ```tsx
+// fragment
 <p>{count()}</p>
 ```
 

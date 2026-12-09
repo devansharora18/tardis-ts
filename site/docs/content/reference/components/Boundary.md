@@ -30,7 +30,7 @@ Boundary(props: BoundaryProps): DynamicValue
 import '@devansharora18/tardis-ts/web'
 import { Boundary, render } from '@devansharora18/tardis-ts/scene'
 
-function Risky() {
+function Risky(): never {
   throw new Error("Boom")
 }
 

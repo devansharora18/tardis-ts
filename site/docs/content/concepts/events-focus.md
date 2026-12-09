@@ -19,6 +19,7 @@ Pointer down resolves the handler before focus moves, so a rebuild cannot swallo
 Use `onClick` or `onPress` for activation. Use pointer handlers for drag and drawing.
 
 ```tsx
+// fragment
 <button onClick={() => setCount(count + 1)}>Increment</button>
 <div onPointerDown={(event) => start(event.x, event.y)} onPointerMove={move} />
 ```

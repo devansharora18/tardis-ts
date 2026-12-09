@@ -36,6 +36,7 @@ The reactivity is close. The host model and the component lifetime are different
 ## Compiled patterns
 
 ```tsx
+// fragment
 import { createSignal, createMemo } from '@devansharora18/tardis-ts/scene'
 
 const [count, setCount] = createSignal(0)
@@ -43,6 +44,7 @@ const double = createMemo(() => count() * 2)
 ```
 
 ```tsx
+// fragment
 return <div>{count() > 0 ? <p>{double()}</p> : <p>Zero</p>}</div>
 ```
 

@@ -14,6 +14,7 @@ The runtime emits JSON patches. Native, web, and server hosts consume the same s
 ## Patch
 
 ```ts
+// fragment
 interface Patch {
   v: 0
   frame: number

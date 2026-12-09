@@ -43,6 +43,7 @@ Tardis TS looks like React and is not React. Components run once. Signals patch 
 State:
 
 ```tsx
+// fragment
 import { useState } from '@devansharora18/tardis-ts/scene'
 
 const [count, setCount] = useState(0)
@@ -52,18 +53,21 @@ setCount(count + 1)
 Conditional render:
 
 ```tsx
+// fragment
 return <div>{open() ? <Panel /> : <Closed />}</div>
 ```
 
 List:
 
 ```tsx
+// fragment
 return <ul>{items().map((item) => <li key={item.id}>{item.name}</li>)}</ul>
 ```
 
 Form:
 
 ```tsx
+// fragment
 const form = createForm({ initial: { name: '' }, onSubmit: async (values) => console.log(values) })
 ```
 

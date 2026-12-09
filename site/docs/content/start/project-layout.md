@@ -35,6 +35,7 @@ my-app/
 ## Example
 
 ```tsx
+// fragment
 import '@devansharora18/tardis-ts/web'
 import { render } from '@devansharora18/tardis-ts/scene'
 import { HomePage } from './pages/home/main'
@@ -43,6 +44,7 @@ render(<HomePage />)
 ```
 
 ```tsx
+// fragment
 import { Counter } from '../../components/Counter'
 
 export function HomePage() {

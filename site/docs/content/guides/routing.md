@@ -72,6 +72,7 @@ The `Router` component matches the first route pattern and calls its renderer.
 A guard receives `{ to, from, params }`. Return `false` to block, or a path string to redirect.
 
 ```tsx
+// fragment
 const guards = {
   "/admin": () => (signedIn() ? true : "/login"),
 }
@@ -84,6 +85,7 @@ const guards = {
 `lazy` maps a pattern to a loader. The result is cached.
 
 ```tsx
+// fragment
 const lazy = {
   "/settings": () => import("./settings"),
 }

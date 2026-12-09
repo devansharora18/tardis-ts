@@ -16,6 +16,7 @@ Mount the app in jsdom, click a control, and assert on text. Then confirm the na
 ## Web test
 
 ```ts
+// fragment
 import { JSDOM } from 'jsdom'
 import { bundleApp } from '@devansharora18/tardis-ts/compiler'
 import fs from 'node:fs'

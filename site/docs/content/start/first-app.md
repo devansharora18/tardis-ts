@@ -61,6 +61,7 @@ It does not re-run `App`.
 Move the screen into `pages/home/main.tsx` and keep `app.tsx` as the entry.
 
 ```tsx
+// fragment
 import { Counter } from '../../components/Counter'
 
 export function HomePage() {
@@ -76,6 +77,7 @@ export function HomePage() {
 The entry becomes:
 
 ```tsx
+// fragment
 import '@devansharora18/tardis-ts/web'
 import { render } from '@devansharora18/tardis-ts/scene'
 import { HomePage } from './pages/home/main'

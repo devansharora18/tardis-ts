@@ -17,6 +17,7 @@ There is no CSS parser on native and no stylesheet.
 ## Example
 
 ```tsx
+// fragment
 <div
   style={{
     flexDirection: "row",

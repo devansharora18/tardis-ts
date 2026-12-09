@@ -32,6 +32,7 @@ if (typeof document !== "undefined") render(<App />)
 `server.ts`:
 
 ```ts
+// fragment
 import { renderDocument, renderToString } from '@devansharora18/tardis-ts/ssr'
 import { App } from './app'
 
@@ -43,6 +44,7 @@ console.log(html)
 `client.ts`:
 
 ```ts
+// fragment
 import { hydrate } from '@devansharora18/tardis-ts/ssr'
 import { App } from './app'
 
