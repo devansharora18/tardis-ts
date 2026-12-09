@@ -317,7 +317,7 @@ mod window {
     };
     use winit::event_loop::{ControlFlow, EventLoopBuilder};
     use winit::keyboard::{Key, NamedKey};
-    use winit::window::WindowBuilder;
+    use winit::window::{CursorIcon, WindowBuilder};
 
     use super::{hit_point, offset_json};
 
@@ -349,6 +349,28 @@ mod window {
                 classes,
             )
         });
+    }
+
+    fn cursor_icon(host: &JsHost, x: f32, y: f32) -> CursorIcon {
+        let engine = host.engine();
+        let engine = engine.borrow();
+        let mut id = engine.hit_test(x, y);
+        while let Some(current) = id {
+            let Some(node) = engine.scene.nodes.get(&current) else {
+                break;
+            };
+            if let Some(role) = node.a11y.get("role").and_then(|value| value.as_str()) {
+                match role {
+                    "button" | "tab" | "link" | "checkbox" | "radio" | "switch" | "menuitem"
+                    | "option" | "combobox" => return CursorIcon::Pointer,
+                    "textbox" => return CursorIcon::Text,
+                    "gridcell" => return CursorIcon::Cell,
+                    _ => {}
+                }
+            }
+            id = node.parent;
+        }
+        CursorIcon::Default
     }
 
     fn dispatch_action(host: &JsHost, request: &accesskit::ActionRequest) {
@@ -542,6 +564,7 @@ mod window {
                                 (position.x / scale) as f32,
                                 (position.y / scale) as f32,
                             );
+                            window.set_cursor_icon(cursor_icon(&host, cursor.0, cursor.1));
                             if mouse_down {
                                 let (node, local_x, local_y, text_offset) =
                                     hit_point(&host, cursor.0, cursor.1);
@@ -556,6 +579,9 @@ mod window {
                                 update_accessibility(&mut adapter, &host, &mut classes);
                                 dirty = true;
                             }
+                        }
+                        WindowEvent::CursorLeft { .. } => {
+                            window.set_cursor_icon(CursorIcon::Default);
                         }
                         WindowEvent::ModifiersChanged(next) => {
                             modifiers = next.state();
