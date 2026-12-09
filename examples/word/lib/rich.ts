@@ -1,3 +1,11 @@
+import {
+  clearBlockStyle,
+  formatBlockCommand,
+  insertNativeBlock,
+  redoNativeBlocks,
+  undoNativeBlocks,
+  updateBlockStyle,
+} from './actions'
 import { htmlText, legacyFontSize, sizeFromLevel } from './html'
 import { setFormatState, setRichReady, type RichFormat } from './state'
 
@@ -129,7 +137,17 @@ export function richCommand(
   value?: string,
   css = false
 ): boolean {
-  if (!editor) return false
+  if (!editor) {
+    if (command === 'undo') {
+      undoNativeBlocks()
+      return true
+    }
+    if (command === 'redo') {
+      redoNativeBlocks()
+      return true
+    }
+    return formatBlockCommand(command, value)
+  }
   restoreSelection()
   document.execCommand('styleWithCSS', false, css ? 'true' : 'false')
   const applied = document.execCommand(command, false, value)
@@ -159,27 +177,50 @@ function styleSelection(styles: Record<string, string>): boolean {
 }
 
 export function richFamily(family: string): void {
+  if (!editor) {
+    updateBlockStyle({ family })
+    return
+  }
   if (styleSelection({ 'font-family': family })) return
   richCommand('fontName', family, true)
 }
 
 export function richSize(size: number): void {
+  if (!editor) {
+    updateBlockStyle({ size })
+    return
+  }
   if (styleSelection({ 'font-size': `${size}px` })) return
   richCommand('fontSize', String(legacyFontSize(size).level), false)
 }
 
 export function richColor(color: string): void {
+  if (!editor) {
+    updateBlockStyle({ color })
+    return
+  }
   if (styleSelection({ color })) return
   richCommand('foreColor', color, true)
 }
 
 export function richHighlight(color: string): void {
+  if (!editor) {
+    updateBlockStyle({ color })
+    return
+  }
   if (styleSelection({ 'background-color': color })) return
   richCommand('hiliteColor', color, true)
 }
 
 export function richLink(url: string): void {
-  if (!editor) return
+  if (!editor) {
+    insertNativeBlock({
+      type: 'p',
+      text: 'link text',
+      style: { color: '#185abd', underline: true },
+    })
+    return
+  }
   restoreSelection()
   const selection = document.getSelection()
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
@@ -190,7 +231,11 @@ export function richLink(url: string): void {
 }
 
 export function insertRichHtml(html: string): void {
-  if (!editor) return
+  if (!editor) {
+    const text = htmlText(html)
+    if (text) insertNativeBlock({ type: 'p', text })
+    return
+  }
   restoreSelection()
   document.execCommand('styleWithCSS', false, 'false')
   document.execCommand('insertHTML', false, html)
@@ -244,6 +289,18 @@ function insertBlockHtml(html: string): void {
 }
 
 export function insertRichTable(): void {
+  if (!editor) {
+    insertNativeBlock({
+      type: 'table',
+      text: '',
+      rows: [
+        ['Column', 'Value', 'Notes'],
+        ['Revenue', '0', ''],
+        ['Margin', '0%', ''],
+      ],
+    })
+    return
+  }
   insertBlockHtml(
     '<table><thead><tr><th>Column</th><th>Value</th><th>Notes</th></tr></thead>' +
       '<tbody><tr><td>Revenue</td><td>0</td><td></td></tr>' +
@@ -252,10 +309,18 @@ export function insertRichTable(): void {
 }
 
 export function insertRichCode(): void {
+  if (!editor) {
+    insertNativeBlock({ type: 'code', text: 'code' })
+    return
+  }
   insertBlockHtml('<pre><code>code</code></pre><p><br></p>')
 }
 
 export function insertRichDivider(): void {
+  if (!editor) {
+    insertNativeBlock({ type: 'rule', text: '' })
+    return
+  }
   insertBlockHtml('<hr><p><br></p>')
 }
 

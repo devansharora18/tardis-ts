@@ -8,11 +8,13 @@ import {
 } from '../../../shared/office'
 import { ACCENT } from '../../lib/model'
 import {
+  blockVersion,
   margin,
   rulerOn,
   setMargin,
   setRulerOn,
   setSpacing,
+  setBlockVersion,
   setStatus,
   spacing,
 } from '../../lib/store'
@@ -26,6 +28,7 @@ export function LayoutRibbon(): SceneNode {
       active: () => margin() === value,
       onClick: () => {
         setMargin(value)
+        setBlockVersion(blockVersion() + 1)
         setStatus(`${label} margins`)
       },
     })
@@ -37,6 +40,7 @@ export function LayoutRibbon(): SceneNode {
       active: () => spacing() === value,
       onClick: () => {
         setSpacing(value)
+        setBlockVersion(blockVersion() + 1)
         setStatus(`${label} line spacing`)
       },
     })

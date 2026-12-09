@@ -1,4 +1,4 @@
-import { dynamic, jsx, type SceneNode } from '@devansharora18/tardis-ts/scene'
+import { dynamic, jsx, pasteClipboard, type SceneNode } from '@devansharora18/tardis-ts/scene'
 import {
   BigCommand,
   Ribbon,
@@ -48,10 +48,13 @@ export function HomeRibbon(): SceneNode {
             label: 'Paste',
             accent: ACCENT,
             onClick: () => {
+              const apply = (text: string): void => {
+                insertRichHtml(escapeHtml(text).replace(/\n/g, '<br>'))
+              }
               if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
-                void navigator.clipboard.readText().then((text) => {
-                  insertRichHtml(escapeHtml(text).replace(/\n/g, '<br>'))
-                })
+                void navigator.clipboard.readText().then(apply)
+              } else {
+                pasteClipboard(apply)
               }
             },
           }),

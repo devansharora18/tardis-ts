@@ -82,6 +82,8 @@ export interface TextToken {
 export interface TextFieldProps {
   id?: MaybeGetter<string>
   value?: MaybeGetter<string>
+  /** Initial value for an uncontrolled field. */
+  defaultValue?: MaybeGetter<string>
   onChange?: (value: string) => void
   placeholder?: MaybeGetter<string>
   ariaLabel?: MaybeGetter<string>
@@ -115,6 +117,9 @@ export interface TextFieldProps {
   borderWidth?: MaybeGetter<number>
   borderRadius?: MaybeGetter<number>
   fontSize?: MaybeGetter<number>
+  fontWeight?: MaybeGetter<number>
+  fontStyle?: MaybeGetter<'normal' | 'italic'>
+  textAlign?: MaybeGetter<'left' | 'center' | 'right'>
   lineHeight?: MaybeGetter<number>
   padding?: MaybeGetter<number>
   /** Exact container height. Useful for dense grid cells. */
@@ -123,7 +128,9 @@ export interface TextFieldProps {
 
 export function TextField(props: TextFieldProps): SceneNode {
   const controlled = props.value !== undefined
-  const [internal, setInternal] = createSignal(untrack(() => read(props.value, '')))
+  const [internal, setInternal] = createSignal(
+    untrack(() => read(props.value, read(props.defaultValue, '')))
+  )
   const [caret, setCaret] = createSignal(0)
   const [anchor, setAnchor] = createSignal(0)
   const [focused, setFocused] = createSignal(false)
@@ -451,6 +458,10 @@ export function TextField(props: TextFieldProps): SceneNode {
             ? { backgroundColor: token.backgroundColor }
             : {}
         if (!wrap()) base.whiteSpace = 'nowrap'
+        else {
+          base.flexShrink = 1
+          base.minWidth = 0
+        }
         if (token?.color) base.color = token.color
         if (token?.fontWeight) base.fontWeight = token.fontWeight
         runs.push(jsx('span', { style: base }, line.text.slice(cursor, end)))
@@ -475,9 +486,16 @@ export function TextField(props: TextFieldProps): SceneNode {
       {
         key: `line-${index}`,
         style: {
+          width: '100%',
           flexDirection: 'row',
           alignItems: 'center',
           flexShrink: 0,
+          justifyContent:
+            read(props.textAlign, 'left') === 'center'
+              ? 'center'
+              : read(props.textAlign, 'left') === 'right'
+                ? 'flex-end'
+                : 'flex-start',
           minHeight: lineHeight(),
           ...(wrap()
             ? {}
@@ -515,7 +533,10 @@ export function TextField(props: TextFieldProps): SceneNode {
           borderColor: read(props.borderColor, 'transparent'),
           color: read(props.color, '#ededed'),
           fontSize: read(props.fontSize, 14),
+          fontWeight: read(props.fontWeight, 400),
+          fontStyle: read(props.fontStyle, 'normal'),
           fontFamily: read(props.fontFamily, undefined),
+          textAlign: read(props.textAlign, 'left'),
           opacity: disabled() ? 0.5 : 1,
         }
       },

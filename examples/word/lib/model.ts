@@ -1,11 +1,31 @@
 import { accents, type Accent } from '../../shared/office'
-import { markdownToHtml } from './html'
+import { escapeHtml, markdownToHtml } from './html'
+import { parseMarkdown, type BlockType } from './markdown'
+
+export interface BlockStyle {
+  bold?: boolean
+  italic?: boolean
+  underline?: boolean
+  family?: string
+  size?: number
+  color?: string
+  align?: 'left' | 'center' | 'right'
+}
+
+export interface NativeBlock {
+  type: BlockType
+  text: string
+  marker?: string
+  rows?: string[][]
+  style?: BlockStyle
+}
 
 export interface Doc {
   id: string
   title: string
   content: string
   html: string
+  blocks: NativeBlock[]
 }
 
 export const ACCENT: Accent = accents.word
@@ -14,7 +34,7 @@ export const MONO = 'monospace'
 export const SERIF = 'serif'
 export const PAGE_WIDTH = 700
 
-const seed: Array<Omit<Doc, 'html'>> = [
+const seed: Array<Omit<Doc, 'html' | 'blocks'>> = [
   {
     id: 'review',
     title: 'Q4 Business Review.docx',
@@ -110,9 +130,97 @@ delivery capacity toward the two regions with the strongest demand.
   },
 ]
 
+function plainInline(text: string): string {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/<u>([^<]+)<\/u>/g, '$1')
+}
+
+export function blocksFromMarkdown(source: string): NativeBlock[] {
+  return parseMarkdown(source).map((block) => ({
+    type: block.type,
+    text: plainInline(block.text),
+    marker: block.marker,
+    rows: block.rows,
+  }))
+}
+
+export function blocksToMarkdown(blocks: NativeBlock[]): string {
+  return blocks
+    .map((block) => {
+      if (block.type === 'h1') return `# ${block.text}`
+      if (block.type === 'h2') return `## ${block.text}`
+      if (block.type === 'h3') return `### ${block.text}`
+      if (block.type === 'li') return `- ${block.text}`
+      if (block.type === 'quote') return `> ${block.text}`
+      if (block.type === 'code') return `\`\`\`\n${block.text}\n\`\`\``
+      if (block.type === 'rule') return '---'
+      if (block.type === 'table')
+        return (block.rows ?? [])
+          .map((row, index) => {
+            const line = '| ' + row.join(' | ') + ' |'
+            return index === 0 ? `${line}\n| ${row.map(() => '---').join(' | ')} |` : line
+          })
+          .join('\n')
+      return block.text
+    })
+    .join('\n\n')
+    .trim()
+}
+
+export function blocksToHtml(blocks: NativeBlock[]): string {
+  return blocks
+    .map((block) => {
+      const style = block.style ?? {}
+      const css = [
+        style.family ? `font-family:${style.family}` : '',
+        style.size ? `font-size:${style.size}px` : '',
+        style.color ? `color:${style.color}` : '',
+        style.align ? `text-align:${style.align}` : '',
+      ]
+        .filter(Boolean)
+        .join(';')
+      let body = escapeHtml(block.text).replace(/\n/g, '<br>')
+      if (style.bold) body = `<strong>${body}</strong>`
+      if (style.italic) body = `<em>${body}</em>`
+      if (style.underline) body = `<u>${body}</u>`
+      const attr = css ? ` style="${css}"` : ''
+      if (block.type === 'h1') return `<h1${attr}>${body}</h1>`
+      if (block.type === 'h2') return `<h2${attr}>${body}</h2>`
+      if (block.type === 'h3') return `<h3${attr}>${body}</h3>`
+      if (block.type === 'li') return `<ul><li${attr}>${body}</li></ul>`
+      if (block.type === 'quote') return `<blockquote${attr}><p>${body}</p></blockquote>`
+      if (block.type === 'code') return `<pre><code>${escapeHtml(block.text)}</code></pre>`
+      if (block.type === 'rule') return '<hr>'
+      if (block.type === 'table') {
+        const rows = block.rows ?? []
+        if (rows.length === 0) return ''
+        const [head, ...rest] = rows
+        return (
+          '<table><thead><tr>' +
+          head!.map((cell) => `<th>${escapeHtml(cell)}</th>`).join('') +
+          '</tr></thead><tbody>' +
+          rest
+            .map(
+              (row) =>
+                '<tr>' + row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('') + '</tr>'
+            )
+            .join('') +
+          '</tbody></table>'
+        )
+      }
+      return `<p${attr}>${body}</p>`
+    })
+    .join('')
+}
+
 const seedDocs: Doc[] = seed.map((doc) => ({
   ...doc,
   html: markdownToHtml(doc.content),
+  blocks: blocksFromMarkdown(doc.content),
 }))
 
 export function load(): Doc[] {
@@ -136,6 +244,10 @@ export function load(): Doc[] {
           typeof doc.html === 'string' && doc.html !== ''
             ? doc.html
             : markdownToHtml(doc.content),
+        blocks:
+          Array.isArray(doc.blocks) && doc.blocks.length > 0
+            ? doc.blocks
+            : blocksFromMarkdown(doc.content),
       }))
   } catch {
     return seedDocs

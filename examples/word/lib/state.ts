@@ -46,6 +46,8 @@ export const [bodySize, setBodySize] = createSignal(16)
 export const [measuredPage, setMeasuredPage] = createSignal(0)
 export const [tab, setTab] = createSignal('home')
 export const [richReady, setRichReady] = createSignal(false)
+export const [activeBlock, setActiveBlock] = createSignal<number | null>(null)
+export const [blockVersion, setBlockVersion] = createSignal(0)
 export const [formatState, setFormatState] = createSignal<RichFormat>({
   bold: false,
   italic: false,

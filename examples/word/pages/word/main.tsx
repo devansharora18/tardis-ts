@@ -4,9 +4,9 @@ import {
   ScrollView,
   type SceneNode,
 } from '@devansharora18/tardis-ts/scene'
-import { OfficeApp, office } from '../../../shared/office'
+import { OfficeApp } from '../../../shared/office'
 import { NavigationPane } from '../../components/NavigationPane'
-import { PageContent } from '../../components/PageContent'
+import { BlockEditor } from '../../components/BlockEditor'
 import { RichEditor } from '../../components/RichEditor'
 import { Ruler } from '../../components/Ruler'
 import { FileRibbon } from '../../components/ribbons/FileRibbon'
@@ -16,13 +16,12 @@ import { LayoutRibbon } from '../../components/ribbons/LayoutRibbon'
 import { ReviewRibbon } from '../../components/ribbons/ReviewRibbon'
 import { ViewRibbon } from '../../components/ribbons/ViewRibbon'
 import { readingMinutes, wordCount } from '../../lib/markdown'
-import { ACCENT, PAGE_WIDTH } from '../../lib/model'
+import { ACCENT } from '../../lib/model'
 import { pageHeight } from '../../lib/page'
 import {
   active,
   activeId,
   currentRibbonHeight,
-  margin,
   measuredPage,
   navCompact,
   navOpen,
@@ -136,23 +135,7 @@ export function WordPage(): ReturnType<typeof jsx> {
                         const id = activeId()
                         return jsx(RichEditor, { key: id })
                       })
-                    : jsx(
-                        'div',
-                        {
-                          role: 'document',
-                          'aria-label': 'Document page',
-                          style: {
-                            width: PAGE_WIDTH,
-                            minHeight: 760,
-                            padding: margin(),
-                            gap: 2,
-                            backgroundColor: office.surface,
-                            borderWidth: 1,
-                            borderColor: office.border,
-                          },
-                        },
-                        dynamic(() => jsx(PageContent, {}))
-                      )
+                    : jsx(BlockEditor, {})
                 ),
               ],
             })
