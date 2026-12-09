@@ -88,6 +88,7 @@ export type {
   Patch,
   Style,
   DynamicValue,
+  RichRun,
 } from './types'
 export type { RenderHandle } from './render'
 

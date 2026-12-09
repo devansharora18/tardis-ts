@@ -78,7 +78,7 @@ fn included(scene: &Scene, id: u32) -> bool {
     let Some(node) = scene.nodes.get(&id) else {
         return false;
     };
-    if node.kind == NodeKind::Text {
+    if node.kind == NodeKind::Text || node.kind == NodeKind::RichText {
         return !control_ancestor(scene, id);
     }
     true
@@ -93,6 +93,12 @@ fn collect_text(scene: &Scene, id: u32, out: &mut String) {
     }
     if node.kind == NodeKind::Text {
         out.push_str(&node.text);
+        return;
+    }
+    if node.kind == NodeKind::RichText {
+        for run in &node.runs {
+            out.push_str(&run.text);
+        }
         return;
     }
     let column = matches!(
@@ -154,7 +160,7 @@ fn role_for(node: &Node) -> (Role, Option<usize>) {
         "nav" => (Role::Navigation, None),
         "img" => (Role::Image, None),
         _ => match node.kind {
-            NodeKind::Text => (Role::StaticText, None),
+            NodeKind::Text | NodeKind::RichText => (Role::StaticText, None),
             NodeKind::Image => (Role::Image, None),
             _ => (Role::GenericContainer, None),
         },

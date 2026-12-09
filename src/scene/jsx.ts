@@ -11,6 +11,7 @@ import {
   replaceStyle,
   setA11y,
   setImage,
+  setRuns,
   setText,
 } from './tree'
 import { isDynamic, isPrimitive, mountChildren, resolveReactive } from './mount'
@@ -18,6 +19,7 @@ import type {
   DynamicValue,
   EventHandler,
   NodeKind,
+  RichRun,
   SceneNode,
   Style,
 } from './types'
@@ -43,6 +45,10 @@ const TAGS: Record<string, TagSpec> = {
   ul: { kind: 'view', style: { flexDirection: 'column' } },
   li: { kind: 'view', style: { flexDirection: 'row', gap: 8 } },
   span: { kind: 'text', style: {} },
+  richText: {
+    kind: 'richText',
+    style: { fontSize: 16, lineHeight: 24, color: '#c9c9c9' },
+  },
   a: { kind: 'text', style: {} },
   label: {
     kind: 'text',
@@ -223,6 +229,9 @@ function host(tag: string, props: Record<string, unknown>, children: unknown[]):
   if (spec.kind === 'text') {
     return textHost(tag, spec, props, children)
   }
+  if (spec.kind === 'richText') {
+    return richTextHost(tag, spec, props)
+  }
 
   const node = createNode(spec.kind, tag)
   applyEvents(node, props)
@@ -268,6 +277,26 @@ function textHost(
   })
   mountChildren(node, children)
   return node
+}
+
+function richTextHost(tag: string, spec: TagSpec, props: Record<string, unknown>): SceneNode {
+  const node = createNode('richText', tag)
+  applyEvents(node, props)
+  applyA11y(node, props)
+  bindStyle(node, props['style'], spec.style)
+  bindRuns(node, props['runs'])
+  return node
+}
+
+function bindRuns(node: SceneNode, value: unknown): void {
+  const apply = (next: unknown): void => {
+    setRuns(node, Array.isArray(next) ? (next as RichRun[]) : [])
+  }
+  if (typeof value === 'function') {
+    createEffect(() => apply((value as () => unknown)()))
+  } else {
+    apply(value)
+  }
 }
 
 function isEmptyChild(value: unknown): boolean {

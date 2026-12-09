@@ -566,3 +566,17 @@ CLI gained `tardis.json` support, `--webview`/`--native` overrides, and a
 webview dev loop that reloads the page when the bundle rebuilds. `--native`
 still opens the block editor, which remains block-level and read-only for
 tables.
+
+## Native rich-text engine (2026-12-09)
+
+The engine starts at the scene layer: `NodeKind::RichText`, a `runs` patch op,
+and a JS `RichRun[]` model. Layout shapes all runs in one cosmic-text buffer, so
+a bold word or colored phrase wraps as part of the paragraph instead of as a
+separate flex item. Paint maps each glyph's byte range to its run for color and
+underline. The web and SSR hosts render the same runs as spans.
+
+First slice is in place: a static paragraph with bold, italic, colored, sized,
+and underlined runs renders natively in one wrapped block. Tests cover the JS
+protocol, the DOM host, SSR serialization, and Rust run measurement. Next is the
+editable controller: caret/anchor state, click offsets from the shaped buffer,
+selection painting, and keyboard/IME input.

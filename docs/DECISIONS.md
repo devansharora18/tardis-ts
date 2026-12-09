@@ -291,3 +291,12 @@ need GTK/WebKit development packages. Release builds and
 `--native` as a fallback, not as a parity claim. This is an example-level host;
 other examples keep the native renderer, so ADR 0005's framework strategy is
 unchanged.
+
+## 2026-12-09 — native rich-text engine is the Word path
+
+The WebView entry above was a stopgap. Word should run on the native renderer,
+so the gap that forced the WebView is now an engine milestone: ADR 0008.
+`RichText` carries inline runs through a `runs` patch op, shapes the whole
+paragraph once with per-run `cosmic-text` attributes, and paints each glyph with
+its run's color. The WebView remains the interim default until the editable
+controller and Word integration reach parity; it is no longer the design target.

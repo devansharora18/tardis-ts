@@ -6,7 +6,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::scene::{Node, NodeKind, Scene, Style};
+use crate::scene::{Node, NodeKind, RichRun, Scene, Style};
 
 #[derive(Debug, Deserialize)]
 pub struct Patch {
@@ -46,6 +46,10 @@ pub enum Op {
         id: u32,
         value: String,
     },
+    Runs {
+        id: u32,
+        runs: Vec<RichRun>,
+    },
     Image {
         id: u32,
         src: String,
@@ -76,6 +80,7 @@ enum Prepared {
     Style(u32, Style),
     A11y(u32, serde_json::Map<String, Value>),
     Text(u32, String),
+    Runs(u32, Vec<RichRun>),
     Image(u32, String),
     Scroll(u32, f32, f32),
     Focus(Option<u32>),
@@ -135,6 +140,12 @@ pub fn apply_patch(scene: &mut Scene, patch: Patch) -> Result<ChangeSet, String>
                 }
                 prepared.push(Prepared::Text(id, value));
             }
+            Op::Runs { id, runs } => {
+                if !scene.nodes.contains_key(&id) {
+                    return Err(format!("runs: id {id} does not exist"));
+                }
+                prepared.push(Prepared::Runs(id, runs));
+            }
             Op::Image { id, src, .. } => {
                 if !scene.nodes.contains_key(&id) {
                     return Err(format!("image: id {id} does not exist"));
@@ -184,6 +195,12 @@ pub fn apply_patch(scene: &mut Scene, patch: Patch) -> Result<ChangeSet, String>
             Prepared::Text(id, value) => {
                 if let Some(node) = scene.nodes.get_mut(&id) {
                     node.text = value;
+                    changes.texted.push(id);
+                }
+            }
+            Prepared::Runs(id, runs) => {
+                if let Some(node) = scene.nodes.get_mut(&id) {
+                    node.runs = runs;
                     changes.texted.push(id);
                 }
             }
@@ -320,6 +337,13 @@ fn apply_op(scene: &mut Scene, op: Op) -> Result<(), String> {
                 .get_mut(&id)
                 .ok_or_else(|| format!("text: id {id} does not exist"))?;
             node.text = value;
+        }
+        Op::Runs { id, runs } => {
+            let node = scene
+                .nodes
+                .get_mut(&id)
+                .ok_or_else(|| format!("runs: id {id} does not exist"))?;
+            node.runs = runs;
         }
         Op::Image { id, src, .. } => {
             let node = scene

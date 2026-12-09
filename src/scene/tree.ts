@@ -4,7 +4,7 @@
 // a `create` op can only reference a parent the host already knows, so the
 // subtree is emitted from the root down when it is attached, never bottom-up.
 
-import type { HostOp, NodeKind, Patch, SceneNode, Style } from './types'
+import type { HostOp, NodeKind, Patch, RichRun, SceneNode, Style } from './types'
 
 export const ROOT_ID = 0
 export const rootNode: SceneNode = {
@@ -16,6 +16,7 @@ export const rootNode: SceneNode = {
   children: [],
   style: {},
   text: '',
+  runs: [],
   src: '',
   fit: null,
   key: null,
@@ -115,6 +116,7 @@ export function createNode(kind: NodeKind, tag = ''): SceneNode {
     children: [],
     style: {},
     text: '',
+    runs: [],
     src: '',
     fit: null,
     key: null,
@@ -158,6 +160,9 @@ function emitTree(node: SceneNode): void {
   if (node.kind === 'text' && node.text !== '') {
     emit({ op: 'text', id: node.id, value: node.text })
   }
+  if (node.kind === 'richText' && node.runs.length > 0) {
+    emit({ op: 'runs', id: node.id, runs: node.runs })
+  }
   if (node.kind === 'image' && node.src) {
     emit({ op: 'image', id: node.id, src: node.src, fit: node.fit ?? 'cover' })
   }
@@ -195,6 +200,44 @@ export function setText(node: SceneNode, value: string): void {
   if (node.text === next) return
   node.text = next
   if (node.attached) emit({ op: 'text', id: node.id, value: next })
+}
+
+function normalizeRuns(value: readonly RichRun[]): RichRun[] {
+  const out: RichRun[] = []
+  for (const entry of value) {
+    if (!entry || typeof entry !== 'object') continue
+    const text = String(entry.text ?? '')
+    if (text === '') continue
+    out.push({ ...entry, text })
+  }
+  return out
+}
+
+function sameRuns(a: readonly RichRun[], b: readonly RichRun[]): boolean {
+  if (a.length !== b.length) return false
+  for (let index = 0; index < a.length; index += 1) {
+    const left = a[index]!
+    const right = b[index]!
+    if (
+      left.text !== right.text ||
+      left.bold !== right.bold ||
+      left.italic !== right.italic ||
+      left.underline !== right.underline ||
+      left.family !== right.family ||
+      left.size !== right.size ||
+      left.color !== right.color
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+export function setRuns(node: SceneNode, value: readonly RichRun[]): void {
+  const next = normalizeRuns(value)
+  if (sameRuns(node.runs, next)) return
+  node.runs = next
+  if (node.attached) emit({ op: 'runs', id: node.id, runs: next })
 }
 
 export function replaceStyle(node: SceneNode, next: Style): void {

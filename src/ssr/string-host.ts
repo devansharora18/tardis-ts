@@ -3,7 +3,7 @@
 // Applies the same scene patch stream as the browser host but keeps a plain
 // node table and serializes it to HTML. No DOM is involved.
 
-import type { HostOp, NodeKind, Patch } from '../scene/types'
+import type { HostOp, NodeKind, Patch, RichRun } from '../scene/types'
 import { defaultStyle, rootStyle, styleToCss } from '../web/style'
 import { semanticTag } from '../web/tags'
 
@@ -16,6 +16,7 @@ interface StringNode {
   style: Record<string, unknown>
   a11y: Record<string, string | number | boolean>
   text: string
+  runs: RichRun[]
   src: string
 }
 
@@ -28,6 +29,17 @@ function escapeText(value: string): string {
 
 function escapeAttr(value: string): string {
   return escapeText(value).replace(/"/g, '&quot;')
+}
+
+function runStyle(run: RichRun): string {
+  const out: string[] = []
+  if (run.bold) out.push('font-weight:700')
+  if (run.italic) out.push('font-style:italic')
+  if (run.underline) out.push('text-decoration:underline')
+  if (run.color) out.push(`color:${run.color}`)
+  if (run.family) out.push(`font-family:${run.family}`)
+  if (run.size) out.push(`font-size:${run.size}px`)
+  return out.join(';')
 }
 
 export class StringHost {
@@ -44,6 +56,7 @@ export class StringHost {
       style: {},
       a11y: {},
       text: '',
+      runs: [],
       src: '',
     }
     this.nodes.set(0, this.root)
@@ -77,6 +90,7 @@ export class StringHost {
           style: {},
           a11y: {},
           text: '',
+          runs: [],
           src: '',
         }
         const index = Math.min(op.index, parent.children.length)
@@ -135,6 +149,11 @@ export class StringHost {
         if (node) node.text = op.value
         break
       }
+      case 'runs': {
+        const node = this.nodes.get(op.id)
+        if (node) node.runs = op.runs
+        break
+      }
       case 'image': {
         const node = this.nodes.get(op.id)
         if (node) node.src = op.src
@@ -157,6 +176,21 @@ export class StringHost {
       return `<${tag}${this.attributes(node, style)}>${escapeText(
         node.text
       )}</${tag}>`
+    }
+    if (node.kind === 'richText') {
+      const tag = semanticTag('richText', node.tag)
+      const style = styleToCss({
+        ...defaultStyle('richText', node.tag),
+        ...node.style,
+      })
+      const runs = node.runs
+        .map((run) => {
+          const css = runStyle(run)
+          const attr = css ? ` style="${escapeAttr(css)}"` : ''
+          return `<span${attr}>${escapeText(run.text)}</span>`
+        })
+        .join('')
+      return `<${tag}${this.attributes(node, style)}>${runs}</${tag}>`
     }
     if (node.kind === 'image') {
       const style = styleToCss({

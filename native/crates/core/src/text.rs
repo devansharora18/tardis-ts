@@ -3,7 +3,7 @@
 
 use cosmic_text::{Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Style, SwashCache, Weight};
 
-use crate::scene::ResolvedText;
+use crate::scene::{ResolvedText, RichRun};
 
 const REGULAR: &[u8] = include_bytes!("../assets/LiberationSans-Regular.ttf");
 const BOLD: &[u8] = include_bytes!("../assets/LiberationSans-Bold.ttf");
@@ -91,6 +91,57 @@ impl TextEngine {
         (width, height)
     }
 
+    /// Measure a paragraph made of inline runs. Shaping happens once for the
+    /// whole run list, so wrapping and line breaks behave like a single text
+    /// node even when the styles change mid-line.
+    pub fn measure_runs(
+        &mut self,
+        runs: &[RichRun],
+        style: &ResolvedText,
+        max_width: Option<f32>,
+    ) -> (f32, f32) {
+        let limit = match style.white_space {
+            crate::scene::WhiteSpace::NoWrap => None,
+            crate::scene::WhiteSpace::Normal => max_width.filter(|width| *width > 0.0),
+        };
+        let width = limit.unwrap_or(f32::MAX / 4.0);
+        let buffer = self.buffer_runs(runs, style, width, 1.0);
+        let mut measured_width: f32 = 0.0;
+        let mut measured_height: f32 = style.line_height;
+        for run in buffer.layout_runs() {
+            measured_width = measured_width.max(run.line_w);
+            measured_height = measured_height.max(run.line_top + run.line_height);
+        }
+        (measured_width, measured_height)
+    }
+
+    /// Build a shaped buffer for a rich text node. `scale` converts logical
+    /// sizes to physical pixels for painting.
+    pub fn buffer_runs(
+        &mut self,
+        runs: &[RichRun],
+        style: &ResolvedText,
+        width: f32,
+        scale: f32,
+    ) -> Buffer {
+        let size = style.size * scale;
+        let line_height = style.line_height * scale;
+        let mut buffer = Buffer::new(&mut self.font_system, Metrics::new(size, line_height));
+        buffer.set_size(&mut self.font_system, Some(width.max(1.0)), None);
+        let default_attrs = attrs(style.weight, style.family.as_deref(), style.italic);
+        let spans: Vec<(&str, Attrs)> = runs
+            .iter()
+            .map(|run| (run.text.as_str(), run_attrs(run, style, scale)))
+            .collect();
+        buffer.set_rich_text(
+            &mut self.font_system,
+            spans,
+            default_attrs,
+            Shaping::Advanced,
+        );
+        buffer
+    }
+
     /// Truncate the first line to `max_width`, appending an ellipsis.
     pub fn ellipsize(
         &mut self,
@@ -175,19 +226,89 @@ impl Default for TextEngine {
 }
 
 fn attrs(weight: u16, family: Option<&str>, italic: bool) -> Attrs<'static> {
-    let family = match family {
-        Some("monospace") | Some("JetBrains Mono") | Some("Courier New") => MONO_FAMILY,
-        Some("serif") | Some("Liberation Serif") | Some("Georgia") | Some("Times New Roman") => {
-            SERIF_FAMILY
-        }
-        _ => FAMILY,
-    };
     Attrs::new()
-        .family(Family::Name(family))
+        .family(Family::Name(family_name(family)))
         .weight(if weight >= 600 {
             Weight::BOLD
         } else {
             Weight::NORMAL
         })
         .style(if italic { Style::Italic } else { Style::Normal })
+}
+
+fn family_name(family: Option<&str>) -> &'static str {
+    match family {
+        Some("monospace") | Some("JetBrains Mono") | Some("Courier New") => MONO_FAMILY,
+        Some("serif") | Some("Liberation Serif") | Some("Georgia") | Some("Times New Roman") => {
+            SERIF_FAMILY
+        }
+        _ => FAMILY,
+    }
+}
+
+fn run_attrs(run: &RichRun, base: &ResolvedText, scale: f32) -> Attrs<'static> {
+    let base_size = (base.size * scale).max(1.0);
+    let size = (run.size.unwrap_or(base.size) * scale).max(1.0);
+    let line_height = (base.line_height * scale * (size / base_size)).max(1.0);
+    let weight = if run.bold || base.weight >= 600 {
+        Weight::BOLD
+    } else {
+        Weight::NORMAL
+    };
+    let italic = run.italic || base.italic;
+    Attrs::new()
+        .family(Family::Name(family_name(
+            run.family.as_deref().or(base.family.as_deref()),
+        )))
+        .weight(weight)
+        .style(if italic { Style::Italic } else { Style::Normal })
+        .metrics(Metrics::new(size, line_height))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::scene::{Color, ResolvedText, RichRun, TextAlign, TextOverflow, WhiteSpace};
+
+    fn base() -> ResolvedText {
+        ResolvedText {
+            size: 16.0,
+            line_height: 24.0,
+            weight: 400,
+            italic: false,
+            family: Some("Georgia".into()),
+            color: Color::rgb(0x26, 0x26, 0x26),
+            align: TextAlign::Left,
+            overflow: TextOverflow::Clip,
+            white_space: WhiteSpace::Normal,
+        }
+    }
+
+    #[test]
+    fn rich_runs_measure_and_wrap_as_one_paragraph() {
+        let mut engine = TextEngine::new();
+        let runs = vec![
+            RichRun {
+                text: "Revenue closed at ".into(),
+                bold: true,
+                italic: false,
+                underline: false,
+                family: None,
+                size: None,
+                color: None,
+            },
+            RichRun {
+                text: "$24,196 for the quarter. Gross margin held at 38%.".into(),
+                bold: false,
+                italic: true,
+                underline: false,
+                family: None,
+                size: Some(18.0),
+                color: Some("#185abd".into()),
+            },
+        ];
+        let (width, height) = engine.measure_runs(&runs, &base(), Some(180.0));
+        assert!(width > 0.0);
+        assert!(height > 24.0, "the run should wrap to more than one line");
+    }
 }

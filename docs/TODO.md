@@ -58,11 +58,12 @@ npm run e2e:word
   double-click is verified by mouse, not by a real touch double-tap.
 - Native text shaping has regular and bold faces only; the spreadsheet's Italic
   button is web-only until italic Liberation faces are bundled and mapped.
-- Word web and desktop share the contenteditable editor; desktop hosts the same
-  bundle in a system WebView. The native `--native` fallback still uses a block
-  editor, so font/size/color/marks apply to the active paragraph or heading and
-  native table cells are read-only. Native has no file dialog, so Word export
-  falls back to the clipboard and links report their URL instead of opening a
-  browser.
+- Word desktop currently hosts the web bundle in a system WebView while the
+  native rich-text engine (ADR 0008) is built. The engine has the static run
+  primitive; caret/selection, editing, and Word integration are the next
+  milestones. The native `--native` fallback still uses a block editor, so
+  font/size/color/marks apply to the active paragraph or heading and native
+  table cells are read-only. Native has no file dialog, so Word export falls
+  back to the clipboard and links report their URL instead of opening a browser.
 - Physical touch events map to pointer events in the native window, but only a
   real touchscreen pass can confirm gesture timing and scale handling.

@@ -1,6 +1,16 @@
 // Scene model shared by the JS runtime and the Rust core.
 
-export type NodeKind = 'view' | 'text' | 'image' | 'scroll' | 'fragment'
+export type NodeKind = 'view' | 'text' | 'richText' | 'image' | 'scroll' | 'fragment'
+
+export interface RichRun {
+  text: string
+  bold?: boolean
+  italic?: boolean
+  underline?: boolean
+  family?: string
+  size?: number
+  color?: string
+}
 
 export interface SceneEvent {
   type: string
@@ -45,6 +55,7 @@ export interface SceneNode {
   children: SceneNode[]
   style: Record<string, unknown>
   text: string
+  runs: RichRun[]
   src: string
   fit: string | null
   key: string | number | null
@@ -74,6 +85,7 @@ export type HostOp =
   | { op: 'insert'; id: number; parent: number; index: number }
   | { op: 'style'; id: number; props: Record<string, unknown> }
   | { op: 'text'; id: number; value: string }
+  | { op: 'runs'; id: number; runs: RichRun[] }
   | { op: 'image'; id: number; src: string; fit: string }
   | { op: 'scroll'; id: number; x: number; y: number }
 

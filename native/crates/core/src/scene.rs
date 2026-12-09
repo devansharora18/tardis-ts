@@ -13,6 +13,8 @@ use std::collections::HashMap;
 pub enum NodeKind {
     View,
     Text,
+    #[serde(rename = "richText")]
+    RichText,
     Image,
     Scroll,
     Fragment,
@@ -23,6 +25,7 @@ impl NodeKind {
         match value {
             "view" => Some(Self::View),
             "text" => Some(Self::Text),
+            "richText" => Some(Self::RichText),
             "image" => Some(Self::Image),
             "scroll" => Some(Self::Scroll),
             "fragment" => Some(Self::Fragment),
@@ -34,11 +37,31 @@ impl NodeKind {
         match self {
             Self::View => "view",
             Self::Text => "text",
+            Self::RichText => "richText",
             Self::Image => "image",
             Self::Scroll => "scroll",
             Self::Fragment => "fragment",
         }
     }
+}
+
+/// One styled span inside a rich text node. Offsets are implicit: runs are
+/// concatenated in order, so byte ranges line up with the shaped buffer.
+#[derive(Debug, Clone, Deserialize)]
+pub struct RichRun {
+    pub text: String,
+    #[serde(default)]
+    pub bold: bool,
+    #[serde(default)]
+    pub italic: bool,
+    #[serde(default)]
+    pub underline: bool,
+    #[serde(default)]
+    pub family: Option<String>,
+    #[serde(default)]
+    pub size: Option<f32>,
+    #[serde(default)]
+    pub color: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -473,6 +496,7 @@ pub struct Node {
     pub children: Vec<u32>,
     pub style: Style,
     pub text: String,
+    pub runs: Vec<RichRun>,
     pub src: Option<String>,
     pub raw: Option<RawImage>,
     pub scroll: (f32, f32),
@@ -491,6 +515,7 @@ impl Node {
             children: Vec::new(),
             style: Style::default(),
             text: String::new(),
+            runs: Vec::new(),
             src: None,
             raw: None,
             scroll: (0.0, 0.0),

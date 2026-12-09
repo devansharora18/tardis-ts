@@ -475,6 +475,23 @@ export class WebHost {
         if (element) element.textContent = op.value
         break
       }
+      case 'runs': {
+        const element = this.elements.get(op.id)
+        if (!element) break
+        element.textContent = ''
+        for (const run of op.runs) {
+          const span = element.ownerDocument.createElement('span')
+          span.textContent = run.text
+          span.style.fontWeight = run.bold ? '700' : ''
+          span.style.fontStyle = run.italic ? 'italic' : ''
+          span.style.textDecoration = run.underline ? 'underline' : ''
+          span.style.color = run.color ?? ''
+          span.style.fontFamily = run.family ?? ''
+          span.style.fontSize = run.size ? `${run.size}px` : ''
+          element.appendChild(span)
+        }
+        break
+      }
       case 'image': {
         const element = this.elements.get(op.id)
         if (element instanceof HTMLImageElement) {

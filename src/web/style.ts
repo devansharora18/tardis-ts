@@ -128,7 +128,7 @@ export function rootStyle(
 export function defaultStyle(kind: string, tag: string): Record<string, string> {
   if (kind === 'fragment') return { display: 'contents' }
   if (kind === 'image') return { display: 'block' }
-  if (kind === 'text') {
+  if (kind === 'text' || kind === 'richText') {
     return {
       display: 'block',
       whiteSpace: 'pre-wrap',

@@ -178,7 +178,7 @@ impl LayoutEngine {
                             }
                         }
                     };
-                    if node.kind != NodeKind::Text {
+                    if node.kind != NodeKind::Text && node.kind != NodeKind::RichText {
                         return Size {
                             width: known.width.unwrap_or(0.0),
                             height: known.height.unwrap_or(0.0),
@@ -189,8 +189,11 @@ impl LayoutEngine {
                         _ => None,
                     });
                     let resolved = scene.resolved_text(scene_id);
-                    let (measured_width, measured_height) =
-                        text.measure(&node.text, &resolved, max_width);
+                    let (measured_width, measured_height) = if node.kind == NodeKind::RichText {
+                        text.measure_runs(&node.runs, &resolved, max_width)
+                    } else {
+                        text.measure(&node.text, &resolved, max_width)
+                    };
                     Size {
                         width: known.width.unwrap_or(measured_width),
                         height: known.height.unwrap_or(measured_height),
@@ -281,7 +284,7 @@ fn build(
             mapped.insert(id, taffy_id);
             Ok(vec![taffy_id])
         }
-        NodeKind::Text | NodeKind::Image => {
+        NodeKind::Text | NodeKind::RichText | NodeKind::Image => {
             let taffy_id = tree
                 .new_leaf_with_context(to_taffy(&node.style, stretch_for(scene, id)), id)
                 .map_err(|err| err.to_string())?;

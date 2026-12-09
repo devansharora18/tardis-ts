@@ -16,7 +16,7 @@ use tiny_skia::{
 };
 
 use crate::layout::{ComputedLayout, Rect};
-use crate::scene::{Color, NodeKind, Scene, TextAlign, TextOverflow, WhiteSpace};
+use crate::scene::{Color, NodeKind, RichRun, Scene, TextAlign, TextOverflow, WhiteSpace};
 use crate::text::{TextEngine, TextFace};
 
 pub struct RenderOptions {
@@ -200,6 +200,11 @@ fn draw_node(
         NodeKind::Text => {
             draw_text(
                 scene, pixmap, text, node.id, &node.text, rect, opacity, clip, scale,
+            );
+        }
+        NodeKind::RichText => {
+            draw_rich_text(
+                scene, pixmap, text, node.id, &node.runs, rect, opacity, clip, scale,
             );
         }
         NodeKind::Image => {
@@ -475,6 +480,109 @@ fn draw_text(
                     color,
                     clip,
                 );
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_rich_text(
+    scene: &Scene,
+    pixmap: &mut Pixmap,
+    text_engine: &mut TextEngine,
+    node_id: u32,
+    runs: &[RichRun],
+    rect: Rect,
+    opacity: f32,
+    clip: Clip,
+    scale: f32,
+) {
+    if runs.is_empty() || rect.width <= 0.0 || rect.height <= 0.0 || !clip.intersects(rect) {
+        return;
+    }
+    let style = scene.resolved_text(node_id);
+    let base_color = style.color.with_opacity(opacity);
+    if let Some(background) = scene
+        .nodes
+        .get(&node_id)
+        .and_then(|node| node.style.background)
+    {
+        draw_rect(
+            pixmap,
+            rect,
+            background.with_opacity(opacity),
+            scene
+                .nodes
+                .get(&node_id)
+                .map(|node| node.style.border_radius * scale)
+                .unwrap_or(0.0),
+            clip,
+        );
+    }
+
+    struct Range {
+        start: usize,
+        end: usize,
+        color: Color,
+        underline: bool,
+    }
+    let mut ranges = Vec::with_capacity(runs.len());
+    let mut start = 0;
+    for run in runs {
+        let end = start + run.text.len();
+        ranges.push(Range {
+            start,
+            end,
+            color: run
+                .color
+                .as_deref()
+                .and_then(Color::parse)
+                .unwrap_or(base_color)
+                .with_opacity(opacity),
+            underline: run.underline,
+        });
+        start = end;
+    }
+
+    // One pixel of slack matches draw_text and stops the last glyph of a
+    // measured line from wrapping into a hidden second line.
+    let buffer = text_engine.buffer_runs(runs, &style, rect.width + 1.0, scale);
+    let TextEngine {
+        font_system,
+        swash_cache,
+    } = text_engine;
+
+    for run in buffer.layout_runs() {
+        let offset = match style.align {
+            TextAlign::Left => 0.0,
+            TextAlign::Center => (rect.width - run.line_w).max(0.0) / 2.0,
+            TextAlign::Right => (rect.width - run.line_w).max(0.0),
+        };
+        for glyph in run.glyphs {
+            let range = ranges
+                .iter()
+                .find(|range| glyph.start >= range.start && glyph.start < range.end)
+                .or_else(|| ranges.last());
+            let color = range.map(|range| range.color).unwrap_or(base_color);
+            let physical = glyph.physical((rect.x + offset, rect.y + run.line_y), 1.0);
+            if let Some(image) = swash_cache.get_image(font_system, physical.cache_key) {
+                draw_glyph(
+                    pixmap,
+                    image,
+                    physical.x + image.placement.left,
+                    physical.y - image.placement.top,
+                    color,
+                    clip,
+                );
+            }
+            if range.map(|range| range.underline).unwrap_or(false) {
+                let underline = Rect {
+                    x: rect.x + offset + glyph.x,
+                    y: rect.y + run.line_y + 2.0,
+                    width: glyph.w.max(1.0),
+                    height: 1.0,
+                };
+                draw_rect(pixmap, underline, color, 0.0, clip);
             }
         }
     }

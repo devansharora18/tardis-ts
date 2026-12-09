@@ -32,6 +32,22 @@ describe('renderToString', () => {
     expect(g['__tardis_ts_flush']).toBeUndefined()
   })
 
+  it('serializes rich runs as inline spans', () => {
+    const html = renderToString(() =>
+      jsx('richText', {
+        runs: [
+          { text: 'Hello ', bold: true },
+          { text: 'world', color: '#ff0000', underline: true },
+        ],
+        style: { fontSize: 16 },
+      })
+    )
+    expect(html).toContain('<span style="font-weight:700">Hello </span>')
+    expect(html).toContain(
+      '<span style="text-decoration:underline;color:#ff0000">world</span>'
+    )
+  })
+
   it('escapes document titles', () => {
     const html = renderDocument('<p>x</p>', { title: 'A & <B>' })
     expect(html).toContain('<title>A &amp; &lt;B&gt;</title>')
