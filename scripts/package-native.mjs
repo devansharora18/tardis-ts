@@ -47,6 +47,7 @@ fs.writeFileSync(
       os: [values.platform],
       cpu: [values.arch],
       files: ['bin'],
+      bin: { 'tardis-ts-native': `./bin/${name}` },
       publishConfig: { access: 'public' },
     },
     null,
