@@ -296,6 +296,12 @@ files and rebuild:
 npm run site:build
 ```
 
+The docs source lives in `site/docs/content/`. API pages are generated from the
+public exports; hand-written notes live beside them. Run the full docs gate with
+`npm run docs:check`: API coverage, snippet typecheck, links, prose, CLI flags,
+15 recipes, and site screenshots. The docs build also writes `llms.txt` and
+`llms-full.txt`.
+
 The old Next.js reference is archived at `archive/landing-next/`.
 `node scripts/e2e/landing.mjs` screenshots the landing at 1440, 820 and 390,
 checks the supporting pages and the light theme, and fails on console errors or
