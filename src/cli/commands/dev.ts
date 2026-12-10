@@ -75,7 +75,13 @@ export async function devApp(
       )
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
-      console.error(`tardis-ts: build failed\n${message}`)
+      console.error(
+        `tardis-ts: build failed.\n` +
+          `  Cause: the TSX bundle did not compile.\n` +
+          `  Fix: fix the first compiler error, then save again.\n` +
+          `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#build-failed\n` +
+          message
+      )
     } finally {
       building = false
       if (again && !stopping) {
@@ -152,7 +158,13 @@ async function devWebview(
       )
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
-      console.error(`tardis-ts: build failed\n${message}`)
+      console.error(
+        `tardis-ts: build failed.\n` +
+          `  Cause: the TSX bundle did not compile.\n` +
+          `  Fix: fix the first compiler error, then save again.\n` +
+          `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#build-failed\n` +
+          message
+      )
     } finally {
       building = false
       if (again && !stopping) {
@@ -245,7 +257,13 @@ async function devWeb(cwd: string, options: DevOptions): Promise<void> {
       )
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
-      console.error(`tardis-ts: build failed\n${message}`)
+      console.error(
+        `tardis-ts: build failed.\n` +
+          `  Cause: the TSX bundle did not compile.\n` +
+          `  Fix: fix the first compiler error, then save again.\n` +
+          `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#build-failed\n` +
+          message
+      )
     } finally {
       building = false
       if (again && !stopping) {

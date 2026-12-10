@@ -83,7 +83,12 @@ export function flushNow(): void {
     try {
       listener(payload)
     } catch (err) {
-      console.error('tardis-ts: patch listener failed', err)
+      console.error(
+          'tardis-ts: patch listener failed.\n' +
+            '  Cause: a devtools or test listener threw.\n' +
+            '  Fix: catch errors inside the listener.\n' +
+            `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#patch-listener`
+        )
     }
   }
   if (typeof fast === 'function') {

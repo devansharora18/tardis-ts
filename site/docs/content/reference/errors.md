@@ -224,6 +224,22 @@ Cause: `tardis.json` has an invalid desktop host.
 
 Fix: use `"native"` or `"webview"`.
 
+## build-failed
+
+`tardis-ts: build failed.`
+
+Cause: the TSX bundle did not compile.
+
+Fix: fix the first compiler error, then save again.
+
+## patch-listener
+
+`tardis-ts: patch listener failed.`
+
+Cause: a devtools or test listener threw.
+
+Fix: catch errors inside the listener.
+
 ## See also
 
 - [Style reference](styles.md)
