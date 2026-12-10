@@ -208,6 +208,22 @@ Cause: the package manager install failed.
 
 Fix: run the install yourself and check the registry.
 
+## unsupported-type
+
+`tardis-ts: unsupported JSX element type: <type>`
+
+Cause: the first argument to `jsx` is not a string, component, or `Fragment`.
+
+Fix: use a supported tag or a component.
+
+## invalid-config
+
+`<file>: desktop must be "native" or "webview"`
+
+Cause: `tardis.json` has an invalid desktop host.
+
+Fix: use `"native"` or `"webview"`.
+
 ## See also
 
 - [Style reference](styles.md)

@@ -19,7 +19,12 @@ export function readAppConfig(entry: string): AppConfig {
     config.desktop !== 'native' &&
     config.desktop !== 'webview'
   ) {
-    throw new Error(`${file}: desktop must be "native" or "webview"`)
+    throw new Error(
+      `${file}: desktop must be "native" or "webview".\n` +
+        `  Cause: tardis.json has an invalid desktop host.\n` +
+        `  Fix: use "native" or "webview".\n` +
+        `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#invalid-config`
+    )
   }
   return config
 }

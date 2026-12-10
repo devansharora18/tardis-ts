@@ -210,7 +210,12 @@ export function jsx(
     if (key !== null) node.key = key
     return node
   }
-  throw new Error(`tardis-ts: unsupported JSX element type: ${String(type)}`)
+  throw new Error(
+    `tardis-ts: unsupported JSX element type: ${String(type)}.\n` +
+      `  Cause: the first argument to jsx is not a string, component, or Fragment.\n` +
+      `  Fix: use a supported tag or a component.\n` +
+      `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#unsupported-type`
+  )
 }
 
 function normalizeResult(value: unknown): SceneNode {
