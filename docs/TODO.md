@@ -75,3 +75,27 @@ npm run e2e:word
   Backspace/Delete, Enter, Ctrl+A/Z/Y/C/X/V), and IME composition on the real
   input method. The Xvfb pass verifies rendering, click-to-caret, selection,
   split/merge, and formatting.
+
+## RUN ON HOST — docs
+
+These checks need a host this environment does not provide.
+
+```sh
+# Browser matrix: Safari and Firefox
+npm run site:build
+python3 -m http.server 4173 --directory site/dist
+# open http://localhost:4173/docs/ in Safari and Firefox
+# verify navigation, search, code copy, and no console errors
+
+# Screen reader: VoiceOver or NVDA
+# open http://localhost:4173/docs/reference/api/TextField.md and read the page
+
+# macOS and Windows docs screenshots
+node scripts/docs/check-site.mjs
+# inspect site/dist/docs/screenshots/*.png on the host display scale
+
+# Real external-agent eval
+npm run docs:eval
+# run the 10 tasks in scripts/docs/agent-eval/tasks with an agent that has
+# only AGENTS.md and docs/llms-full.txt, then record the result in docs/ai/EVAL.md
+```
