@@ -134,8 +134,14 @@ jobs:
         if: env.NODE_AUTH_TOKEN != ''
         shell: bash
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
           for dir in platform-dist/*/; do
-            (cd "$dir" && npm publish --access public --tag alpha)
+            (
+              cd "$dir"
+              npm publish --access public --tag alpha
+              NAME="$(node -p "require('./package.json').name")"
+              npm dist-tag add "$NAME@$VERSION" latest
+            )
           done
       - name: Publish root package
         if: env.NODE_AUTH_TOKEN != ''
@@ -144,6 +150,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           node scripts/inject-optional-deps.mjs "$VERSION"
           npm publish --access public --tag alpha
+          npm dist-tag add "@devansharora18/tardis-ts@$VERSION" latest
       - name: Publish create-tardis-app
         if: env.NODE_AUTH_TOKEN != ''
         shell: bash
