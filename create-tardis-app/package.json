@@ -1,6 +1,6 @@
 {
   "name": "create-tardis-app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Create a Tardis TS app.",
   "type": "module",
   "bin": {
@@ -15,7 +15,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@devansharora18/tardis-ts": "^2.0.0-alpha.0"
+    "@devansharora18/tardis-ts": "^2.0.0-alpha.1"
   },
   "license": "MIT",
   "publishConfig": {
