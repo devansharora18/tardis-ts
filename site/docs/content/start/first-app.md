@@ -35,13 +35,13 @@ render(<App />)
 Run it natively:
 
 ```sh
-npx tardis-ts dev app.tsx
+npm run dev
 ```
 
 Run it in the browser:
 
 ```sh
-npx tardis-ts dev app.tsx --target web
+npm run dev:web
 ```
 
 ## Walkthrough

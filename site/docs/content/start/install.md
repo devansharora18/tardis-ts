@@ -16,22 +16,27 @@ This page installs Tardis TS and creates a project that runs natively and on web
 - Linux, macOS, or Windows for the native target.
 - Rust and cargo only when you build the native runtime from source.
 
-The npm package ships prebuilt native binaries through optional platform packages.
+The alpha package is not published yet. Build the CLI from this repository first.
+Prebuilt platform packages are planned; until then, build the native runtime from source.
 The web target needs no Rust.
 
 ## Create a project
 
 ```sh
-npx @devansharora18/tardis-ts create my-app
+npm install
+npm run build
+node dist/bin/tardis-ts.js create my-app
 cd my-app
 npm install
 ```
+
+After a release, the same command is `npx @devansharora18/tardis-ts create my-app`.
 
 The scaffolder asks for a platform, styling, template, package manager, install, and git.
 Pass `--yes` to accept the defaults.
 
 ```sh
-npx @devansharora18/tardis-ts create my-app \
+node dist/bin/tardis-ts.js create my-app \
   --platform both --styling default --template counter --pm npm --yes
 ```
 
@@ -75,9 +80,9 @@ Then run `npm run dev` again.
 
 ## Common mistakes
 
-Wrong: `npx tardis-ts create my-app`
+Wrong: `npx tardis-ts create my-app` (unscoped package)
 
-Right: `npx @devansharora18/tardis-ts create my-app`
+Right: `node dist/bin/tardis-ts.js create my-app` in this repository, or the scoped npx command after a release
 
 Wrong: run the app with `node app.tsx`.
 

@@ -10,6 +10,7 @@ order: 3
 This page lists every command, flag, default, and entry rule.
 
 Binary: `tardis-ts`. Package: `@devansharora18/tardis-ts`.
+In this repository, use `node dist/bin/tardis-ts.js` in place of `tardis-ts`.
 
 ## Entry resolution
 
