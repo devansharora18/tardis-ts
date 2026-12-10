@@ -319,6 +319,26 @@ horizontal overflow. Light-theme contrast:
 CONTRAST_THEME=light node scripts/e2e/contrast.mjs site/dist / /status/
 ```
 
+## Deploy
+
+The site builds to static files in `site/dist`. The repository includes a
+`vercel.json` with the build command, output directory, trailing slashes, and
+security headers.
+
+1. Import the repository in Vercel.
+2. Leave the root directory at the repository root.
+3. Use Node.js 22 in the project settings.
+4. Deploy. `vercel.json` runs `npm run site:build`.
+
+From the CLI:
+
+```sh
+npx vercel
+npx vercel --prod
+```
+
+Verify `/`, `/docs/`, and the four app routes after deploy.
+
 ## Commands
 
 | Command | What it does |
