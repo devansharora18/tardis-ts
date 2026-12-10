@@ -315,3 +315,15 @@ still opens the browser bundle for comparison/fallback, and the `webview` Cargo
 feature remains opt-in. Native limits are documented rather than hidden:
 selection is per block, table cells are read-only, clipboard text is plain, and
 IME has no preedit overlay.
+
+## 2026-12-11 — generated API reference
+
+- API pages are generated from the TypeScript checker, not from the signature text.
+  Parameters, defaults, members, and return types come from the declarations.
+- Examples are emitted only when a note provides one. A missing example is better
+  than a placeholder that does not compile.
+- `read` stays internal. The docs tell users to pass a `MaybeGetter<T>` getter.
+- `Style` stays `Record<string, unknown>`. The style reference lists the keys both
+  hosts map and states that unknown keys are ignored.
+- API pages are grouped by entry point (`API: root`, `API: scene`, `API: web`,
+  `API: ssr`, `API: compiler`); the index stays in `API`.

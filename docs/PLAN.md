@@ -587,3 +587,18 @@ native host; `--webview` remains the browser fallback.
 Known native limits: selection is per block, table cells are read-only, the
 clipboard is plain text, and IME composition has no preedit overlay. These are
 tracked in `docs/TODO.md`.
+
+## 2026-12-11 — docs reference completion
+
+1. Rewrite `gen-api.ts` to read members, parameters, defaults, and return types from
+   the type checker. Drop placeholder examples; keep examples that a note provides.
+2. Generate the component prop tables from the props interfaces, merging curated
+   meanings and defaults where they already exist.
+3. Add pages for images and canvas, anchors, clipboard, viewport, custom hosts, and
+   compiler options.
+4. Group API pages by entry point and add an API index with the version.
+5. Build every complete docs snippet for web and native in `docs:check`.
+6. Run `build-recipes.mjs` from `docs:check` so recipe pages cannot drift.
+
+Acceptance: `npm run docs:check` passes; no API page contains the boilerplate
+sentence; every interface page lists its members; `npm test` and `typecheck` pass.

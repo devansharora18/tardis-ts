@@ -217,3 +217,25 @@ Risks found and handled:
    `JSX.IntrinsicAttributes.key`.
 4. Native text nodes expose stretched layout width, not glyph advance. Paint
    parity checks native x/y/height at 3px and leaves width to the web check.
+
+## 2026-12-11 — docs reference audit
+
+Scope: the published docs site against `2.0.0-alpha.1`.
+
+Findings and evidence:
+
+| Claim | Evidence |
+|---|---|
+| API parameter tables are split from the signature string | `scripts/docs/gen-api.ts` `parameterTable` splits on `,`, producing `T): [(` |
+| Interface pages have no members | `gen-api.ts` only writes a signature for non-functions |
+| Getter warnings contradict the components | `checkbox.ts:33`, `dialog.ts:44`, `select.ts:57` call `read(props.x, fallback)` |
+| Styles are not typed | `src/scene/types.ts:172` `Style = Record<string, unknown>` |
+| Recipes use unmapped style keys | `textDecoration` and `borderBottomWidth` are absent from `src/web/style.ts` |
+| `read` is not public | `src/scene/index.ts` exports `readClipboard` only |
+| Boundary and Router return `SceneNode` | `boundary.ts:47`, `router.ts:232` |
+
+Baseline: `npm run docs:check` passes at `4c6c7d3`; 173 pages, 121 API pages, 15 recipes.
+
+Risks: `gen-api.ts` is the only generator for the API tree, so a rewrite changes 121
+files at once. `check-coverage.ts` enforces an `## Example` section on every page, which
+pushes the generator toward placeholder examples.
