@@ -42,14 +42,14 @@ describe('docs navigation', () => {
   it('replaces the article when another section is selected', async () => {
     const { dom, app } = await mount('site/docs/app.tsx')
     const title = (): string => app.querySelector('.docs-title')?.textContent ?? ''
-    expect(title()).toBe('Tardis TS')
+    expect(title()).toBe('Install')
 
-    click(dom, sidebar(dom, 'Benchmarks'))
+    click(dom, sidebar(dom, 'First app'))
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    expect(title()).toBe('Benchmarks')
-    expect(app.querySelector('.docs-crumb')?.textContent).toContain('Benchmarks')
-    expect(dom.window.location.hash).toBe('#benchmarks')
-    expect(app.querySelector('.side-link-active')?.textContent).toBe('Benchmarks')
+    expect(title()).toBe('First app')
+    expect(app.querySelector('.docs-crumb')?.textContent).toContain('First app')
+    expect(dom.window.location.hash).toBe('#start/first-app')
+    expect(app.querySelector('.side-link-active')?.textContent).toBe('First app')
   }, 120_000)
 })
