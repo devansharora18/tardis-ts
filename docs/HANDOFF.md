@@ -69,7 +69,8 @@ Results:
 - `CONTRAST_THEME=light node scripts/e2e/contrast.mjs ...`: **PASS** for the
   landing and supporting pages
 - `npm run docs:check`: **PASS** (121 API exports, 173 pages, 23 complete
-  snippets, 15 recipes, links, prose, CLI flags, docs screenshots)
+  snippets, 15 recipes, links, prose, CLI flags)
+- `npm run docs:shots`: **PASS** at 1440, 820 and 390
 - `npm run docs:eval`: **10/10** reference tasks
 - `npm run site:build`: **PASS**
 - `npm run parity:todo`: **PASS** (web Δ ≤ 0.02px, web pixels 0.06%,
