@@ -66,7 +66,7 @@ function App() {
           <button onClick={() => setTodos(todos().map((item) => item.id === todo.id ? { ...item, done: !item.done } : item))}>
             {todo.done ? "Undo" : "Done"}
           </button>
-          <span style={{ textDecoration: todo.done ? "line-through" : "none" }}>{todo.text}</span>
+          <span style={{ opacity: todo.done ? 0.45 : 1 }}>{todo.text}</span>
         </div>
       ))}
     </main>

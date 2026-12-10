@@ -54,8 +54,8 @@ Both hosts draw the same 18px box. Web applies ARIA; native exports the role and
 
 ## Mistakes
 
-Wrong: `checked={on}`. The component reads a getter once and receives a function, which is always truthy.
-Right: `checked={on()}` or `checked={() => on()}`.
+Both `checked={on}` and `checked={on()}` work; the component unwraps a getter.
+Prefer `checked={on}` so the box follows the signal.
 
 ## See also
 

@@ -13,7 +13,7 @@ function App() {
         height={540}
         overscan={6}
         renderRow={(row) => (
-          <div style={{ height: 30, flexDirection: "row", alignItems: "center", gap: 16, paddingLeft: 8, borderBottomWidth: 1, borderColor: "#e3e3de" }}>
+          <div style={{ height: 30, flexDirection: "row", alignItems: "center", gap: 16, paddingLeft: 8, backgroundColor: row % 2 === 0 ? "#f4f4f0" : "#ffffff" }}>
             <span style={{ width: 72, color: "#5b616e" }}>{row}</span>
             <span>Row {row}</span>
           </div>

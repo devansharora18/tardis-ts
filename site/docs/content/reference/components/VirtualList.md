@@ -69,7 +69,7 @@ Both hosts use the same scene implementation. Native clips with tiny-skia; web c
 
 Wrong: `rowHeight={row.height}` with different heights. Right: use a fixed height.
 
-Wrong: `items={items}` when `items` is a state getter. Right: `items={items()}` or pass an array-returning getter.
+Wrong: keep edit state inside a row. Right: lift it outside; rows remount as the window moves.
 
 ## See also
 

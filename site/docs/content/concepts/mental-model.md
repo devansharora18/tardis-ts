@@ -80,8 +80,8 @@ function Card(props: { title: string }) {
 }
 ```
 
-Use the `read` helper when a value may be a getter or a value.
-It unwraps functions until it reaches a value.
+When a prop accepts `MaybeGetter<T>`, pass the getter itself and the component unwraps it.
+Calling it in the prop passes a snapshot; the value will not update.
 
 ## 4. Hooks share names, not React semantics
 
@@ -102,10 +102,13 @@ Pass the getter, not `count()`; a value in `deps` is read once.
 
 Use either name. Both fire on activation.
 
-## 6. Styles are typed objects; flexbox only
+## 6. Styles are objects; flexbox only
 
 `style={{ padding: 16, gap: 8 }}`. No CSS files on native. `className` is web-only.
 There is no grid, z-index, transform, shadow, or animation.
+
+`Style` is `Record<string, unknown>`, so TypeScript does not check the keys.
+A key the host does not map is ignored, so check the style reference before using one.
 
 ## 7. Dynamic arrays rebuild their children
 

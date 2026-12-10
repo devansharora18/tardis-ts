@@ -12,7 +12,7 @@ This page catches render and effect errors and shows a fallback.
 ## Signature
 
 ```ts
-Boundary(props: BoundaryProps): DynamicValue
+Boundary(props: BoundaryProps): SceneNode
 ```
 
 ## Parameters

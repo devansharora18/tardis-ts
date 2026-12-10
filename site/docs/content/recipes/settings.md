@@ -56,7 +56,7 @@ Persist settings in localStorage.
 
 ## Limits
 
-Checkbox, Select, and RadioGroup read a getter once. Call the value in the prop.
+Checkbox, Select, and RadioGroup accept a value or a getter. Pass the getter to track changes.
 
 ## See also
 

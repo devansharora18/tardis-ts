@@ -53,8 +53,7 @@ function App() {
               flexDirection: "row",
               alignItems: "center",
               paddingLeft: 8,
-              borderBottomWidth: 1,
-              borderColor: "#222222",
+              backgroundColor: row.id % 2 === 0 ? "#f4f4f0" : "#ffffff",
             }}
           >
             <span style={{ width: 64, color: "#666666" }}>{row.id}</span>

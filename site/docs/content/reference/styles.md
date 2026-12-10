@@ -11,6 +11,9 @@ This page lists every style property, its web mapping, and its native behavior.
 
 Styles are objects. There is no CSS parser on native.
 
+`Style` is `Record<string, unknown>`, so TypeScript does not reject unknown keys.
+A key that is not in the tables below is ignored by both hosts.
+
 ## Numbers and units
 
 Numbers are points. Pixel properties append `px` on web. Unitless properties stay numbers.

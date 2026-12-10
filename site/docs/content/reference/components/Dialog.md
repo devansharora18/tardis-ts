@@ -65,7 +65,8 @@ Both hosts use the same focus trap. Web applies `aria-modal` and roles; native e
 
 ## Mistakes
 
-Wrong: `open={open}`. Right: `open={open()}`. The component reads once.
+Both `open={open}` and `open={open()}` work; the component unwraps a getter.
+Prefer `open={open}` so the dialog follows the signal.
 
 Wrong: build a custom overlay and forget focus restoration. Right: use `Dialog`.
 
