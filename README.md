@@ -32,7 +32,7 @@ package manager, dependency install, and git initialization. Every prompt has
 a non-interactive flag:
 
 ```sh
-npx @devansharora18/tardis-ts create my-app \
+npx @devansharora18/tardis-ts@alpha create my-app \
   --platform both --styling default --template sheet --pm npm --yes
 ```
 
