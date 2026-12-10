@@ -26,7 +26,7 @@ node dist/bin/tardis-ts.js create
 ```
 
 The alpha npm package is not published yet. After a release, use
-`npx @devansharora18/tardis-ts create`. The scaffolder asks for platforms (native, web, or both), styling (Tardis style
+`npx @devansharora18/tardis-ts@alpha create`. The scaffolder asks for platforms (native, web, or both), styling (Tardis style
 objects or Tailwind on web), a template (counter, form, or 100k-row sheet), the
 package manager, dependency install, and git initialization. Every prompt has
 a non-interactive flag:

@@ -135,7 +135,7 @@ jobs:
         shell: bash
         run: |
           for dir in platform-dist/*/; do
-            (cd "$dir" && npm publish --access public)
+            (cd "$dir" && npm publish --access public --tag alpha)
           done
       - name: Publish root package
         if: env.NODE_AUTH_TOKEN != ''
@@ -143,4 +143,4 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           node scripts/inject-optional-deps.mjs "$VERSION"
-          npm publish --access public
+          npm publish --access public --tag alpha

@@ -30,7 +30,7 @@ cd my-app
 npm install
 ```
 
-After a release, the same command is `npx @devansharora18/tardis-ts create my-app`.
+After a release, the same command is `npx @devansharora18/tardis-ts@alpha create my-app`.
 
 The scaffolder asks for a platform, styling, template, package manager, install, and git.
 Pass `--yes` to accept the defaults.

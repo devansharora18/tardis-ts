@@ -24,7 +24,8 @@ If none exists, `tardis-ts run` prints the source-build command.
 1. Set the version in `package.json`.
 2. Commit, then tag: `git tag v2.0.0-alpha.1 && git push origin main --tags`.
 3. The `release` workflow builds each target, signs when secrets exist,
-   assembles platform packages, and publishes all packages to npm.
+   assembles platform packages, and publishes all packages to npm under the
+   `alpha` tag.
 4. Verify: `npm view @devansharora18/tardis-ts version` and install in a clean
    directory; `npx tardis-ts screenshot` should not need Rust.
 
