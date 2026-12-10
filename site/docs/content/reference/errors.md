@@ -27,6 +27,10 @@ This page lists every framework error string, its cause, and its fix.
 - [hydration-mismatch](#hydration-mismatch)
 - [missing-parent](#missing-parent)
 - [invalid-style](#invalid-style)
+- [scene-runtime-missing](#scene-runtime-missing)
+- [web-host-missing](#web-host-missing)
+- [native-exit](#native-exit)
+- [invalid-flag](#invalid-flag)
 
 ## entry-not-found
 
@@ -155,6 +159,38 @@ Fix: report a framework bug with the patch and scene dump.
 Cause: a style value is outside the accepted set.
 
 Fix: use a value from the style reference. Native rejects the patch if a style value is invalid.
+
+## scene-runtime-missing
+
+`tardis-ts: scene runtime not found.`
+
+Cause: the package is not built and no runtime override is set.
+
+Fix: run `npm run build`, or set `TARDIS_TS_SCENE_ENTRY`.
+
+## web-host-missing
+
+`tardis-ts: web host not found.`
+
+Cause: the web runtime is not built and no override is set.
+
+Fix: run `npm run build`, or set `TARDIS_TS_WEB_ENTRY`.
+
+## native-exit
+
+`native runtime exited with <code>` or native stderr.
+
+Cause: the native screenshot process failed.
+
+Fix: run `tardis-ts build` first. Check the native runtime and the display.
+
+## invalid-flag
+
+`unknown platform`, `unknown styling`, `unknown template`, `unknown package manager`, `--target must be native or web`, `--width must be a positive number`.
+
+Cause: a CLI flag has an invalid value.
+
+Fix: use a value from `tardis-ts <command> --help`.
 
 ## See also
 
