@@ -1,0 +1,12 @@
+[
+  { "id": "filterable-list", "title": "Add a filterable list", "recipe": "searchable-list", "prompt": "Build a list of names with a text field that filters it.", "expect": "Search" },
+  { "id": "form-validation", "title": "Add a form with validation", "recipe": "form-async", "prompt": "Build a signup form with a name and email, sync validation, and an async check.", "expect": "Sign up" },
+  { "id": "router-app", "title": "Make a two-page router app", "recipe": "master-detail", "prompt": "Build a people list and a detail route with a :id param.", "expect": "Ada Lovelace" },
+  { "id": "counter", "title": "Build a counter", "recipe": "counter", "prompt": "Build a counter with useState and an Increment button.", "expect": "Counter" },
+  { "id": "todo-persistence", "title": "Add a persistent todo list", "recipe": "todo", "prompt": "Build a todo list that saves tasks in localStorage.", "expect": "Todo" },
+  { "id": "dialog", "title": "Add a dialog with a focus trap", "recipe": "dialog", "prompt": "Open a settings dialog with focus trapping and Escape close.", "expect": "Settings" },
+  { "id": "virtual-list", "title": "Add a 100k-row virtual list", "recipe": "virtual-table", "prompt": "Render 100,000 rows with VirtualList and a fixed row height.", "expect": "100,000 rows" },
+  { "id": "async-resource", "title": "Load data with createResource", "recipe": "data-fetch", "prompt": "Load users, show loading and error states, and refetch.", "expect": "Users" },
+  { "id": "rich-text", "title": "Add a rich text note", "recipe": "rich-note", "prompt": "Edit styled runs and apply bold to the selection.", "expect": "Rich note" },
+  { "id": "ssr", "title": "Render a page with SSR and hydrate", "recipe": "ssr", "prompt": "Render the app to HTML on the server and hydrate it in the browser.", "expect": "Server-rendered" }
+]
