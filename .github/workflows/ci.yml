@@ -39,9 +39,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/build-site.mjs
-      - name: Docs checks
-        if: runner.os == 'Linux'
-        run: xvfb-run -a npm run docs:check
       - run: cargo fmt --all --check
         working-directory: native
       - run: cargo clippy --workspace --all-targets -- -D warnings
@@ -55,6 +52,9 @@ jobs:
         working-directory: native
       - run: cargo build --release
         working-directory: native
+      - name: Docs checks
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run docs:check
       - name: Native screenshot smoke
         run: xvfb-run -a node dist/bin/tardis-ts.js screenshot examples-extra/forms/app.tsx -o forms.png
       - name: Verify screenshot
