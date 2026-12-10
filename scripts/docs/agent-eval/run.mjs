@@ -13,7 +13,9 @@ fs.mkdirSync(out, { recursive: true })
 
 let passed = 0
 const results = []
-for (const task of tasks) {
+for (const base of tasks) {
+  const check = (await import(`./tasks/${base.id}/check.mjs`)).default
+  const task = { ...base, ...check }
   const entry = path.join(root, 'examples/docs/recipes', task.recipe, 'app.tsx')
   const dir = path.join(out, task.id)
   fs.mkdirSync(dir, { recursive: true })
