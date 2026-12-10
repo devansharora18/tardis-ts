@@ -47,6 +47,7 @@ fs.writeFileSync(
       os: [values.platform],
       cpu: [values.arch],
       files: ['bin'],
+      publishConfig: { access: 'public' },
     },
     null,
     2
