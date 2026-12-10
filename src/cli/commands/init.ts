@@ -516,7 +516,7 @@ There is no virtual DOM and no second codebase. Version: 2.0.0-alpha.0.
 - \`npm run dev\` — native window.
 - \`npm run dev:web\` — browser.
 - \`npm run build\` / \`npm run build:web\`.
-- \`npx tardis-ts screenshot app.tsx -o shot.png\`.
+- \`npx @devansharora18/tardis-ts screenshot app.tsx -o shot.png\`.
 - Read the full guide: https://devansharora18.github.io/tardis-ts/llms.txt
 
 ## Rules
