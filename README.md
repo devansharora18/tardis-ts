@@ -332,6 +332,8 @@ CONTRAST_THEME=light node scripts/e2e/contrast.mjs site/dist / /status/
 | `tardis-ts preview` | Serve a built web app |
 | `npm run parity:todo` | React/Tardis todo parity: geometry, state, screenshots |
 | `npm run parity:paint` | React/Tardis paint parity: PNG bytes, strokes, screenshots |
+| `npm run pack:check` | Pack the npm tarball, install it in a clean project, typecheck it, and build web |
+| `npm run publish:check` | Build, typecheck, test, and run the package check |
 | `npm run e2e:sheet` | Spreadsheet end-to-end: 307 browser checks and screenshots |
 | `npm run e2e:word` | Word end-to-end: 187 browser checks and screenshots |
 

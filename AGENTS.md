@@ -18,6 +18,7 @@ npm run typecheck
 npm run typecheck:apps
 npm run docs:check            # API coverage, snippets, links, prose, CLI, recipes, site
 npm run site                  # build and serve the site at :4173
+npm run pack:check            # pack, install, typecheck, build web
 node dist/bin/tardis-ts.js build app.tsx --target web
 node dist/bin/tardis-ts.js run app.tsx
 node dist/bin/tardis-ts.js screenshot app.tsx -o shot.png
