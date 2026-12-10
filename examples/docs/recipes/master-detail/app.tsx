@@ -7,7 +7,7 @@ const PEOPLE = [
   { id: "3", name: "Grace Hopper", role: "Rear admiral" },
 ]
 
-const router = createRouter()
+const router = createRouter({ initial: "/people" })
 
 function List() {
   return (
