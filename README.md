@@ -23,7 +23,7 @@ QuickJS) or in a browser (DOM host). Mobile is deferred.
 npx create-tardis-app my-app
 ```
 
-The alpha npm package is not published yet. From this repository, run:
+The alpha packages are published under the `alpha` tag. From this repository, run:
 
 ```sh
 npm install
@@ -384,8 +384,8 @@ Entry resolution: `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.
   read-only there. Pictures, charts, comments, and spelling are staged ribbon
   controls.
 - Tailwind classes apply on web only; native uses the inline style objects.
-- Scaffolding defaults install dependencies; the alpha package is not published
-  yet, so pass `--yes` or answer "no" to install locally.
+- Scaffolding defaults install dependencies. The alpha packages use the `alpha`
+  tag; `npx create-tardis-app` selects them.
 
 ## Docs
 
