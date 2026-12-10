@@ -143,7 +143,7 @@ export const FAQ: Array<[string, string]> = [
 ]
 
 export const STEPS: Array<[string, string]> = [
-  ['Create a project.', 'npx @devansharora18/tardis-ts@alpha create my-app\ncd my-app'],
+  ['Create a project.', 'npx create-tardis-app my-app\ncd my-app'],
   ['Pick a template.', 'counter, form or 100k-row sheet'],
   ['Run it natively.', 'tardis-ts dev'],
   ['Run it in the browser.', 'tardis-ts dev --target web'],

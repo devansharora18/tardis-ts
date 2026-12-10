@@ -144,3 +144,9 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           node scripts/inject-optional-deps.mjs "$VERSION"
           npm publish --access public --tag alpha
+      - name: Publish create-tardis-app
+        if: env.NODE_AUTH_TOKEN != ''
+        shell: bash
+        run: |
+          cd create-tardis-app
+          npm publish --access public

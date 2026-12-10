@@ -6,7 +6,7 @@ export function Closing() {
       <div className="closing-copy">
         <p className="eyebrow">Pre-alpha · 2.0.0-alpha.0</p>
         <h2>Try it in five minutes.</h2>
-        <p className="closing-cmd">npx @devansharora18/tardis-ts@alpha create my-app</p>
+        <p className="closing-cmd">npx create-tardis-app my-app</p>
         <div className="hero-actions">
           <a className="button button-primary" href={GET_STARTED}>Get started</a>
           <a className="button" href={GITHUB}>Star on GitHub</a>

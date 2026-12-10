@@ -1,0 +1,32 @@
+{
+  "name": "create-tardis-app",
+  "version": "0.1.0",
+  "description": "Create a Tardis TS app.",
+  "type": "module",
+  "bin": {
+    "create-tardis-app": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@devansharora18/tardis-ts": "^2.0.0-alpha.0"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devansharora18/tardis-ts.git"
+  },
+  "homepage": "https://github.com/devansharora18/tardis-ts#readme",
+  "bugs": {
+    "url": "https://github.com/devansharora18/tardis-ts/issues"
+  }
+}

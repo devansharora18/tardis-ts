@@ -20,7 +20,7 @@ QuickJS) or in a browser (DOM host). Mobile is deferred.
 ## Quick start
 
 ```sh
-npx @devansharora18/tardis-ts@alpha create
+npx create-tardis-app my-app
 ```
 
 The alpha npm package is not published yet. From this repository, run:
@@ -37,7 +37,7 @@ package manager, dependency install, and git initialization. Every prompt has
 a non-interactive flag:
 
 ```sh
-npx @devansharora18/tardis-ts@alpha create my-app \
+npx create-tardis-app my-app \
   --platform both --styling default --template sheet --pm npm --yes
 ```
 

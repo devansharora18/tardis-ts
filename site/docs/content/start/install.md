@@ -30,7 +30,7 @@ cd my-app
 npm install
 ```
 
-After a release, the same command is `npx @devansharora18/tardis-ts@alpha create my-app`.
+After a release, the same command is `npx create-tardis-app my-app`.
 
 The scaffolder asks for a platform, styling, template, package manager, install, and git.
 Pass `--yes` to accept the defaults.
@@ -38,6 +38,8 @@ Pass `--yes` to accept the defaults.
 ```sh
 node dist/bin/tardis-ts.js create my-app \
   --platform both --styling default --template counter --pm npm --yes
+# after release: npx create-tardis-app my-app \
+#   --platform both --styling default --template counter --pm npm --yes
 ```
 
 ## Templates
