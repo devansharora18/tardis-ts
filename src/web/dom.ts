@@ -412,7 +412,12 @@ export class WebHost {
       case 'create': {
         const parent = this.elements.get(op.parent)
         if (!parent) {
-          console.warn(`tardis web: missing parent ${op.parent}`)
+          console.warn(
+            `tardis web: missing parent ${op.parent}.\n` +
+              `  Cause: a patch referenced a parent that does not exist.\n` +
+              `  Fix: report a framework bug with the patch and scene dump.\n` +
+              `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#missing-parent`
+          )
           return
         }
         const reused = this.elements.get(op.id)

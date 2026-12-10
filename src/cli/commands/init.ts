@@ -652,7 +652,12 @@ export async function createProject(
       stdio: 'inherit',
     })
     if (result.error) {
-      console.warn(`tardis-ts: install failed: ${result.error.message}`)
+      console.warn(
+        `tardis-ts: install failed: ${result.error.message}\n` +
+          `  Cause: the package manager install failed.\n` +
+          `  Fix: run the install yourself and check the registry.\n` +
+          `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#install-failed`
+      )
     }
   }
 

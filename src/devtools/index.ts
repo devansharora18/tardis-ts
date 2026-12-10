@@ -46,7 +46,12 @@ function style(element: HTMLElement, values: Partial<CSSStyleDeclaration>): void
 
 export function installDevtools(options: DevtoolsOptions = {}): DevtoolsHandle {
   if (typeof document === 'undefined') {
-    throw new Error('tardis-ts: devtools needs a DOM')
+    throw new Error(
+      'tardis-ts: devtools needs a DOM.\n' +
+        '  Cause: devtools ran in a non-DOM host.\n' +
+        '  Fix: install devtools only on web.\n' +
+        `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#devtools-no-dom`
+    )
   }
   const host = options.container ?? document.body
   const toggle = document.createElement('button')

@@ -192,6 +192,22 @@ Cause: a CLI flag has an invalid value.
 
 Fix: use a value from `tardis-ts <command> --help`.
 
+## devtools-no-dom
+
+`tardis-ts: devtools needs a DOM.`
+
+Cause: devtools ran in QuickJS or Node.
+
+Fix: install devtools only on web.
+
+## install-failed
+
+`tardis-ts: install failed: <message>`
+
+Cause: the package manager install failed.
+
+Fix: run the install yourself and check the registry.
+
 ## See also
 
 - [Style reference](styles.md)

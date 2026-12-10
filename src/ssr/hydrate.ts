@@ -68,7 +68,12 @@ export function hydrate(
   if (serverText !== clientText) {
     if (options.onMismatch) options.onMismatch(serverText, clientText)
     else {
-      console.warn('[tardis] hydration content mismatch; patched server markup')
+      console.warn(
+        '[tardis] hydration content mismatch; patched server markup.\n' +
+          '  Cause: server and client text differ.\n' +
+          '  Fix: make the first client render match the server.\n' +
+          `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#hydration-mismatch`
+      )
     }
   }
 
