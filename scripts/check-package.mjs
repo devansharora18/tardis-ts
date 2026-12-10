@@ -53,6 +53,13 @@ try {
   run(bin, ['--help'], app)
   run(bin, ['create', 'demo', '--yes', '--platform', 'web', '--template', 'counter'], app)
   run(bin, ['build', 'demo/app.tsx', '--target', 'web', '--out', 'demo/dist/web/app.js'], app)
+  const tsc = path.join(
+    app,
+    process.platform === 'win32'
+      ? 'node_modules/.bin/tsc.cmd'
+      : 'node_modules/.bin/tsc'
+  )
+  run(tsc, ['--noEmit', '-p', 'demo/tsconfig.json'], app)
   const shell = path.join(app, 'demo/dist/web/index.html')
   if (!fs.existsSync(shell)) throw new Error('web shell missing')
   console.log(
