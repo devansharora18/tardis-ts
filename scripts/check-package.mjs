@@ -35,6 +35,9 @@ try {
     'dist/bin/tardis-ts.js',
     'dist/src/index.d.ts',
     'native/Cargo.toml',
+    'AGENTS.md',
+    'CLAUDE.md',
+    'docs/llms.txt',
   ]) {
     if (!entries.has(required)) throw new Error(`missing ${required}`)
   }

@@ -58,7 +58,10 @@
     "README.md",
     "LICENSE",
     "docs/llms.txt",
-    "docs/llms-full.txt"
+    "docs/llms-full.txt",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/ai/rules.md"
   ],
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
