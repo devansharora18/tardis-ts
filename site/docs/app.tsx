@@ -95,7 +95,8 @@ function App(): ReturnType<typeof jsx> {
       jsx(
         'div',
         { className: 'brand' },
-        jsx('span', { className: 'brand-mark' }, 'tardis-ts'),
+        jsx('span', { className: 'brand-mark' }, 'tardis'),
+        jsx('span', { className: 'brand-ts' }, 'ts'),
         jsx('span', { className: 'brand-version' }, '2.0.0-alpha.0 · pre-alpha')
       ),
       jsx(
@@ -114,10 +115,10 @@ function App(): ReturnType<typeof jsx> {
           ariaLabel: 'Search documentation',
           width: 260,
           placeholder: 'Search documentation',
-          placeholderColor: '#a89cc7',
-          color: '#f3effc',
-          caretColor: '#a78bfa',
-          selectionColor: 'rgba(167, 139, 250, 0.3)',
+          placeholderColor: '#9097a3',
+          color: '#e8e9ec',
+          caretColor: '#5b8cff',
+          selectionColor: 'rgba(91, 140, 255, 0.3)',
         })
       )
     ),
