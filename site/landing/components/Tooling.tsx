@@ -1,7 +1,7 @@
 import { CodeBlock } from '../../shared/CodeBlock'
 import { SectionHead } from '../../shared/SectionHead'
 
-const COMMANDS = `$ tardis-ts create my-app     # pick a template: counter, form, 100k-row sheet
+const COMMANDS = `$ npx create-tardis-app my-app  # pick a template: counter, form, 100k-row sheet
 $ tardis-ts dev               # native restart loop or web reload
 $ tardis-ts build --target web
 $ tardis-ts run               # open a native window

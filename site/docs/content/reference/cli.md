@@ -12,6 +12,18 @@ This page lists every command, flag, default, and entry rule.
 Binary: `tardis-ts`. Package: `@devansharora18/tardis-ts`.
 In this repository, use `node dist/bin/tardis-ts.js` in place of `tardis-ts`.
 
+## create-tardis-app
+
+`npx create-tardis-app my-app` runs the npm initializer. It installs the alpha
+Tardis package and forwards every `create` flag.
+
+```sh
+npx create-tardis-app my-app --template form --platform both --yes
+```
+
+The initializer is published under `latest`. The Tardis package it installs is
+published under `alpha`.
+
 ## Entry resolution
 
 When `[entry]` is omitted, the CLI checks `app.tsx`, `src/app.tsx`, `index.tsx`, `src/index.tsx`.

@@ -84,7 +84,7 @@ Then run `npm run dev` again.
 
 Wrong: `npx tardis-ts create my-app` (unscoped package)
 
-Right: `node dist/bin/tardis-ts.js create my-app` in this repository, or the scoped npx command after a release
+Right: `node dist/bin/tardis-ts.js create my-app` in this repository, or `npx create-tardis-app my-app` after a release
 
 Wrong: run the app with `node app.tsx`.
 

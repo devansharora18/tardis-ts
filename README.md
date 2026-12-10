@@ -323,6 +323,7 @@ CONTRAST_THEME=light node scripts/e2e/contrast.mjs site/dist / /status/
 
 | Command | What it does |
 |---|---|
+| `npx create-tardis-app [dir]` | Create a project through the npm initializer |
 | `tardis-ts create [dir]` | Interactive scaffolder (platforms, styling, template, pm, install, git) |
 | `tardis-ts init` | Create a starter app in the current directory |
 | `tardis-ts build [entry]` | Bundle native (`dist/app.js`) or `--target web` (`dist/web/app.js` + shell) |

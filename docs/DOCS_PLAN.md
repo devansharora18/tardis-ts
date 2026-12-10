@@ -160,6 +160,7 @@ The CLI is the `tardis-ts` binary. It is not a TypeScript module export.
 | Command | Flags | Defaults | Source |
 |---|---|---|---|
 | `create [dir]` | `--platform`, `--styling`, `--template`, `--pm`, `--install`, `--git`, `--yes`, `--force` | interactive; `tardis-app`; both/platform prompt | `src/cli/program.ts` |
+| `create-tardis-app` | forwards `create` flags | npm initializer; `latest` | `create-tardis-app/index.js` |
 | `init [dir]` | same scaffold flags | current directory | `src/cli/program.ts` |
 | `build [entry]` | `--target`, `--out`, `--minify`, `--css`, `--title`, `--pages` | `native`, `dist/app.js` | `src/cli/program.ts` |
 | `run [entry]` | `--width`, `--height`, `--scale`, `--backend`, `--webview`, `--native`, `--port` | `softbuffer`; app config | `src/cli/program.ts` |
