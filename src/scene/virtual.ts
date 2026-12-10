@@ -18,6 +18,12 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   return typeof value === 'function' ? (value as () => T)() : value
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { VirtualListProps } from '@devansharora18/tardis-ts'
+ */
 export interface VirtualListProps<T> {
   items: MaybeGetter<T[]>
   rowHeight: MaybeGetter<number>
@@ -29,6 +35,12 @@ export interface VirtualListProps<T> {
   onScroll?: (value: number) => void
 }
 
+/**
+ * Mount only the visible window of a large list.
+ *
+ * @example
+ * import { VirtualList } from '@devansharora18/tardis-ts'
+ */
 export function VirtualList<T>(props: VirtualListProps<T>): SceneNode {
   const [internalScroll, setInternalScroll] = createSignal(0)
 

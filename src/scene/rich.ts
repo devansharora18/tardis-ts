@@ -12,6 +12,12 @@ import type { RichRun, SceneEvent, SceneNode, Style } from './types'
 
 type MaybeGetter<T> = T | (() => T)
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RichTextEditorProps } from '@devansharora18/tardis-ts'
+ */
 export interface RichTextEditorProps {
   runs: MaybeGetter<RichRun[]>
   caret?: MaybeGetter<number>
@@ -52,6 +58,12 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { runsText } from '@devansharora18/tardis-ts'
+ */
 export function runsText(runs: readonly RichRun[]): string {
   return runs.map((run) => run.text).join('')
 }
@@ -99,6 +111,12 @@ export function sliceRuns(
   return mergeRuns(out)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { insertText } from '@devansharora18/tardis-ts'
+ */
 export function insertText(
   runs: readonly RichRun[],
   start: number,
@@ -114,6 +132,12 @@ export function insertText(
   ])
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { deleteRange } from '@devansharora18/tardis-ts'
+ */
 export function deleteRange(
   runs: readonly RichRun[],
   start: number,
@@ -153,6 +177,12 @@ export function applyMark(
   return mergeRuns(out)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { styleAt } from '@devansharora18/tardis-ts'
+ */
 export function styleAt(
   runs: readonly RichRun[],
   offset: number
@@ -197,6 +227,12 @@ function isWordChar(char: string): boolean {
   return /[\p{L}\p{N}_]/u.test(char)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { wordStart } from '@devansharora18/tardis-ts'
+ */
 export function wordStart(text: string, offset: number): number {
   let index = clamp(offset, 0, text.length)
   while (index > 0 && !isWordChar(text[index - 1] ?? '')) index -= 1
@@ -204,6 +240,12 @@ export function wordStart(text: string, offset: number): number {
   return index
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { wordEnd } from '@devansharora18/tardis-ts'
+ */
 export function wordEnd(text: string, offset: number): number {
   let index = clamp(offset, 0, text.length)
   while (index < text.length && !isWordChar(text[index] ?? '')) index += 1
@@ -251,6 +293,12 @@ function textQuery(request: Record<string, unknown>): number | null {
   }
 }
 
+/**
+ * Edit styled text runs with a caret and selection.
+ *
+ * @example
+ * import { RichTextEditor } from '@devansharora18/tardis-ts'
+ */
 export function RichTextEditor(props: RichTextEditorProps): SceneNode {
   let richNode: SceneNode | null = null
   let dragAnchor: number | null = null

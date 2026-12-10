@@ -9,15 +9,33 @@ import { render } from '../scene/render'
 import type { RenderHandle } from '../scene/render'
 import { createWebHost } from '../web/dom'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts/ssr`.
+ *
+ * @example
+ * import { HydrateOptions } from '@devansharora18/tardis-ts'
+ */
 export interface HydrateOptions {
   onMismatch?: (server: string, client: string) => void
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts/ssr`.
+ *
+ * @example
+ * import { HydratedApp } from '@devansharora18/tardis-ts'
+ */
 export interface HydratedApp {
   root: HTMLElement
   dispose(): void
 }
 
+/**
+ * Mount a client scene over server-rendered markup and warn on text differences.
+ *
+ * @example
+ * import { hydrate } from '@devansharora18/tardis-ts'
+ */
 export function hydrate(
   factory: () => unknown,
   container: Element,

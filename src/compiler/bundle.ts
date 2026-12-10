@@ -12,8 +12,20 @@ import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'esbuild'
 import { compileTsx } from './tsx'
 
+/**
+ * type exported from `@devansharora18/tardis-ts/compiler`.
+ *
+ * @example
+ * import { BundleTarget } from '@devansharora18/tardis-ts'
+ */
 export type BundleTarget = 'native' | 'web'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts/compiler`.
+ *
+ * @example
+ * import { BundleOptions } from '@devansharora18/tardis-ts'
+ */
 export interface BundleOptions {
   entry: string
   outfile: string
@@ -26,12 +38,24 @@ export interface BundleOptions {
   css?: string
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts/compiler`.
+ *
+ * @example
+ * import { BundleResult } from '@devansharora18/tardis-ts'
+ */
 export interface BundleResult {
   outfile: string
   bytes: number
   shell?: string
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts/compiler`.
+ *
+ * @example
+ * import { resolveRuntimeEntry } from '@devansharora18/tardis-ts'
+ */
 export function resolveRuntimeEntry(): string {
   if (process.env['TARDIS_TS_SCENE_ENTRY']) {
     return process.env['TARDIS_TS_SCENE_ENTRY']
@@ -76,6 +100,12 @@ export function resolveWebEntry(): string {
   )
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts/compiler`.
+ *
+ * @example
+ * import { tsxPlugin } from '@devansharora18/tardis-ts'
+ */
 export function tsxPlugin(): Plugin {
   return {
     name: 'tardis-tsx',
@@ -101,6 +131,12 @@ export function tsxPlugin(): Plugin {
   }
 }
 
+/**
+ * Bundle a TSX entry for native or web.
+ *
+ * @example
+ * import { bundleApp } from '@devansharora18/tardis-ts'
+ */
 export async function bundleApp(options: BundleOptions): Promise<BundleResult> {
   const entry = path.resolve(options.entry)
   if (!fs.existsSync(entry)) {

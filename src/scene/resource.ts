@@ -5,6 +5,12 @@
 
 import { createSignal, onCleanup } from './signals'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { Resource } from '@devansharora18/tardis-ts'
+ */
 export interface Resource<T> {
   data: () => T | undefined
   error: () => Error | undefined
@@ -13,6 +19,12 @@ export interface Resource<T> {
   dispose: () => void
 }
 
+/**
+ * Fetch async data with loading, error, refetch, abort, and last-request-wins.
+ *
+ * @example
+ * import { createResource } from '@devansharora18/tardis-ts'
+ */
 export function createResource<T>(
   fetcher: (signal?: AbortSignal) => Promise<T>,
   options: { initial?: T } = {}

@@ -16,6 +16,12 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   return typeof value === 'function' ? (value as () => T)() : value
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { DialogProps } from '@devansharora18/tardis-ts'
+ */
 export interface DialogProps {
   open: MaybeGetter<boolean>
   onClose: () => void
@@ -24,6 +30,12 @@ export interface DialogProps {
   children?: unknown[]
 }
 
+/**
+ * Show a modal panel with a focus trap and focus restoration.
+ *
+ * @example
+ * import { Dialog } from '@devansharora18/tardis-ts'
+ */
 export function Dialog(props: DialogProps): SceneNode {
   const [active, setActive] = createSignal(false)
   let previous: number | null = null

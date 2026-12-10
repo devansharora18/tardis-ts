@@ -23,10 +23,22 @@ const start = initial()
 const [width, setWidth] = createSignal(start.width)
 const [height, setHeight] = createSignal(start.height)
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { useViewport } from '@devansharora18/tardis-ts'
+ */
 export function useViewport(): { width: () => number; height: () => number } {
   return { width, height }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { setViewport } from '@devansharora18/tardis-ts'
+ */
 export function setViewport(nextWidth: number, nextHeight: number): void {
   if (!(nextWidth > 0) || !(nextHeight > 0)) return
   setWidth(Math.round(nextWidth))

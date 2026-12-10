@@ -27,6 +27,12 @@ export function renderToString(factory: Factory): string {
   }
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts/ssr`.
+ *
+ * @example
+ * import { DocumentOptions } from '@devansharora18/tardis-ts'
+ */
 export interface DocumentOptions {
   title?: string
   head?: string

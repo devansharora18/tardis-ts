@@ -6,6 +6,12 @@
 import { dispatchEvent, focusNode, getFocusedNode } from '../scene/render'
 import type { HostOp, Patch, SceneEvent } from '../scene/types'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts/web`.
+ *
+ * @example
+ * import { WebHostOptions } from '@devansharora18/tardis-ts'
+ */
 export interface WebHostOptions {
   container?: HTMLElement
   force?: boolean
@@ -28,6 +34,12 @@ function ensureBaseStyles(doc: Document): void {
   doc.head.appendChild(style)
 }
 
+/**
+ * class exported from `@devansharora18/tardis-ts/web`.
+ *
+ * @example
+ * import { WebHost } from '@devansharora18/tardis-ts'
+ */
 export class WebHost {
   private container: HTMLElement
   private readonly root: HTMLElement
@@ -576,12 +588,24 @@ export class WebHost {
 
 let currentHost: WebHost | null = null
 
+/**
+ * function exported from `@devansharora18/tardis-ts/web`.
+ *
+ * @example
+ * import { createWebHost } from '@devansharora18/tardis-ts'
+ */
 export function createWebHost(options: WebHostOptions = {}): WebHost {
   currentHost?.dispose()
   currentHost = new WebHost(options)
   return currentHost
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts/web`.
+ *
+ * @example
+ * import { installWebHost } from '@devansharora18/tardis-ts'
+ */
 export function installWebHost(options: WebHostOptions = {}): WebHost | null {
   if (typeof document === 'undefined') return null
   if (currentHost && !options.force) return currentHost
@@ -592,6 +616,12 @@ export function installWebHost(options: WebHostOptions = {}): WebHost | null {
   return currentHost
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts/web`.
+ *
+ * @example
+ * import { getWebHost } from '@devansharora18/tardis-ts'
+ */
 export function getWebHost(): WebHost | null {
   return currentHost
 }

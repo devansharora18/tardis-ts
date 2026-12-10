@@ -12,8 +12,20 @@ import {
   type Setter,
 } from './signals'
 
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { StateValue } from '@devansharora18/tardis-ts'
+ */
 export type StateValue<T> = T & StateGetter<T>
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { StateGetter } from '@devansharora18/tardis-ts'
+ */
 export interface StateGetter<T> {
   (): T
   get(): T

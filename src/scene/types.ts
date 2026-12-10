@@ -1,7 +1,19 @@
 // Scene model shared by the JS runtime and the Rust core.
 
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { NodeKind } from '@devansharora18/tardis-ts'
+ */
 export type NodeKind = 'view' | 'text' | 'richText' | 'image' | 'scroll' | 'fragment'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RichRun } from '@devansharora18/tardis-ts'
+ */
 export interface RichRun {
   text: string
   bold?: boolean
@@ -12,6 +24,12 @@ export interface RichRun {
   color?: string
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RichSelection } from '@devansharora18/tardis-ts'
+ */
 export interface RichSelection {
   anchor: number
   caret: number
@@ -20,6 +38,12 @@ export interface RichSelection {
   caretColor?: string
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { SceneEvent } from '@devansharora18/tardis-ts'
+ */
 export interface SceneEvent {
   type: string
   phase?: 'down' | 'up' | 'move'
@@ -51,11 +75,23 @@ export interface SceneEvent {
 
 export type EventHandler = (event: SceneEvent) => void
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { DynamicValue } from '@devansharora18/tardis-ts'
+ */
 export interface DynamicValue {
   readonly __tardisTsDynamic: true
   readonly fn: () => unknown
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { SceneNode } from '@devansharora18/tardis-ts'
+ */
 export interface SceneNode {
   id: number
   kind: NodeKind
@@ -77,6 +113,12 @@ export interface SceneNode {
   contentDispose: (() => void) | null
 }
 
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { HostOp } from '@devansharora18/tardis-ts'
+ */
 export type HostOp =
   | {
       op: 'create'
@@ -109,10 +151,22 @@ export type HostOp =
   | { op: 'image'; id: number; src: string; fit: string }
   | { op: 'scroll'; id: number; x: number; y: number }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { Patch } from '@devansharora18/tardis-ts'
+ */
 export interface Patch {
   v: 0
   frame: number
   ops: HostOp[]
 }
 
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { Style } from '@devansharora18/tardis-ts'
+ */
 export type Style = Record<string, unknown>

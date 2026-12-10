@@ -22,11 +22,23 @@ function installEventHook(): void {
   }
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RenderHandle } from '@devansharora18/tardis-ts'
+ */
 export interface RenderHandle {
   dispose(): void
   root: SceneNode
 }
 
+/**
+ * Mount a scene into the current host.
+ *
+ * @example
+ * import { render } from '@devansharora18/tardis-ts'
+ */
 export function render(input: (() => unknown) | unknown): RenderHandle {
   installEventHook()
   let disposeRoot: (() => void) | null = null
@@ -62,11 +74,23 @@ function setFocus(id: number | null): void {
   }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { focusNode } from '@devansharora18/tardis-ts'
+ */
 export function focusNode(id: number | null): void {
   setFocus(id)
   flushNow()
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { getFocusedNode } from '@devansharora18/tardis-ts'
+ */
 export function getFocusedNode(): number | null {
   return focused
 }
@@ -125,6 +149,12 @@ export function focusNext(direction: 1 | -1): void {
   setFocus(tabbables[next].id)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { dispatchEvent } from '@devansharora18/tardis-ts'
+ */
 export function dispatchEvent(event: SceneEvent): void {
   if (event.type === 'viewport') {
     setViewport(event.width ?? 0, event.height ?? 0)

@@ -64,6 +64,12 @@ export function subscribePatches(listener: PatchListener): () => void {
   return () => patchListeners.delete(listener)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { flushNow } from '@devansharora18/tardis-ts'
+ */
 export function flushNow(): void {
   scheduled = false
   if (ops.length === 0) return
@@ -95,6 +101,12 @@ export function pendingOps(): number {
   return ops.length
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { getNode } from '@devansharora18/tardis-ts'
+ */
 export function getNode(id: number): SceneNode | undefined {
   return nodes.get(id)
 }

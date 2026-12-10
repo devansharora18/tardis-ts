@@ -18,6 +18,12 @@ const JSX = '_tjsx'
 const DYNAMIC = '_tdynamic'
 const FRAGMENT = '_tFragment'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts/compiler`.
+ *
+ * @example
+ * import { TsxCompileResult } from '@devansharora18/tardis-ts'
+ */
 export interface TsxCompileResult {
   code: string
   diagnostics: string[]
@@ -25,6 +31,12 @@ export interface TsxCompileResult {
 
 const EVENT_PROP = /^on[A-Z]/
 
+/**
+ * Transform TSX into scene calls without bundling.
+ *
+ * @example
+ * import { compileTsx } from '@devansharora18/tardis-ts'
+ */
 export function compileTsx(source: string, fileName = 'app.tsx'): TsxCompileResult {
   const diagnostics: string[] = []
   const result = ts.transpileModule(source, {
@@ -236,6 +248,12 @@ function isStaticProp(name: string, expression: ts.Expression): boolean {
 // Mirrors the JSX whitespace rules closely enough for real layouts:
 // indentation collapses, inline spaces survive. `Hello <b>x</b>` keeps the
 // space before the tag; a text node that ends with a newline does not.
+/**
+ * function exported from `@devansharora18/tardis-ts/compiler`.
+ *
+ * @example
+ * import { cleanJsxText } from '@devansharora18/tardis-ts'
+ */
 export function cleanJsxText(raw: string): string {
   if (!raw) return ''
   const text = raw.replace(/\r\n?/g, '\n')

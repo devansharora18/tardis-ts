@@ -15,12 +15,24 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   return typeof value === 'function' ? (value as () => T)() : value
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RadioOption } from '@devansharora18/tardis-ts'
+ */
 export interface RadioOption {
   value: string
   label: string
   disabled?: boolean
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RadioGroupProps } from '@devansharora18/tardis-ts'
+ */
 export interface RadioGroupProps {
   value: MaybeGetter<string>
   options: MaybeGetter<RadioOption[]>
@@ -29,6 +41,12 @@ export interface RadioGroupProps {
   direction?: MaybeGetter<'row' | 'column'>
 }
 
+/**
+ * Choose one value from a group with roving focus.
+ *
+ * @example
+ * import { RadioGroup } from '@devansharora18/tardis-ts'
+ */
 export function RadioGroup(props: RadioGroupProps): SceneNode {
   const options = (): RadioOption[] => read(props.options, [])
   const value = (): string => read(props.value, '')

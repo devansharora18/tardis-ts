@@ -42,6 +42,12 @@ function runStyle(run: RichRun): string {
   return out.join(';')
 }
 
+/**
+ * class exported from `@devansharora18/tardis-ts/ssr`.
+ *
+ * @example
+ * import { StringHost } from '@devansharora18/tardis-ts'
+ */
 export class StringHost {
   private readonly nodes = new Map<number, StringNode>()
   private readonly root: StringNode

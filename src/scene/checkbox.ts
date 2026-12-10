@@ -10,6 +10,12 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   return typeof value === 'function' ? (value as () => T)() : value
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { CheckboxProps } from '@devansharora18/tardis-ts'
+ */
 export interface CheckboxProps {
   checked: MaybeGetter<boolean>
   onChange?: (checked: boolean) => void
@@ -17,6 +23,12 @@ export interface CheckboxProps {
   ariaLabel?: MaybeGetter<string>
 }
 
+/**
+ * Toggle a boolean with a labelled checkbox.
+ *
+ * @example
+ * import { Checkbox } from '@devansharora18/tardis-ts'
+ */
 export function Checkbox(props: CheckboxProps): SceneNode {
   const checked = (): boolean => read(props.checked, false)
   const label = (): string => read(props.label, '')

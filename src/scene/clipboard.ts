@@ -12,6 +12,12 @@ function hostGlobals(): HostGlobals {
   return globalThis as unknown as HostGlobals
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { writeClipboard } from '@devansharora18/tardis-ts'
+ */
 export function writeClipboard(text: string): void {
   memory = text
   const write = hostGlobals()['__tardis_ts_clipboard_write']
@@ -29,6 +35,12 @@ export function writeClipboard(text: string): void {
   }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { readClipboard } from '@devansharora18/tardis-ts'
+ */
 export function readClipboard(): string {
   const read = hostGlobals()['__tardis_ts_clipboard_read']
   if (typeof read === 'function') {
@@ -42,6 +54,12 @@ export function readClipboard(): string {
   return memory
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { pasteClipboard } from '@devansharora18/tardis-ts'
+ */
 export function pasteClipboard(apply: (text: string) => void): void {
   const read = hostGlobals()['__tardis_ts_clipboard_read']
   if (typeof read === 'function') {

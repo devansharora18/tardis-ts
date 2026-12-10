@@ -7,8 +7,20 @@ import { dynamic, jsx } from './jsx'
 import { createSignal } from './signals'
 import type { SceneNode } from './types'
 
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { FormErrors } from '@devansharora18/tardis-ts'
+ */
 export type FormErrors<T> = Partial<Record<keyof T, string>>
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { FormOptions } from '@devansharora18/tardis-ts'
+ */
 export interface FormOptions<T extends Record<string, unknown>> {
   initial: T
   validate?: (values: T) => FormErrors<T>
@@ -18,6 +30,12 @@ export interface FormOptions<T extends Record<string, unknown>> {
   onSubmitError?: (error: Error) => void
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { FormFieldBinding } from '@devansharora18/tardis-ts'
+ */
 export interface FormFieldBinding<T, K extends keyof T> {
   value: () => T[K]
   onChange: (value: T[K]) => void
@@ -25,6 +43,12 @@ export interface FormFieldBinding<T, K extends keyof T> {
   error: () => string | undefined
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { Form } from '@devansharora18/tardis-ts'
+ */
 export interface Form<T extends Record<string, unknown>> {
   values: () => T
   errors: () => FormErrors<T>
@@ -43,6 +67,12 @@ function clone<T extends Record<string, unknown>>(values: T): T {
   return { ...values }
 }
 
+/**
+ * Manage form values, validation, touched state, submit state, and reset.
+ *
+ * @example
+ * import { createForm } from '@devansharora18/tardis-ts'
+ */
 export function createForm<T extends Record<string, unknown>>(
   options: FormOptions<T>
 ): Form<T> {
@@ -142,6 +172,12 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   return typeof value === 'function' ? (value as () => T)() : value
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { FormFieldProps } from '@devansharora18/tardis-ts'
+ */
 export interface FormFieldProps {
   label: MaybeGetter<string>
   error?: MaybeGetter<string | undefined>

@@ -16,6 +16,12 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   return typeof value === 'function' ? (value as () => T)() : value
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { ScrollViewProps } from '@devansharora18/tardis-ts'
+ */
 export interface ScrollViewProps {
   height: MaybeGetter<number>
   contentHeight: MaybeGetter<number>
@@ -25,6 +31,12 @@ export interface ScrollViewProps {
   children?: unknown | unknown[]
 }
 
+/**
+ * Clip and scroll content with an explicit content height.
+ *
+ * @example
+ * import { ScrollView } from '@devansharora18/tardis-ts'
+ */
 export function ScrollView(props: ScrollViewProps): SceneNode {
   const [internal, setInternal] = createSignal(0)
   const [dragging, setDragging] = createSignal(false)

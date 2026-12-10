@@ -102,10 +102,22 @@ export function runWithOwner<T>(owner: Owner | null, fn: () => T): T {
   }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { createOwner } from '@devansharora18/tardis-ts'
+ */
 export function createOwner(): Owner {
   return { cleanups: [], disposed: false }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { createRoot } from '@devansharora18/tardis-ts'
+ */
 export function createRoot<T>(fn: (dispose: RootDispose) => T): T {
   const parent = getOwner()
   const owner = createOwner()
@@ -119,6 +131,12 @@ export function createRoot<T>(fn: (dispose: RootDispose) => T): T {
   }
 }
 
+/**
+ * Register a cleanup function for the current owner.
+ *
+ * @example
+ * import { onCleanup } from '@devansharora18/tardis-ts'
+ */
 export function onCleanup(fn: () => void): void {
   const owner = getOwner()
   if (!owner) return
@@ -129,6 +147,12 @@ export function onCleanup(fn: () => void): void {
   owner.cleanups.push(fn)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { disposeOwner } from '@devansharora18/tardis-ts'
+ */
 export function disposeOwner(owner: Owner): void {
   if (owner.disposed) return
   owner.disposed = true
@@ -256,6 +280,12 @@ function trigger(source: SourceNode): void {
   }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { signal } from '@devansharora18/tardis-ts'
+ */
 export function signal<T>(initial: T): Signal<T> {
   const node = new SignalNode<T>(initial)
   const api: Signal<T> = {
@@ -291,6 +321,12 @@ export function signal<T>(initial: T): Signal<T> {
   return brand(api)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { computed } from '@devansharora18/tardis-ts'
+ */
 export function computed<T>(fn: () => T): Computed<T> {
   const node = new ComputedNode<T>(fn)
   const api: Computed<T> = {
@@ -324,6 +360,12 @@ export function computed<T>(fn: () => T): Computed<T> {
   return brand(api)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { effect } from '@devansharora18/tardis-ts'
+ */
 export function effect(fn: () => void | (() => void)): () => void {
   const node = new EffectNode(fn)
   node._errorContext = errorContext
@@ -337,6 +379,12 @@ export function stop(handle: () => void): void {
   handle()
 }
 
+/**
+ * Group signal writes so effects run once.
+ *
+ * @example
+ * import { batch } from '@devansharora18/tardis-ts'
+ */
 export function batch(fn: () => void): void {
   batchDepth++
   try {
@@ -347,6 +395,12 @@ export function batch(fn: () => void): void {
   }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { untrack } from '@devansharora18/tardis-ts'
+ */
 export function untrack<T>(fn: () => T): T {
   observerStack.push(null)
   try {
@@ -356,6 +410,12 @@ export function untrack<T>(fn: () => T): T {
   }
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { watch } from '@devansharora18/tardis-ts'
+ */
 export function watch<T>(
   source: () => T,
   cb: (next: T, prev: T) => void,
@@ -387,6 +447,12 @@ export function markSignal<T extends object>(value: T): T {
   return brand(value)
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { isSignal } from '@devansharora18/tardis-ts'
+ */
 export function isSignal(v: unknown): boolean {
   if (v === null) return false
   if (typeof v !== 'object' && typeof v !== 'function') return false
@@ -407,6 +473,12 @@ export function toSignal<T>(get: () => T): ReadonlySignal<T> {
 
 export type Setter<T> = (next: T | ((prev: T) => T)) => void
 
+/**
+ * Create a signal outside a component.
+ *
+ * @example
+ * import { createSignal } from '@devansharora18/tardis-ts'
+ */
 export function createSignal<T>(initial: T): [() => T, Setter<T>] {
   const s = signal(initial)
   const set: Setter<T> = (next) => {
@@ -416,11 +488,23 @@ export function createSignal<T>(initial: T): [() => T, Setter<T>] {
   return [() => s.get(), set]
 }
 
+/**
+ * Create a lazy derived signal outside a component.
+ *
+ * @example
+ * import { createMemo } from '@devansharora18/tardis-ts'
+ */
 export function createMemo<T>(fn: () => T): () => T {
   const c = computed(fn)
   return () => c.get()
 }
 
+/**
+ * Run a reactive effect outside a component.
+ *
+ * @example
+ * import { createEffect } from '@devansharora18/tardis-ts'
+ */
 export function createEffect(fn: () => void | (() => void)): () => void {
   return effect(fn)
 }

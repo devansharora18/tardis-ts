@@ -26,8 +26,20 @@ import type {
   Style,
 } from './types'
 
+/**
+ * const exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { Fragment } from '@devansharora18/tardis-ts'
+ */
 export const Fragment: unique symbol = Symbol.for('tardis-ts.fragment')
 
+/**
+ * Create a reactive region that re-evaluates a function.
+ *
+ * @example
+ * import { dynamic } from '@devansharora18/tardis-ts'
+ */
 export function dynamic(fn: () => unknown): DynamicValue {
   return { __tardisTsDynamic: true, fn }
 }
@@ -147,6 +159,12 @@ const TAGS: Record<string, TagSpec> = {
   canvas: { kind: 'image', style: {} },
 }
 
+/**
+ * Create a scene node from a tag or component.
+ *
+ * @example
+ * import { jsx } from '@devansharora18/tardis-ts'
+ */
 export function jsx(
   type: string,
   props?: Record<string, unknown>,

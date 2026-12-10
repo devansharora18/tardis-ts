@@ -8,10 +8,34 @@ import { Fragment, dynamic, jsx } from './jsx'
 import { createSignal } from './signals'
 import type { DynamicValue, SceneNode } from './types'
 
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RouteParams } from '@devansharora18/tardis-ts'
+ */
 export type RouteParams = Record<string, string>
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RouteRenderer } from '@devansharora18/tardis-ts'
+ */
 export type RouteRenderer = (params: RouteParams) => SceneNode
+/**
+ * type exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RouteTable } from '@devansharora18/tardis-ts'
+ */
 export type RouteTable = Record<string, RouteRenderer>
 
+/**
+ * Render the route that matches the router path.
+ *
+ * @example
+ * import { Router } from '@devansharora18/tardis-ts'
+ */
 export interface Router {
   path: () => string
   previous: () => string
@@ -21,6 +45,12 @@ export interface Router {
   dispose: () => void
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RouterOptions } from '@devansharora18/tardis-ts'
+ */
 export interface RouterOptions {
   initial?: string
   /** Use window.history and popstate when running in a browser. */
@@ -50,6 +80,12 @@ function normalize(path: string): string {
   return clean.startsWith('/') ? clean : `/${clean}`
 }
 
+/**
+ * function exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { matchPath } from '@devansharora18/tardis-ts'
+ */
 export function matchPath(pattern: string, path: string): RouteParams | null {
   const patternParts = normalize(pattern).split('/').filter(Boolean)
   const pathParts = normalize(path).split('/').filter(Boolean)
@@ -72,6 +108,12 @@ function browser(): boolean {
   return typeof window !== 'undefined' && typeof window.history !== 'undefined'
 }
 
+/**
+ * Create a path signal with navigate, back, forward, and optional browser history.
+ *
+ * @example
+ * import { createRouter } from '@devansharora18/tardis-ts'
+ */
 export function createRouter(options: RouterOptions = {}): Router {
   const useHistory = options.history === true && browser()
   const initial = normalize(
@@ -168,6 +210,12 @@ export function createRouter(options: RouterOptions = {}): Router {
   }
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { RouterProps } from '@devansharora18/tardis-ts'
+ */
 export interface RouterProps {
   router: MaybeGetter<Router>
   routes: MaybeGetter<RouteTable>
@@ -249,6 +297,12 @@ export function Router(props: RouterProps): SceneNode {
   }))
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { LinkProps } from '@devansharora18/tardis-ts'
+ */
 export interface LinkProps {
   router: MaybeGetter<Router>
   to: MaybeGetter<string>

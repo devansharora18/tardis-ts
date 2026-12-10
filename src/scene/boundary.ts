@@ -8,6 +8,12 @@ import { Fragment, dynamic, jsx } from './jsx'
 import { createSignal, withErrorContext } from './signals'
 import type { DynamicValue, SceneNode } from './types'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { BoundaryProps } from '@devansharora18/tardis-ts'
+ */
 export interface BoundaryProps {
   content: () => SceneNode | null
   fallback?: (error: Error, reset: () => void) => SceneNode
@@ -32,6 +38,12 @@ function message(error: Error): SceneNode {
   )
 }
 
+/**
+ * Catch render and effect errors and show a fallback.
+ *
+ * @example
+ * import { Boundary } from '@devansharora18/tardis-ts'
+ */
 export function Boundary(props: BoundaryProps): SceneNode {
   const [error, setError] = createSignal<Error | null>(null)
   const [nonce, setNonce] = createSignal(0)

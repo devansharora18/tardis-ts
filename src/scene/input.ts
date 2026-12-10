@@ -126,6 +126,12 @@ export interface TextFieldProps {
   height?: MaybeGetter<number>
 }
 
+/**
+ * Edit a plain text value with selection, clipboard, IME, and keyboard navigation.
+ *
+ * @example
+ * import { TextField } from '@devansharora18/tardis-ts'
+ */
 export function TextField(props: TextFieldProps): SceneNode {
   const controlled = props.value !== undefined
   const [internal, setInternal] = createSignal(

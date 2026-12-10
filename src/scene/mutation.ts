@@ -6,12 +6,24 @@
 
 import { createSignal, onCleanup } from './signals'
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { MutationOptions } from '@devansharora18/tardis-ts'
+ */
 export interface MutationOptions<TInput, TOutput> {
   onSuccess?: (value: TOutput, input: TInput) => void
   onError?: (error: Error, input: TInput) => void
   initial?: TOutput
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { Mutation } from '@devansharora18/tardis-ts'
+ */
 export interface Mutation<TInput, TOutput> {
   data: () => TOutput | undefined
   error: () => Error | undefined
@@ -21,6 +33,12 @@ export interface Mutation<TInput, TOutput> {
   dispose: () => void
 }
 
+/**
+ * Run an async mutation with loading, error, latest-call-wins, and abort.
+ *
+ * @example
+ * import { createMutation } from '@devansharora18/tardis-ts'
+ */
 export function createMutation<TInput, TOutput>(
   run: (input: TInput, signal?: AbortSignal) => Promise<TOutput>,
   options: MutationOptions<TInput, TOutput> = {}

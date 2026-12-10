@@ -15,12 +15,24 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
   return typeof value === 'function' ? (value as () => T)() : value
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { SelectOption } from '@devansharora18/tardis-ts'
+ */
 export interface SelectOption {
   value: string
   label: string
   disabled?: boolean
 }
 
+/**
+ * interface exported from `@devansharora18/tardis-ts`.
+ *
+ * @example
+ * import { SelectProps } from '@devansharora18/tardis-ts'
+ */
 export interface SelectProps {
   value: MaybeGetter<string>
   options: MaybeGetter<SelectOption[]>
@@ -31,6 +43,12 @@ export interface SelectProps {
   disabled?: MaybeGetter<boolean>
 }
 
+/**
+ * Choose one value from a combobox and listbox.
+ *
+ * @example
+ * import { Select } from '@devansharora18/tardis-ts'
+ */
 export function Select(props: SelectProps): SceneNode {
   const [open, setOpen] = createSignal(false)
   const [active, setActive] = createSignal(0)
