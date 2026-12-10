@@ -99,8 +99,14 @@ if (Buffer.byteLength(full, 'utf8') > limit) {
 }
 
 fs.mkdirSync(docsDist, { recursive: true })
-fs.writeFileSync(path.join(docsDist, 'llms.txt'), index)
-fs.writeFileSync(path.join(docsDist, 'llms-full.txt'), full + '\n')
-fs.writeFileSync(path.join(rootDist, 'llms.txt'), index)
-fs.writeFileSync(path.join(rootDist, 'llms-full.txt'), full + '\n')
+for (const dir of [
+  docsDist,
+  rootDist,
+  path.join(root, 'site/docs/dist'),
+  path.join(root, 'docs'),
+]) {
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'llms.txt'), index)
+  fs.writeFileSync(path.join(dir, 'llms-full.txt'), full + '\n')
+}
 console.log(`docs: llms.txt (${pages.length} pages), llms-full.txt (${(Buffer.byteLength(full, 'utf8') / 1024).toFixed(1)} KB)`)

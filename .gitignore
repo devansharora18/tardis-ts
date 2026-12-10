@@ -4,6 +4,9 @@ node/*.node
 .autopilot-stop
 .docs-check/
 .doc-snippets/
+site/docs/dist/
+docs/llms.txt
+docs/llms-full.txt
 .env
 *.log
 .DS_Store
