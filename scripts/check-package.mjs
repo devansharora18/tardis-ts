@@ -54,6 +54,11 @@ try {
       : 'node_modules/.bin/tardis-ts'
   )
   run(bin, ['--help'], app)
+  run(
+    process.platform === 'win32' ? 'npx.cmd' : 'npx',
+    ['--no-install', '@devansharora18/tardis-ts', '--help'],
+    app
+  )
   run(bin, ['create', 'demo', '--yes', '--platform', 'web', '--template', 'counter'], app)
   run(bin, ['build', 'demo/app.tsx', '--target', 'web', '--out', 'demo/dist/web/app.js'], app)
   const tsc = path.join(
