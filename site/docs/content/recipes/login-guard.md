@@ -24,7 +24,7 @@ import '@devansharora18/tardis-ts/web'
 import { createRouter, createSignal, Link, render, Router } from '@devansharora18/tardis-ts/scene'
 
 const [signedIn, setSignedIn] = createSignal(false)
-const router = createRouter()
+const router = createRouter({ initial: "/login" })
 
 function Login() {
   return (
