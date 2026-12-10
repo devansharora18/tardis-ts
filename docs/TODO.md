@@ -91,7 +91,7 @@ python3 -m http.server 4173 --directory site/dist
 # open http://localhost:4173/docs/reference/api/TextField.md and read the page
 
 # macOS and Windows docs screenshots
-node scripts/docs/check-site.mjs
+npm run docs:shots
 # inspect site/dist/docs/screenshots/*.png on the host display scale
 
 # Real external-agent eval
