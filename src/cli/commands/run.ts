@@ -69,7 +69,9 @@ async function runWebview(
   if (!nativeFeatures(binary).includes('webview')) {
     throw new Error(
       'This native binary has no webview host.\n' +
-        '  Rebuild it with: npm run build:native:webview'
+        '  Cause: --webview needs a binary built with the webview feature.\n' +
+        '  Fix: npm run build:native:webview, or use the native renderer.\n' +
+        `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#webview-missing`
     )
   }
   const built = await buildApp(cwd, {
@@ -85,7 +87,9 @@ async function runWebview(
     const message = err instanceof Error ? err.message : String(err)
     throw new Error(
       `cannot start the webview server on port ${options.port ?? 4174}: ${message}\n` +
-        '  Close the other process or pass --port <port>.'
+        '  Cause: another process owns the port.\n' +
+        '  Fix: close it or pass --port <port>.\n' +
+        `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#port-in-use`
     )
   })
   console.log(`tardis-ts: webview at ${server.url}`)

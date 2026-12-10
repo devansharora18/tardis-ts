@@ -24,10 +24,20 @@ export function hydrate(
   options: HydrateOptions = {}
 ): HydratedApp {
   if (typeof document === 'undefined') {
-    throw new Error('tardis-ts: hydrate needs a DOM; use renderToString on the server')
+    throw new Error(
+      'tardis-ts: hydrate needs a DOM; use renderToString on the server.\n' +
+        '  Cause: hydrate ran without document.\n' +
+        '  Fix: call hydrate only in the browser.\n' +
+        `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#hydrate-no-dom`
+    )
   }
   if (!(container instanceof HTMLElement)) {
-    throw new Error('tardis-ts: hydrate needs an HTMLElement container')
+    throw new Error(
+      'tardis-ts: hydrate needs an HTMLElement container.\n' +
+        '  Cause: the container is not an HTMLElement.\n' +
+        '  Fix: pass document.getElementById("app") or another element.\n' +
+        `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#hydrate-container`
+    )
   }
   const serverText = container.textContent ?? ''
   if (!container.querySelector('[data-tardis-ts="0"]')) {

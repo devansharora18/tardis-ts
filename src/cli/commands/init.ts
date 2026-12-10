@@ -564,7 +564,12 @@ async function writeProject(
 ): Promise<string[]> {
   const existing = await fs.readdir(dir).catch(() => [] as string[])
   if (existing.length > 0 && !force) {
-    throw new Error(`Directory is not empty: ${dir}`)
+    throw new Error(
+      `Directory is not empty: ${dir}\n` +
+        `  Cause: the scaffold target contains files.\n` +
+        `  Fix: choose an empty directory or pass --force.\n` +
+        `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#directory-not-empty`
+    )
   }
   await fs.mkdir(dir, { recursive: true })
   const files: string[] = []

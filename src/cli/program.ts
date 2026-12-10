@@ -259,39 +259,44 @@ export function createProgram(): Command {
 	return program
 }
 
+const INVALID_FLAG =
+  "\n  Cause: the flag value is invalid." +
+  "\n  Fix: use a value from the command help." +
+  "\n  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#invalid-flag"
+
 function parsePlatform(value: string | undefined): Platform | undefined {
 	if (value === undefined) return undefined
 	if (value === 'native' || value === 'web' || value === 'both') return value
-	throw new Error(`unknown platform: ${value} (use native, web, or both)`)
+	throw new Error(`unknown platform: ${value} (use native, web, or both)` + INVALID_FLAG)
 }
 
 function parseStyling(value: string | undefined): Styling | undefined {
 	if (value === undefined) return undefined
 	if (value === 'default' || value === 'tailwind') return value
-	throw new Error(`unknown styling: ${value} (use default or tailwind)`)
+	throw new Error(`unknown styling: ${value} (use default or tailwind)` + INVALID_FLAG)
 }
 
 function parseTemplate(value: string | undefined): Template | undefined {
 	if (value === undefined) return undefined
 	if (value === 'counter' || value === 'form' || value === 'sheet') return value
-	throw new Error(`unknown template: ${value} (use counter, form, or sheet)`)
+	throw new Error(`unknown template: ${value} (use counter, form, or sheet)` + INVALID_FLAG)
 }
 
 function parsePackageManager(value: string | undefined): PackageManager | undefined {
 	if (value === undefined) return undefined
 	if (value === 'npm' || value === 'pnpm' || value === 'yarn' || value === 'bun') return value
-	throw new Error(`unknown package manager: ${value}`)
+	throw new Error(`unknown package manager: ${value}` + INVALID_FLAG)
 }
 
 function parseTarget(value: string): BuildTarget {
 	if (value === 'native' || value === 'web') return value
-	throw new Error(`--target must be native or web, got ${value}`)
+	throw new Error(`--target must be native or web, got ${value}` + INVALID_FLAG)
 }
 
 function parseSize(value: string, name: string): number {
 	const parsed = Number(value)
 	if (!Number.isFinite(parsed) || parsed <= 0) {
-		throw new Error(`--${name} must be a positive number`)
+		throw new Error(`--${name} must be a positive number` + INVALID_FLAG)
 	}
 	return Math.round(parsed)
 }

@@ -76,7 +76,12 @@ export function appendValue(parent: SceneNode, value: unknown): void {
     addChild(parent, node)
     return
   }
-  throw new Error(`tardis-ts: cannot mount value of type ${typeof value}`)
+  throw new Error(
+    `tardis-ts: cannot mount value of type ${typeof value}.\n` +
+      `  Cause: a dynamic region returned an unsupported value.\n` +
+      `  Fix: return a scene node, array, string, number, bigint, or null.\n` +
+      `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#cannot-mount`
+  )
 }
 
 export function mountChildren(parent: SceneNode, children: readonly unknown[]): void {
@@ -117,7 +122,12 @@ export function mountAttached(parent: SceneNode, value: unknown): void {
     attachAndActivate(node, parent)
     return
   }
-  throw new Error(`tardis-ts: cannot mount value of type ${typeof value}`)
+  throw new Error(
+    `tardis-ts: cannot mount value of type ${typeof value}.\n` +
+      `  Cause: a dynamic region returned an unsupported value.\n` +
+      `  Fix: return a scene node, array, string, number, bigint, or null.\n` +
+      `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#cannot-mount`
+  )
 }
 
 function startDynamic(region: SceneNode, dynamicValue: DynamicValue): void {

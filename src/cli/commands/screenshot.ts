@@ -40,7 +40,12 @@ export async function screenshotApp(
 
   const result = await capture(binary, args)
   if (result.code !== 0) {
-    throw new Error(result.stderr.trim() || `native runtime exited with ${result.code}`)
+    throw new Error(
+      (result.stderr.trim() || `native runtime exited with ${result.code}`) +
+        `\n  Cause: the native screenshot process failed.\n` +
+        `  Fix: run tardis-ts build first and check the native runtime.\n` +
+        `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#native-exit`
+    )
   }
   return { png, dump }
 }

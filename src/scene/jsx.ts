@@ -211,7 +211,12 @@ function normalizeResult(value: unknown): SceneNode {
   if (value === null || value === undefined || typeof value === 'boolean') {
     return fragment([])
   }
-  throw new Error(`tardis-ts: component returned an unsupported value (${typeof value})`)
+  throw new Error(
+    `tardis-ts: component returned an unsupported value (${typeof value}).\n` +
+      `  Cause: a component returned a Promise, DOM node, or other non-scene value.\n` +
+      `  Fix: return a scene node, array, string, number, bigint, or null.\n` +
+      `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#unsupported-return`
+  )
 }
 
 function fragment(children: readonly unknown[]): SceneNode {
@@ -224,7 +229,10 @@ function host(tag: string, props: Record<string, unknown>, children: unknown[]):
   const spec = TAGS[tag]
   if (!spec) {
     throw new Error(
-      `tardis-ts: unknown element <${tag}>. Supported: ${Object.keys(TAGS).sort().join(', ')}`
+      `tardis-ts: unknown element <${tag}>.\n` +
+        `  Cause: the tag is outside the supported set.\n` +
+        `  Fix: use one of: ${Object.keys(TAGS).sort().join(', ')}.\n` +
+        `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#unknown-element`
     )
   }
 

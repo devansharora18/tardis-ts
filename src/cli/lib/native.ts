@@ -14,7 +14,12 @@ export function findEntry(cwd: string, explicit?: string): string {
   if (explicit) {
     const entry = path.resolve(cwd, explicit)
     if (!fs.existsSync(entry)) {
-      throw new Error(`Entry not found: ${entry}`)
+      throw new Error(
+      `Entry not found: ${entry}\n` +
+        `  Cause: the explicit entry path does not exist.\n` +
+        `  Fix: pass an existing app.tsx or omit the entry.\n` +
+        `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#entry-not-found`
+    )
     }
     return entry
   }
@@ -23,7 +28,10 @@ export function findEntry(cwd: string, explicit?: string): string {
     if (fs.existsSync(entry)) return entry
   }
   throw new Error(
-    `No app entry found. Create app.tsx, or pass a path: tardis-ts build src/main.tsx`
+    `No app entry found.\n` +
+      `  Cause: app.tsx, src/app.tsx, index.tsx, and src/index.tsx are missing.\n` +
+      `  Fix: create app.tsx or pass a path: tardis-ts build src/main.tsx\n` +
+      `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#no-app-entry`
   )
 }
 
@@ -66,12 +74,15 @@ export function findNativeBinary(cwd: string): string {
   }
   throw new Error(
     'Native runtime not found.\n' +
+      '  Cause: no platform binary and no local cargo build.\n' +
+      '  Fix: install the optional platform package, build with cargo, or set TARDIS_TS_NATIVE_BIN.\n' +
       `  Platform package: @devansharora18/tardis-ts-${platform}\n` +
       '  In an installed app:\n' +
       '    cargo build --manifest-path node_modules/@devansharora18/tardis-ts/native/Cargo.toml\n' +
       '  In the Tardis TS repo:\n' +
       '    cargo build --manifest-path native/Cargo.toml\n' +
-      '  Or set TARDIS_TS_NATIVE_BIN to the binary path.'
+      '  Or set TARDIS_TS_NATIVE_BIN to the binary path.\n' +
+      `  Docs: https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md#native-runtime-missing`
   )
 }
 

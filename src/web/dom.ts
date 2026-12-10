@@ -46,7 +46,12 @@ export class WebHost {
 
   constructor(options: WebHostOptions = {}) {
     if (typeof document === 'undefined') {
-      throw new Error('tardis-ts: the web host needs a DOM')
+      throw new Error(
+        'tardis-ts: the web host needs a DOM.\n' +
+          '  Cause: WebHost was created in QuickJS or Node.\n' +
+          '  Fix: use the native host, or provide a DOM such as jsdom.\n' +
+          `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#web-host-no-dom`
+      )
     }
     const doc = document
     ensureBaseStyles(doc)

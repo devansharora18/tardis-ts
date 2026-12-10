@@ -47,7 +47,10 @@ export function resolveRuntimeEntry(): string {
     if (fs.existsSync(candidate)) return candidate
   }
   throw new Error(
-    'tardis-ts: scene runtime not found. Build the package or set TARDIS_TS_SCENE_ENTRY.'
+    'tardis-ts: scene runtime not found.\n' +
+      '  Cause: the package is not built and no runtime override is set.\n' +
+      '  Fix: run npm run build, or set TARDIS_TS_SCENE_ENTRY.\n' +
+      `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#scene-runtime-missing`
   )
 }
 
@@ -66,7 +69,10 @@ export function resolveWebEntry(): string {
     if (fs.existsSync(candidate)) return candidate
   }
   throw new Error(
-    'tardis-ts: web host not found. Build the package or set TARDIS_TS_WEB_ENTRY.'
+    'tardis-ts: web host not found.\n' +
+      '  Cause: the web host is not built and no override is set.\n' +
+      '  Fix: run npm run build, or set TARDIS_TS_WEB_ENTRY.\n' +
+      `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#web-host-missing`
   )
 }
 
@@ -98,7 +104,12 @@ export function tsxPlugin(): Plugin {
 export async function bundleApp(options: BundleOptions): Promise<BundleResult> {
   const entry = path.resolve(options.entry)
   if (!fs.existsSync(entry)) {
-    throw new Error(`tardis-ts: entry not found: ${entry}`)
+    throw new Error(
+      `tardis-ts: entry not found: ${entry}\n` +
+        `  Cause: the entry path does not exist.\n` +
+        `  Fix: pass an existing file or omit the entry to use app.tsx.\n` +
+        `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#entry-not-found`
+    )
   }
   const outfile = path.resolve(options.outfile)
   fs.mkdirSync(path.dirname(outfile), { recursive: true })

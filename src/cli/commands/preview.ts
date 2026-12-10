@@ -16,7 +16,10 @@ export async function previewProject(
     await fs.access(path.join(dir, 'index.html'))
   } catch {
     throw new Error(
-      `No web build at ${dir}. Run "tardis-ts build --target web" first.`
+      `No web build at ${dir}.\n` +
+        `  Cause: preview ran before a web build.\n` +
+        `  Fix: run tardis-ts build --target web, then tardis-ts preview.\n` +
+        `  Docs: ${'https://github.com/devansharora18/tardis-ts/blob/main/site/docs/content/reference/errors.md'}#no-web-build`
     )
   }
   const server = await serveDirectory({ dir, port: options.port ?? 4173 })
