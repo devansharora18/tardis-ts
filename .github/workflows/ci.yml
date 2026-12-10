@@ -32,7 +32,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+          sudo apt-get install -y xvfb libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libgtk-3-dev libwebkit2gtk-4.1-dev
       - run: npm ci
       - run: npm run typecheck
       - run: npm run typecheck:apps
@@ -41,7 +41,7 @@ jobs:
       - run: node scripts/build-site.mjs
       - name: Docs checks
         if: runner.os == 'Linux'
-        run: npm run docs:check
+        run: xvfb-run -a npm run docs:check
       - run: cargo fmt --all --check
         working-directory: native
       - run: cargo clippy --workspace --all-targets -- -D warnings
@@ -56,6 +56,6 @@ jobs:
       - run: cargo build --release
         working-directory: native
       - name: Native screenshot smoke
-        run: node dist/bin/tardis-ts.js screenshot examples-extra/forms/app.tsx -o forms.png
+        run: xvfb-run -a node dist/bin/tardis-ts.js screenshot examples-extra/forms/app.tsx -o forms.png
       - name: Verify screenshot
         run: node -e "if (!require('node:fs').existsSync('forms.png')) process.exit(1)"
