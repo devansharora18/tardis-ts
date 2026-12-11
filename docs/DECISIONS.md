@@ -340,3 +340,11 @@ wrong. The docs and examples now call state values in props.
 compiler-only snippets (they import Node built-ins) and host or DOM snippets
 (custom hosts, hydration) where a native run is not meaningful. Those are still
 typechecked by `extract-snippets.ts`.
+
+## 2026-12-11 — API examples
+
+Every component page has an example in its guide; the generated API page links to
+it. Public functions and helpers have a runnable example and a behaviour section.
+Low-level host and signal primitives that only a custom host or a test calls keep
+their declarations as the contract and have no example. No placeholder examples
+remain.
