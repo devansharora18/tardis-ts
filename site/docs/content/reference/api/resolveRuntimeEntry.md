@@ -1,13 +1,13 @@
 ---
 title: resolveRuntimeEntry
-description: `resolveRuntimeEntry` is exported from `@devansharora18/tardis-ts/compiler`.
+description: Find the scene runtime module used by a native bundle.
 group: API: compiler
 order: 10
 ---
 
 # resolveRuntimeEntry
 
-`resolveRuntimeEntry` is exported from `@devansharora18/tardis-ts/compiler`.
+Find the scene runtime module used by a native bundle.
 
 ## Signature
 
@@ -23,9 +23,21 @@ This function takes no parameters.
 
 `string`
 
+## Example
+
+```ts
+import { resolveRuntimeEntry } from '@devansharora18/tardis-ts/compiler'
+
+const entry = resolveRuntimeEntry()
+console.log(entry)
+```
+
+## Behaviour
+
+Honors `TARDIS_TS_SCENE_ENTRY`, then checks the installed package layout and the repository source tree. `bundleApp` uses it when `runtime` is omitted.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [bundleApp](bundleApp.md)
 
 Source: `src/compiler/bundle.ts`. Package: `@devansharora18/tardis-ts/compiler`.

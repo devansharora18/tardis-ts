@@ -1,13 +1,13 @@
 ---
 title: setViewport
-description: `setViewport` is exported from `@devansharora18/tardis-ts/scene`.
+description: Set the viewport size used by layout and responsive code.
 group: API: scene
 order: 10
 ---
 
 # setViewport
 
-`setViewport` is exported from `@devansharora18/tardis-ts/scene`.
+Set the viewport size used by layout and responsive code.
 
 ## Signature
 
@@ -26,9 +26,20 @@ function setViewport(nextWidth: number, nextHeight: number): void
 
 `void`
 
+## Example
+
+```ts
+import { setViewport } from '@devansharora18/tardis-ts/scene'
+
+setViewport(1024, 768)
+```
+
+## Behaviour
+
+Rounds the values and ignores zero or negatives. The web host also calls it from its resize listener.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [useViewport](useViewport.md)
 
 Source: `src/scene/viewport.ts`. Package: `@devansharora18/tardis-ts/scene`.

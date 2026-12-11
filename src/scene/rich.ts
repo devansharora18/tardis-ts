@@ -84,6 +84,11 @@ function clamp(value: number, min: number, max: number): number {
  * @example
  * import { runsText } from '@devansharora18/tardis-ts'
  */
+/**
+ * Concatenate the text of every run.
+ *
+ * @param runs Runs to read.
+ */
 export function runsText(runs: readonly RichRun[]): string {
   return runs.map((run) => run.text).join('')
 }
@@ -111,6 +116,13 @@ function mergeRuns(runs: RichRun[]): RichRun[] {
 }
 
 /** Slice a run list at UTF-16 offsets and keep the run styles. */
+/**
+ * Copy the runs between two UTF-16 offsets.
+ *
+ * @param runs Source runs.
+ * @param start First offset to keep.
+ * @param end Offset after the last character to keep.
+ */
 export function sliceRuns(
   runs: readonly RichRun[],
   start: number,
@@ -137,6 +149,15 @@ export function sliceRuns(
  * @example
  * import { insertText } from '@devansharora18/tardis-ts'
  */
+/**
+ * Replace a UTF-16 range with new text.
+ *
+ * @param runs Source runs.
+ * @param start First replaced offset.
+ * @param end Offset after the last replaced character.
+ * @param text Text to insert.
+ * @param style Style for the inserted run.
+ */
 export function insertText(
   runs: readonly RichRun[],
   start: number,
@@ -157,6 +178,13 @@ export function insertText(
  *
  * @example
  * import { deleteRange } from '@devansharora18/tardis-ts'
+ */
+/**
+ * Remove a UTF-16 range and merge the neighbors.
+ *
+ * @param runs Source runs.
+ * @param start First removed offset.
+ * @param end Offset after the last removed character.
  */
 export function deleteRange(
   runs: readonly RichRun[],
@@ -211,6 +239,12 @@ export function applyMark(
  * @example
  * import { styleAt } from '@devansharora18/tardis-ts'
  */
+/**
+ * Read the style at one offset.
+ *
+ * @param runs Source runs.
+ * @param offset UTF-16 caret offset.
+ */
 export function styleAt(
   runs: readonly RichRun[],
   offset: number
@@ -261,6 +295,12 @@ function isWordChar(char: string): boolean {
  * @example
  * import { wordStart } from '@devansharora18/tardis-ts'
  */
+/**
+ * Find the start of the word before an offset.
+ *
+ * @param text Plain text.
+ * @param offset UTF-16 caret offset.
+ */
 export function wordStart(text: string, offset: number): number {
   let index = clamp(offset, 0, text.length)
   while (index > 0 && !isWordChar(text[index - 1] ?? '')) index -= 1
@@ -274,6 +314,12 @@ export function wordStart(text: string, offset: number): number {
  * @example
  * import { wordEnd } from '@devansharora18/tardis-ts'
  */
+/**
+ * Find the end of the word at an offset.
+ *
+ * @param text Plain text.
+ * @param offset UTF-16 caret offset.
+ */
 export function wordEnd(text: string, offset: number): number {
   let index = clamp(offset, 0, text.length)
   while (index < text.length && !isWordChar(text[index] ?? '')) index += 1
@@ -286,6 +332,12 @@ function wordRange(text: string, offset: number): [number, number] {
 }
 
 /** Word at a collapsed caret, or an empty range on whitespace. */
+/**
+ * Find the word range around an offset.
+ *
+ * @param text Plain text.
+ * @param offset UTF-16 caret offset.
+ */
 export function wordRangeAt(text: string, offset: number): [number, number] {
   const at = offset < text.length ? text[offset] : ''
   const before = offset > 0 ? text[offset - 1] : ''

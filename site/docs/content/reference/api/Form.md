@@ -1,13 +1,13 @@
 ---
 title: Form
-description: `Form` is exported from `@devansharora18/tardis-ts/scene`.
+description: Hold form values, errors, touched state, and submit state.
 group: API: scene
 order: 10
 ---
 
 # Form
 
-`Form` is exported from `@devansharora18/tardis-ts/scene`.
+Hold form values, errors, touched state, and submit state.
 
 ## Signature
 
@@ -31,9 +31,39 @@ interface Form<T extends Record<string, unknown>>
 | `reset` | `() => void` | Restore initial values and clear errors, touched, and submit state. |
 | `field` | `<K extends keyof T>(key: K) => FormFieldBinding<T, K>` | Binding for one field, ready for `FormField`. |
 
+## Example
+
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { createForm, render } from '@devansharora18/tardis-ts/scene'
+
+const form = createForm({
+  initial: { email: "" },
+  validate: (values) => (values.email ? {} : { email: "Enter an email" }),
+  onSubmit: async () => {},
+})
+
+function App() {
+  return (
+    <button onClick={() => void form.submit()}>
+      {form.submitting() ? "Saving" : form.errors().email ?? "Save"}
+    </button>
+  )
+}
+
+render(<App />)
+```
+
+## Behaviour
+
+`setValue` and `blur` run synchronous validation. `submit` marks every field
+touched, validates, runs async validation, then calls `onSubmit`. `errors` keeps
+messages for untouched fields; `field(key).error` hides them until touched.
+`reset` restores the initial values and clears errors and submit state.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [createForm](createForm.md)
+- [Forms](../../guides/forms.md)
 
 Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts/scene`.

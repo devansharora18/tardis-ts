@@ -1,13 +1,13 @@
 ---
 title: wordEnd
-description: `wordEnd` is exported from `@devansharora18/tardis-ts/scene`.
+description: Find the end of the word at an offset.
 group: API: scene
 order: 10
 ---
 
 # wordEnd
 
-`wordEnd` is exported from `@devansharora18/tardis-ts/scene`.
+Find the end of the word at an offset.
 
 ## Signature
 
@@ -19,12 +19,26 @@ function wordEnd(text: string, offset: number): number
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `text` | `string` | — | — |
-| `offset` | `number` | — | — |
+| `text` | `string` | — | Plain text. |
+| `offset` | `number` | — | UTF-16 caret offset. |
 
 ## Returns
 
 `number`
+
+## Example
+
+```ts
+import { wordEnd } from '@devansharora18/tardis-ts/scene'
+
+const end = wordEnd("Hello world", 0)
+console.log(end)
+```
+
+## Behaviour
+
+Skips non-word characters first, then walks forward over the word. The offset is
+clamped to the text.
 
 ## See also
 

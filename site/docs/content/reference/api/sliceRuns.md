@@ -1,13 +1,13 @@
 ---
 title: sliceRuns
-description: Slice a run list at UTF-16 offsets and keep the run styles.
+description: Copy the runs between two UTF-16 offsets.
 group: API: scene
 order: 10
 ---
 
 # sliceRuns
 
-Slice a run list at UTF-16 offsets and keep the run styles.
+Copy the runs between two UTF-16 offsets.
 
 ## Signature
 
@@ -19,17 +19,31 @@ function sliceRuns(runs: readonly RichRun[], start: number, end: number): RichRu
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `runs` | `readonly RichRun[]` | — | — |
-| `start` | `number` | — | — |
-| `end` | `number` | — | — |
+| `runs` | `readonly RichRun[]` | — | Source runs. |
+| `start` | `number` | — | First offset to keep. |
+| `end` | `number` | — | Offset after the last character to keep. |
 
 ## Returns
 
 `RichRun[]`
 
+## Example
+
+```ts
+import { sliceRuns, type RichRun } from '@devansharora18/tardis-ts/scene'
+
+const runs: RichRun[] = [{ text: "Hello world" }]
+const part = sliceRuns(runs, 0, 5)
+console.log(part)
+```
+
+## Behaviour
+
+Offsets are UTF-16 code units. The range is clamped to the text, runs split at
+the edges, and empty pieces are dropped.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [applyMark](applyMark.md)
 
 Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts/scene`.

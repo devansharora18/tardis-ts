@@ -1,13 +1,13 @@
 ---
 title: cleanJsxText
-description: `cleanJsxText` is exported from `@devansharora18/tardis-ts/compiler`.
+description: Normalize JSX text the way the compiler does.
 group: API: compiler
 order: 10
 ---
 
 # cleanJsxText
 
-`cleanJsxText` is exported from `@devansharora18/tardis-ts/compiler`.
+Normalize JSX text the way the compiler does.
 
 ## Signature
 
@@ -25,9 +25,21 @@ function cleanJsxText(raw: string): string
 
 `string`
 
+## Example
+
+```ts
+import { cleanJsxText } from '@devansharora18/tardis-ts/compiler'
+
+const text = cleanJsxText("\n  Hello\n  world\n")
+console.log(text)
+```
+
+## Behaviour
+
+Collapses runs of spaces and newlines to one space, drops a leading and trailing newline space, and returns an empty string for whitespace-only input.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Compiler and bundler](../../reference/compiler.md)
 
 Source: `src/compiler/tsx.ts`. Package: `@devansharora18/tardis-ts/compiler`.

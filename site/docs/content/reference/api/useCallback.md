@@ -1,13 +1,13 @@
 ---
 title: useCallback
-description: Stable callback; components run once, so this is the function itself.
+description: Name a stable callback inside a component.
 group: API: scene
 order: 10
 ---
 
 # useCallback
 
-Stable callback; components run once, so this is the function itself.
+Name a stable callback inside a component.
 
 ## Signature
 
@@ -26,9 +26,25 @@ function useCallback<T extends (...args: never[]) => unknown>(callback: T, _deps
 
 `T`
 
+## Example
+
+```tsx
+import { render, useCallback } from '@devansharora18/tardis-ts/scene'
+
+function App() {
+  const log = useCallback(() => console.log("clicked"), [])
+  return <button onClick={log}>Log</button>
+}
+
+render(<App />)
+```
+
+## Behaviour
+
+Components run once, so the hook returns the same function. The dependency list is accepted for React-style call sites but does not reschedule anything.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [useState](useState.md)
 
 Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts/scene`.

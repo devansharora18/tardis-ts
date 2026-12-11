@@ -1,13 +1,13 @@
 ---
 title: createWebHost
-description: `createWebHost` is exported from `@devansharora18/tardis-ts/web`.
+description: Create a DOM host and make it the current host.
 group: API: web
 order: 10
 ---
 
 # createWebHost
 
-`createWebHost` is exported from `@devansharora18/tardis-ts/web`.
+Create a DOM host and make it the current host.
 
 ## Signature
 
@@ -25,9 +25,24 @@ function createWebHost(options?: WebHostOptions): WebHost
 
 `WebHost`
 
+## Example
+
+```ts
+import { createWebHost } from '@devansharora18/tardis-ts/web'
+
+const container = document.getElementById('app')
+if (container) {
+  const host = createWebHost({ container })
+  host.dispose()
+}
+```
+
+## Behaviour
+
+Disposes the previous current host, installs the flush hooks, and inserts the root container. `dispose` removes the nodes and the listeners.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Custom hosts](../../guides/custom-hosts.md)
 
 Source: `src/web/dom.ts`. Package: `@devansharora18/tardis-ts/web`.

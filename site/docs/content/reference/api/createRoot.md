@@ -1,13 +1,13 @@
 ---
 title: createRoot
-description: `createRoot` is exported from `@devansharora18/tardis-ts/scene`.
+description: Create an owner scope and a dispose function.
 group: API: scene
 order: 10
 ---
 
 # createRoot
 
-`createRoot` is exported from `@devansharora18/tardis-ts/scene`.
+Create an owner scope and a dispose function.
 
 ## Signature
 
@@ -25,9 +25,27 @@ function createRoot<T>(fn: (dispose: RootDispose) => T): T
 
 `T`
 
+## Example
+
+```ts
+import { createEffect, createRoot, createSignal } from '@devansharora18/tardis-ts/scene'
+
+const [count, setCount] = createSignal(0)
+const dispose = createRoot((dispose) => {
+  createEffect(() => console.log(count()))
+  return dispose
+})
+setCount(1)
+dispose()
+```
+
+## Behaviour
+
+Effects created inside the callback belong to the root. Calling `dispose` runs their cleanups in reverse order. `render` uses one root per app.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [createOwner](createOwner.md)
+- [onCleanup](onCleanup.md)
 
 Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

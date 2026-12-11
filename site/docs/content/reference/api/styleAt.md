@@ -1,13 +1,13 @@
 ---
 title: styleAt
-description: `styleAt` is exported from `@devansharora18/tardis-ts/scene`.
+description: Read the style at one caret offset.
 group: API: scene
 order: 10
 ---
 
 # styleAt
 
-`styleAt` is exported from `@devansharora18/tardis-ts/scene`.
+Read the style at one caret offset.
 
 ## Signature
 
@@ -19,12 +19,27 @@ function styleAt(runs: readonly RichRun[], offset: number): Partial<RichRun>
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `runs` | `readonly RichRun[]` | — | — |
-| `offset` | `number` | — | — |
+| `runs` | `readonly RichRun[]` | — | Source runs. |
+| `offset` | `number` | — | UTF-16 caret offset. |
 
 ## Returns
 
 `Partial<RichRun>`
+
+## Example
+
+```ts
+import { styleAt, type RichRun } from '@devansharora18/tardis-ts/scene'
+
+const runs: RichRun[] = [{ text: "Hello", bold: true }]
+const style = styleAt(runs, 5)
+console.log(style.bold)
+```
+
+## Behaviour
+
+At a boundary the previous run wins, so typing continues the style before the
+caret. The returned object has no `text` field.
 
 ## See also
 

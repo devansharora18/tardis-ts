@@ -1,13 +1,13 @@
 ---
 title: getWebHost
-description: `getWebHost` is exported from `@devansharora18/tardis-ts/web`.
+description: Read the current DOM host, if one was created.
 group: API: web
 order: 10
 ---
 
 # getWebHost
 
-`getWebHost` is exported from `@devansharora18/tardis-ts/web`.
+Read the current DOM host, if one was created.
 
 ## Signature
 
@@ -23,9 +23,21 @@ This function takes no parameters.
 
 `WebHost | null`
 
+## Example
+
+```ts
+import { getWebHost } from '@devansharora18/tardis-ts/web'
+
+const host = getWebHost()
+host?.dispose()
+```
+
+## Behaviour
+
+Returns `null` until `createWebHost` or `installWebHost` runs. `dispose` is safe to call once.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [createWebHost](createWebHost.md)
 
 Source: `src/web/dom.ts`. Package: `@devansharora18/tardis-ts/web`.

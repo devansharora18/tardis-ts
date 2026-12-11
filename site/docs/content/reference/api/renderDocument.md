@@ -1,13 +1,13 @@
 ---
 title: renderDocument
-description: Wrap a server fragment in a document with the required base styles.
+description: Wrap rendered body HTML in a document shell.
 group: API: ssr
 order: 10
 ---
 
 # renderDocument
 
-Wrap a server fragment in a document with the required base styles.
+Wrap rendered body HTML in a document shell.
 
 ## Signature
 
@@ -26,9 +26,24 @@ function renderDocument(bodyHtml: string, options?: DocumentOptions): string
 
 `string`
 
+## Example
+
+```ts
+import { renderDocument } from '@devansharora18/tardis-ts/ssr'
+
+const html = renderDocument("<main>Hello</main>", {
+  title: "Demo",
+  script: "/app.js",
+})
+console.log(html)
+```
+
+## Behaviour
+
+Writes `<!doctype html>`, a `<title>`, optional head markup, and an optional script tag. The body is inserted unchanged.
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [SSR and hydration](../../guides/ssr-hydration.md)
 
 Source: `src/ssr/render.ts`. Package: `@devansharora18/tardis-ts/ssr`.

@@ -28,9 +28,23 @@ function setImagePixels(node: SceneNode, width: number, height: number, pixels: 
 
 `boolean`
 
+## Example
+
+```ts
+import { jsx, setImagePixels } from '@devansharora18/tardis-ts/scene'
+
+const node = jsx('img', { style: { width: 4, height: 4 } })
+const pixels = new Uint8Array(4 * 4 * 4).fill(255)
+const applied = setImagePixels(node, 4, 4, pixels)
+console.log(applied)
+```
+
+## Behaviour
+
+Returns `false` when no native host installed `__tardis_ts_image`, which is the case on web. Pixels are RGBA, row-major, 4 bytes each. See the [images guide](../../guides/images.md).
+
 ## See also
 
-- [API index](index.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Images and canvas](../../guides/images.md)
 
 Source: `src/scene/image.ts`. Package: `@devansharora18/tardis-ts/scene`.
