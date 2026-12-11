@@ -1,13 +1,13 @@
 ---
 title: dispatchEvent
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `dispatchEvent` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # dispatchEvent
 
-function exported from `@devansharora18/tardis-ts`.
+`dispatchEvent` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function dispatchEvent(event: SceneEvent): void
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { dispatchEvent } from '@devansharora18/tardis-ts'
-
-// See the guide that uses dispatchEvent.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`void`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts/scene`.

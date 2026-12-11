@@ -1,7 +1,7 @@
 ---
 title: Boundary
 description: Catch render and effect errors and show a fallback.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,28 +23,10 @@ function Boundary(props: BoundaryProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { Boundary } from '@devansharora18/tardis-ts'
-
-// See the guide that uses Boundary.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`SceneNode`
 
 ## See also
 
-- [Boundary component guide](../components/Boundary.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Boundary component](../components/Boundary.md)
 
-Source: `src/scene/boundary.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/boundary.ts`. Package: `@devansharora18/tardis-ts/scene`.

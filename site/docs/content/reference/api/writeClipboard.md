@@ -1,13 +1,13 @@
 ---
 title: writeClipboard
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `writeClipboard` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # writeClipboard
 
-function exported from `@devansharora18/tardis-ts`.
+`writeClipboard` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function writeClipboard(text: string): void
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { writeClipboard } from '@devansharora18/tardis-ts'
-
-// See the guide that uses writeClipboard.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`void`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/clipboard.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/clipboard.ts`. Package: `@devansharora18/tardis-ts/scene`.

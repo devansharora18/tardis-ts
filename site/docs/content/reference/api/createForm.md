@@ -1,7 +1,7 @@
 ---
 title: createForm
 description: Manage form values, validation, touched state, submit state, and reset.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,31 +19,50 @@ function createForm<T extends Record<string, unknown>>(options: FormOptions<T>):
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `options` | `FormOptions<T>` | — | — |
+| `options` | `FormOptions<T>` | — | Initial values, validation, and submit handler. |
 
 ## Returns
 
-The return type is shown in the signature.
+`Form<T>`
 
 ## Example
 
-```ts
-// fragment
-import { createForm } from '@devansharora18/tardis-ts'
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { createForm, FormField, render, TextField } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses createForm.
+const form = createForm({
+  initial: { email: "" },
+  validate: (values) => (values.email.includes("@") ? {} : { email: "Enter an email" }),
+  onSubmit: async (values) => { console.log(values) },
+})
+
+function App() {
+  const email = form.field("email")
+  return (
+    <main style={{ padding: 32, gap: 12 }}>
+      <FormField label="Email" error={() => email.error()}>
+        <TextField value={email.value} onChange={email.onChange} onBlur={email.onBlur} />
+      </FormField>
+      <button onClick={() => void form.submit()}>Save</button>
+    </main>
+  )
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+Validation runs on every value change. `submit` marks every field touched, validates, then calls `onSubmit`. `reset` restores the initial values.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: put the form inside a dynamic list. Right: keep it outside rows that rebuild.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Forms](../../guides/forms.md)
+- [FormField](../components/FormField.md)
 
-Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts/scene`.

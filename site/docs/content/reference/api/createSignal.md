@@ -1,7 +1,7 @@
 ---
 title: createSignal
 description: Create a signal outside a component.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,31 +19,37 @@ function createSignal<T>(initial: T): [() => T, Setter<T>]
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `initial` | `T): [(` | — | — |
+| `initial` | `T` | — | Initial value. |
 
 ## Returns
 
-The return type is shown in the signature.
+`[() => T, Setter<T>]`
 
 ## Example
 
-```ts
-// fragment
-import { createSignal } from '@devansharora18/tardis-ts'
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { createSignal, render } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses createSignal.
+const [count, setCount] = createSignal(0)
+
+function App() {
+  return <button onClick={() => setCount(count() + 1)}>Count: {count}</button>
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+The getter tracks the current observer. The setter accepts a value or updater. Dispose owners clean up subscriptions.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: read the signal once in the component body. Right: read it in JSX or an effect.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Reactivity](../../concepts/reactivity.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

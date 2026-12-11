@@ -12,15 +12,23 @@ import { createSignal, onCleanup } from './signals'
  * import { Resource } from '@devansharora18/tardis-ts'
  */
 export interface Resource<T> {
+  /** Latest resolved value, or `initial` before the first response. */
   data: () => T | undefined
+  /** Last error. Cleared when a new request starts. */
   error: () => Error | undefined
+  /** True while a request is in flight. */
   loading: () => boolean
+  /** Abort the active request and start again. */
   refetch: () => void
+  /** Abort and stop state updates. Registered with the owner. */
   dispose: () => void
 }
 
 /**
  * Fetch async data with loading, error, refetch, abort, and last-request-wins.
+ *
+ * @param fetcher Loads the value. Receives the active request's AbortSignal.
+ * @param options `initial` seeds `data` before the first response.
  *
  * @example
  * import { createResource } from '@devansharora18/tardis-ts'

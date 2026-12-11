@@ -1,7 +1,7 @@
 ---
 title: sliceRuns
 description: Slice a run list at UTF-16 offsets and keep the run styles.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -25,27 +25,11 @@ function sliceRuns(runs: readonly RichRun[], start: number, end: number): RichRu
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { sliceRuns } from '@devansharora18/tardis-ts'
-
-// See the guide that uses sliceRuns.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`RichRun[]`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts/scene`.

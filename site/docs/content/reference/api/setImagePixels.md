@@ -1,7 +1,7 @@
 ---
 title: setImagePixels
 description: Replace an image node with raw RGBA pixels.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -22,31 +22,15 @@ function setImagePixels(node: SceneNode, width: number, height: number, pixels: 
 | `node` | `SceneNode` | — | — |
 | `width` | `number` | — | — |
 | `height` | `number` | — | — |
-| `pixels` | `Uint8Array` | — | — |
+| `pixels` | `Uint8Array<ArrayBufferLike>` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { setImagePixels } from '@devansharora18/tardis-ts'
-
-// See the guide that uses setImagePixels.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`boolean`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/image.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/image.ts`. Package: `@devansharora18/tardis-ts/scene`.

@@ -1,7 +1,7 @@
 ---
 title: markSignal
 description: Mark a callable getter as a signal so host bindings can recognise it.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,27 +23,11 @@ function markSignal<T extends object>(value: T): T
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { markSignal } from '@devansharora18/tardis-ts'
-
-// See the guide that uses markSignal.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`T`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

@@ -1,13 +1,13 @@
 ---
 title: computed
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `computed` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # computed
 
-function exported from `@devansharora18/tardis-ts`.
+`computed` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function computed<T>(fn: () => T): Computed<T>
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { computed } from '@devansharora18/tardis-ts'
-
-// See the guide that uses computed.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`Computed<T>`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

@@ -1,7 +1,7 @@
 ---
 title: createRouter
 description: Create a path signal with navigate, back, forward, and optional browser history.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,31 +19,33 @@ function createRouter(options?: RouterOptions): Router
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `options?` | `RouterOptions` | — | — |
+| `options`? | `RouterOptions` | `{}` | Initial path and history behavior. |
 
 ## Returns
 
-The return type is shown in the signature.
+`Router`
 
 ## Example
 
 ```ts
-// fragment
-import { createRouter } from '@devansharora18/tardis-ts'
+import { createRouter } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses createRouter.
+const router = createRouter({ history: true })
+router.navigate("/about")
+console.log(router.path())
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+`history: true` uses `window.history` and `popstate` on web. Without it, the router uses an in-memory stack.
+`scrollRestoration` defaults to true in browsers.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: create a new router on every render. Right: create it once at module scope or in a stable owner.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Routing](../../guides/routing.md)
 
-Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts/scene`.

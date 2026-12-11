@@ -1,13 +1,13 @@
 ---
 title: focusNode
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `focusNode` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # focusNode
 
-function exported from `@devansharora18/tardis-ts`.
+`focusNode` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -19,31 +19,15 @@ function focusNode(id: number | null): void
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `id` | `number | null` | — | — |
+| `id` | `number \| null` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { focusNode } from '@devansharora18/tardis-ts'
-
-// See the guide that uses focusNode.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`void`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts/scene`.

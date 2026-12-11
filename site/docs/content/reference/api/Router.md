@@ -1,13 +1,13 @@
 ---
 title: Router
-description: Render the route that matches the router path.
-group: API
+description: Match paths to components with params, guards, and history.
+group: API: scene
 order: 10
 ---
 
 # Router
 
-Render the route that matches the router path.
+Match paths to components with params, guards, and history.
 
 ## Signature
 
@@ -23,28 +23,45 @@ function Router(props: RouterProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
+`SceneNode`
 
 ## Example
 
-```ts
-// fragment
-import { Router } from '@devansharora18/tardis-ts'
+```tsx
+import { createRouter, Link, render, Router } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses Router.
+const router = createRouter({ initial: '/', history: true })
+
+function App() {
+  return (
+    <Router
+      router={router}
+      routes={{
+        '/': () => <Link router={router} to="/about">About</Link>,
+        '/about': () => <Link router={router} to="/">Home</Link>,
+      }}
+    />
+  )
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+Routes match in insertion order. `:param` captures one segment; `*` matches the rest. A guard returns `true`, `false`, or a redirect path. A false guard renders `fallback`. Lazy loaders resolve once per route and are cached.
+
+## Native vs web
+
+`history: true` uses `window.history` and `popstate` on web. Native uses memory history. Scroll restoration is browser-only.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: expect nested layouts. Right: compose the layout into each page.
 
 ## See also
 
-- [Router component guide](../components/Router.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Routing](../../guides/routing.md)
+- [createRouter](createRouter.md)
 
-Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts/scene`.

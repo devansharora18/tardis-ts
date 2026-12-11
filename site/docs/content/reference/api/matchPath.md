@@ -1,13 +1,13 @@
 ---
 title: matchPath
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `matchPath` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # matchPath
 
-function exported from `@devansharora18/tardis-ts`.
+`matchPath` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -24,27 +24,11 @@ function matchPath(pattern: string, path: string): RouteParams | null
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { matchPath } from '@devansharora18/tardis-ts'
-
-// See the guide that uses matchPath.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`RouteParams | null`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts/scene`.

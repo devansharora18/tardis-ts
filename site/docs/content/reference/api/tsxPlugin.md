@@ -1,13 +1,13 @@
 ---
 title: tsxPlugin
-description: function exported from `@devansharora18/tardis-ts/compiler`.
-group: API
+description: `tsxPlugin` is exported from `@devansharora18/tardis-ts/compiler`.
+group: API: compiler
 order: 10
 ---
 
 # tsxPlugin
 
-function exported from `@devansharora18/tardis-ts/compiler`.
+`tsxPlugin` is exported from `@devansharora18/tardis-ts/compiler`.
 
 ## Signature
 
@@ -17,31 +17,15 @@ function tsxPlugin(): Plugin
 
 ## Parameters
 
-No parameters.
+This function takes no parameters.
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { tsxPlugin } from '@devansharora18/tardis-ts/compiler'
-
-// See the guide that uses tsxPlugin.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`Plugin`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/compiler/bundle.ts`. Package: `@devansharora18/tardis-ts/compiler`.

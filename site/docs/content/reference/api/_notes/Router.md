@@ -1,18 +1,30 @@
-Purpose: Render the route that matches the router path.
+Purpose: Match paths to components with params, guards, and history.
 ## Example
 ```tsx
-import '@devansharora18/tardis-ts/web'
-import { createRouter, render, Router } from '@devansharora18/tardis-ts/scene'
+import { createRouter, Link, render, Router } from '@devansharora18/tardis-ts/scene'
 
-const router = createRouter()
-const routes = { "/": () => <h1>Home</h1> }
+const router = createRouter({ initial: '/', history: true })
 
-render(<Router router={router} routes={routes} />)
+function App() {
+  return (
+    <Router
+      router={router}
+      routes={{
+        '/': () => <Link router={router} to="/about">About</Link>,
+        '/about': () => <Link router={router} to="/">Home</Link>,
+      }}
+    />
+  )
+}
+
+render(<App />)
 ```
 ## Behaviour
-Routes match in insertion order. Guards can block or redirect. Lazy loaders resolve once and cache.
+Routes match in insertion order. `:param` captures one segment; `*` matches the rest. A guard returns `true`, `false`, or a redirect path. A false guard renders `fallback`. Lazy loaders resolve once per route and are cached.
+## Native vs web
+`history: true` uses `window.history` and `popstate` on web. Native uses memory history. Scroll restoration is browser-only.
 ## Mistakes
-Wrong: pass `router` as a state getter. Right: pass the router object.
+Wrong: expect nested layouts. Right: compose the layout into each page.
 ## See also
 - [Routing](../../guides/routing.md)
-- [Router component](../components/Router.md)
+- [createRouter](createRouter.md)

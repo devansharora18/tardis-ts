@@ -1,7 +1,7 @@
 ---
 title: Dialog
 description: Show a modal panel with a focus trap and focus restoration.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,28 +23,10 @@ function Dialog(props: DialogProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { Dialog } from '@devansharora18/tardis-ts'
-
-// See the guide that uses Dialog.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`SceneNode`
 
 ## See also
 
-- [Dialog component guide](../components/Dialog.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Dialog component](../components/Dialog.md)
 
-Source: `src/scene/dialog.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/dialog.ts`. Package: `@devansharora18/tardis-ts/scene`.

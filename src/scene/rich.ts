@@ -151,6 +151,14 @@ export function deleteRange(
 }
 
 /** Apply a mark to a selected range; text outside it keeps its style. */
+/**
+ * Apply a style patch to one UTF-16 range and merge adjacent equal runs.
+ *
+ * @param runs Current runs.
+ * @param start UTF-16 offset of the first character.
+ * @param end UTF-16 offset after the last character.
+ * @param patch Style fields to set on the range.
+ */
 export function applyMark(
   runs: readonly RichRun[],
   start: number,

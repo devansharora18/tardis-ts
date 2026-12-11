@@ -1,7 +1,7 @@
 ---
 title: onCleanup
 description: Register a cleanup function for the current owner.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,27 +23,30 @@ function onCleanup(fn: () => void): void
 
 ## Returns
 
-The return type is shown in the signature.
+`void`
 
 ## Example
 
 ```ts
-// fragment
-import { onCleanup } from '@devansharora18/tardis-ts'
+import { createRoot, onCleanup } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses onCleanup.
+const dispose = createRoot((dispose) => {
+  onCleanup(() => console.log("cleaned"))
+  return dispose
+})
+dispose()
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+Cleanups run when the owner is disposed. Dynamic regions and components own their effects.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: register cleanup after the owner is gone. Right: call `onCleanup` during setup.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Reactivity](../../concepts/reactivity.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

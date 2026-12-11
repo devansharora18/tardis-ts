@@ -1,45 +1,57 @@
 ---
 title: HostOp
-description: type exported from `@devansharora18/tardis-ts`.
-group: API
+description: `HostOp` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # HostOp
 
-type exported from `@devansharora18/tardis-ts`.
+`HostOp` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
 ```ts
-type HostOp = HostOp
+export type HostOp =
+  | {
+      op: 'create'
+      id: number
+      kind: NodeKind
+      tag: string
+      parent: number
+      index: number
+    }
+  | {
+      op: 'a11y'
+      id: number
+      props: Record<string, string | number | boolean | null>
+    }
+  | { op: 'focus'; id: number | null }
+  | { op: 'destroy'; id: number }
+  | { op: 'insert'; id: number; parent: number; index: number }
+  | { op: 'style'; id: number; props: Record<string, unknown> }
+  | { op: 'text'; id: number; value: string }
+  | { op: 'runs'; id: number; runs: RichRun[] }
+  | {
+      op: 'selection'
+      id: number
+      anchor: number
+      caret: number
+      focused: boolean
+      selectionColor?: string
+      caretColor?: string
+    }
+  | { op: 'image'; id: number; src: string; fit: string }
+  | { op: 'scroll'; id: number; x: number; y: number }
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+This type has no members.
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts/scene`.

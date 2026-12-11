@@ -1,7 +1,7 @@
 ---
 title: useState
 description: Store component state in a signal and return a callable value plus a setter.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,31 +19,42 @@ function useState<T>(initial: T | (() => T)): [StateValue<T>, Setter<T>]
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `initial` | `T | (() => T)` | — | — |
+| `initial` | `T \| (() => T)` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
+`[StateValue<T>, Setter<T>]`
 
 ## Example
 
-```ts
-// fragment
-import { useState } from '@devansharora18/tardis-ts'
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { render, useState } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses useState.
+function App() {
+  const [count, setCount] = useState(0)
+  return (
+    <main style={{ padding: 32, gap: 12 }}>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </main>
+  )
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+The value is callable and coerces to the current value. JSX unwraps it. The setter accepts a value or `(prev) => next`.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: `setCount(count)` passes the getter object. Right: `setCount(count + 1)`.
 
 ## See also
 
+- [Reactivity](../../concepts/reactivity.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts/scene`.

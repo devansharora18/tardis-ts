@@ -37,11 +37,17 @@ export type RouteTable = Record<string, RouteRenderer>
  * import { Router } from '@devansharora18/tardis-ts'
  */
 export interface Router {
+  /** Current path. */
   path: () => string
+  /** Path before the current navigation. */
   previous: () => string
+  /** Push a path and notify route subscribers. */
   navigate: (to: string) => void
+  /** Go back in history. */
   back: () => void
+  /** Go forward in history. */
   forward: () => void
+  /** Remove listeners and restore the previous history integration. */
   dispose: () => void
 }
 
@@ -110,6 +116,8 @@ function browser(): boolean {
 
 /**
  * Create a path signal with navigate, back, forward, and optional browser history.
+ *
+ * @param options Initial path and history behavior.
  *
  * @example
  * import { createRouter } from '@devansharora18/tardis-ts'

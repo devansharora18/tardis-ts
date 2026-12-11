@@ -1,13 +1,13 @@
 ---
 title: WebHostOptions
-description: interface exported from `@devansharora18/tardis-ts/web`.
-group: API
+description: `WebHostOptions` is exported from `@devansharora18/tardis-ts/web`.
+group: API: web
 order: 10
 ---
 
 # WebHostOptions
 
-interface exported from `@devansharora18/tardis-ts/web`.
+`WebHostOptions` is exported from `@devansharora18/tardis-ts/web`.
 
 ## Signature
 
@@ -15,31 +15,19 @@ interface exported from `@devansharora18/tardis-ts/web`.
 interface WebHostOptions
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `container`? | `HTMLElement \| undefined` | — |
+| `force`? | `boolean \| undefined` | — |
+| `background`? | `string \| undefined` | — |
+| `color`? | `string \| undefined` | — |
+| `adopt`? | `boolean \| undefined` | Reuse server-rendered `[data-tardis-ts]` nodes in place. |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/web/dom.ts`. Package: `@devansharora18/tardis-ts/web`.

@@ -1,8 +1,9 @@
 Purpose: Create a reactive region that re-evaluates a function.
 ## Example
 ```tsx
-import { dynamic, jsx } from '@devansharora18/tardis-ts/scene'
+import { createSignal, dynamic, jsx } from '@devansharora18/tardis-ts/scene'
 
+const [count] = createSignal(0)
 jsx("p", {}, "Count: ", dynamic(() => count()))
 ```
 ## Behaviour

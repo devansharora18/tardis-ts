@@ -1,13 +1,13 @@
 ---
 title: Fragment
-description: const exported from `@devansharora18/tardis-ts`.
-group: API
+description: `Fragment` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # Fragment
 
-const exported from `@devansharora18/tardis-ts`.
+`Fragment` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -15,31 +15,13 @@ const exported from `@devansharora18/tardis-ts`.
 const Fragment: typeof Fragment
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this constant.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+This type has no members.
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/jsx.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/jsx.ts`. Package: `@devansharora18/tardis-ts/scene`.

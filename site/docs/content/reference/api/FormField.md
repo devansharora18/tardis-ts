@@ -1,7 +1,7 @@
 ---
 title: FormField
 description: Render a label, control, and error or hint.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,28 +23,11 @@ function FormField(props: FormFieldProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { FormField } from '@devansharora18/tardis-ts'
-
-// See the guide that uses FormField.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`SceneNode`
 
 ## See also
 
-- [FormField component guide](../components/FormField.md)
-- [Mental model](../../concepts/mental-model.md)
+- [FormField component](../components/FormField.md)
+- [Forms](../../guides/forms.md)
 
-Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts/scene`.

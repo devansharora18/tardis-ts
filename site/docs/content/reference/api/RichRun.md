@@ -1,13 +1,13 @@
 ---
 title: RichRun
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: `RichRun` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # RichRun
 
-interface exported from `@devansharora18/tardis-ts`.
+`RichRun` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -15,31 +15,21 @@ interface exported from `@devansharora18/tardis-ts`.
 interface RichRun
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `text` | `string` | — |
+| `bold`? | `boolean \| undefined` | — |
+| `italic`? | `boolean \| undefined` | — |
+| `underline`? | `boolean \| undefined` | — |
+| `family`? | `string \| undefined` | — |
+| `size`? | `number \| undefined` | — |
+| `color`? | `string \| undefined` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts/scene`.

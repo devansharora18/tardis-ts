@@ -1,13 +1,13 @@
 ---
 title: SceneNode
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: `SceneNode` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # SceneNode
 
-interface exported from `@devansharora18/tardis-ts`.
+`SceneNode` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -15,31 +15,32 @@ interface exported from `@devansharora18/tardis-ts`.
 interface SceneNode
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `id` | `number` | — |
+| `kind` | `NodeKind` | — |
+| `tag` | `string` | — |
+| `a11y` | `Record<string, string \| number \| boolean>` | — |
+| `parent` | `SceneNode \| null` | — |
+| `children` | `SceneNode[]` | — |
+| `style` | `Record<string, unknown>` | — |
+| `text` | `string` | — |
+| `runs` | `RichRun[]` | — |
+| `selection` | `RichSelection \| null` | — |
+| `src` | `string` | — |
+| `fit` | `string \| null` | — |
+| `key` | `string \| number \| null` | — |
+| `handlers` | `Partial<Record<string, EventHandler>>` | — |
+| `attached` | `boolean` | — |
+| `pending` | `DynamicValue \| null` | — |
+| `dispose` | `(() => void) \| null` | — |
+| `contentDispose` | `(() => void) \| null` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts/scene`.

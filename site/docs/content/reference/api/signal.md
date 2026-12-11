@@ -1,13 +1,13 @@
 ---
 title: signal
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `signal` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # signal
 
-function exported from `@devansharora18/tardis-ts`.
+`signal` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function signal<T>(initial: T): Signal<T>
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { signal } from '@devansharora18/tardis-ts'
-
-// See the guide that uses signal.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`Signal<T>`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

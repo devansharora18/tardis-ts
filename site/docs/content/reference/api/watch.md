@@ -1,13 +1,13 @@
 ---
 title: watch
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `watch` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # watch
 
-function exported from `@devansharora18/tardis-ts`.
+`watch` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -20,33 +20,16 @@ function watch<T>(source: () => T, cb: (next: T, prev: T) => void, opts?: { imme
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `source` | `() => T` | — | — |
-| `cb` | `(next: T` | — | — |
-| `prev` | `T) => void` | — | — |
-| `opts?` | `{ immediate?: boolean; }): (` | — | — |
+| `cb` | `(next: T, prev: T) => void` | — | — |
+| `opts` | `{ immediate?: boolean; } \| undefined` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { watch } from '@devansharora18/tardis-ts'
-
-// See the guide that uses watch.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`() => void`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

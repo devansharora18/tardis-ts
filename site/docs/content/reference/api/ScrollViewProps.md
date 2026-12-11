@@ -1,13 +1,13 @@
 ---
 title: ScrollViewProps
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: `ScrollViewProps` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # ScrollViewProps
 
-interface exported from `@devansharora18/tardis-ts`.
+`ScrollViewProps` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -15,31 +15,20 @@ interface exported from `@devansharora18/tardis-ts`.
 interface ScrollViewProps
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `height` | `MaybeGetter<number>` | — |
+| `contentHeight` | `MaybeGetter<number>` | — |
+| `scrollTop`? | `MaybeGetter<number> \| undefined` | — |
+| `onScroll`? | `((value: number) => void) \| undefined` | — |
+| `showScrollbar`? | `MaybeGetter<boolean> \| undefined` | — |
+| `children`? | `unknown` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/scroll.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/scroll.ts`. Package: `@devansharora18/tardis-ts/scene`.

@@ -1,13 +1,13 @@
 ---
 title: applyMark
-description: Apply a mark to a selected range; text outside it keeps its style.
-group: API
+description: Apply bold, italic, or another run style to one UTF-16 range.
+group: API: scene
 order: 10
 ---
 
 # applyMark
 
-Apply a mark to a selected range; text outside it keeps its style.
+Apply bold, italic, or another run style to one UTF-16 range.
 
 ## Signature
 
@@ -19,34 +19,30 @@ function applyMark(runs: readonly RichRun[], start: number, end: number, patch: 
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `runs` | `readonly RichRun[]` | — | — |
-| `start` | `number` | — | — |
-| `end` | `number` | — | — |
-| `patch` | `Partial<RichRun>` | — | — |
+| `runs` | `readonly RichRun[]` | — | Current runs. |
+| `start` | `number` | — | UTF-16 offset of the first character. |
+| `end` | `number` | — | UTF-16 offset after the last character. |
+| `patch` | `Partial<RichRun>` | — | Style fields to set on the range. |
 
 ## Returns
 
-The return type is shown in the signature.
+`RichRun[]`
 
 ## Example
 
-```ts
-// fragment
-import { applyMark } from '@devansharora18/tardis-ts'
+```tsx
+import { applyMark, type RichRun } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses applyMark.
+const runs: RichRun[] = [{ text: "Hello world" }]
+const bold = applyMark(runs, 0, 5, { bold: true })
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+The range splits runs at `start` and `end`, sets the patch fields, and merges adjacent runs with equal styles. Offsets count UTF-16 code units, the same unit the caret uses.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Rich text recipe](../../recipes/rich-note.md)
 
-Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts/scene`.

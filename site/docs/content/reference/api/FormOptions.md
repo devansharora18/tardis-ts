@@ -1,45 +1,33 @@
 ---
 title: FormOptions
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: `FormOptions` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # FormOptions
 
-interface exported from `@devansharora18/tardis-ts`.
+`FormOptions` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
 ```ts
-interface FormOptions
+interface FormOptions<T extends Record<string, unknown>>
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `initial` | `T` | — |
+| `validate`? | `((values: T) => FormErrors<T>) \| undefined` | — |
+| `validateAsync`? | `((values: T) => Promise<FormErrors<T>>) \| undefined` | Runs after sync validation passes, before `onSubmit`. |
+| `onSubmit`? | `((values: T) => void \| Promise<void>) \| undefined` | — |
+| `onSubmitError`? | `((error: Error) => void) \| undefined` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/form.ts`. Package: `@devansharora18/tardis-ts/scene`.

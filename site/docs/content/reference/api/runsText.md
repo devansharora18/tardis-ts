@@ -1,13 +1,13 @@
 ---
 title: runsText
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `runsText` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # runsText
 
-function exported from `@devansharora18/tardis-ts`.
+`runsText` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function runsText(runs: readonly RichRun[]): string
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { runsText } from '@devansharora18/tardis-ts'
-
-// See the guide that uses runsText.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`string`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts/scene`.

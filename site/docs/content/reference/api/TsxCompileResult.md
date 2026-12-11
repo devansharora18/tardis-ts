@@ -1,13 +1,13 @@
 ---
 title: TsxCompileResult
-description: interface exported from `@devansharora18/tardis-ts/compiler`.
-group: API
+description: `TsxCompileResult` is exported from `@devansharora18/tardis-ts/compiler`.
+group: API: compiler
 order: 10
 ---
 
 # TsxCompileResult
 
-interface exported from `@devansharora18/tardis-ts/compiler`.
+`TsxCompileResult` is exported from `@devansharora18/tardis-ts/compiler`.
 
 ## Signature
 
@@ -15,31 +15,16 @@ interface exported from `@devansharora18/tardis-ts/compiler`.
 interface TsxCompileResult
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `code` | `string` | — |
+| `diagnostics` | `string[]` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/compiler/tsx.ts`. Package: `@devansharora18/tardis-ts/compiler`.

@@ -1,7 +1,7 @@
 ---
 title: RadioGroup
 description: Choose one value from a group with roving focus.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,28 +23,10 @@ function RadioGroup(props: RadioGroupProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { RadioGroup } from '@devansharora18/tardis-ts'
-
-// See the guide that uses RadioGroup.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`SceneNode`
 
 ## See also
 
-- [RadioGroup component guide](../components/RadioGroup.md)
-- [Mental model](../../concepts/mental-model.md)
+- [RadioGroup component](../components/RadioGroup.md)
 
-Source: `src/scene/radio.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/radio.ts`. Package: `@devansharora18/tardis-ts/scene`.

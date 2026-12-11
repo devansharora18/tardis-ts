@@ -1,13 +1,13 @@
 ---
 title: readClipboard
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `readClipboard` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # readClipboard
 
-function exported from `@devansharora18/tardis-ts`.
+`readClipboard` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -17,31 +17,15 @@ function readClipboard(): string
 
 ## Parameters
 
-No parameters.
+This function takes no parameters.
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { readClipboard } from '@devansharora18/tardis-ts'
-
-// See the guide that uses readClipboard.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`string`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/clipboard.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/clipboard.ts`. Package: `@devansharora18/tardis-ts/scene`.

@@ -1,7 +1,7 @@
 ---
 title: wordRangeAt
 description: Word at a collapsed caret, or an empty range on whitespace.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -24,27 +24,11 @@ function wordRangeAt(text: string, offset: number): [number, number]
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { wordRangeAt } from '@devansharora18/tardis-ts'
-
-// See the guide that uses wordRangeAt.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`[number, number]`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts/scene`.

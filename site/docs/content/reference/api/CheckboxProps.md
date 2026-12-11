@@ -1,13 +1,13 @@
 ---
 title: CheckboxProps
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: `CheckboxProps` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # CheckboxProps
 
-interface exported from `@devansharora18/tardis-ts`.
+`CheckboxProps` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -15,31 +15,18 @@ interface exported from `@devansharora18/tardis-ts`.
 interface CheckboxProps
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `checked` | `MaybeGetter<boolean>` | — |
+| `onChange`? | `((checked: boolean) => void) \| undefined` | — |
+| `label`? | `MaybeGetter<string> \| undefined` | — |
+| `ariaLabel`? | `MaybeGetter<string> \| undefined` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/checkbox.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/checkbox.ts`. Package: `@devansharora18/tardis-ts/scene`.

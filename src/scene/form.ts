@@ -37,9 +37,13 @@ export interface FormOptions<T extends Record<string, unknown>> {
  * import { FormFieldBinding } from '@devansharora18/tardis-ts'
  */
 export interface FormFieldBinding<T, K extends keyof T> {
+  /** Current field value. */
   value: () => T[K]
+  /** Set the value and run synchronous validation. */
   onChange: (value: T[K]) => void
+  /** Mark the field touched. */
   onBlur: () => void
+  /** Validation message, present only after the field is touched. */
   error: () => string | undefined
 }
 
@@ -50,16 +54,27 @@ export interface FormFieldBinding<T, K extends keyof T> {
  * import { Form } from '@devansharora18/tardis-ts'
  */
 export interface Form<T extends Record<string, unknown>> {
+  /** Current values. */
   values: () => T
+  /** Validation errors for every field, including untouched ones. */
   errors: () => FormErrors<T>
+  /** Fields that were blurred or submitted. */
   touched: () => Partial<Record<keyof T, boolean>>
+  /** True while `submit` waits for `onSubmit`. */
   submitting: () => boolean
+  /** True after the first submit. */
   submitted: () => boolean
+  /** Error thrown by `onSubmit`, if any. */
   submitError: () => Error | undefined
+  /** Set one value and run synchronous validation. */
   setValue: <K extends keyof T>(key: K, value: T[K]) => void
+  /** Mark one field touched and validate it. */
   blur: (key: keyof T) => void
+  /** Mark every field touched, validate, then call `onSubmit`. */
   submit: () => Promise<void>
+  /** Restore initial values and clear errors, touched, and submit state. */
   reset: () => void
+  /** Binding for one field, ready for `FormField`. */
   field: <K extends keyof T>(key: K) => FormFieldBinding<T, K>
 }
 
@@ -69,6 +84,8 @@ function clone<T extends Record<string, unknown>>(values: T): T {
 
 /**
  * Manage form values, validation, touched state, submit state, and reset.
+ *
+ * @param options Initial values, validation, and submit handler.
  *
  * @example
  * import { createForm } from '@devansharora18/tardis-ts'

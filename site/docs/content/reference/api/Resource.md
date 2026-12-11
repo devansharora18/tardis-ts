@@ -1,45 +1,64 @@
 ---
 title: Resource
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: Hold async data with loading, error, refetch, and disposal.
+group: API: scene
 order: 10
 ---
 
 # Resource
 
-interface exported from `@devansharora18/tardis-ts`.
+Hold async data with loading, error, refetch, and disposal.
 
 ## Signature
 
 ```ts
-interface Resource
+interface Resource<T>
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
+| Member | Type | Meaning |
+|---|---|---|
+| `data` | `() => T \| undefined` | Latest resolved value, or `initial` before the first response. |
+| `error` | `() => Error \| undefined` | Last error. Cleared when a new request starts. |
+| `loading` | `() => boolean` | True while a request is in flight. |
+| `refetch` | `() => void` | Abort the active request and start again. |
+| `dispose` | `() => void` | Abort and stop state updates. Registered with the owner. |
 
 ## Example
 
-```ts
-// fragment
-// See the guide that uses this type.
+```tsx
+import { createResource, render } from '@devansharora18/tardis-ts/scene'
+
+const user = createResource(async (signal) => {
+  const response = await fetch('/api/user', { signal })
+  return (await response.json()) as { name: string }
+})
+
+function App() {
+  const error = user.error()
+  return (
+    <main style={{ padding: 32, gap: 8 }}>
+      <p>{user.loading() ? "Loading" : user.data()?.name ?? "No data"}</p>
+      {error ? <p>{error.message}</p> : null}
+      <button onClick={() => user.refetch()}>Retry</button>
+    </main>
+  )
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+`createResource` starts one request when it is created. `refetch` aborts the active request and starts another. A response from an older request is ignored. `dispose` aborts the request and stops state writes; it is registered with the owner.
 
-## Mistakes
+## Native vs web
 
-None specific beyond the rules in the mental model.
+The fetcher receives the host's `AbortSignal`. Both targets provide `AbortController`.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Async data](../../guides/async-data.md)
 
-Source: `src/scene/resource.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/resource.ts`. Package: `@devansharora18/tardis-ts/scene`.

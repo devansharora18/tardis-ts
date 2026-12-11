@@ -1,7 +1,7 @@
 ---
 title: dynamic
 description: Create a reactive region that re-evaluates a function.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,27 +23,27 @@ function dynamic(fn: () => unknown): DynamicValue
 
 ## Returns
 
-The return type is shown in the signature.
+`DynamicValue`
 
 ## Example
 
-```ts
-// fragment
-import { dynamic } from '@devansharora18/tardis-ts'
+```tsx
+import { createSignal, dynamic, jsx } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses dynamic.
+const [count] = createSignal(0)
+jsx("p", {}, "Count: ", dynamic(() => count()))
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+The function runs in an effect. Its result is reconciled. Each evaluation owns its effects.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: call `dynamic` inside an event handler. Right: use it as a child or return value.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Rendering](../../concepts/rendering.md)
 
-Source: `src/scene/jsx.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/jsx.ts`. Package: `@devansharora18/tardis-ts/scene`.

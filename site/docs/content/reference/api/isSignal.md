@@ -1,13 +1,13 @@
 ---
 title: isSignal
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `isSignal` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # isSignal
 
-function exported from `@devansharora18/tardis-ts`.
+`isSignal` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function isSignal(v: unknown): boolean
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { isSignal } from '@devansharora18/tardis-ts'
-
-// See the guide that uses isSignal.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`boolean`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

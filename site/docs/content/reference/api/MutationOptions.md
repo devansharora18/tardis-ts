@@ -1,45 +1,31 @@
 ---
 title: MutationOptions
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: `MutationOptions` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # MutationOptions
 
-interface exported from `@devansharora18/tardis-ts`.
+`MutationOptions` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
 ```ts
-interface MutationOptions
+interface MutationOptions<TInput, TOutput>
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `onSuccess`? | `((value: TOutput, input: TInput) => void) \| undefined` | — |
+| `onError`? | `((error: Error, input: TInput) => void) \| undefined` | — |
+| `initial`? | `TOutput \| undefined` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/mutation.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/mutation.ts`. Package: `@devansharora18/tardis-ts/scene`.

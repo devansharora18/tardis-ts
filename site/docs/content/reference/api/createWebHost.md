@@ -1,13 +1,13 @@
 ---
 title: createWebHost
-description: function exported from `@devansharora18/tardis-ts/web`.
-group: API
+description: `createWebHost` is exported from `@devansharora18/tardis-ts/web`.
+group: API: web
 order: 10
 ---
 
 # createWebHost
 
-function exported from `@devansharora18/tardis-ts/web`.
+`createWebHost` is exported from `@devansharora18/tardis-ts/web`.
 
 ## Signature
 
@@ -19,31 +19,15 @@ function createWebHost(options?: WebHostOptions): WebHost
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `options?` | `WebHostOptions` | — | — |
+| `options`? | `WebHostOptions` | `{}` | — |
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { createWebHost } from '@devansharora18/tardis-ts/web'
-
-// See the guide that uses createWebHost.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`WebHost`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/web/dom.ts`. Package: `@devansharora18/tardis-ts/web`.

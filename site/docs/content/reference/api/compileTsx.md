@@ -1,7 +1,7 @@
 ---
 title: compileTsx
 description: Transform TSX into scene calls without bundling.
-group: API
+group: API: compiler
 order: 10
 ---
 
@@ -20,31 +20,31 @@ function compileTsx(source: string, fileName?: string): TsxCompileResult
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `source` | `string` | — | — |
-| `fileName?` | `string` | — | — |
+| `fileName`? | `string` | `'app.tsx'` | — |
 
 ## Returns
 
-The return type is shown in the signature.
+`TsxCompileResult`
 
 ## Example
 
 ```ts
-// fragment
 import { compileTsx } from '@devansharora18/tardis-ts/compiler'
 
-// See the guide that uses compileTsx.
+const result = compileTsx("const x = <p>Hi</p>")
+console.log(result.code, result.diagnostics)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+Runs a TypeScript before transformer. JSX becomes `_tjsx`; expression children become `_tdynamic`. It does not resolve modules.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: use it as a bundler. Right: use `bundleApp` for a runnable bundle.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Rendering](../../concepts/rendering.md)
 
 Source: `src/compiler/tsx.ts`. Package: `@devansharora18/tardis-ts/compiler`.

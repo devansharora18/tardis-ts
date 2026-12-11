@@ -1,7 +1,7 @@
 ---
 title: useMemo
 description: Cache a derived value and recompute it when a tracked getter changes.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -20,31 +20,37 @@ function useMemo<T>(factory: () => T, _deps?: readonly unknown[]): StateValue<T>
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `factory` | `() => T` | — | — |
-| `_deps?` | `readonly unknown[]` | — | — |
+| `_deps` | `readonly unknown[] \| undefined` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
+`StateValue<T>`
 
 ## Example
 
-```ts
-// fragment
-import { useMemo } from '@devansharora18/tardis-ts'
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { render, useMemo, useState } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses useMemo.
+function App() {
+  const [count, setCount] = useState(0)
+  const double = useMemo(() => count * 2, [count])
+  return <button onClick={() => setCount(count + 1)}>{double}</button>
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+The factory runs lazily. Every signal read inside is tracked. Pass getters in `deps`, not values.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: `useMemo(() => count * 2, [count()])`. Right: `[count]`.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Reactivity](../../concepts/reactivity.md)
 
-Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts/scene`.

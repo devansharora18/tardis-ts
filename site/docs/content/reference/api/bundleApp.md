@@ -1,7 +1,7 @@
 ---
 title: bundleApp
 description: Bundle a TSX entry for native or web.
-group: API
+group: API: compiler
 order: 10
 ---
 
@@ -23,27 +23,27 @@ function bundleApp(options: BundleOptions): Promise<BundleResult>
 
 ## Returns
 
-The return type is shown in the signature.
+`Promise<BundleResult>`
 
 ## Example
 
 ```ts
-// fragment
 import { bundleApp } from '@devansharora18/tardis-ts/compiler'
 
-// See the guide that uses bundleApp.
+await bundleApp({ entry: "app.tsx", outfile: "dist/app.js", target: "web" })
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+Uses esbuild and the TSX plugin. Web builds also write an `index.html` shell and return its path.
+`runtime` and `webRuntime` override the default scene and web entries.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: expect type checking. Right: run `tsc` separately.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Testing apps](../../guides/testing-apps.md)
 
 Source: `src/compiler/bundle.ts`. Package: `@devansharora18/tardis-ts/compiler`.

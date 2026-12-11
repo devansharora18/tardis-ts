@@ -476,6 +476,8 @@ export type Setter<T> = (next: T | ((prev: T) => T)) => void
 /**
  * Create a signal outside a component.
  *
+ * @param initial Initial value.
+ *
  * @example
  * import { createSignal } from '@devansharora18/tardis-ts'
  */

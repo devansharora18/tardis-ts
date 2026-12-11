@@ -1,13 +1,13 @@
 ---
 title: untrack
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `untrack` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # untrack
 
-function exported from `@devansharora18/tardis-ts`.
+`untrack` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function untrack<T>(fn: () => T): T
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { untrack } from '@devansharora18/tardis-ts'
-
-// See the guide that uses untrack.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`T`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

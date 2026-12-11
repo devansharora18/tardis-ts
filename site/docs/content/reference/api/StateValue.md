@@ -1,45 +1,48 @@
 ---
 title: StateValue
-description: type exported from `@devansharora18/tardis-ts`.
-group: API
+description: A value that is also a getter, returned by `useState`.
+group: API: scene
 order: 10
 ---
 
 # StateValue
 
-type exported from `@devansharora18/tardis-ts`.
+A value that is also a getter, returned by `useState`.
 
 ## Signature
 
 ```ts
-type StateValue = StateValue<T>
+export type StateValue<T> = T & StateGetter<T>
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
+This type has no members.
 
 ## Example
 
-```ts
-// fragment
-// See the guide that uses this type.
+```tsx
+import { render, useState } from '@devansharora18/tardis-ts/scene'
+
+function App() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+`StateValue<T>` is `T & (() => T)`. JSX children read it directly, arithmetic coerces it, and handlers can call `count()` for a fresh read. The setter accepts a value or an updater.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: `setCount(count)`. Right: `setCount(count + 1)`. Passing the getter sets a function.
 
 ## See also
 
 - [Mental model](../../concepts/mental-model.md)
+- [useState](useState.md)
 
-Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts/scene`.

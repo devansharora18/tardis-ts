@@ -1,13 +1,13 @@
 ---
 title: cleanJsxText
-description: function exported from `@devansharora18/tardis-ts/compiler`.
-group: API
+description: `cleanJsxText` is exported from `@devansharora18/tardis-ts/compiler`.
+group: API: compiler
 order: 10
 ---
 
 # cleanJsxText
 
-function exported from `@devansharora18/tardis-ts/compiler`.
+`cleanJsxText` is exported from `@devansharora18/tardis-ts/compiler`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function cleanJsxText(raw: string): string
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { cleanJsxText } from '@devansharora18/tardis-ts/compiler'
-
-// See the guide that uses cleanJsxText.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`string`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/compiler/tsx.ts`. Package: `@devansharora18/tardis-ts/compiler`.

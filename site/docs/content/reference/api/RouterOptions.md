@@ -1,13 +1,13 @@
 ---
 title: RouterOptions
-description: interface exported from `@devansharora18/tardis-ts`.
-group: API
+description: `RouterOptions` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # RouterOptions
 
-interface exported from `@devansharora18/tardis-ts`.
+`RouterOptions` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -15,31 +15,17 @@ interface exported from `@devansharora18/tardis-ts`.
 interface RouterOptions
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `initial`? | `string \| undefined` | — |
+| `history`? | `boolean \| undefined` | Use window.history and popstate when running in a browser. |
+| `scrollRestoration`? | `boolean \| undefined` | Save/restore window scroll positions per path. Defaults to true in browsers. |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts/scene`.

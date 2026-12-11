@@ -1,13 +1,13 @@
 ---
 title: BundleOptions
-description: interface exported from `@devansharora18/tardis-ts/compiler`.
-group: API
+description: `BundleOptions` is exported from `@devansharora18/tardis-ts/compiler`.
+group: API: compiler
 order: 10
 ---
 
 # BundleOptions
 
-interface exported from `@devansharora18/tardis-ts/compiler`.
+`BundleOptions` is exported from `@devansharora18/tardis-ts/compiler`.
 
 ## Signature
 
@@ -15,31 +15,23 @@ interface exported from `@devansharora18/tardis-ts/compiler`.
 interface BundleOptions
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `entry` | `string` | — |
+| `outfile` | `string` | — |
+| `minify`? | `boolean \| undefined` | — |
+| `sourcemap`? | `boolean \| undefined` | — |
+| `target`? | `BundleTarget \| undefined` | — |
+| `runtime`? | `string \| undefined` | — |
+| `webRuntime`? | `string \| undefined` | — |
+| `title`? | `string \| undefined` | — |
+| `css`? | `string \| undefined` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/compiler/bundle.ts`. Package: `@devansharora18/tardis-ts/compiler`.

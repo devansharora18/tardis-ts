@@ -1,7 +1,7 @@
 ---
 title: RouterInstance
 description: Renders the first route that matches the router's current path.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,27 +23,11 @@ function Router(props: RouterProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { RouterInstance } from '@devansharora18/tardis-ts'
-
-// See the guide that uses RouterInstance.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`SceneNode`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts/scene`.

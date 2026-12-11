@@ -1,7 +1,7 @@
 ---
 title: useEffect
 description: Run a side effect after mount and re-run it when a dependency getter changes.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,32 +19,41 @@ function useEffect(effect: () => void | (() => void), deps?: readonly unknown[])
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `effect` | `() => void | (() => void)` | — | — |
-| `deps?` | `readonly unknown[]` | — | — |
+| `effect` | `() => void \| (() => void)` | — | — |
+| `deps` | `readonly unknown[] \| undefined` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
+`void`
 
 ## Example
 
-```ts
-// fragment
-import { useEffect } from '@devansharora18/tardis-ts'
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { render, useEffect, useState } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses useEffect.
+function App() {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    document.title = `Count: ${count()}`
+    return () => { document.title = "Tardis" }
+  }, [count])
+  return <button onClick={() => setCount(count + 1)}>Increment</button>
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+The returned function is cleanup. With no `deps`, the effect runs once and tracks all reads. With `deps`, only those getters are tracked.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: `useEffect(fn, [count()])`. Right: `useEffect(fn, [count])`.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Reactivity](../../concepts/reactivity.md)
 
-Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/hooks.ts`. Package: `@devansharora18/tardis-ts/scene`.

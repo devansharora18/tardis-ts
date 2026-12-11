@@ -25,16 +25,25 @@ export interface MutationOptions<TInput, TOutput> {
  * import { Mutation } from '@devansharora18/tardis-ts'
  */
 export interface Mutation<TInput, TOutput> {
+  /** Latest successful result, or `initial`. */
   data: () => TOutput | undefined
+  /** Last error. Cleared when a new call starts. */
   error: () => Error | undefined
+  /** True while a call is in flight. */
   loading: () => boolean
+  /** Run once. A newer call makes an older result stale. */
   mutate: (input: TInput) => Promise<TOutput | undefined>
+  /** Clear data, error, and loading. */
   reset: () => void
+  /** Abort the active request and stop state updates. */
   dispose: () => void
 }
 
 /**
  * Run an async mutation with loading, error, latest-call-wins, and abort.
+ *
+ * @param run Performs the mutation. Receives the input and an AbortSignal.
+ * @param options `onSuccess`, `onError`, and `initial`.
  *
  * @example
  * import { createMutation } from '@devansharora18/tardis-ts'

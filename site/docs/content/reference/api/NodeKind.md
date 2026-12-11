@@ -1,45 +1,27 @@
 ---
 title: NodeKind
-description: type exported from `@devansharora18/tardis-ts`.
-group: API
+description: `NodeKind` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # NodeKind
 
-type exported from `@devansharora18/tardis-ts`.
+`NodeKind` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
 ```ts
-type NodeKind = NodeKind
+export type NodeKind = 'view' | 'text' | 'richText' | 'image' | 'scroll' | 'fragment'
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+This type has no members.
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/types.ts`. Package: `@devansharora18/tardis-ts/scene`.

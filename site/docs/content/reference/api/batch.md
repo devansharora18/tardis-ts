@@ -1,7 +1,7 @@
 ---
 title: batch
 description: Group signal writes so effects run once.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,27 +23,28 @@ function batch(fn: () => void): void
 
 ## Returns
 
-The return type is shown in the signature.
+`void`
 
 ## Example
 
 ```ts
-// fragment
-import { batch } from '@devansharora18/tardis-ts'
+import { batch, createSignal } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses batch.
+const [a, setA] = createSignal(0)
+const [b, setB] = createSignal(0)
+batch(() => { setA(1); setB(2) })
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+Effects flush once when the outermost batch ends.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: call `flushNow()` inside a batch. Right: let the batch flush.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Reactivity](../../concepts/reactivity.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

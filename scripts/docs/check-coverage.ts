@@ -7,11 +7,11 @@ import ts from 'typescript'
 const root = path.resolve('.')
 const apiDir = path.join(root, 'site/docs/content/reference/api')
 const entries = [
-  ['@devansharora18/tardis-ts', 'src/index.ts'],
   ['@devansharora18/tardis-ts/scene', 'src/scene/index.ts'],
   ['@devansharora18/tardis-ts/web', 'src/web/index.ts'],
   ['@devansharora18/tardis-ts/ssr', 'src/ssr/index.ts'],
   ['@devansharora18/tardis-ts/compiler', 'src/compiler/index.ts'],
+  ['@devansharora18/tardis-ts', 'src/index.ts'],
 ] as const
 
 const options: ts.CompilerOptions = {
@@ -43,7 +43,7 @@ for (const [, file] of entries) {
 
 const pages = fs
   .readdirSync(apiDir)
-  .filter((file) => file.endsWith('.md') && !file.startsWith('_'))
+  .filter((file) => file.endsWith('.md') && !file.startsWith('_') && file !== 'index.md')
   .map((file) => file.replace(/\.md$/, ''))
 
 const problems: string[] = []
@@ -58,7 +58,15 @@ for (const name of [...names].sort()) {
   const title = lines.indexOf(`# ${name}`)
   const purpose = title >= 0 ? lines.slice(title + 1).find((line) => line.length > 0 && !line.startsWith('##')) : undefined
   if (!purpose) problems.push(`missing purpose: ${name}`)
-  if (!body.includes('## Example')) problems.push(`missing Example: ${name}`)
+  if (!body.includes('## Signature')) problems.push(`missing Signature: ${name}`)
+  if (/follows the behaviour in its source and tests/.test(body)) {
+    problems.push(`placeholder behaviour: ${name}`)
+  }
+  if (body.includes('## Parameters')) {
+    if (!body.includes('## Returns')) problems.push(`missing Returns: ${name}`)
+  } else if (!body.includes('## Members')) {
+    problems.push(`missing Members: ${name}`)
+  }
 }
 
 for (const page of pages) {

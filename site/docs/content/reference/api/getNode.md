@@ -1,13 +1,13 @@
 ---
 title: getNode
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `getNode` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # getNode
 
-function exported from `@devansharora18/tardis-ts`.
+`getNode` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,27 +23,11 @@ function getNode(id: number): SceneNode | undefined
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { getNode } from '@devansharora18/tardis-ts'
-
-// See the guide that uses getNode.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`SceneNode | undefined`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/tree.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/tree.ts`. Package: `@devansharora18/tardis-ts/scene`.

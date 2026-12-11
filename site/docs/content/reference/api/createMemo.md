@@ -1,7 +1,7 @@
 ---
 title: createMemo
 description: Create a lazy derived signal outside a component.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,31 +19,32 @@ function createMemo<T>(fn: () => T): () => T
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `fn` | `() => T): (` | — | — |
+| `fn` | `() => T` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
+`() => T`
 
 ## Example
 
 ```ts
-// fragment
-import { createMemo } from '@devansharora18/tardis-ts'
+import { createMemo, createSignal } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses createMemo.
+const [count, setCount] = createSignal(1)
+const double = createMemo(() => count() * 2)
+console.log(double())
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+The memo tracks reads and caches the value. It recomputes when a dependency changes.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: call `double()` inside another memo without tracking. Right: read it normally; the dependency is tracked.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Reactivity](../../concepts/reactivity.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

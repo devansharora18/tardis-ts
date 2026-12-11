@@ -1,13 +1,13 @@
 ---
 title: insertText
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `insertText` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # insertText
 
-function exported from `@devansharora18/tardis-ts`.
+`insertText` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -23,31 +23,15 @@ function insertText(runs: readonly RichRun[], start: number, end: number, text: 
 | `start` | `number` | — | — |
 | `end` | `number` | — | — |
 | `text` | `string` | — | — |
-| `style?` | `Partial<RichRun>` | — | — |
+| `style`? | `Partial<RichRun>` | `{}` | — |
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { insertText } from '@devansharora18/tardis-ts'
-
-// See the guide that uses insertText.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`RichRun[]`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts/scene`.

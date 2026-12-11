@@ -1,13 +1,13 @@
 ---
 title: HydrateOptions
-description: interface exported from `@devansharora18/tardis-ts/ssr`.
-group: API
+description: `HydrateOptions` is exported from `@devansharora18/tardis-ts/ssr`.
+group: API: ssr
 order: 10
 ---
 
 # HydrateOptions
 
-interface exported from `@devansharora18/tardis-ts/ssr`.
+`HydrateOptions` is exported from `@devansharora18/tardis-ts/ssr`.
 
 ## Signature
 
@@ -15,31 +15,15 @@ interface exported from `@devansharora18/tardis-ts/ssr`.
 interface HydrateOptions
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-// See the guide that uses this type.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+| Member | Type | Meaning |
+|---|---|---|
+| `onMismatch`? | `((server: string, client: string) => void) \| undefined` | — |
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/ssr/hydrate.ts`. Package: `@devansharora18/tardis-ts/ssr`.

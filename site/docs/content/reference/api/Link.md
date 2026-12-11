@@ -1,7 +1,7 @@
 ---
 title: Link
 description: Render a focusable link that navigates a router.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,28 +23,29 @@ function Link(props: LinkProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
+`SceneNode`
 
 ## Example
 
-```ts
-// fragment
-import { Link } from '@devansharora18/tardis-ts'
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { createRouter, Link, render } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses Link.
+const router = createRouter()
+render(<Link router={router} to="/about">About</Link>)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+Click calls `router.navigate(to)`. The node is a span with `role="link"` and `tabIndex=0`, not an `<a>`.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: use `href`. Right: use `to` and a router.
 
 ## See also
 
-- [Link component guide](../components/Link.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Routing](../../guides/routing.md)
+- [Link component](../components/Link.md)
 
-Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/router.ts`. Package: `@devansharora18/tardis-ts/scene`.

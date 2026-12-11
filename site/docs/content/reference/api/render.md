@@ -1,7 +1,7 @@
 ---
 title: render
 description: Mount a scene into the current host.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,31 +19,36 @@ function render(input: (() => unknown) | unknown): RenderHandle
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `input` | `(() => unknown) | unknown` | — | — |
+| `input` | `unknown` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
+`RenderHandle`
 
 ## Example
 
-```ts
-// fragment
-import { render } from '@devansharora18/tardis-ts'
+```tsx
+import '@devansharora18/tardis-ts/web'
+import { render, useState } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses render.
+function App() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>{count}</button>
+}
+
+render(<App />)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+`render` creates a root, mounts the tree, and flushes a patch. It returns `{ root, dispose }`. Call `dispose` to tear down.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: call `render` in every component. Right: call it once in the entry.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [First app](../../start/first-app.md)
 
-Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts/scene`.

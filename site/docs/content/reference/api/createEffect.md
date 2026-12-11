@@ -1,7 +1,7 @@
 ---
 title: createEffect
 description: Run a reactive effect outside a component.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -19,31 +19,32 @@ function createEffect(fn: () => void | (() => void)): () => void
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `fn` | `() => void | (() => void)): (` | — | — |
+| `fn` | `() => void \| (() => void)` | — | — |
 
 ## Returns
 
-The return type is shown in the signature.
+`() => void`
 
 ## Example
 
 ```ts
-// fragment
-import { createEffect } from '@devansharora18/tardis-ts'
+import { createEffect, createSignal } from '@devansharora18/tardis-ts/scene'
 
-// See the guide that uses createEffect.
+const [count, setCount] = createSignal(0)
+createEffect(() => console.log(count()))
+setCount(1)
 ```
 
 ## Behaviour
 
-The symbol follows the behaviour in its source and tests.
+The effect runs once, tracks reads, and re-runs when a dependency changes. Return a function for cleanup.
 
 ## Mistakes
 
-None specific beyond the rules in the mental model.
+Wrong: expect an effect to run before mount. Right: effects run after the owner is created.
 
 ## See also
 
-- [Mental model](../../concepts/mental-model.md)
+- [Reactivity](../../concepts/reactivity.md)
 
-Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/signals.ts`. Package: `@devansharora18/tardis-ts/scene`.

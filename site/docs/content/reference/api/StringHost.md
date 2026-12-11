@@ -1,13 +1,13 @@
 ---
 title: StringHost
-description: class exported from `@devansharora18/tardis-ts/ssr`.
-group: API
+description: `StringHost` is exported from `@devansharora18/tardis-ts/ssr`.
+group: API: ssr
 order: 10
 ---
 
 # StringHost
 
-class exported from `@devansharora18/tardis-ts/ssr`.
+`StringHost` is exported from `@devansharora18/tardis-ts/ssr`.
 
 ## Signature
 
@@ -15,33 +15,13 @@ class exported from `@devansharora18/tardis-ts/ssr`.
 class StringHost
 ```
 
-## Parameters
+## Members
 
-This export is not a function.
-
-## Returns
-
-This export is a type, interface, class, or constant.
-
-## Example
-
-```ts
-// fragment
-import { StringHost } from '@devansharora18/tardis-ts/ssr'
-
-// See the guide that uses StringHost.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+This type has no members.
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/ssr/string-host.ts`. Package: `@devansharora18/tardis-ts/ssr`.

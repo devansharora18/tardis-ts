@@ -1,13 +1,13 @@
 ---
 title: useViewport
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `useViewport` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # useViewport
 
-function exported from `@devansharora18/tardis-ts`.
+`useViewport` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -17,33 +17,15 @@ function useViewport(): { width: () => number; height: () => number; }
 
 ## Parameters
 
-| Name | Type | Default | Meaning |
-|---|---|---|---|
-| `)` | `{ width: () => number; height: (` | — | — |
+This function takes no parameters.
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { useViewport } from '@devansharora18/tardis-ts'
-
-// See the guide that uses useViewport.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`{ width: () => number; height: () => number; }`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/viewport.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/viewport.ts`. Package: `@devansharora18/tardis-ts/scene`.

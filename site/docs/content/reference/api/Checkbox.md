@@ -1,7 +1,7 @@
 ---
 title: Checkbox
 description: Toggle a boolean with a labelled checkbox.
-group: API
+group: API: scene
 order: 10
 ---
 
@@ -23,28 +23,10 @@ function Checkbox(props: CheckboxProps): SceneNode
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { Checkbox } from '@devansharora18/tardis-ts'
-
-// See the guide that uses Checkbox.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`SceneNode`
 
 ## See also
 
-- [Checkbox component guide](../components/Checkbox.md)
-- [Mental model](../../concepts/mental-model.md)
+- [Checkbox component](../components/Checkbox.md)
 
-Source: `src/scene/checkbox.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/checkbox.ts`. Package: `@devansharora18/tardis-ts/scene`.

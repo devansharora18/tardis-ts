@@ -1,10 +1,15 @@
 Purpose: Mount a client scene over server-rendered markup and warn on text differences.
 ## Example
 ```ts
+import '@devansharora18/tardis-ts/web'
 import { hydrate } from '@devansharora18/tardis-ts/ssr'
-import { App } from './app'
+import { jsx } from '@devansharora18/tardis-ts/scene'
 
-hydrate(App, document.getElementById("app")!)
+function App() {
+  return jsx('main', {}, 'Hello')
+}
+
+hydrate(App, document.getElementById('app')!)
 ```
 ## Behaviour
 Renders into a staging host, compares text, warns on mismatch, then moves the live tree into the container.

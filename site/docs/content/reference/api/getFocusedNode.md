@@ -1,13 +1,13 @@
 ---
 title: getFocusedNode
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `getFocusedNode` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # getFocusedNode
 
-function exported from `@devansharora18/tardis-ts`.
+`getFocusedNode` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -17,31 +17,15 @@ function getFocusedNode(): number | null
 
 ## Parameters
 
-No parameters.
+This function takes no parameters.
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { getFocusedNode } from '@devansharora18/tardis-ts'
-
-// See the guide that uses getFocusedNode.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`number | null`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/render.ts`. Package: `@devansharora18/tardis-ts/scene`.

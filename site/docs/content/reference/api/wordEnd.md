@@ -1,13 +1,13 @@
 ---
 title: wordEnd
-description: function exported from `@devansharora18/tardis-ts`.
-group: API
+description: `wordEnd` is exported from `@devansharora18/tardis-ts/scene`.
+group: API: scene
 order: 10
 ---
 
 # wordEnd
 
-function exported from `@devansharora18/tardis-ts`.
+`wordEnd` is exported from `@devansharora18/tardis-ts/scene`.
 
 ## Signature
 
@@ -24,27 +24,11 @@ function wordEnd(text: string, offset: number): number
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { wordEnd } from '@devansharora18/tardis-ts'
-
-// See the guide that uses wordEnd.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`number`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
-Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts`.
+Source: `src/scene/rich.ts`. Package: `@devansharora18/tardis-ts/scene`.

@@ -1,13 +1,13 @@
 ---
 title: resolveRuntimeEntry
-description: function exported from `@devansharora18/tardis-ts/compiler`.
-group: API
+description: `resolveRuntimeEntry` is exported from `@devansharora18/tardis-ts/compiler`.
+group: API: compiler
 order: 10
 ---
 
 # resolveRuntimeEntry
 
-function exported from `@devansharora18/tardis-ts/compiler`.
+`resolveRuntimeEntry` is exported from `@devansharora18/tardis-ts/compiler`.
 
 ## Signature
 
@@ -17,31 +17,15 @@ function resolveRuntimeEntry(): string
 
 ## Parameters
 
-No parameters.
+This function takes no parameters.
 
 ## Returns
 
-The return type is shown in the signature.
-
-## Example
-
-```ts
-// fragment
-import { resolveRuntimeEntry } from '@devansharora18/tardis-ts/compiler'
-
-// See the guide that uses resolveRuntimeEntry.
-```
-
-## Behaviour
-
-The symbol follows the behaviour in its source and tests.
-
-## Mistakes
-
-None specific beyond the rules in the mental model.
+`string`
 
 ## See also
 
+- [API index](index.md)
 - [Mental model](../../concepts/mental-model.md)
 
 Source: `src/compiler/bundle.ts`. Package: `@devansharora18/tardis-ts/compiler`.
