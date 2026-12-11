@@ -327,3 +327,16 @@ IME has no preedit overlay.
   hosts map and states that unknown keys are ignored.
 - API pages are grouped by entry point (`API: root`, `API: scene`, `API: web`,
   `API: ssr`, `API: compiler`); the index stays in `API`.
+
+## 2026-12-11 — state values in component props
+
+A braced prop compiles to one getter. Components unwrap one level with `read`, so
+`checked={on}` passes a getter that returns the state function, and a function is
+always truthy. Pass the result instead: `checked={on()}`. Verified against the
+compiler output and a native scene dump; the review claim that both forms work was
+wrong. The docs and examples now call state values in props.
+
+`check-snippets.mjs` builds every complete snippet for web and native. It skips
+compiler-only snippets (they import Node built-ins) and host or DOM snippets
+(custom hosts, hydration) where a native run is not meaningful. Those are still
+typechecked by `extract-snippets.ts`.

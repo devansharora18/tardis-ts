@@ -99,3 +99,16 @@ npm run docs:eval
 # run the 10 tasks in scripts/docs/agent-eval/tasks with an agent that has
 # only AGENTS.md and docs/llms-full.txt, then record the result in docs/ai/EVAL.md
 ```
+
+## Docs checks that need a host
+
+`npm run docs:check` now builds every docs snippet for web and native and renders
+35 of them. It needs the native binary for the current platform and takes about
+five minutes.
+
+```sh
+npm run docs:check
+```
+
+Re-run `npm run docs:shots` on macOS and Windows before a release; the committed
+screenshots use the Linux font stack.

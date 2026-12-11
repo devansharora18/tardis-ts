@@ -1,6 +1,6 @@
 # Documentation plan
 
-Date: 2026-12-10. Version: 2.0.0-alpha.0.
+Date: 2026-12-11. Version: 2.0.0-alpha.1.
 
 This file is the checklist for the documentation work. Every item comes from source,
 tests, or a snippet that was run. The docs do not promise a feature listed as missing
@@ -23,7 +23,7 @@ its public component. “Indirect” means the behaviour is covered by render or
 | `VirtualListProps` | interface | `items, rowHeight, height, renderRow, overscan?, scrollTop?, onScroll?` | `src/scene/virtual.ts` | yes |
 | `ScrollView` | component | `ScrollView(props: ScrollViewProps): SceneNode` | `src/scene/scroll.ts` | yes |
 | `ScrollViewProps` | interface | `height, contentHeight, scrollTop?, onScroll?, showScrollbar?, children?` | `src/scene/scroll.ts` | yes |
-| `Boundary` | component | `Boundary(props: BoundaryProps): DynamicValue` | `src/scene/boundary.ts` | yes |
+| `Boundary` | component | `Boundary(props: BoundaryProps): SceneNode` | `src/scene/boundary.ts` | yes |
 | `BoundaryProps` | interface | `content, fallback?, onError?, onReset?` | `src/scene/boundary.ts` | yes |
 | `TextField` | component | `TextField(props: TextFieldProps): SceneNode` | `src/scene/input.ts` | yes |
 | `RichTextEditor` | component | `RichTextEditor(props: RichTextEditorProps): SceneNode` | `src/scene/rich.ts` | indirect |
