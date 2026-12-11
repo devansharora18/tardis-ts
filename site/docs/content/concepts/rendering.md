@@ -55,7 +55,7 @@ Today it destroys and rebuilds its children. Keyed reuse is not implemented.
 
 ## Closed tag set
 
-Supported intrinsic tags: `div section main header footer nav ul li span label strong em p h1 h2 h3 h4 h5 h6 button img`.
+Supported intrinsic tags: `div section main header footer nav ul li span a label strong em p h1 h2 h3 h4 h5 h6 button img canvas`.
 Unknown tags throw `tardis-ts: unknown element <name>`.
 
 ## Rules
