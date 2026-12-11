@@ -17,15 +17,15 @@ Router(props: RouterProps): SceneNode
 
 ## Parameters
 
-| Name | Type | Meaning |
-|---|---|---|
-| `router` | `MaybeGetter<Router>` | Router from `createRouter`. |
-| `routes` | `MaybeGetter<RouteTable>` | Pattern to renderer map. |
-| `fallback` | `() => SceneNode \| null` | No match. |
-| `guards` | `MaybeGetter<Record<string, RouteGuard>>` | Per-pattern guard. |
-| `lazy` | `MaybeGetter<Record<string, () => Promise<...>>>` | Per-pattern loader. |
-| `loading` | `() => SceneNode \| null` | Lazy loading state. |
-| `error` | `(error: Error) => SceneNode \| null` | Lazy failure. |
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `router` | `MaybeGetter<Router>` | — | Router to read the path from. |
+| `routes` | `MaybeGetter<RouteTable>` | — | Route patterns mapped to renderers, in match order. |
+| `fallback`? | `(() => SceneNode \| null)` | — | Rendered when no route matches or a guard blocks. |
+| `guards`? | `MaybeGetter<Record<string, RouteGuard>>` | — | Guards keyed by route pattern. |
+| `lazy`? | `MaybeGetter<Record<string, () => Promise<RouteRenderer \| { default: RouteRenderer; }>>>` | — | Loaders keyed by route pattern; resolved once and cached. |
+| `loading`? | `(() => SceneNode \| null)` | — | Rendered while a lazy loader resolves. |
+| `error`? | `((error: Error) => SceneNode \| null)` | — | Rendered when a loader rejects. |
 
 ## Example
 

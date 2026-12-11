@@ -19,13 +19,13 @@ Select(props: SelectProps): SceneNode
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `value` | `MaybeGetter<string>` | — | Selected value. |
+| `value` | `MaybeGetter<string>` | `''` | Selected value. |
 | `options` | `MaybeGetter<SelectOption[]>` | — | `{ value, label, disabled? }`. |
 | `onChange` | `(value: string) => void` | — | Called on selection. |
-| `placeholder` | `MaybeGetter<string>` | — | Empty state. |
-| `ariaLabel` | `MaybeGetter<string>` | — | Accessible name. |
-| `width` | `MaybeGetter<number>` | `200` | Trigger width. |
-| `disabled` | `MaybeGetter<boolean>` | `false` | Block interaction. |
+| `placeholder`? | `MaybeGetter<string>` | `'Select…'` | Empty state. |
+| `ariaLabel`? | `MaybeGetter<string>` | `'Select'` | Accessible name. |
+| `width`? | `MaybeGetter<number>` | `200` | Trigger width. |
+| `disabled`? | `MaybeGetter<boolean>` | `false` | Block interaction. |
 
 ## Example
 

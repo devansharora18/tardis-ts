@@ -19,10 +19,10 @@ interface BoundaryProps
 
 | Member | Type | Meaning |
 |---|---|---|
-| `content` | `() => SceneNode \| null` | — |
-| `fallback`? | `((error: Error, reset: () => void) => SceneNode) \| undefined` | — |
-| `onError`? | `((error: Error) => void) \| undefined` | — |
-| `onReset`? | `(() => void) \| undefined` | — |
+| `content` | `() => SceneNode \| null` | Renders the protected subtree. Errors thrown here are caught. |
+| `fallback`? | `((error: Error, reset: () => void) => SceneNode) \| undefined` | Renders the error state. Receives the error and a reset callback. |
+| `onError`? | `((error: Error) => void) \| undefined` | Called when the boundary catches an error. |
+| `onReset`? | `(() => void) \| undefined` | Called after `reset` clears the error. |
 
 ## See also
 

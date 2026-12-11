@@ -19,19 +19,44 @@ TextField(props: TextFieldProps): SceneNode
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `value` | `MaybeGetter<string>` | — | Controlled value. |
-| `defaultValue` | `MaybeGetter<string>` | `""` | Initial value when uncontrolled. |
-| `onChange` | `(value: string) => void` | — | Called on every edit. |
-| `placeholder` | `MaybeGetter<string>` | — | Empty-state text. |
-| `ariaLabel` | `MaybeGetter<string>` | — | Accessible name. |
-| `width` | `MaybeGetter<number>` | `200` | Field width. |
-| `multiline` | `MaybeGetter<boolean>` | `false` | Enable newlines. |
-| `rows` | `MaybeGetter<number>` | — | Minimum visible rows. |
-| `disabled` | `MaybeGetter<boolean>` | `false` | Block edits and focus. |
-| `onSubmit` | `() => void` | — | Enter or Ctrl/Cmd+Enter. |
-| `onFocus`, `onBlur` | `() => void` | — | Focus changes. |
-| `caretOnFocus` | `MaybeGetter<"start" \| "end" \| "select">` | `"end"` | Caret placement on focus. |
-| theme props | colors, borders, font, padding, height | — | Override the dark default. |
+| `id`? | `MaybeGetter<string>` | — | Element id, also used by `label for`. |
+| `value`? | `MaybeGetter<string>` | `''` | Controlled value. |
+| `defaultValue`? | `MaybeGetter<string>` | `""` | Initial value when uncontrolled. |
+| `onChange`? | `((value: string) => void)` | — | Called on every edit. |
+| `placeholder`? | `MaybeGetter<string>` | `'Text field'` | Empty-state text. |
+| `ariaLabel`? | `MaybeGetter<string>` | — | Accessible name. |
+| `width`? | `MaybeGetter<number>` | `200` | Field width. |
+| `fontFamily`? | `MaybeGetter<string>` | `undefined` | Font family override. |
+| `tabInserts`? | `MaybeGetter<boolean>` | `false` | Insert a tab character instead of moving focus. |
+| `autoIndent`? | `MaybeGetter<boolean>` | `false` | Keep the previous line's indentation after Enter. |
+| `wrap`? | `MaybeGetter<boolean>` | `true` | Wrap long lines instead of scrolling horizontally. |
+| `onCaretChange`? | `((offset: number) => void)` | — | Called when the caret or selection moves. |
+| `onKeyDown`? | `((event: SceneEvent) => void)` | — | Called before the field handles a key. |
+| `onTab`? | `((event: SceneEvent) => void)` | — | Runs before Tab moves focus; set defaultPrevented to keep focus here. |
+| `highlightLine`? | `((line: string, index: number) => TextToken[] \| undefined)` | — | Return tokens to color one rendered line. |
+| `lineStyle`? | `((index: number) => Record<string, unknown> \| undefined)` | — | Return a style for one rendered line. |
+| `disabled`? | `MaybeGetter<boolean>` | `false` | Block edits and focus. |
+| `multiline`? | `MaybeGetter<boolean>` | `false` | Enable newlines. |
+| `rows`? | `MaybeGetter<number>` | `1` | Minimum visible rows. |
+| `onSubmit`? | `(() => void)` | — | Enter or Ctrl/Cmd+Enter. |
+| `onBlur`? | `(() => void)` | — | Focus changes. |
+| `onFocus`? | `(() => void)` | — | Focus changes. |
+| `caretOnFocus`? | `MaybeGetter<"start" \| "end" \| "select">` | `"end"` | Caret placement on focus. |
+| `backgroundColor`? | `MaybeGetter<string>` | `''` | Theme overrides. Defaults preserve the original dark field. |
+| `color`? | `MaybeGetter<string>` | `'#ededed'` | Text color. |
+| `placeholderColor`? | `MaybeGetter<string>` | `'#666666'` | Placeholder color. |
+| `selectionColor`? | `MaybeGetter<string>` | `SELECTION_COLOR` | Selection background. |
+| `caretColor`? | `MaybeGetter<string>` | `CARET_COLOR` | Caret color. |
+| `borderColor`? | `MaybeGetter<string>` | `'transparent'` | Border color; `transparent` by default. |
+| `borderWidth`? | `MaybeGetter<number>` | `0` | Border width in points. |
+| `borderRadius`? | `MaybeGetter<number>` | `8` | Corner radius in points. |
+| `fontSize`? | `MaybeGetter<number>` | `14` | Font size in points. |
+| `fontWeight`? | `MaybeGetter<number>` | `400` | Font weight. |
+| `fontStyle`? | `MaybeGetter<"normal" \| "italic">` | `'normal'` | Font style. |
+| `textAlign`? | `MaybeGetter<"left" \| "right" \| "center">` | `'left'` | Horizontal text alignment. |
+| `lineHeight`? | `MaybeGetter<number>` | `LINE_HEIGHT` | Line height in points. |
+| `padding`? | `MaybeGetter<number>` | `8` | Inner padding in points. |
+| `height`? | `MaybeGetter<number>` | `undefined` | Exact container height. Useful for dense grid cells. |
 
 ## Returns
 

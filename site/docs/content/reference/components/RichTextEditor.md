@@ -17,19 +17,31 @@ RichTextEditor(props: RichTextEditorProps): SceneNode
 
 ## Parameters
 
-| Name | Type | Meaning |
-|---|---|---|
-| `runs` | `MaybeGetter<RichRun[]>` | The text and styles. |
-| `caret`, `anchor` | `MaybeGetter<number>` | UTF-16 selection offsets. |
-| `focused` | `MaybeGetter<boolean>` | Controlled focus. |
-| `onChange` | `(runs, caret, anchor) => void` | Edits and selection. |
-| `onSelection` | `(caret, anchor) => void` | Selection-only changes. |
-| `onSplit`, `onMerge` | `(offset)`, `(direction)` | Block split and merge. |
-| `onNavigate` | `(direction) => void` | Cross-block arrows. |
-| `onCommand` | `(command) => void` | Ctrl/Cmd+B, I, U. |
-| `onUndo`, `onRedo` | `() => void` | Undo and redo requests. |
-| `typingStyle` | `MaybeGetter<Partial<RichRun>>` | Style for new text. |
-| `ariaLabel` | `MaybeGetter<string>` | Accessible name. |
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `runs` | `MaybeGetter<RichRun[]>` | — | Styled runs. The caller owns this state. |
+| `caret`? | `MaybeGetter<number>` | — | Caret offset in UTF-16 code units. |
+| `anchor`? | `MaybeGetter<number>` | — | Selection anchor, or the caret offset for a collapsed selection. |
+| `focused`? | `MaybeGetter<boolean>` | — | Draw the caret only while true. |
+| `onChange` | `(runs: RichRun[], caret: number, anchor: number) => void` | — | Called with new runs and selection after every edit. |
+| `onSelection`? | `((caret: number, anchor: number) => void)` | — | Called when only the selection moves. |
+| `onFocus`? | `(() => void)` | — | Focus gained. |
+| `onBlur`? | `(() => void)` | — | Focus lost. |
+| `onSplit`? | `((offset: number) => void)` | — | Enter pressed; `offset` is the caret. |
+| `onMerge`? | `((direction: "back" \| "forward") => void)` | — | Backspace at the start or Delete at the end of a block. |
+| `onNavigate`? | `((direction: "up" \| "down" \| "left" \| "right") => void)` | — | Arrow key that leaves the current line. |
+| `onCommand`? | `((command: string) => void)` | — | Host command such as `copy` or `paste`. |
+| `onUndo`? | `(() => void)` | — | Ctrl/Cmd+Z. |
+| `onRedo`? | `(() => void)` | — | Ctrl/Cmd+Shift+Z or Ctrl+Y. |
+| `onTab`? | `((event: SceneEvent) => void)` | — | Tab pressed; prevent the default to keep focus. |
+| `onNode`? | `((id: number) => void)` | — | Receives the scene id once the node exists, for programmatic focus. |
+| `multiline`? | `MaybeGetter<boolean>` | — | Insert a newline instead of splitting the block. |
+| `typingStyle`? | `MaybeGetter<Partial<RichRun>>` | — | Style for newly typed text, overriding the run at the caret. |
+| `style`? | `MaybeGetter<Style>` | — | Container style. |
+| `ariaLabel`? | `MaybeGetter<string>` | — | Accessible name for the editable region. |
+| `selectionColor`? | `string` | — | Selection background. |
+| `caretColor`? | `string` | — | Caret color. |
+| `tabIndex`? | `number` | — | Tab order. |
 
 ## Returns
 

@@ -80,47 +80,79 @@ export interface TextToken {
 }
 
 export interface TextFieldProps {
+  /** Element id, also used by `label for`. */
   id?: MaybeGetter<string>
+  /** Controlled value. */
   value?: MaybeGetter<string>
   /** Initial value for an uncontrolled field. */
   defaultValue?: MaybeGetter<string>
+  /** Called on every edit with the next value. */
   onChange?: (value: string) => void
+  /** Empty-state text. */
   placeholder?: MaybeGetter<string>
+  /** Accessible name when there is no visible label. */
   ariaLabel?: MaybeGetter<string>
+  /** Field width in points. */
   width?: MaybeGetter<number>
+  /** Font family override. */
   fontFamily?: MaybeGetter<string>
+  /** Insert a tab character instead of moving focus. */
   tabInserts?: MaybeGetter<boolean>
+  /** Keep the previous line's indentation after Enter. */
   autoIndent?: MaybeGetter<boolean>
+  /** Wrap long lines instead of scrolling horizontally. */
   wrap?: MaybeGetter<boolean>
+  /** Called when the caret or selection moves. */
   onCaretChange?: (offset: number) => void
+  /** Called before the field handles a key. */
   onKeyDown?: (event: SceneEvent) => void
   /** Runs before Tab moves focus; set defaultPrevented to keep focus here. */
   onTab?: (event: SceneEvent) => void
+  /** Return tokens to color one rendered line. */
   highlightLine?: (line: string, index: number) => TextToken[] | undefined
+  /** Return a style for one rendered line. */
   lineStyle?: (index: number) => Record<string, unknown> | undefined
+  /** Block edits and focus. */
   disabled?: MaybeGetter<boolean>
+  /** Allow newlines. */
   multiline?: MaybeGetter<boolean>
   /** Minimum visible rows; the field grows with its content. */
   rows?: MaybeGetter<number>
+  /** Enter or Ctrl/Cmd+Enter. */
   onSubmit?: () => void
+  /** Focus lost. */
   onBlur?: () => void
+  /** Focus gained. */
   onFocus?: () => void
   /** Where the caret starts when the field receives focus. */
   caretOnFocus?: MaybeGetter<'start' | 'end' | 'select'>
   /** Theme overrides. Defaults preserve the original dark field. */
   backgroundColor?: MaybeGetter<string>
+  /** Text color. */
   color?: MaybeGetter<string>
+  /** Placeholder color. */
   placeholderColor?: MaybeGetter<string>
+  /** Selection background. */
   selectionColor?: MaybeGetter<string>
+  /** Caret color. */
   caretColor?: MaybeGetter<string>
+  /** Border color; `transparent` by default. */
   borderColor?: MaybeGetter<string>
+  /** Border width in points. */
   borderWidth?: MaybeGetter<number>
+  /** Corner radius in points. */
   borderRadius?: MaybeGetter<number>
+  /** Font size in points. */
   fontSize?: MaybeGetter<number>
+  /** Font weight. */
   fontWeight?: MaybeGetter<number>
+  /** Font style. */
   fontStyle?: MaybeGetter<'normal' | 'italic'>
+  /** Horizontal text alignment. */
   textAlign?: MaybeGetter<'left' | 'center' | 'right'>
+  /** Line height in points. */
   lineHeight?: MaybeGetter<number>
+  /** Inner padding in points. */
   padding?: MaybeGetter<number>
   /** Exact container height. Useful for dense grid cells. */
   height?: MaybeGetter<number>

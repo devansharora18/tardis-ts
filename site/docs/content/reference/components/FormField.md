@@ -17,12 +17,12 @@ FormField(props: FormFieldProps): SceneNode
 
 ## Parameters
 
-| Name | Type | Meaning |
-|---|---|---|
-| `label` | `MaybeGetter<string>` | Field label. |
-| `error` | `MaybeGetter<string \| undefined>` | Error text, shown first. |
-| `hint` | `MaybeGetter<string \| undefined>` | Hint when no error. |
-| `children` | `unknown` | The control. |
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `label` | `MaybeGetter<string>` | `''` | Visible label. |
+| `error`? | `MaybeGetter<string \| undefined>` | `undefined` | Validation message; shown only when present. |
+| `hint`? | `MaybeGetter<string \| undefined>` | `undefined` | Helper text; hidden while an error is present. |
+| `children`? | `unknown` | — | The control, usually `TextField`, `Select`, or `Checkbox`. |
 
 ## Example
 

@@ -22,10 +22,10 @@ VirtualList<T>(props: VirtualListProps<T>): SceneNode
 | `items` | `MaybeGetter<T[]>` | — | Data. |
 | `rowHeight` | `MaybeGetter<number>` | `32` | Fixed row height. |
 | `height` | `MaybeGetter<number>` | `400` | Viewport height. |
-| `renderRow` | `(item, index) => SceneNode` | — | Row renderer. |
-| `overscan` | `MaybeGetter<number>` | `2` | Extra rows above and below. |
-| `scrollTop` | `MaybeGetter<number>` | — | Controlled offset. |
-| `onScroll` | `(value: number) => void` | — | Scroll callback. |
+| `renderRow` | `(item: T, index: number) => SceneNode` | — | Row renderer. |
+| `overscan`? | `MaybeGetter<number>` | `2` | Extra rows above and below. |
+| `scrollTop`? | `MaybeGetter<number>` | `0` | Controlled offset. |
+| `onScroll`? | `((value: number) => void)` | — | Scroll callback. |
 
 ## Example
 

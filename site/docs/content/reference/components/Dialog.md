@@ -19,11 +19,11 @@ Dialog(props: DialogProps): SceneNode
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `open` | `MaybeGetter<boolean>` | — | Visibility. |
+| `open` | `MaybeGetter<boolean>` | `false` | Visibility. |
 | `onClose` | `() => void` | — | Escape or overlay close. |
-| `title` | `MaybeGetter<string>` | — | Header text. |
-| `width` | `MaybeGetter<number>` | `420` | Panel width. |
-| `children` | `unknown[]` | — | Panel content. |
+| `title`? | `MaybeGetter<string>` | `'Dialog'` | Header text. |
+| `width`? | `MaybeGetter<number>` | `420` | Panel width. |
+| `children`? | `unknown[]` | — | Panel content. |
 
 ## Example
 

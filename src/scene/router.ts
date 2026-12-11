@@ -225,14 +225,19 @@ export function createRouter(options: RouterOptions = {}): Router {
  * import { RouterProps } from '@devansharora18/tardis-ts'
  */
 export interface RouterProps {
+  /** Router to read the path from. */
   router: MaybeGetter<Router>
+  /** Route patterns mapped to renderers, in match order. */
   routes: MaybeGetter<RouteTable>
+  /** Rendered when no route matches or a guard blocks. */
   fallback?: () => SceneNode | null
   /** Guards keyed by route pattern. */
   guards?: MaybeGetter<Record<string, RouteGuard>>
   /** Loaders keyed by route pattern; resolved once and cached. */
   lazy?: MaybeGetter<Record<string, () => Promise<RouteRenderer | { default: RouteRenderer }>>>
+  /** Rendered while a lazy loader resolves. */
   loading?: () => SceneNode | null
+  /** Rendered when a loader rejects. */
   error?: (error: Error) => SceneNode | null
 }
 
@@ -312,9 +317,13 @@ export function Router(props: RouterProps): SceneNode {
  * import { LinkProps } from '@devansharora18/tardis-ts'
  */
 export interface LinkProps {
+  /** Router that receives the navigation. */
   router: MaybeGetter<Router>
+  /** Destination path. */
   to: MaybeGetter<string>
+  /** Link text. */
   children?: unknown
+  /** Text style. */
   style?: unknown
 }
 

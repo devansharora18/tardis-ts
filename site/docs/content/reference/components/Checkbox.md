@@ -19,10 +19,10 @@ Checkbox(props: CheckboxProps): SceneNode
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `checked` | `MaybeGetter<boolean>` | — | Current value. |
-| `onChange` | `(checked: boolean) => void` | — | Called on toggle. |
-| `label` | `MaybeGetter<string>` | `""` | Visible label and default accessible name. |
-| `ariaLabel` | `MaybeGetter<string>` | — | Override the accessible name. |
+| `checked` | `MaybeGetter<boolean>` | `false` | Current value. |
+| `onChange`? | `((checked: boolean) => void)` | — | Called on toggle. |
+| `label`? | `MaybeGetter<string>` | `""` | Visible label and default accessible name. |
+| `ariaLabel`? | `MaybeGetter<string>` | — | Override the accessible name. |
 
 ## Example
 

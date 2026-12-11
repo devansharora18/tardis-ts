@@ -82,7 +82,7 @@
     "site:content": "node scripts/build-docs-content.mjs",
     "site": "npm run site:build && node dist/bin/tardis-ts.js preview --dir site/dist --port 4173",
     "site:build": "npm run build && node scripts/build-site.mjs",
-    "docs:check": "npm run build && node --experimental-strip-types scripts/docs/gen-api.ts && node --experimental-strip-types scripts/docs/check-coverage.ts && node --experimental-strip-types scripts/docs/extract-snippets.ts && node scripts/docs/check-links.mjs && node scripts/docs/lint-prose.mjs && node scripts/docs/check-cli.mjs && node scripts/docs/check-examples.mjs && node scripts/build-site.mjs",
+    "docs:check": "npm run build && node --experimental-strip-types scripts/docs/gen-api.ts && node --experimental-strip-types scripts/docs/gen-components.ts && node --experimental-strip-types scripts/docs/check-coverage.ts && node --experimental-strip-types scripts/docs/extract-snippets.ts && node scripts/docs/check-links.mjs && node scripts/docs/lint-prose.mjs && node scripts/docs/check-cli.mjs && node scripts/docs/check-examples.mjs && node scripts/build-site.mjs",
     "docs:shots": "node scripts/build-site.mjs && node scripts/docs/check-site.mjs",
     "docs:eval": "npm run build && npx tsc -p tsconfig.apps.json && node scripts/docs/agent-eval/run.mjs",
     "bench:electron": "node bench/electron/run.mjs",

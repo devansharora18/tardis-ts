@@ -17,12 +17,12 @@ Link(props: LinkProps): SceneNode
 
 ## Parameters
 
-| Name | Type | Meaning |
-|---|---|---|
-| `router` | `MaybeGetter<Router>` | Router to navigate. |
-| `to` | `MaybeGetter<string>` | Destination path. |
-| `children` | `unknown[]` | Link text or nodes. |
-| `style` | `unknown` | Style overrides. |
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `router` | `MaybeGetter<Router>` | — | Router that receives the navigation. |
+| `to` | `MaybeGetter<string>` | `'/'` | Destination path. |
+| `children`? | `unknown` | — | Link text. |
+| `style`? | `unknown` | — | Text style. |
 
 ## Example
 

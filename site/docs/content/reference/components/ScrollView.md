@@ -21,10 +21,10 @@ ScrollView(props: ScrollViewProps): SceneNode
 |---|---|---|---|
 | `height` | `MaybeGetter<number>` | `200` | Viewport height. |
 | `contentHeight` | `MaybeGetter<number>` | `height` | Total content height. |
-| `scrollTop` | `MaybeGetter<number>` | — | Controlled offset. |
-| `onScroll` | `(value: number) => void` | — | Scroll callback. |
-| `showScrollbar` | `MaybeGetter<boolean>` | `true` | Show the draggable thumb. |
-| `children` | `unknown` or `unknown[]` | — | Content. |
+| `scrollTop`? | `MaybeGetter<number>` | `0` | Controlled offset. |
+| `onScroll`? | `((value: number) => void)` | — | Scroll callback. |
+| `showScrollbar`? | `MaybeGetter<boolean>` | `true` | Show the draggable thumb. |
+| `children`? | `unknown` | — | Content. |
 
 ## Example
 

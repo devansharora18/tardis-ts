@@ -19,10 +19,10 @@ interface LinkProps
 
 | Member | Type | Meaning |
 |---|---|---|
-| `router` | `MaybeGetter<Router>` | — |
-| `to` | `MaybeGetter<string>` | — |
-| `children`? | `unknown` | — |
-| `style`? | `unknown` | — |
+| `router` | `MaybeGetter<Router>` | Router that receives the navigation. |
+| `to` | `MaybeGetter<string>` | Destination path. |
+| `children`? | `unknown` | Link text. |
+| `style`? | `unknown` | Text style. |
 
 ## See also
 

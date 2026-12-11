@@ -19,20 +19,35 @@ type MaybeGetter<T> = T | (() => T)
  * import { RichTextEditorProps } from '@devansharora18/tardis-ts'
  */
 export interface RichTextEditorProps {
+  /** Styled runs. The caller owns this state. */
   runs: MaybeGetter<RichRun[]>
+  /** Caret offset in UTF-16 code units. */
   caret?: MaybeGetter<number>
+  /** Selection anchor, or the caret offset for a collapsed selection. */
   anchor?: MaybeGetter<number>
+  /** Draw the caret only while true. */
   focused?: MaybeGetter<boolean>
+  /** Called with new runs and selection after every edit. */
   onChange: (runs: RichRun[], caret: number, anchor: number) => void
+  /** Called when only the selection moves. */
   onSelection?: (caret: number, anchor: number) => void
+  /** Focus gained. */
   onFocus?: () => void
+  /** Focus lost. */
   onBlur?: () => void
+  /** Enter pressed; `offset` is the caret. */
   onSplit?: (offset: number) => void
+  /** Backspace at the start or Delete at the end of a block. */
   onMerge?: (direction: 'back' | 'forward') => void
+  /** Arrow key that leaves the current line. */
   onNavigate?: (direction: 'up' | 'down' | 'left' | 'right') => void
+  /** Host command such as `copy` or `paste`. */
   onCommand?: (command: string) => void
+  /** Ctrl/Cmd+Z. */
   onUndo?: () => void
+  /** Ctrl/Cmd+Shift+Z or Ctrl+Y. */
   onRedo?: () => void
+  /** Tab pressed; prevent the default to keep focus. */
   onTab?: (event: SceneEvent) => void
   /** Receives the scene id once the node exists, for programmatic focus. */
   onNode?: (id: number) => void
@@ -40,10 +55,15 @@ export interface RichTextEditorProps {
   multiline?: MaybeGetter<boolean>
   /** Style for newly typed text, overriding the run at the caret. */
   typingStyle?: MaybeGetter<Partial<RichRun>>
+  /** Container style. */
   style?: MaybeGetter<Style>
+  /** Accessible name for the editable region. */
   ariaLabel?: MaybeGetter<string>
+  /** Selection background. */
   selectionColor?: string
+  /** Caret color. */
   caretColor?: string
+  /** Tab order. */
   tabIndex?: number
 }
 

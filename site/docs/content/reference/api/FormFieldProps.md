@@ -19,10 +19,10 @@ interface FormFieldProps
 
 | Member | Type | Meaning |
 |---|---|---|
-| `label` | `MaybeGetter<string>` | — |
-| `error`? | `MaybeGetter<string \| undefined>` | — |
-| `hint`? | `MaybeGetter<string \| undefined>` | — |
-| `children`? | `unknown` | — |
+| `label` | `MaybeGetter<string>` | Visible label. |
+| `error`? | `MaybeGetter<string \| undefined>` | Validation message; shown only when present. |
+| `hint`? | `MaybeGetter<string \| undefined>` | Helper text; hidden while an error is present. |
+| `children`? | `unknown` | The control, usually `TextField`, `Select`, or `Checkbox`. |
 
 ## See also
 

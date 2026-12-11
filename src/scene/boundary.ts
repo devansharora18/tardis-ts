@@ -15,9 +15,13 @@ import type { DynamicValue, SceneNode } from './types'
  * import { BoundaryProps } from '@devansharora18/tardis-ts'
  */
 export interface BoundaryProps {
+  /** Renders the protected subtree. Errors thrown here are caught. */
   content: () => SceneNode | null
+  /** Renders the error state. Receives the error and a reset callback. */
   fallback?: (error: Error, reset: () => void) => SceneNode
+  /** Called when the boundary catches an error. */
   onError?: (error: Error) => void
+  /** Called after `reset` clears the error. */
   onReset?: () => void
 }
 

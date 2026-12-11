@@ -19,11 +19,11 @@ RadioGroup(props: RadioGroupProps): SceneNode
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `value` | `MaybeGetter<string>` | — | Selected value. |
+| `value` | `MaybeGetter<string>` | `''` | Selected value. |
 | `options` | `MaybeGetter<RadioOption[]>` | — | `{ value, label, disabled? }`. |
 | `onChange` | `(value: string) => void` | — | Called on selection. |
-| `ariaLabel` | `MaybeGetter<string>` | — | Accessible name. |
-| `direction` | `MaybeGetter<"row" \| "column">` | `"column"` | Layout direction. |
+| `ariaLabel`? | `MaybeGetter<string>` | `'Options'` | Accessible name. |
+| `direction`? | `MaybeGetter<"row" \| "column">` | `"column"` | Layout direction. |
 
 ## Example
 

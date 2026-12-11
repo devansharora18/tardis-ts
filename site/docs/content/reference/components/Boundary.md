@@ -17,12 +17,12 @@ Boundary(props: BoundaryProps): SceneNode
 
 ## Parameters
 
-| Name | Type | Meaning |
-|---|---|---|
-| `content` | `() => SceneNode \| null` | The subtree to protect. |
-| `fallback` | `(error, reset) => SceneNode` | Optional fallback. |
-| `onError` | `(error: Error) => void` | Called on failure. |
-| `onReset` | `() => void` | Called on reset. |
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `content` | `() => SceneNode \| null` | — | Renders the protected subtree. Errors thrown here are caught. |
+| `fallback`? | `((error: Error, reset: () => void) => SceneNode)` | — | Renders the error state. Receives the error and a reset callback. |
+| `onError`? | `((error: Error) => void)` | — | Called when the boundary catches an error. |
+| `onReset`? | `(() => void)` | — | Called after `reset` clears the error. |
 
 ## Example
 

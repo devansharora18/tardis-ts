@@ -196,9 +196,13 @@ function read<T>(value: MaybeGetter<T> | undefined, fallback: T): T {
  * import { FormFieldProps } from '@devansharora18/tardis-ts'
  */
 export interface FormFieldProps {
+  /** Visible label. */
   label: MaybeGetter<string>
+  /** Validation message; shown only when present. */
   error?: MaybeGetter<string | undefined>
+  /** Helper text; hidden while an error is present. */
   hint?: MaybeGetter<string | undefined>
+  /** The control, usually `TextField`, `Select`, or `Checkbox`. */
   children?: unknown
 }
 
