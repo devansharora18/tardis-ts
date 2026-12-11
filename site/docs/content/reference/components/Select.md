@@ -63,8 +63,8 @@ Both hosts use the same custom control. Web applies combobox/listbox ARIA; nativ
 
 ## Mistakes
 
-Both `value={filter}` and `value={filter()}` work; the component unwraps a getter.
-Prefer `value={filter}` so the selection follows the signal.
+Wrong: `value={filter}`. The component receives the state function, not its value.
+Right: `value={filter()}`.
 
 ## See also
 

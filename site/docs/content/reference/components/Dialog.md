@@ -65,8 +65,9 @@ Both hosts use the same focus trap. Web applies `aria-modal` and roles; native e
 
 ## Mistakes
 
-Both `open={open}` and `open={open()}` work; the component unwraps a getter.
-Prefer `open={open}` so the dialog follows the signal.
+Wrong: `open={open}`. The prop becomes a getter that returns the state function,
+which is always true.
+Right: `open={open()}`.
 
 Wrong: build a custom overlay and forget focus restoration. Right: use `Dialog`.
 

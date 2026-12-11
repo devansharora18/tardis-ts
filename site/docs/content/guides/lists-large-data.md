@@ -36,13 +36,13 @@ function App() {
     <main style={{ padding: 24, gap: 12 }}>
       <h1>100,000 rows</h1>
       <TextField
-        value={query}
+        value={query()}
         onChange={setQuery}
         placeholder="Filter rows"
         width={280}
       />
       <VirtualList
-        items={visible}
+        items={visible()}
         rowHeight={32}
         height={600}
         overscan={6}

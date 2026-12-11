@@ -26,7 +26,7 @@ function App() {
   return (
     <main style={{ padding: 32, gap: 12 }}>
       <TextField
-        value={text}
+        value={text()}
         onChange={setText}
         placeholder="Copy or paste here"
         width={320}

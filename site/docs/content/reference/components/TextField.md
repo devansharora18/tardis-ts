@@ -73,7 +73,7 @@ function App() {
   return (
     <main style={{ padding: 32, gap: 12 }}>
       <TextField
-        value={task}
+        value={task()}
         onChange={setTask}
         placeholder="New task"
         ariaLabel="New task"

@@ -37,7 +37,7 @@ function App() {
   return (
     <main style={{ padding: 32, gap: 12, width: 480 }}>
       <h1>Todo</h1>
-      <TextField value={draft} onChange={setDraft} placeholder="New task" onSubmit={add} />
+      <TextField value={draft()} onChange={setDraft} placeholder="New task" onSubmit={add} />
       <button style={{ width: 120 }} onClick={add}>Add</button>
       {todos().map((todo) => (
         <div key={todo.id} style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>

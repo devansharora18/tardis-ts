@@ -9,7 +9,7 @@ function App() {
       <h1>Dialog</h1>
       <button onClick={() => setOpen(true)}>Open settings</button>
       <Dialog open={open()} onClose={() => setOpen(false)} title="Settings" width={420}>
-        <TextField value={name} onChange={setName} placeholder="Your name" ariaLabel="Your name" />
+        <TextField value={name()} onChange={setName} placeholder="Your name" ariaLabel="Your name" />
         <button onClick={() => setOpen(false)}>Save</button>
       </Dialog>
     </main>

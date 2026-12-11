@@ -35,7 +35,7 @@ function App() {
   return (
     <main style={{ padding: 32, gap: 12, width: 420 }}>
       <h1>Search</h1>
-      <TextField value={query} onChange={setQuery} placeholder="Filter names" />
+      <TextField value={query()} onChange={setQuery} placeholder="Filter names" />
       <ScrollView height={400} contentHeight={filtered().length * 32 + 16}>
         <div style={{ gap: 8, padding: 8 }}>
           {filtered().map((name) => <p key={name}>{name}</p>)}

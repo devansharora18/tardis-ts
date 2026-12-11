@@ -80,8 +80,9 @@ function Card(props: { title: string }) {
 }
 ```
 
-When a prop accepts `MaybeGetter<T>`, pass the getter itself and the component unwraps it.
-Calling it in the prop passes a snapshot; the value will not update.
+A prop typed `MaybeGetter<T>` is read by the component. A braced prop is already a
+getter, so call the state value: `checked={on()}`. Passing `checked={on}` hands over
+the function, and a function is always truthy.
 
 ## 4. Hooks share names, not React semantics
 

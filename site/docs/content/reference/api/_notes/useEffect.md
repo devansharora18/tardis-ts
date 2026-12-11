@@ -7,8 +7,7 @@ import { render, useEffect, useState } from '@devansharora18/tardis-ts/scene'
 function App() {
   const [count, setCount] = useState(0)
   useEffect(() => {
-    document.title = `Count: ${count()}`
-    return () => { document.title = "Tardis" }
+    console.log(`count is ${count()}`)
   }, [count])
   return <button onClick={() => setCount(count + 1)}>Increment</button>
 }

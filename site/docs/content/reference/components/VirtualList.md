@@ -69,7 +69,8 @@ Both hosts use the same scene implementation. Native clips with tiny-skia; web c
 
 Wrong: `rowHeight={row.height}` with different heights. Right: use a fixed height.
 
-Wrong: keep edit state inside a row. Right: lift it outside; rows remount as the window moves.
+Wrong: `items={visible}` when `visible` is a function. Right: `items={visible()}`;
+the component expects the array, not the function.
 
 ## See also
 

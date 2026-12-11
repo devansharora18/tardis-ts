@@ -15,7 +15,7 @@ function App() {
   return (
     <main style={{ padding: 32, gap: 12 }}>
       <FormField label="Email" error={() => email.error()}>
-        <TextField value={email.value} onChange={email.onChange} onBlur={email.onBlur} />
+        <TextField value={email.value()} onChange={email.onChange} onBlur={email.onBlur} />
       </FormField>
       <button onClick={() => void form.submit()}>Save</button>
     </main>

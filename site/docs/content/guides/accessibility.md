@@ -29,7 +29,7 @@ function App() {
       <label style={{ gap: 4 }}>
         <span>Name</span>
         <TextField
-          value={name}
+          value={name()}
           onChange={setName}
           ariaLabel="Name"
           width={320}

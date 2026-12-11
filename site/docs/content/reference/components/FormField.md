@@ -60,8 +60,9 @@ The label and messages are text nodes on both hosts. Web renders a real `<label>
 
 ## Mistakes
 
-Both `error={name.error}` and `error={name.error()}` work; the component unwraps a getter.
-Prefer `error={name.error}` so the message follows the field state.
+Wrong: `error={name.error}`. The component receives the getter itself, and a
+function is always truthy.
+Right: `error={name.error()}`.
 
 ## See also
 

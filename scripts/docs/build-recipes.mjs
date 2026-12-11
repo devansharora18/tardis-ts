@@ -15,7 +15,7 @@ const recipes = [
   ['searchable-list', 'Searchable list', 'Filter 200 names with a controlled field.', '`useMemo` filters when the query changes. `ScrollView` needs an explicit content height.', 'Use `VirtualList` when the list grows large.', 'Do not put the field inside a rebuilding list.'],
   ['dialog', 'Dialog with focus trap', 'Open a modal and keep focus inside it.', '`Dialog` traps Tab, closes on Escape, and restores focus.', 'Add a form inside the dialog and submit on Enter.', 'Overlays are clipped by ancestors with `overflow: hidden`.'],
   ['tabs', 'Tabs', 'Switch panels with local state.', 'The active tab is a string signal. Each button sets it. The panel reads it.', 'Add keyboard arrow navigation.', 'No built-in tab component. Use roles and focus states.'],
-  ['settings', 'Settings page', 'Combine checkbox, select, and radio controls.', 'Each control reads a signal value and writes it back. The summary reads all three.', 'Persist settings in localStorage.', 'Checkbox, Select, and RadioGroup accept a value or a getter. Pass the getter to track changes.'],
+  ['settings', 'Settings page', 'Combine checkbox, select, and radio controls.', 'Each control reads a signal value and writes it back. The summary reads all three.', 'Persist settings in localStorage.', 'Checkbox, Select, and RadioGroup read a getter once. Call the value in the prop.'],
   ['data-fetch', 'Data fetching', 'Load data with `createResource`, refetch, and abort.', 'The fetcher receives an `AbortSignal`. `refetch` aborts the previous request. Last request wins.', 'Replace the static users with `fetch`.', 'No Suspense or shared cache.'],
   ['optimistic', 'Optimistic mutation', 'Show a pending item before the mutation resolves.', 'The list gets a `Saving...` row immediately. `onSuccess` replaces it with the result.', 'Add error rollback in `onError`.', 'Dynamic arrays rebuild. Keys do not preserve row state.'],
   ['rich-note', 'Rich text note', 'Edit styled runs with a toolbar.', '`applyMark` adds bold or italic to the selection. `onChange` stores runs, caret, and anchor.', 'Add color and font-size controls.', 'Native rich text has no cross-block selection, links, tables, or IME preedit.'],
@@ -23,6 +23,8 @@ const recipes = [
   ['native', 'Native app with screenshot test', 'Build one app for native and capture a PNG.', 'Build the native bundle and run `tardis-ts screenshot`. The PNG is the source of truth for the native view.', 'Add `--dump scene.json` and assert on text.', 'macOS and Windows GUI smoke are host checks.'],
 ]
 
+const check = process.argv.includes('--check')
+const stale = []
 fs.mkdirSync(content, { recursive: true })
 for (const [index, [slug, title, goal, walkthrough, variations, limits]] of recipes.entries()) {
   const dir = path.join(examples, slug)
@@ -77,6 +79,20 @@ for (const [index, [slug, title, goal, walkthrough, variations, limits]] of reci
     '- [Examples catalog](../start/first-app.md)',
     '- [Limits](../limits.md)',
   ]
-  fs.writeFileSync(path.join(content, `${slug}.md`), lines.join('\n') + '\n')
+  const target = path.join(content, `${slug}.md`)
+  const next = lines.join('\n') + '\n'
+  if (check) {
+    if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== next) stale.push(slug)
+  } else {
+    fs.writeFileSync(target, next)
+  }
 }
-console.log(`docs: wrote ${recipes.length} recipe pages`)
+if (check) {
+  if (stale.length > 0) {
+    console.error(`recipes are stale: ${stale.join(', ')}\nrun: node scripts/docs/build-recipes.mjs`)
+    process.exit(1)
+  }
+  console.log(`docs: ${recipes.length} recipe pages are current`)
+} else {
+  console.log(`docs: wrote ${recipes.length} recipe pages`)
+}
